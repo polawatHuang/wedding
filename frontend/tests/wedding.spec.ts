@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { createHmac } from "node:crypto";
 
 test("couple can open the wedding workspace", async ({ page }) => {
   await page.goto("/");
@@ -60,4 +61,62 @@ test("guest can open a configured wedding envelope", async ({ page }) => {
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Submit RSVP" }).click();
   await expect(page.getByRole("status")).toContainText("RSVP submitted");
+});
+
+test("couple can add a guest from the mobile dashboard", async ({ page, context }) => {
+  const encode = (value: object) =>
+    Buffer.from(JSON.stringify(value)).toString("base64url");
+  const header = encode({ alg: "HS256", typ: "JWT" });
+  const payload = encode({
+    tenantId: "tenant-1",
+    role: "TENANT_OWNER",
+    exp: Math.floor(Date.now() / 1000) + 3600,
+  });
+  const signingInput = `${header}.${payload}`;
+  const signature = createHmac("sha256", "test-session-secret")
+    .update(signingInput)
+    .digest("base64url");
+  const token = `${signingInput}.${signature}`;
+
+  await context.addCookies([
+    {
+      name: "wedding_session",
+      value: token,
+      url: "http://127.0.0.1:3000",
+    },
+  ]);
+
+  await page.route("**/api/v1/projects/project-1/guests*", async (route) => {
+    const request = route.request();
+    if (request.method() === "POST") {
+      await route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({
+          guest: {
+            id: "guest-1",
+            name: "Guest One",
+            phone: "0812345678",
+            attendanceStatus: "PENDING",
+            projectId: "project-1",
+          },
+        }),
+      });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        guests: [],
+      }),
+    });
+  });
+
+  await page.goto("/dashboard");
+  await expect(page.getByRole("heading", { name: "Guest management" })).toBeVisible();
+  await page.getByLabel("Guest name").fill("Guest One");
+  await page.getByLabel("Guest phone").fill("0812345678");
+  await page.getByRole("button", { name: "Add guest" }).click();
+  await expect(page.getByLabel("Guest name")).toHaveValue("");
 });

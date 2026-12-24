@@ -30,3 +30,8 @@
 - Added Guest and GuestRSVP database models.
 - Added tenant-authorized RSVP analytics endpoint.
 - Added post-envelope RSVP form for guests and preview simulation.
+
+## Smart Guest Management
+
+- Added tenant-authorized guest CRUD, search, filtering, import, and CSV/Excel export APIs.
+- Added mobile guest roster controls to the tenant dashboard.

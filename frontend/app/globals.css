@@ -111,3 +111,81 @@ h1 {
   font: 700 14px Arial, sans-serif;
   cursor: pointer;
 }
+
+.guest-manager {
+  width: 100%;
+  display: grid;
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(37, 35, 31, 0.12);
+}
+
+.guest-actions,
+.guest-add {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  gap: 10px;
+  align-items: center;
+}
+
+.guest-add {
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+}
+
+.guest-actions a,
+.guest-actions button,
+.guest-add button,
+.guest-row button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 16px;
+  background: var(--charcoal);
+  color: white;
+  text-align: center;
+  text-decoration: none;
+  font: 700 13px Arial, sans-serif;
+  cursor: pointer;
+}
+
+.guest-list {
+  display: grid;
+  gap: 8px;
+}
+
+.guest-row {
+  display: grid;
+  grid-template-columns: 1fr 160px auto;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid rgba(37, 35, 31, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.64);
+}
+
+.guest-row div {
+  display: grid;
+  gap: 2px;
+}
+
+.guest-row span {
+  color: rgba(37, 35, 31, 0.62);
+  font-size: 12px;
+}
+
+.guest-row select {
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 0 10px;
+  background: white;
+}
+
+@media (max-width: 640px) {
+  .guest-actions,
+  .guest-add,
+  .guest-row {
+    grid-template-columns: 1fr;
+  }
+}

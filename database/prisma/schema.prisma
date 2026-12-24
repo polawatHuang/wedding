@@ -18,6 +18,7 @@ enum AttendanceStatus {
   ATTENDING
   NOT_ATTENDING
   MAYBE
+  PENDING
 }
 
 model Tenant {
@@ -104,6 +105,7 @@ model Guest {
   phone     String?
   email     String?
   category  String?
+  attendanceStatus AttendanceStatus @default(PENDING)
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
   project   Project    @relation(fields: [projectId], references: [id], onDelete: Cascade)

@@ -292,4 +292,78 @@ describe("public wedding API", () => {
     expect(analytics.body.totalResponses).toBe(1);
     expect(previewResponses).toBe(1);
   });
+
+  it("lets a tenant owner manage and export its guest roster", async () => {
+    process.env.SESSION_SECRET = "test-session-secret";
+    const guests = new Map();
+    const repository = {
+      async findProject(projectId) {
+        return projectId === "project-1"
+          ? { id: "project-1", tenantId: "tenant-1", name: "Aom & Polawat", status: "PUBLISHED" }
+          : null;
+      },
+      async listGuests(projectId, filters = {}) {
+        return [...guests.values()].filter((guest) => {
+          if (filters.attendanceStatus && guest.attendanceStatus !== filters.attendanceStatus) return false;
+          if (filters.search && !guest.name.toLowerCase().includes(filters.search.toLowerCase())) return false;
+          return guest.projectId === projectId;
+        });
+      },
+      async createGuest(projectId, guest) {
+        const record = { id: `guest-${guests.size + 1}`, projectId, ...guest };
+        guests.set(record.id, record);
+        return record;
+      },
+      async updateGuest(projectId, guestId, changes) {
+        const guest = guests.get(guestId);
+        if (!guest || guest.projectId !== projectId) return null;
+        const updated = { ...guest, ...changes };
+        guests.set(guestId, updated);
+        return updated;
+      },
+      async deleteGuest(projectId, guestId) {
+        const guest = guests.get(guestId);
+        if (!guest || guest.projectId !== projectId) return false;
+        guests.delete(guestId);
+        return true;
+      },
+    };
+    const app = createApp({ repository });
+    const token = signSessionToken({
+      tenantId: "tenant-1",
+      role: "TENANT_OWNER",
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    });
+    const authorization = `Bearer ${token}`;
+
+    const created = await request(app)
+      .post("/api/v1/projects/project-1/guests")
+      .set("Authorization", authorization)
+      .send({ name: "Guest One", phone: "0812345678", attendanceStatus: "ATTENDING" });
+    expect(created.status).toBe(201);
+
+    const listed = await request(app)
+      .get("/api/v1/projects/project-1/guests?search=Guest&attendanceStatus=ATTENDING")
+      .set("Authorization", authorization);
+    expect(listed.status).toBe(200);
+    expect(listed.body.guests).toHaveLength(1);
+
+    const updated = await request(app)
+      .patch(`/api/v1/projects/project-1/guests/${created.body.guest.id}`)
+      .set("Authorization", authorization)
+      .send({ name: "Guest One Updated", attendanceStatus: "MAYBE" });
+    expect(updated.status).toBe(200);
+    expect(updated.body.guest.name).toBe("Guest One Updated");
+
+    const exported = await request(app)
+      .get("/api/v1/projects/project-1/guests/export?format=csv")
+      .set("Authorization", authorization);
+    expect(exported.status).toBe(200);
+    expect(exported.headers["content-type"]).toContain("text/csv");
+
+    const deleted = await request(app)
+      .delete(`/api/v1/projects/project-1/guests/${created.body.guest.id}`)
+      .set("Authorization", authorization);
+    expect(deleted.status).toBe(204);
+  });
 });

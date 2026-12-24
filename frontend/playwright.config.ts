@@ -9,6 +9,9 @@ export default defineConfig({
     command: "npm run build && npm run start -- -p 3000",
     url: "http://127.0.0.1:3000",
     reuseExistingServer: true,
+    env: {
+      SESSION_SECRET: "test-session-secret",
+    },
   },
   projects: [
     {

@@ -40,6 +40,20 @@ const rsvpSchema = z.object({
   customAnswers: z.record(z.string(), z.unknown()).optional(),
 }).strict();
 
+const guestSchema = z.object({
+  name: z.string().trim().min(1).max(191),
+  phone: z.string().trim().max(191).optional(),
+  email: z.string().email().max(191).optional(),
+  category: z.string().trim().max(191).optional(),
+  attendanceStatus: z.enum(["ATTENDING", "NOT_ATTENDING", "MAYBE", "PENDING"]).default("PENDING"),
+}).strict();
+const guestStatusFilterSchema = z.enum([
+  "ATTENDING",
+  "NOT_ATTENDING",
+  "MAYBE",
+  "PENDING",
+]).optional();
+
 function createPrismaRepository() {
   return {
     async findProject(projectId) {
@@ -193,6 +207,113 @@ function createPrismaRepository() {
         await prisma.$disconnect();
       }
     },
+    async listGuests(projectId, filters = {}) {
+      const { PrismaClient } = await import("@prisma/client");
+      const prisma = new PrismaClient();
+      try {
+        return await prisma.guest.findMany({
+          where: {
+            projectId,
+            ...(filters.attendanceStatus
+              ? { attendanceStatus: filters.attendanceStatus }
+              : {}),
+            ...(filters.search
+              ? { name: { contains: filters.search } }
+              : {}),
+          },
+          orderBy: { createdAt: "desc" },
+        });
+      } finally {
+        await prisma.$disconnect();
+      }
+    },
+    async createGuest(projectId, guest) {
+      const { PrismaClient } = await import("@prisma/client");
+      const prisma = new PrismaClient();
+      try {
+        return await prisma.guest.create({
+          data: {
+            tenantId: guest.tenantId,
+            projectId,
+            name: guest.name,
+            phone: guest.phone ?? null,
+            email: guest.email ?? null,
+            category: guest.category ?? null,
+            attendanceStatus: guest.attendanceStatus ?? "PENDING",
+          },
+        });
+      } finally {
+        await prisma.$disconnect();
+      }
+    },
+    async updateGuest(projectId, guestId, changes) {
+      const { PrismaClient } = await import("@prisma/client");
+      const prisma = new PrismaClient();
+      try {
+        const guest = await prisma.guest.findFirst({
+          where: { id: guestId, projectId },
+        });
+        if (!guest) return null;
+        return await prisma.guest.update({
+          where: { id: guestId },
+          data: changes,
+        });
+      } finally {
+        await prisma.$disconnect();
+      }
+    },
+    async deleteGuest(projectId, guestId) {
+      const { PrismaClient } = await import("@prisma/client");
+      const prisma = new PrismaClient();
+      try {
+        const guest = await prisma.guest.findFirst({
+          where: { id: guestId, projectId },
+        });
+        if (!guest) return false;
+        await prisma.guest.delete({ where: { id: guestId } });
+        return true;
+      } finally {
+        await prisma.$disconnect();
+      }
+    },
+    async importGuests(projectId, tenantId, guests) {
+      const { PrismaClient } = await import("@prisma/client");
+      const prisma = new PrismaClient();
+      const accepted = [];
+      const conflicts = [];
+      try {
+        for (const guest of guests) {
+          const validation = guestSchema.safeParse(guest);
+          if (!validation.success) {
+            conflicts.push({ guest, reason: "INVALID_GUEST" });
+            continue;
+          }
+          const duplicate = await prisma.guest.findFirst({
+            where: {
+              projectId,
+              OR: [
+                ...(validation.data.email ? [{ email: validation.data.email }] : []),
+                ...(validation.data.phone ? [{ phone: validation.data.phone }] : []),
+              ],
+            },
+          });
+          if (duplicate) {
+            conflicts.push({ guest: validation.data.name, reason: "DUPLICATE" });
+            continue;
+          }
+          accepted.push(await prisma.guest.create({
+            data: {
+              tenantId,
+              projectId,
+              ...validation.data,
+            },
+          }));
+        }
+        return { imported: accepted.length, conflicts };
+      } finally {
+        await prisma.$disconnect();
+      }
+    },
     async saveRSVP(projectId, rsvp) {
       if (rsvp.mode === "preview") {
         return { id: `preview-${randomUUID()}`, projectId, ...rsvp };
@@ -276,6 +397,7 @@ function createMemoryRepository() {
   const previews = new Map();
   const envelopes = new Map();
   const rsvps = new Map();
+  const guests = new Map();
 
   return {
     async findProject(projectId) {
@@ -365,6 +487,68 @@ function createMemoryRepository() {
         expectedAttendance: attending.reduce((sum, item) => sum + item.attendeeCount, 0),
         responseRate: invited === 0 ? 0 : 100,
       };
+    },
+    async listGuests(projectId, filters = {}) {
+      return [...guests.values()].filter((guest) => {
+        if (guest.projectId !== projectId) return false;
+        if (filters.attendanceStatus && guest.attendanceStatus !== filters.attendanceStatus) return false;
+        if (filters.search && !guest.name.toLowerCase().includes(filters.search.toLowerCase())) return false;
+        return true;
+      });
+    },
+    async createGuest(projectId, guest) {
+      const record = {
+        id: `guest-${guests.size + 1}`,
+        projectId,
+        tenantId: guest.tenantId,
+        name: guest.name,
+        phone: guest.phone ?? null,
+        email: guest.email ?? null,
+        category: guest.category ?? null,
+        attendanceStatus: guest.attendanceStatus ?? "PENDING",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+      guests.set(record.id, record);
+      return record;
+    },
+    async updateGuest(projectId, guestId, changes) {
+      const guest = guests.get(guestId);
+      if (!guest || guest.projectId !== projectId) return null;
+      const updated = { ...guest, ...changes, updatedAt: new Date() };
+      guests.set(guestId, updated);
+      return updated;
+    },
+    async deleteGuest(projectId, guestId) {
+      const guest = guests.get(guestId);
+      if (!guest || guest.projectId !== projectId) return false;
+      guests.delete(guestId);
+      return true;
+    },
+    async importGuests(projectId, tenantId, guestRows) {
+      const accepted = [];
+      const conflicts = [];
+      for (const row of guestRows) {
+        const validation = guestSchema.safeParse(row);
+        if (!validation.success) {
+          conflicts.push({ guest: row, reason: "INVALID_GUEST" });
+          continue;
+        }
+        const duplicate = [...guests.values()].find((guest) =>
+          guest.projectId === projectId &&
+          ((validation.data.email && guest.email === validation.data.email) ||
+            (validation.data.phone && guest.phone === validation.data.phone)),
+        );
+        if (duplicate) {
+          conflicts.push({ guest: validation.data.name, reason: "DUPLICATE" });
+          continue;
+        }
+        accepted.push(await this.createGuest(projectId, {
+          ...validation.data,
+          tenantId,
+        }));
+      }
+      return { imported: accepted.length, conflicts };
     },
   };
 }
@@ -467,6 +651,190 @@ export function createApp(options = {}) {
     }
     const analytics = await repository.getRSVPAnalytics(access.project.id);
     response.status(200).json(analytics);
+  });
+
+  app.get("/api/v1/projects/:projectId/guests", async (request, response) => {
+    const access = await authorizedProject(request, response);
+    if (!access) return;
+    const statusValidation = guestStatusFilterSchema.safeParse(
+      request.query.attendanceStatus,
+    );
+    if (!statusValidation.success) {
+      response.status(400).json({
+        error: { code: "INVALID_ATTENDANCE_STATUS", message: "Attendance filter is invalid" },
+      });
+      return;
+    }
+    if (!repository.listGuests) {
+      response.status(501).json({
+        error: { code: "NOT_IMPLEMENTED", message: "Guest roster persistence is unavailable" },
+      });
+      return;
+    }
+    const guests = await repository.listGuests(access.project.id, {
+      search: request.query.search,
+      attendanceStatus: statusValidation.data,
+    });
+    response.status(200).json({ guests });
+  });
+
+  app.post("/api/v1/projects/:projectId/guests", async (request, response) => {
+    const access = await authorizedProject(request, response);
+    if (!access) return;
+    const validation = guestSchema.safeParse(request.body);
+    if (!validation.success) {
+      response.status(400).json({
+        error: { code: "INVALID_GUEST", message: "Guest data is invalid" },
+      });
+      return;
+    }
+    if (!repository.createGuest) {
+      response.status(501).json({
+        error: { code: "NOT_IMPLEMENTED", message: "Guest roster persistence is unavailable" },
+      });
+      return;
+    }
+    const guest = await repository.createGuest(access.project.id, {
+      ...validation.data,
+      tenantId: access.project.tenantId,
+    });
+    response.status(201).json({ guest });
+  });
+
+  app.patch("/api/v1/projects/:projectId/guests/:guestId", async (request, response) => {
+    const access = await authorizedProject(request, response);
+    if (!access) return;
+    const validation = guestSchema.partial().safeParse(request.body);
+    if (!validation.success) {
+      response.status(400).json({
+        error: { code: "INVALID_GUEST", message: "Guest data is invalid" },
+      });
+      return;
+    }
+    if (!repository.updateGuest) {
+      response.status(501).json({
+        error: { code: "NOT_IMPLEMENTED", message: "Guest roster persistence is unavailable" },
+      });
+      return;
+    }
+    const guest = await repository.updateGuest(
+      access.project.id,
+      request.params.guestId,
+      validation.data,
+    );
+    if (!guest) {
+      response.status(404).json({
+        error: { code: "GUEST_NOT_FOUND", message: "Guest not found" },
+      });
+      return;
+    }
+    response.status(200).json({ guest });
+  });
+
+  app.delete("/api/v1/projects/:projectId/guests/:guestId", async (request, response) => {
+    const access = await authorizedProject(request, response);
+    if (!access) return;
+    if (!repository.deleteGuest) {
+      response.status(501).json({
+        error: { code: "NOT_IMPLEMENTED", message: "Guest roster persistence is unavailable" },
+      });
+      return;
+    }
+    const deleted = await repository.deleteGuest(access.project.id, request.params.guestId);
+    if (!deleted) {
+      response.status(404).json({
+        error: { code: "GUEST_NOT_FOUND", message: "Guest not found" },
+      });
+      return;
+    }
+    response.status(204).send();
+  });
+
+  app.post("/api/v1/projects/:projectId/guests/import", async (request, response) => {
+    const access = await authorizedProject(request, response);
+    if (!access) return;
+    if (!Array.isArray(request.body?.guests)) {
+      response.status(400).json({
+        error: { code: "INVALID_IMPORT", message: "Guests array is required" },
+      });
+      return;
+    }
+    if (!repository.importGuests) {
+      response.status(501).json({
+        error: { code: "NOT_IMPLEMENTED", message: "Guest import is unavailable" },
+      });
+      return;
+    }
+    const result = await repository.importGuests(access.project.id, access.project.tenantId, request.body.guests);
+    response.status(200).json(result);
+  });
+
+  app.get("/api/v1/projects/:projectId/guests/export", async (request, response) => {
+    const access = await authorizedProject(request, response);
+    if (!access) return;
+    const statusValidation = guestStatusFilterSchema.safeParse(
+      request.query.attendanceStatus,
+    );
+    if (!statusValidation.success) {
+      response.status(400).json({
+        error: { code: "INVALID_ATTENDANCE_STATUS", message: "Attendance filter is invalid" },
+      });
+      return;
+    }
+    if (!repository.listGuests) {
+      response.status(501).json({
+        error: { code: "NOT_IMPLEMENTED", message: "Guest export is unavailable" },
+      });
+      return;
+    }
+    const guests = await repository.listGuests(access.project.id, {
+      search: request.query.search,
+      attendanceStatus: statusValidation.data,
+    });
+    const columns = ["id", "name", "phone", "email", "category", "attendanceStatus"];
+    const escapeCsv = (value) => {
+      const text = value === null || value === undefined ? "" : String(value);
+      const safeText = /^[=+\-@\t\r]/.test(text) ? `'${text}` : text;
+      return /[",\n]/.test(safeText)
+        ? `"${safeText.replace(/"/g, '""')}"`
+        : safeText;
+    };
+    const csv = [
+      columns.join(","),
+      ...guests.map((guest) => columns.map((column) => escapeCsv(guest[column])).join(",")),
+    ].join("\n");
+    if (request.query.format === "xlsx") {
+      const xmlRows = [
+        '<?xml version="1.0"?>',
+        '<?mso-application progid="Excel.Sheet"?>',
+        '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">',
+        '<Worksheet ss:Name="Guests">',
+        "<Table>",
+        "<Row>",
+        ...columns.map((column) => `<Cell><Data ss:Type="String">${escapeCsv(column)}</Data></Cell>`),
+        "</Row>",
+        ...guests.map((guest) => [
+          "<Row>",
+          ...columns.map((column) =>
+            `<Cell><Data ss:Type="String">${escapeCsv(guest[column]).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")}</Data></Cell>`,
+          ),
+          "</Row>",
+        ].join("")),
+        "</Table>",
+        "</Worksheet>",
+        "</Workbook>",
+      ].join("");
+      response.setHeader(
+        "Content-Type",
+        "application/vnd.ms-excel",
+      );
+      response.setHeader("Content-Disposition", "attachment; filename=guests.xls");
+      response.status(200).send(xmlRows);
+      return;
+    }
+    response.setHeader("Content-Type", "text/csv; charset=utf-8");
+    response.setHeader("Content-Disposition", "attachment; filename=guests.csv");
+    response.status(200).send(csv);
   });
 
   function authenticate(request, response) {
