@@ -61,3 +61,44 @@ h1 {
   font-family: Arial, sans-serif;
   font-weight: 700;
 }
+
+.editor-grid {
+  display: grid;
+  width: min(760px, 100%);
+  gap: 16px;
+  font-family: Arial, sans-serif;
+}
+
+.editor-grid label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.editor-grid input {
+  min-height: 44px;
+  border: 1px solid rgba(37, 35, 31, 0.24);
+  border-radius: 8px;
+  padding: 0 12px;
+  background: white;
+  font: inherit;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.actions button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  padding: 0 18px;
+  background: var(--charcoal);
+  color: white;
+  font: 700 14px Arial, sans-serif;
+  cursor: pointer;
+}

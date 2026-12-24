@@ -43,8 +43,35 @@ model Project {
   name      String
   status    String   @default("DRAFT")
   tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  weddingContent WeddingProjectContent?
+  previewVersions PreviewVersion[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([tenantId, status])
+}
+
+model WeddingProjectContent {
+  id             String   @id @default(cuid())
+  projectId      String   @unique
+  draft          Json
+  published      Json?
+  publishedAt    DateTime?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  project        Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model PreviewVersion {
+  id         String   @id @default(cuid())
+  projectId  String
+  token      String   @unique
+  configuration Json
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime @default(now())
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, expiresAt])
+  @@index([expiresAt])
 }

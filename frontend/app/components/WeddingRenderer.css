@@ -1,0 +1,13 @@
+.wedding-renderer {
+  width: min(720px, calc(100vw - 48px));
+  min-height: 420px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  margin: 32px auto;
+  padding: 48px 24px;
+  border: 1px solid rgba(37, 35, 31, 0.12);
+  border-top-width: 8px;
+  background: rgba(255, 255, 255, 0.56);
+  text-align: center;
+}

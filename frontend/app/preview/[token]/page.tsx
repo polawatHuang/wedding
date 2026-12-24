@@ -1,0 +1,35 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import WeddingRenderer, {
+  type WeddingConfiguration,
+} from "../../components/WeddingRenderer";
+
+export default function PreviewPage({
+  params,
+}: {
+  params: Promise<{ token: string }>;
+}) {
+  const [configuration, setConfiguration] = useState<WeddingConfiguration | null>(null);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    params.then(({ token }) =>
+      fetch(`${process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000"}/api/v1/preview/${token}`)
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Preview unavailable");
+        return response.json();
+      })
+      .then((data) => setConfiguration(data.configuration))
+      .catch(() => setError("This preview has expired or is unavailable")),
+    );
+  }, [params]);
+
+  return (
+    <main className="shell">
+      <p className="eyebrow">Guest preview</p>
+      {configuration ? <WeddingRenderer configuration={configuration} /> : null}
+      {error ? <p role="alert">{error}</p> : null}
+    </main>
+  );
+}
