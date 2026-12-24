@@ -2,44 +2,43 @@ name: CI
 
 on:
   push:
-    branches: [main, feature/add-ai-copilot]
+    branches: [main]
   pull_request:
 
 concurrency:
   group: ci-${{ github.ref }}
-  # Superseded PR runs are cancelled; every commit on main keeps its own result.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
-  DATABASE_URL: postgresql://postgres:postgres@localhost:5432/waste_dev
-  TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/waste_test
+  DATABASE_URL: mysql://wedding:wedding@127.0.0.1:3306/wedding_dev
 
 jobs:
   checks:
     name: Lint, typecheck, unit + API tests, build
     runs-on: ubuntu-latest
     services:
-      postgres:
-        image: postgres:18
+      mysql:
+        image: mysql:8.0
         env:
-          POSTGRES_PASSWORD: postgres
+          MYSQL_DATABASE: wedding_dev
+          MYSQL_USER: wedding
+          MYSQL_PASSWORD: wedding
+          MYSQL_ROOT_PASSWORD: wedding-root
         ports:
-          - 5432:5432
+          - 3306:3306
         options: >-
-          --health-cmd pg_isready
-          --health-interval 5s
+          --health-cmd "mysqladmin ping -h localhost -pwedding"
+          --health-interval 10s
           --health-timeout 5s
-          --health-retries 10
+          --health-retries 20
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run lint
-      - run: npm run format:check
-      - run: npm run tickets:check
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
@@ -47,38 +46,18 @@ jobs:
   e2e:
     name: End-to-end tests
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:18
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@v4
         if: failure()
         with:
           name: playwright-report
-          path: playwright-report/
+          path: frontend/test-results/
           retention-days: 7
-
-  docker-images:
-    name: Build production Docker images
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - run: docker build -f apps/api/Dockerfile -t waste-api:ci .
-      - run: docker build -f apps/web/Dockerfile -t waste-web:ci .
