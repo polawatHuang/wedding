@@ -40,6 +40,14 @@ test("guest can open a configured wedding envelope", async ({ page }) => {
         },
       }),
     });
+
+    await page.route("**/api/v1/public/projects/project-1/rsvp", async (route) => {
+      await route.fulfill({
+        status: 201,
+        contentType: "application/json",
+        body: JSON.stringify({ id: "rsvp-1", isPreview: false }),
+      });
+    });
   });
 
   await page.goto("/w/project-1");
@@ -48,4 +56,8 @@ test("guest can open a configured wedding envelope", async ({ page }) => {
   await page.getByRole("button", { name: "Open wedding invitation" }).click();
   await expect(page.getByRole("heading", { name: "Aom & Polawat" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Replay envelope" })).toBeVisible();
+  await page.getByLabel("Guest name").fill("Guest One");
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Submit RSVP" }).click();
+  await expect(page.getByRole("status")).toContainText("RSVP submitted");
 });

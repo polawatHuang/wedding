@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, FormEvent } from "react";
 import WeddingRenderer, {
   type WeddingConfiguration,
 } from "./WeddingRenderer";
@@ -20,13 +20,22 @@ export default function EnvelopeOpening({
   configuration,
   envelope,
   replayKey = 0,
+  rsvpEndpoint,
+  rsvpMode = "production",
 }: {
   configuration: WeddingConfiguration;
   envelope?: EnvelopeConfiguration | null;
   replayKey?: number;
+  rsvpEndpoint?: string;
+  rsvpMode?: "preview" | "production";
 }) {
   const [opened, setOpened] = useState(false);
   const [opening, setOpening] = useState(false);
+  const [guestName, setGuestName] = useState("");
+  const [attendanceStatus, setAttendanceStatus] = useState("ATTENDING");
+  const [attendeeCount, setAttendeeCount] = useState(1);
+  const [consentAccepted, setConsentAccepted] = useState(false);
+  const [rsvpStatus, setRsvpStatus] = useState("");
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const openButtonRef = useRef<HTMLButtonElement>(null);
   const replayButtonRef = useRef<HTMLButtonElement>(null);
@@ -65,6 +74,31 @@ export default function EnvelopeOpening({
     return () => window.clearTimeout(timeout);
   }, [opening, envelope, prefersReducedMotion]);
 
+  async function submitRSVP(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!rsvpEndpoint || !consentAccepted) {
+      setRsvpStatus("Please provide your details and consent.");
+      return;
+    }
+    setRsvpStatus("Submitting...");
+    try {
+      const response = await fetch(rsvpEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          guestName,
+          attendanceStatus,
+          attendeeCount,
+          consentAccepted,
+        }),
+      });
+      if (!response.ok) throw new Error("RSVP rejected");
+      setRsvpStatus(rsvpMode === "preview" ? "Test RSVP saved only in preview" : "RSVP submitted");
+    } catch {
+      setRsvpStatus("RSVP could not be submitted. Please try again.");
+    }
+  }
+
   const speed = envelope?.reducedMotion || prefersReducedMotion
     ? "reduced"
     : envelope?.transitionSpeed ?? "medium";
@@ -101,6 +135,50 @@ export default function EnvelopeOpening({
           Replay envelope
         </button>
         <WeddingRenderer configuration={configuration} />
+        {rsvpEndpoint ? (
+          <form className="rsvp-form" onSubmit={submitRSVP}>
+            <h2>RSVP</h2>
+            <label>
+              Guest name
+              <input
+                required
+                value={guestName}
+                onChange={(event) => setGuestName(event.target.value)}
+              />
+            </label>
+            <label>
+              Attendance
+              <select
+                value={attendanceStatus}
+                onChange={(event) => setAttendanceStatus(event.target.value)}
+              >
+                <option value="ATTENDING">Attending</option>
+                <option value="NOT_ATTENDING">Not Attending</option>
+                <option value="MAYBE">Maybe / Pending</option>
+              </select>
+            </label>
+            <label>
+              Number of attendees
+              <input
+                type="number"
+                min={1}
+                max={20}
+                value={attendeeCount}
+                onChange={(event) => setAttendeeCount(Number(event.target.value))}
+              />
+            </label>
+            <label className="consent-row">
+              <input
+                type="checkbox"
+                checked={consentAccepted}
+                onChange={(event) => setConsentAccepted(event.target.checked)}
+              />
+              I consent to use of my RSVP details for wedding planning.
+            </label>
+            <button type="submit" className="open-envelope">Submit RSVP</button>
+            <p role="status">{rsvpStatus}</p>
+          </form>
+        ) : null}
       </div>
     );
   }

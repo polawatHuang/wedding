@@ -207,4 +207,89 @@ describe("public wedding API", () => {
     expect(previewPublic.status).toBe(200);
     expect(previewPublic.body.envelope).toEqual(envelope);
   });
+
+  it("isolates preview RSVP submissions from production guest analytics", async () => {
+    process.env.SESSION_SECRET = "test-session-secret";
+    let productionResponses = 0;
+    let previewResponses = 0;
+    const repository = {
+      async findProject(projectId) {
+        return projectId === "project-1"
+          ? { id: "project-1", tenantId: "tenant-1", name: "Aom & Polawat", status: "PUBLISHED" }
+          : null;
+      },
+      async getPublished(projectId) {
+        return projectId === "project-1"
+          ? { projectId, configuration: {}, envelope: null, publishedAt: new Date() }
+          : null;
+      },
+      async getPreview(token) {
+        return token === "valid-preview"
+          ? { token, projectId: "project-1", configuration: {}, expiresAt: new Date(Date.now() + 60000) }
+          : null;
+      },
+      async saveRSVP(projectId, rsvp) {
+        if (rsvp.mode === "preview") {
+          previewResponses += 1;
+          return { id: "preview-rsvp", projectId, ...rsvp };
+        }
+        productionResponses += 1;
+        return { id: "production-rsvp", projectId, ...rsvp };
+      },
+      async getRSVPAnalytics(projectId) {
+        return {
+          projectId,
+          totalInvited: 0,
+          totalResponses: productionResponses,
+          attending: productionResponses,
+          declined: 0,
+          pending: 0,
+          accompanyingGuests: 1,
+          expectedAttendance: productionResponses,
+          responseRate: 100,
+        };
+      },
+    };
+    const app = createApp({ repository });
+
+    const preview = await request(app)
+      .post("/api/v1/preview/valid-preview/rsvp")
+      .send({
+        guestName: "Test Guest",
+        attendanceStatus: "ATTENDING",
+        attendeeCount: 2,
+        consentAccepted: true,
+      });
+    expect(preview.status).toBe(201);
+    expect(preview.body.isPreview).toBe(true);
+
+    const ownerToken = signSessionToken({
+      tenantId: "tenant-1",
+      role: "TENANT_OWNER",
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    });
+    const analyticsBeforeProduction = await request(app)
+      .get("/api/v1/projects/project-1/rsvp-analytics")
+      .set("Authorization", `Bearer ${ownerToken}`);
+    expect(analyticsBeforeProduction.status).toBe(200);
+    expect(analyticsBeforeProduction.body.totalResponses).toBe(0);
+
+    const production = await request(app)
+      .post("/api/v1/public/projects/project-1/rsvp")
+      .send({
+        guestName: "Real Guest",
+        attendanceStatus: "ATTENDING",
+        attendeeCount: 2,
+        consentAccepted: true,
+      });
+    expect(production.status).toBe(201);
+    expect(production.body.isPreview).toBe(false);
+
+    const analytics = await request(app)
+      .get("/api/v1/projects/project-1/rsvp-analytics")
+      .set("Authorization", `Bearer ${ownerToken}`);
+    expect(analytics.status).toBe(200);
+    expect(analytics.body.totalResponses).toBe(1);
+    expect(previewResponses).toBe(1);
+  });
 });

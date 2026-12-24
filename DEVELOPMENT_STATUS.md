@@ -22,3 +22,11 @@
 - Added tenant-scoped envelope save and get API behavior.
 - Added shared envelope opening component for preview and public pages.
 - Added replay, reduced-motion, keyboard-accessible open control, and configurable envelope color/initials.
+
+## Smart Guest RSVP
+
+- Added validated preview and production RSVP submission API.
+- Added preview RSVP isolation from production analytics.
+- Added Guest and GuestRSVP database models.
+- Added tenant-authorized RSVP analytics endpoint.
+- Added post-envelope RSVP form for guests and preview simulation.

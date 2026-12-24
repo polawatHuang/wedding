@@ -26,6 +26,20 @@ const envelopeConfigurationSchema = z.object({
   soundEnabled: z.boolean().optional(),
 }).strict();
 
+const rsvpSchema = z.object({
+  guestName: z.string().trim().min(1).max(120),
+  attendanceStatus: z.enum(["ATTENDING", "NOT_ATTENDING", "MAYBE"]),
+  attendeeCount: z.number().int().min(1).max(20).default(1),
+  phone: z.string().trim().max(30).optional(),
+  email: z.string().email().max(191).optional(),
+  guestCategory: z.string().trim().max(80).optional(),
+  mealPreference: z.string().trim().max(120).optional(),
+  dietaryRestrictions: z.string().trim().max(191).optional(),
+  notes: z.string().trim().max(191).optional(),
+  consentAccepted: z.boolean().refine((value) => value === true),
+  customAnswers: z.record(z.string(), z.unknown()).optional(),
+}).strict();
+
 function createPrismaRepository() {
   return {
     async findProject(projectId) {
@@ -179,6 +193,72 @@ function createPrismaRepository() {
         await prisma.$disconnect();
       }
     },
+    async saveRSVP(projectId, rsvp) {
+      if (rsvp.mode === "preview") {
+        return { id: `preview-${randomUUID()}`, projectId, ...rsvp };
+      }
+      const { PrismaClient } = await import("@prisma/client");
+      const prisma = new PrismaClient();
+      try {
+        const response = await prisma.$transaction(async (transaction) => {
+          const guest = await transaction.guest.create({
+            data: {
+              projectId,
+              tenantId: rsvp.tenantId,
+              name: rsvp.guestName,
+              phone: rsvp.phone ?? null,
+              email: rsvp.email ?? null,
+            },
+          });
+          return transaction.guestRSVP.create({
+            data: {
+              tenantId: rsvp.tenantId,
+              projectId,
+              guestId: guest.id,
+              attendanceStatus: rsvp.attendanceStatus,
+              attendeeCount: rsvp.attendeeCount,
+              guestCategory: rsvp.guestCategory ?? null,
+              mealPreference: rsvp.mealPreference ?? null,
+              dietaryRestrictions: rsvp.dietaryRestrictions ?? null,
+              notes: rsvp.notes ?? null,
+              consentAccepted: rsvp.consentAccepted,
+              customAnswers: rsvp.customAnswers ?? {},
+            },
+          });
+        });
+        return { id: response.id, projectId, ...rsvp };
+      } finally {
+        await prisma.$disconnect();
+      }
+    },
+    async getRSVPAnalytics(projectId) {
+      const { PrismaClient } = await import("@prisma/client");
+      const prisma = new PrismaClient();
+      try {
+        const guestCount = await prisma.guest.count({ where: { projectId } });
+        const responses = await prisma.guestRSVP.findMany({
+          where: { projectId },
+          select: { attendanceStatus: true, attendeeCount: true },
+        });
+        const attending = responses.filter((item) => item.attendanceStatus === "ATTENDING");
+        return {
+          projectId,
+          totalInvited: guestCount,
+          totalResponses: responses.length,
+          attending: attending.length,
+          declined: responses.filter((item) => item.attendanceStatus === "NOT_ATTENDING").length,
+          pending: responses.filter((item) => item.attendanceStatus === "MAYBE").length,
+          accompanyingGuests: attending.reduce(
+            (sum, item) => sum + Math.max(0, item.attendeeCount - 1),
+            0,
+          ),
+          expectedAttendance: attending.reduce((sum, item) => sum + item.attendeeCount, 0),
+          responseRate: guestCount === 0 ? 0 : Math.round((responses.length / guestCount) * 100),
+        };
+      } finally {
+        await prisma.$disconnect();
+      }
+    },
   };
 }
 
@@ -195,6 +275,7 @@ function createMemoryRepository() {
   const published = new Map();
   const previews = new Map();
   const envelopes = new Map();
+  const rsvps = new Map();
 
   return {
     async findProject(projectId) {
@@ -257,6 +338,34 @@ function createMemoryRepository() {
     async getEnvelope(projectId) {
       return envelopes.get(projectId) ?? null;
     },
+    async saveRSVP(projectId, rsvp) {
+      if (rsvp.mode === "preview") {
+        return { id: `preview-${randomUUID()}`, projectId, ...rsvp };
+      }
+      const records = rsvps.get(projectId) ?? [];
+      records.push({ id: `rsvp-${records.length + 1}`, projectId, ...rsvp });
+      rsvps.set(projectId, records);
+      return records.at(-1);
+    },
+    async getRSVPAnalytics(projectId) {
+      const records = rsvps.get(projectId) ?? [];
+      const attending = records.filter((item) => item.attendanceStatus === "ATTENDING");
+      const invited = records.length;
+      return {
+        projectId,
+        totalInvited: invited,
+        totalResponses: records.length,
+        attending: attending.length,
+        declined: records.filter((item) => item.attendanceStatus === "NOT_ATTENDING").length,
+        pending: records.filter((item) => item.attendanceStatus === "MAYBE").length,
+        accompanyingGuests: attending.reduce(
+          (sum, item) => sum + Math.max(0, item.attendeeCount - 1),
+          0,
+        ),
+        expectedAttendance: attending.reduce((sum, item) => sum + item.attendeeCount, 0),
+        responseRate: invited === 0 ? 0 : 100,
+      };
+    },
   };
 }
 
@@ -293,6 +402,71 @@ export function createApp(options = {}) {
 
   app.get("/api/v1/envelopes/templates", (_request, response) => {
     response.status(200).json({ templates: envelopeTemplates });
+  });
+
+  app.post("/api/v1/public/projects/:projectId/rsvp", async (request, response) => {
+    const validation = rsvpSchema.safeParse(request.body);
+    if (!validation.success) {
+      response.status(400).json({
+        error: {
+          code: "INVALID_RSVP",
+          message: "RSVP submission is invalid",
+          issues: validation.error.issues.map((issue) => ({
+            path: issue.path,
+            message: issue.message,
+          })),
+        },
+      });
+      return;
+    }
+
+    const project = await repository.findProject(request.params.projectId);
+    if (!project) {
+      response.status(404).json({
+        error: { code: "PROJECT_NOT_FOUND", message: "Wedding project not found" },
+      });
+      return;
+    }
+
+    if (repository.getPublished) {
+      const publication = await repository.getPublished(project.id);
+      if (!publication) {
+        response.status(404).json({
+          error: { code: "NOT_PUBLISHED", message: "Wedding project is not published" },
+        });
+        return;
+      }
+    }
+
+    const rsvp = validation.data;
+    if (!repository.saveRSVP) {
+      response.status(501).json({
+        error: { code: "NOT_IMPLEMENTED", message: "RSVP persistence is unavailable" },
+      });
+      return;
+    }
+
+    const saved = await repository.saveRSVP(project.id, {
+      ...rsvp,
+      tenantId: project.tenantId,
+    });
+    response.status(201).json({
+      id: saved.id,
+      isPreview: false,
+    });
+  });
+
+  app.get("/api/v1/projects/:projectId/rsvp-analytics", async (request, response) => {
+    const access = await authorizedProject(request, response);
+    if (!access) return;
+    if (!repository.getRSVPAnalytics) {
+      response.status(501).json({
+        error: { code: "NOT_IMPLEMENTED", message: "RSVP analytics is unavailable" },
+      });
+      return;
+    }
+    const analytics = await repository.getRSVPAnalytics(access.project.id);
+    response.status(200).json(analytics);
   });
 
   function authenticate(request, response) {
@@ -471,6 +645,40 @@ export function createApp(options = {}) {
       configuration: preview.configuration,
       envelope: preview.envelope ?? null,
       expiresAt: preview.expiresAt,
+    });
+  });
+
+  app.post("/api/v1/preview/:token/rsvp", async (request, response) => {
+    const validation = rsvpSchema.safeParse(request.body);
+    if (!validation.success) {
+      response.status(400).json({
+        error: {
+          code: "INVALID_RSVP",
+          message: "Preview RSVP submission is invalid",
+        },
+      });
+      return;
+    }
+    if (!repository.getPreview) {
+      response.status(501).json({
+        error: { code: "NOT_IMPLEMENTED", message: "Preview persistence is unavailable" },
+      });
+      return;
+    }
+    const preview = await repository.getPreview(request.params.token);
+    if (!preview) {
+      response.status(404).json({
+        error: { code: "PREVIEW_NOT_FOUND", message: "Preview is expired or unavailable" },
+      });
+      return;
+    }
+    const previewResponse = await repository.saveRSVP(preview.projectId, {
+      ...validation.data,
+      mode: "preview",
+    });
+    response.status(201).json({
+      id: previewResponse.id,
+      isPreview: true,
     });
   });
 

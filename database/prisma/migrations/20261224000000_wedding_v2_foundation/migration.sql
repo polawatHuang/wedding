@@ -78,3 +78,46 @@ ALTER TABLE `PreviewVersion` ADD CONSTRAINT `PreviewVersion_projectId_fkey`
   FOREIGN KEY (`projectId`) REFERENCES `Project`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE `EnvelopeConfiguration` ADD CONSTRAINT `EnvelopeConfiguration_projectId_fkey`
   FOREIGN KEY (`projectId`) REFERENCES `Project`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+
+CREATE TABLE `Guest` (
+  `id` VARCHAR(191) NOT NULL,
+  `tenantId` VARCHAR(191) NOT NULL,
+  `projectId` VARCHAR(191) NOT NULL,
+  `name` VARCHAR(191) NOT NULL,
+  `phone` VARCHAR(191) NULL,
+  `email` VARCHAR(191) NULL,
+  `category` VARCHAR(191) NULL,
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  PRIMARY KEY (`id`),
+  INDEX `Guest_tenantId_projectId_idx`(`tenantId`, `projectId`),
+  INDEX `Guest_projectId_name_idx`(`projectId`, `name`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE TABLE `GuestRSVP` (
+  `id` VARCHAR(191) NOT NULL,
+  `tenantId` VARCHAR(191) NOT NULL,
+  `projectId` VARCHAR(191) NOT NULL,
+  `guestId` VARCHAR(191) NOT NULL,
+  `attendanceStatus` ENUM('ATTENDING', 'NOT_ATTENDING', 'MAYBE') NOT NULL,
+  `attendeeCount` INTEGER NOT NULL DEFAULT 1,
+  `guestCategory` VARCHAR(191) NULL,
+  `mealPreference` VARCHAR(191) NULL,
+  `dietaryRestrictions` VARCHAR(191) NULL,
+  `notes` VARCHAR(191) NULL,
+  `consentAccepted` BOOLEAN NOT NULL DEFAULT false,
+  `customAnswers` JSON NOT NULL,
+  `submittedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+  `updatedAt` DATETIME(3) NOT NULL,
+  PRIMARY KEY (`id`),
+  INDEX `GuestRSVP_tenantId_projectId_idx`(`tenantId`, `projectId`),
+  INDEX `GuestRSVP_projectId_attendanceStatus_idx`(`projectId`, `attendanceStatus`)
+) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+ALTER TABLE `Guest` ADD CONSTRAINT `Guest_projectId_fkey`
+  FOREIGN KEY (`projectId`) REFERENCES `Project`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `GuestRSVP` ADD CONSTRAINT `GuestRSVP_projectId_fkey`
+  FOREIGN KEY (`projectId`) REFERENCES `Project`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE `GuestRSVP` ADD CONSTRAINT `GuestRSVP_guestId_fkey`
+  FOREIGN KEY (`guestId`) REFERENCES `Guest`(`id`) ON DELETE CASCADE ON UPDATE CASCADE;
