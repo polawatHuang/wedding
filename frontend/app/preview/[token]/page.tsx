@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import WeddingRenderer, {
   type WeddingConfiguration,
 } from "../../components/WeddingRenderer";
+import EnvelopeOpening, {
+  type EnvelopeConfiguration,
+} from "../../components/EnvelopeOpening";
 
 export default function PreviewPage({
   params,
@@ -11,6 +14,7 @@ export default function PreviewPage({
   params: Promise<{ token: string }>;
 }) {
   const [configuration, setConfiguration] = useState<WeddingConfiguration | null>(null);
+  const [envelope, setEnvelope] = useState<EnvelopeConfiguration | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -20,7 +24,10 @@ export default function PreviewPage({
         if (!response.ok) throw new Error("Preview unavailable");
         return response.json();
       })
-      .then((data) => setConfiguration(data.configuration))
+      .then((data) => {
+        setConfiguration(data.configuration);
+        setEnvelope(data.envelope);
+      })
       .catch(() => setError("This preview has expired or is unavailable")),
     );
   }, [params]);
@@ -28,7 +35,9 @@ export default function PreviewPage({
   return (
     <main className="shell">
       <p className="eyebrow">Guest preview</p>
-      {configuration ? <WeddingRenderer configuration={configuration} /> : null}
+      {configuration ? (
+        <EnvelopeOpening configuration={configuration} envelope={envelope} />
+      ) : null}
       {error ? <p role="alert">{error}</p> : null}
     </main>
   );

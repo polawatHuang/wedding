@@ -85,6 +85,15 @@ h1 {
   font: inherit;
 }
 
+.editor-grid select {
+  min-height: 44px;
+  border: 1px solid rgba(37, 35, 31, 0.24);
+  border-radius: 8px;
+  padding: 0 12px;
+  background: white;
+  font: inherit;
+}
+
 .actions {
   display: flex;
   flex-wrap: wrap;

@@ -11,6 +11,9 @@ export default function DashboardPage() {
   const [weddingDate, setWeddingDate] = useState("2027-02-14");
   const [status, setStatus] = useState("");
   const [previewUrl, setPreviewUrl] = useState("");
+  const [envelopeTemplate, setEnvelopeTemplate] = useState("champagne-luxury");
+  const [envelopeColor, setEnvelopeColor] = useState("#C7A86A");
+  const [initials, setInitials] = useState("AP");
 
   const configuration: WeddingConfiguration = {
     couple: { brideName, groomName },
@@ -86,6 +89,28 @@ export default function DashboardPage() {
     }
   }
 
+  async function saveEnvelope() {
+    setStatus("Saving envelope...");
+    try {
+      await authorizedRequest(
+        "/api/v1/projects/project-1/envelope",
+        "PUT",
+        {
+          templateId: envelopeTemplate,
+          envelopeColor,
+          initials,
+          openingAnimation: "flap-reveal",
+          transitionSpeed: "medium",
+          reducedMotion: false,
+          soundEnabled: false,
+        },
+      );
+      setStatus("Envelope saved");
+    } catch {
+      setStatus("Envelope save failed. Check your session and try again.");
+    }
+  }
+
   return (
     <main className="shell">
       <p className="eyebrow">Tenant Dashboard</p>
@@ -103,11 +128,36 @@ export default function DashboardPage() {
           Wedding date
           <input type="date" value={weddingDate} onChange={(event) => setWeddingDate(event.target.value)} />
         </label>
+        <label>
+          Envelope design
+          <select
+            value={envelopeTemplate}
+            onChange={(event) => setEnvelopeTemplate(event.target.value)}
+          >
+            <option value="champagne-luxury">Luxury Champagne</option>
+            <option value="classic-ivory">Classic Ivory</option>
+            <option value="romantic-pink">Romantic Pink</option>
+            <option value="floral-garden">Floral Garden</option>
+            <option value="modern-minimal">Modern Minimal</option>
+            <option value="royal-gold">Royal Gold</option>
+            <option value="chinese-red">Chinese Red</option>
+            <option value="premium-black">Premium Black</option>
+          </select>
+        </label>
+        <label>
+          Envelope color
+          <input type="color" value={envelopeColor} onChange={(event) => setEnvelopeColor(event.target.value)} />
+        </label>
+        <label>
+          Initials
+          <input value={initials} onChange={(event) => setInitials(event.target.value)} />
+        </label>
         <WeddingRenderer configuration={configuration} />
         <div className="actions">
           <button type="button" onClick={save}>Save preview</button>
           <button type="button" onClick={createPreview}>Open preview</button>
           <button type="button" onClick={publish}>Publish</button>
+          <button type="button" onClick={saveEnvelope}>Save envelope</button>
           {previewUrl ? <a href={previewUrl}>Preview link</a> : null}
           <span role="status">{status}</span>
         </div>

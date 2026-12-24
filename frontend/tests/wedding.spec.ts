@@ -16,3 +16,36 @@ test("expired preview reports an unavailable state", async ({ page }) => {
     page.getByText("This preview has expired or is unavailable"),
   ).toBeVisible({ timeout: 10000 });
 });
+
+test("guest can open a configured wedding envelope", async ({ page }) => {
+  await page.route("**/api/v1/public/projects/project-1", async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({
+        projectId: "project-1",
+        configuration: {
+          couple: { brideName: "Aom", groomName: "Polawat" },
+          weddingDate: "2027-02-14",
+          theme: { primaryColor: "#C7A86A" },
+        },
+        envelope: {
+          templateId: "champagne-luxury",
+          envelopeColor: "#C7A86A",
+          initials: "AP",
+          openingAnimation: "flap-reveal",
+          transitionSpeed: "medium",
+          reducedMotion: false,
+          soundEnabled: false,
+        },
+      }),
+    });
+  });
+
+  await page.goto("/w/project-1");
+
+  await expect(page.getByRole("button", { name: "Open wedding invitation" })).toBeVisible();
+  await page.getByRole("button", { name: "Open wedding invitation" }).click();
+  await expect(page.getByRole("heading", { name: "Aom & Polawat" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Replay envelope" })).toBeVisible();
+});

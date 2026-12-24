@@ -15,3 +15,10 @@
 - Added 30-day preview token lifecycle in preview storage.
 - Added Prisma models for wedding project content and preview versions.
 - Added dashboard editor, preview route, and published wedding route.
+
+## Interactive Envelope
+
+- Added eight configurable envelope designs.
+- Added tenant-scoped envelope save and get API behavior.
+- Added shared envelope opening component for preview and public pages.
+- Added replay, reduced-motion, keyboard-accessible open control, and configurable envelope color/initials.

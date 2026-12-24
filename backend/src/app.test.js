@@ -13,6 +13,7 @@ const testProject = {
 function createProjectRepository() {
   let draft = null;
   let published = null;
+  let envelope = null;
   const previewSessions = new Map();
 
   return {
@@ -40,18 +41,26 @@ function createProjectRepository() {
     async getPublished(projectId) {
       return projectId === testProject.id ? published : null;
     },
-    async createPreview(projectId, configuration) {
+    async createPreview(projectId, configuration, envelope) {
       const token = "preview-token-123";
       previewSessions.set(token, {
         token,
         projectId,
         configuration: structuredClone(configuration),
+        envelope: envelope ? structuredClone(envelope) : null,
         expiresAt: new Date("2026-12-31T09:00:00Z"),
       });
       return previewSessions.get(token);
     },
     async getPreview(token) {
       return previewSessions.get(token) ?? null;
+    },
+    async saveEnvelope(projectId, configuration) {
+      envelope = { projectId, configuration, updatedAt: new Date("2026-12-24T09:10:00Z") };
+      return envelope;
+    },
+    async getEnvelope(projectId) {
+      return projectId === testProject.id ? envelope : null;
     },
   };
 }
@@ -131,5 +140,71 @@ describe("public wedding API", () => {
     const publicPage = await request(app).get("/api/v1/public/projects/project-1");
     expect(publicPage.status).toBe(200);
     expect(publicPage.body.configuration).toEqual(configuration);
+  });
+
+  it("offers the eight envelope designs and saves a tenant-owned envelope configuration", async () => {
+    process.env.SESSION_SECRET = "test-session-secret";
+    const repository = createProjectRepository();
+    const app = createApp({ repository });
+    const token = signSessionToken({
+      tenantId: "tenant-1",
+      role: "TENANT_OWNER",
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    });
+
+    const templates = await request(app).get("/api/v1/envelopes/templates");
+    expect(templates.status).toBe(200);
+    expect(templates.body.templates).toHaveLength(8);
+
+    const envelope = {
+      templateId: "champagne-luxury",
+      envelopeColor: "#C7A86A",
+      initials: "AP",
+      openingAnimation: "flap-reveal",
+      transitionSpeed: "medium",
+      reducedMotion: true,
+      soundEnabled: false,
+    };
+
+    const saved = await request(app)
+      .put("/api/v1/projects/project-1/envelope")
+      .set("Authorization", `Bearer ${token}`)
+      .send(envelope);
+
+    expect(saved.status).toBe(200);
+    expect(saved.body.configuration).toEqual(envelope);
+
+    const fetched = await request(app)
+      .get("/api/v1/projects/project-1/envelope")
+      .set("Authorization", `Bearer ${token}`);
+
+    expect(fetched.status).toBe(200);
+    expect(fetched.body.configuration).toEqual(envelope);
+
+    const invalid = await request(app)
+      .put("/api/v1/projects/project-1/envelope")
+      .set("Authorization", `Bearer ${token}`)
+      .send({ ...envelope, initials: {} });
+
+    expect(invalid.status).toBe(400);
+    expect(invalid.body.error.code).toBe("INVALID_ENVELOPE");
+
+    const draft = await request(app)
+      .put("/api/v1/projects/project-1/configuration")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        couple: { brideName: "Aom", groomName: "Polawat" },
+        weddingDate: "2027-02-14",
+      });
+    expect(draft.status).toBe(200);
+
+    const preview = await request(app)
+      .post("/api/v1/projects/project-1/preview")
+      .set("Authorization", `Bearer ${token}`);
+    expect(preview.status).toBe(201);
+
+    const previewPublic = await request(app).get("/api/v1/preview/preview-token-123");
+    expect(previewPublic.status).toBe(200);
+    expect(previewPublic.body.envelope).toEqual(envelope);
   });
 });

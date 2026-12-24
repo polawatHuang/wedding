@@ -3,6 +3,28 @@ import express from "express";
 import helmet from "helmet";
 import { verifySessionToken } from "./auth.js";
 import { randomUUID } from "node:crypto";
+import { z } from "zod";
+
+const envelopeTemplates = [
+  { id: "champagne-luxury", name: "Luxury Champagne", theme: "luxury" },
+  { id: "classic-ivory", name: "Classic Ivory", theme: "classic" },
+  { id: "romantic-pink", name: "Romantic Pink", theme: "romantic" },
+  { id: "floral-garden", name: "Floral Garden", theme: "floral" },
+  { id: "modern-minimal", name: "Modern Minimal", theme: "modern" },
+  { id: "royal-gold", name: "Royal Gold", theme: "royal" },
+  { id: "chinese-red", name: "Chinese Red", theme: "traditional" },
+  { id: "premium-black", name: "Premium Black", theme: "premium" },
+];
+
+const envelopeConfigurationSchema = z.object({
+  templateId: z.enum(envelopeTemplates.map((template) => template.id)),
+  envelopeColor: z.string().regex(/^#[0-9A-Fa-f]{6}$/).optional(),
+  initials: z.string().trim().min(1).max(8).optional(),
+  openingAnimation: z.enum(["flap-reveal", "fold-slide"]).optional(),
+  transitionSpeed: z.enum(["slow", "medium", "fast"]).optional(),
+  reducedMotion: z.boolean().optional(),
+  soundEnabled: z.boolean().optional(),
+}).strict();
 
 function createPrismaRepository() {
   return {
@@ -49,11 +71,23 @@ function createPrismaRepository() {
             where: { projectId },
           });
           if (!content) return null;
+          const envelope = await transaction.envelopeConfiguration.findUnique({
+            where: { projectId },
+          });
           await transaction.weddingProjectContent.update({
             where: { projectId },
-            data: { published: content.draft, publishedAt },
+            data: {
+              published: content.draft,
+              publishedEnvelope: envelope?.configuration ?? null,
+              publishedAt,
+            },
           });
-          return { projectId, configuration: content.draft, publishedAt };
+          return {
+            projectId,
+            configuration: content.draft,
+            envelope: envelope?.configuration ?? null,
+            publishedAt,
+          };
         });
       } finally {
         await prisma.$disconnect();
@@ -65,13 +99,18 @@ function createPrismaRepository() {
       try {
         const content = await prisma.weddingProjectContent.findUnique({ where: { projectId } });
         return content?.published
-          ? { projectId, configuration: content.published, publishedAt: content.publishedAt }
+          ? {
+              projectId,
+              configuration: content.published,
+              envelope: content.publishedEnvelope,
+              publishedAt: content.publishedAt,
+            }
           : null;
       } finally {
         await prisma.$disconnect();
       }
     },
-    async createPreview(projectId, configuration) {
+    async createPreview(projectId, configuration, envelope) {
       const { PrismaClient } = await import("@prisma/client");
       const prisma = new PrismaClient();
       try {
@@ -81,6 +120,7 @@ function createPrismaRepository() {
             projectId,
             token: randomUUID(),
             configuration,
+            envelope: envelope ?? null,
             expiresAt,
           },
         });
@@ -103,6 +143,42 @@ function createPrismaRepository() {
         await prisma.$disconnect();
       }
     },
+    async saveEnvelope(projectId, configuration) {
+      const { PrismaClient } = await import("@prisma/client");
+      const prisma = new PrismaClient();
+      try {
+        const envelope = await prisma.envelopeConfiguration.upsert({
+          where: { projectId },
+          create: { projectId, configuration },
+          update: { configuration },
+        });
+        return {
+          projectId,
+          configuration: envelope.configuration,
+          updatedAt: envelope.updatedAt,
+        };
+      } finally {
+        await prisma.$disconnect();
+      }
+    },
+    async getEnvelope(projectId) {
+      const { PrismaClient } = await import("@prisma/client");
+      const prisma = new PrismaClient();
+      try {
+        const envelope = await prisma.envelopeConfiguration.findUnique({
+          where: { projectId },
+        });
+        return envelope
+          ? {
+              projectId,
+              configuration: envelope.configuration,
+              updatedAt: envelope.updatedAt,
+            }
+          : null;
+      } finally {
+        await prisma.$disconnect();
+      }
+    },
   };
 }
 
@@ -118,6 +194,7 @@ function createMemoryRepository() {
   const drafts = new Map();
   const published = new Map();
   const previews = new Map();
+  const envelopes = new Map();
 
   return {
     async findProject(projectId) {
@@ -134,9 +211,11 @@ function createMemoryRepository() {
     async publish(projectId) {
       const draft = drafts.get(projectId);
       if (!draft) return null;
+      const envelope = envelopes.get(projectId);
       const publication = {
         projectId,
         configuration: structuredClone(draft.configuration),
+        envelope: envelope ? structuredClone(envelope.configuration) : null,
         publishedAt: new Date(),
       };
       published.set(projectId, publication);
@@ -145,12 +224,13 @@ function createMemoryRepository() {
     async getPublished(projectId) {
       return published.get(projectId) ?? null;
     },
-    async createPreview(projectId, configuration) {
+    async createPreview(projectId, configuration, envelope) {
       const token = randomUUID();
       const preview = {
         token,
         projectId,
         configuration: structuredClone(configuration),
+        envelope: envelope ? structuredClone(envelope) : null,
         expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
       };
       previews.set(token, preview);
@@ -168,6 +248,14 @@ function createMemoryRepository() {
         return null;
       }
       return preview;
+    },
+    async saveEnvelope(projectId, configuration) {
+      const envelope = { projectId, configuration, updatedAt: new Date() };
+      envelopes.set(projectId, envelope);
+      return envelope;
+    },
+    async getEnvelope(projectId) {
+      return envelopes.get(projectId) ?? null;
     },
   };
 }
@@ -201,6 +289,10 @@ export function createApp(options = {}) {
 
   app.get("/api/v1/health", (_request, response) => {
     response.status(200).json({ status: "ok", service: "wedding-api" });
+  });
+
+  app.get("/api/v1/envelopes/templates", (_request, response) => {
+    response.status(200).json({ templates: envelopeTemplates });
   });
 
   function authenticate(request, response) {
@@ -265,6 +357,60 @@ export function createApp(options = {}) {
     });
   });
 
+  app.put("/api/v1/projects/:projectId/envelope", async (request, response) => {
+    const access = await authorizedProject(request, response);
+    if (!access) return;
+    const validation = envelopeConfigurationSchema.safeParse(request.body);
+    if (!validation.success) {
+      response.status(400).json({
+        error: {
+          code: "INVALID_ENVELOPE",
+          message: "Envelope configuration is invalid",
+          issues: validation.error.issues.map((issue) => ({
+            path: issue.path,
+            message: issue.message,
+          })),
+        },
+      });
+      return;
+    }
+    if (!repository.saveEnvelope) {
+      response.status(501).json({
+        error: { code: "NOT_IMPLEMENTED", message: "Envelope persistence is unavailable" },
+      });
+      return;
+    }
+    const envelope = await repository.saveEnvelope(access.project.id, validation.data);
+    response.status(200).json({
+      projectId: access.project.id,
+      configuration: envelope.configuration,
+      updatedAt: envelope.updatedAt,
+    });
+  });
+
+  app.get("/api/v1/projects/:projectId/envelope", async (request, response) => {
+    const access = await authorizedProject(request, response);
+    if (!access) return;
+    if (!repository.getEnvelope) {
+      response.status(501).json({
+        error: { code: "NOT_IMPLEMENTED", message: "Envelope persistence is unavailable" },
+      });
+      return;
+    }
+    const envelope = await repository.getEnvelope(access.project.id);
+    if (!envelope) {
+      response.status(404).json({
+        error: { code: "ENVELOPE_NOT_FOUND", message: "Envelope configuration not found" },
+      });
+      return;
+    }
+    response.status(200).json({
+      projectId: envelope.projectId,
+      configuration: envelope.configuration,
+      updatedAt: envelope.updatedAt,
+    });
+  });
+
   app.post("/api/v1/projects/:projectId/preview", async (request, response) => {
     const access = await authorizedProject(request, response);
     if (!access) return;
@@ -275,7 +421,14 @@ export function createApp(options = {}) {
       });
       return;
     }
-    const preview = await repository.createPreview(access.project.id, draft.configuration);
+    const envelope = repository.getEnvelope
+      ? await repository.getEnvelope(access.project.id)
+      : null;
+    const preview = await repository.createPreview(
+      access.project.id,
+      draft.configuration,
+      envelope?.configuration ?? null,
+    );
     response.status(201).json({
       token: preview.token,
       expiresAt: preview.expiresAt,
@@ -316,6 +469,7 @@ export function createApp(options = {}) {
     response.status(200).json({
       projectId: preview.projectId,
       configuration: preview.configuration,
+      envelope: preview.envelope ?? null,
       expiresAt: preview.expiresAt,
     });
   });
@@ -338,6 +492,7 @@ export function createApp(options = {}) {
     response.status(200).json({
       projectId: project.id,
       configuration: publication.configuration,
+      envelope: publication.envelope ?? null,
       publishedAt: publication.publishedAt,
     });
   });

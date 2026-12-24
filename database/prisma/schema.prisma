@@ -45,6 +45,7 @@ model Project {
   tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   weddingContent WeddingProjectContent?
   previewVersions PreviewVersion[]
+  envelopeConfiguration EnvelopeConfiguration?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -56,6 +57,7 @@ model WeddingProjectContent {
   projectId      String   @unique
   draft          Json
   published      Json?
+  publishedEnvelope Json?
   publishedAt    DateTime?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
@@ -67,6 +69,7 @@ model PreviewVersion {
   projectId  String
   token      String   @unique
   configuration Json
+  envelope   Json?
   expiresAt  DateTime
   revokedAt  DateTime?
   createdAt  DateTime @default(now())
@@ -74,4 +77,13 @@ model PreviewVersion {
 
   @@index([projectId, expiresAt])
   @@index([expiresAt])
+}
+
+model EnvelopeConfiguration {
+  id            String   @id @default(cuid())
+  projectId     String   @unique
+  configuration Json
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  project       Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
 }

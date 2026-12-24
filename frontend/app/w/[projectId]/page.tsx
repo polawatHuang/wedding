@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import WeddingRenderer, {
   type WeddingConfiguration,
 } from "../../components/WeddingRenderer";
+import EnvelopeOpening, {
+  type EnvelopeConfiguration,
+} from "../../components/EnvelopeOpening";
 
 export default function PublishedWeddingPage({
   params,
@@ -11,6 +14,7 @@ export default function PublishedWeddingPage({
   params: Promise<{ projectId: string }>;
 }) {
   const [configuration, setConfiguration] = useState<WeddingConfiguration | null>(null);
+  const [envelope, setEnvelope] = useState<EnvelopeConfiguration | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -20,14 +24,19 @@ export default function PublishedWeddingPage({
         if (!response.ok) throw new Error("Wedding not published");
         return response.json();
       })
-      .then((data) => setConfiguration(data.configuration))
+      .then((data) => {
+        setConfiguration(data.configuration);
+        setEnvelope(data.envelope);
+      })
       .catch(() => setError("This wedding is not published or is unavailable")),
     );
   }, [params]);
 
   return (
     <main className="shell">
-      {configuration ? <WeddingRenderer configuration={configuration} /> : null}
+      {configuration ? (
+        <EnvelopeOpening configuration={configuration} envelope={envelope} />
+      ) : null}
       {error ? <p role="alert">{error}</p> : null}
     </main>
   );
