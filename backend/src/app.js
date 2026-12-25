@@ -2,7 +2,7 @@ import cors from "cors";
 import express from "express";
 import helmet from "helmet";
 import { verifySessionToken } from "./auth.js";
-import { randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { z } from "zod";
 
 const envelopeTemplates = [
@@ -53,6 +53,20 @@ const guestStatusFilterSchema = z.enum([
   "MAYBE",
   "PENDING",
 ]).optional();
+const qrValidationSchema = z.object({
+  qrToken: z.string().trim().min(16).max(256),
+}).strict();
+const checkInSchema = z.object({
+  guestId: z.string().trim().min(1).optional(),
+  qrToken: z.string().trim().min(16).max(256).optional(),
+  override: z.boolean().default(false),
+  overrideReason: z.string().trim().min(1).max(191).optional(),
+}).strict().refine((value) => Boolean(value.guestId || value.qrToken));
+const checkInSearchSchema = z.string().trim().min(1).max(191);
+
+function hashQrToken(qrToken) {
+  return createHash("sha256").update(qrToken).digest("hex");
+}
 
 function createPrismaRepository() {
   return {
@@ -223,6 +237,228 @@ function createPrismaRepository() {
           },
           orderBy: { createdAt: "desc" },
         });
+      } finally {
+        await prisma.$disconnect();
+      }
+    },
+    async createInvitation(projectId, guestId, tenantId, tokenHash) {
+      const { PrismaClient } = await import("@prisma/client");
+      const prisma = new PrismaClient();
+      try {
+        return await prisma.$transaction(async (transaction) => {
+          const guest = await transaction.guest.findFirst({
+            where: { id: guestId, projectId, tenantId },
+            select: { id: true },
+          });
+          if (!guest) return null;
+
+          return transaction.guestInvitation.upsert({
+            where: { projectId_guestId: { projectId, guestId } },
+            create: { tenantId, projectId, guestId, tokenHash },
+            update: { tenantId, tokenHash, createdAt: new Date(), revokedAt: null },
+            select: { id: true, projectId: true, guestId: true, createdAt: true },
+          });
+        });
+      } finally {
+        await prisma.$disconnect();
+      }
+    },
+    async validateInvitation(tokenHash) {
+      const { PrismaClient } = await import("@prisma/client");
+      const prisma = new PrismaClient();
+      try {
+        const invitation = await prisma.guestInvitation.findFirst({
+          where: { tokenHash, revokedAt: null },
+          select: {
+            id: true,
+            projectId: true,
+            guestId: true,
+            guest: { select: { name: true } },
+          },
+        });
+        if (!invitation) return null;
+
+        const checkIn = await prisma.guestCheckIn.findUnique({
+          where: {
+            projectId_guestId: {
+              projectId: invitation.projectId,
+              guestId: invitation.guestId,
+            },
+          },
+          select: { id: true },
+        });
+        return {
+          invitationId: invitation.id,
+          projectId: invitation.projectId,
+          guestId: invitation.guestId,
+          guestName: invitation.guest.name,
+          alreadyCheckedIn: Boolean(checkIn),
+        };
+      } finally {
+        await prisma.$disconnect();
+      }
+    },
+    async listCheckInGuests(projectId, search) {
+      const { PrismaClient } = await import("@prisma/client");
+      const prisma = new PrismaClient();
+      try {
+        const guests = await prisma.guest.findMany({
+          where: { projectId, name: { contains: search } },
+          orderBy: { name: "asc" },
+          select: {
+            id: true,
+            name: true,
+            checkIns: { select: { checkedInAt: true } },
+          },
+        });
+        return guests.map((guest) => ({
+          id: guest.id,
+          name: guest.name,
+          alreadyCheckedIn: guest.checkIns.length > 0,
+          checkedInAt: guest.checkIns[0]?.checkedInAt ?? null,
+        }));
+      } finally {
+        await prisma.$disconnect();
+      }
+    },
+    async confirmCheckIn(projectId, guestId, options) {
+      const { PrismaClient } = await import("@prisma/client");
+      const prisma = new PrismaClient();
+      const recordAudit = (transaction, guest, checkIn, action, reason = null) =>
+        transaction.guestCheckInAudit.create({
+          data: {
+            tenantId: guest.tenantId,
+            projectId,
+            guestId,
+            guestCheckInId: checkIn.id,
+            action,
+            actorUserId: options.actor.userId ?? null,
+            actorRole: options.actor.role,
+            reason,
+          },
+        });
+
+      try {
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          try {
+            return await prisma.$transaction(async (transaction) => {
+              const guest = await transaction.guest.findFirst({
+                where: { id: guestId, projectId },
+                select: { id: true, tenantId: true },
+              });
+              if (!guest) return { status: "GUEST_NOT_FOUND" };
+
+              if (options.invitationId) {
+                const invitation = await transaction.guestInvitation.findFirst({
+                  where: {
+                    id: options.invitationId,
+                    projectId,
+                    guestId,
+                    revokedAt: null,
+                  },
+                  select: { id: true },
+                });
+                if (!invitation) return { status: "INVALID_INVITATION" };
+              }
+
+              const existing = await transaction.guestCheckIn.findUnique({
+                where: { projectId_guestId: { projectId, guestId } },
+              });
+              if (existing && !options.override) {
+                await recordAudit(
+                  transaction,
+                  guest,
+                  existing,
+                  "DUPLICATE_REJECTED",
+                );
+                return { status: "DUPLICATE" };
+              }
+
+              if (existing) {
+                const checkedInAt = new Date();
+                const updated = await transaction.guestCheckIn.update({
+                  where: { id: existing.id },
+                  data: {
+                    checkedInAt,
+                    checkedInByUserId: options.actor.userId ?? null,
+                    checkedInByRole: options.actor.role,
+                  },
+                  select: { checkedInAt: true },
+                });
+                await recordAudit(
+                  transaction,
+                  guest,
+                  existing,
+                  "OVERRIDE",
+                  options.overrideReason ?? null,
+                );
+                return {
+                  status: "CHECKED_IN",
+                  projectId,
+                  guestId,
+                  override: true,
+                  checkedInAt: updated.checkedInAt,
+                };
+              }
+
+              const checkIn = await transaction.guestCheckIn.create({
+                data: {
+                  tenantId: guest.tenantId,
+                  projectId,
+                  guestId,
+                  checkedInByUserId: options.actor.userId ?? null,
+                  checkedInByRole: options.actor.role,
+                },
+                select: { id: true, checkedInAt: true },
+              });
+              await recordAudit(transaction, guest, checkIn, "CHECKED_IN");
+              return {
+                status: "CHECKED_IN",
+                projectId,
+                guestId,
+                override: false,
+                checkedInAt: checkIn.checkedInAt,
+              };
+            });
+          } catch (error) {
+            if (error?.code !== "P2002" || attempt === 1) throw error;
+          }
+        }
+        throw new Error("Check-in transaction did not return a result");
+      } finally {
+        await prisma.$disconnect();
+      }
+    },
+    async getCheckInStats(projectId) {
+      const { PrismaClient } = await import("@prisma/client");
+      const prisma = new PrismaClient();
+      try {
+        const [
+          totalGuests,
+          checkedInGuests,
+          checkInEvents,
+          duplicatesRejected,
+          overrides,
+        ] = await Promise.all([
+          prisma.guest.count({ where: { projectId } }),
+          prisma.guestCheckIn.count({ where: { projectId } }),
+          prisma.guestCheckInAudit.count({
+            where: { projectId, action: { in: ["CHECKED_IN", "OVERRIDE"] } },
+          }),
+          prisma.guestCheckInAudit.count({
+            where: { projectId, action: "DUPLICATE_REJECTED" },
+          }),
+          prisma.guestCheckInAudit.count({ where: { projectId, action: "OVERRIDE" } }),
+        ]);
+        return {
+          projectId,
+          totalGuests,
+          checkedIn: checkInEvents,
+          checkedInGuests,
+          pending: totalGuests - checkedInGuests,
+          duplicatesRejected,
+          overrides,
+        };
       } finally {
         await prisma.$disconnect();
       }
@@ -398,6 +634,9 @@ function createMemoryRepository() {
   const envelopes = new Map();
   const rsvps = new Map();
   const guests = new Map();
+  const qrInvitations = new Map();
+  const checkIns = new Map();
+  const checkInAudits = [];
 
   return {
     async findProject(projectId) {
@@ -496,6 +735,136 @@ function createMemoryRepository() {
         return true;
       });
     },
+    async createInvitation(projectId, guestId, tenantId, tokenHash) {
+      const guest = guests.get(guestId);
+      if (!guest || guest.projectId !== projectId || guest.tenantId !== tenantId) return null;
+      const revokedAt = new Date();
+      for (const invitation of qrInvitations.values()) {
+        if (invitation.projectId === projectId && invitation.guestId === guestId) {
+          invitation.revokedAt = revokedAt;
+        }
+      }
+      const invitation = {
+        id: randomUUID(),
+        tenantId,
+        projectId,
+        guestId,
+        tokenHash,
+        createdAt: new Date(),
+        revokedAt: null,
+      };
+      qrInvitations.set(tokenHash, invitation);
+      return {
+        id: invitation.id,
+        projectId,
+        guestId,
+        createdAt: invitation.createdAt,
+      };
+    },
+    async validateInvitation(tokenHash) {
+      const invitation = qrInvitations.get(tokenHash);
+      if (!invitation || invitation.revokedAt) return null;
+      const guest = guests.get(invitation.guestId);
+      if (!guest) return null;
+      return {
+        invitationId: invitation.id,
+        projectId: invitation.projectId,
+        guestId: invitation.guestId,
+        guestName: guest.name,
+        alreadyCheckedIn: checkIns.has(`${invitation.projectId}:${invitation.guestId}`),
+      };
+    },
+    async listCheckInGuests(projectId, search) {
+      return [...guests.values()]
+        .filter((guest) =>
+          guest.projectId === projectId &&
+          guest.name.toLowerCase().includes(search.toLowerCase()),
+        )
+        .map((guest) => {
+          const checkIn = checkIns.get(`${projectId}:${guest.id}`);
+          return {
+            id: guest.id,
+            name: guest.name,
+            alreadyCheckedIn: Boolean(checkIn),
+            checkedInAt: checkIn?.checkedInAt ?? null,
+          };
+        });
+    },
+    async confirmCheckIn(projectId, guestId, options) {
+      const guest = guests.get(guestId);
+      if (!guest || guest.projectId !== projectId) return { status: "GUEST_NOT_FOUND" };
+      if (options.invitationId) {
+        const invitation = [...qrInvitations.values()].find((item) =>
+          item.id === options.invitationId &&
+          item.projectId === projectId &&
+          item.guestId === guestId &&
+          !item.revokedAt,
+        );
+        if (!invitation) return { status: "INVALID_INVITATION" };
+      }
+
+      const key = `${projectId}:${guestId}`;
+      const existing = checkIns.get(key);
+      if (existing && !options.override) {
+        checkInAudits.push({
+          projectId,
+          guestId,
+          action: "DUPLICATE_REJECTED",
+          actorUserId: options.actor.userId ?? null,
+          actorRole: options.actor.role,
+          createdAt: new Date(),
+        });
+        return { status: "DUPLICATE" };
+      }
+
+      const checkedInAt = new Date();
+      checkIns.set(key, {
+        projectId,
+        guestId,
+        checkedInAt,
+        checkedInByUserId: options.actor.userId ?? null,
+        checkedInByRole: options.actor.role,
+      });
+      checkInAudits.push({
+        projectId,
+        guestId,
+        action: existing ? "OVERRIDE" : "CHECKED_IN",
+        actorUserId: options.actor.userId ?? null,
+        actorRole: options.actor.role,
+        reason: existing ? options.overrideReason ?? null : null,
+        createdAt: new Date(),
+      });
+      return {
+        status: "CHECKED_IN",
+        projectId,
+        guestId,
+        override: Boolean(existing),
+        checkedInAt,
+      };
+    },
+    async getCheckInStats(projectId) {
+      const totalGuests = [...guests.values()].filter((guest) => guest.projectId === projectId).length;
+      const checkedInGuests = [...checkIns.values()].filter(
+        (checkIn) => checkIn.projectId === projectId,
+      ).length;
+      return {
+        projectId,
+        totalGuests,
+        checkedIn: checkInAudits.filter(
+          (event) =>
+            event.projectId === projectId &&
+            ["CHECKED_IN", "OVERRIDE"].includes(event.action),
+        ).length,
+        checkedInGuests,
+        pending: totalGuests - checkedInGuests,
+        duplicatesRejected: checkInAudits.filter(
+          (event) => event.projectId === projectId && event.action === "DUPLICATE_REJECTED",
+        ).length,
+        overrides: checkInAudits.filter(
+          (event) => event.projectId === projectId && event.action === "OVERRIDE",
+        ).length,
+      };
+    },
     async createGuest(projectId, guest) {
       const record = {
         id: `guest-${guests.size + 1}`,
@@ -523,6 +892,17 @@ function createMemoryRepository() {
       const guest = guests.get(guestId);
       if (!guest || guest.projectId !== projectId) return false;
       guests.delete(guestId);
+      for (const [tokenHash, invitation] of qrInvitations) {
+        if (invitation.projectId === projectId && invitation.guestId === guestId) {
+          qrInvitations.delete(tokenHash);
+        }
+      }
+      checkIns.delete(`${projectId}:${guestId}`);
+      for (let index = checkInAudits.length - 1; index >= 0; index -= 1) {
+        if (checkInAudits[index].projectId === projectId && checkInAudits[index].guestId === guestId) {
+          checkInAudits.splice(index, 1);
+        }
+      }
       return true;
     },
     async importGuests(projectId, tenantId, guestRows) {
@@ -586,6 +966,47 @@ export function createApp(options = {}) {
 
   app.get("/api/v1/envelopes/templates", (_request, response) => {
     response.status(200).json({ templates: envelopeTemplates });
+  });
+
+  app.post("/api/v1/public/checkin/validate", async (request, response) => {
+    const validation = qrValidationSchema.safeParse(request.body);
+    if (!validation.success) {
+      response.status(400).json({
+        error: {
+          code: "INVALID_QR_TOKEN",
+          message: "QR invitation token is invalid",
+        },
+      });
+      return;
+    }
+    if (!repository.validateInvitation) {
+      response.status(501).json({
+        error: {
+          code: "NOT_IMPLEMENTED",
+          message: "QR invitation validation is unavailable",
+        },
+      });
+      return;
+    }
+
+    const invitation = await repository.validateInvitation(
+      hashQrToken(validation.data.qrToken),
+    );
+    if (!invitation) {
+      response.status(404).json({
+        error: {
+          code: "INVALID_INVITATION",
+          message: "Invitation is invalid or revoked",
+        },
+      });
+      return;
+    }
+    response.status(200).json({
+      guestId: invitation.guestId,
+      guestName: invitation.guestName,
+      projectId: invitation.projectId,
+      alreadyCheckedIn: invitation.alreadyCheckedIn,
+    });
   });
 
   app.post("/api/v1/public/projects/:projectId/rsvp", async (request, response) => {
@@ -677,6 +1098,228 @@ export function createApp(options = {}) {
     });
     response.status(200).json({ guests });
   });
+
+  app.get(
+    "/api/v1/projects/:projectId/checkin/guests",
+    async (request, response) => {
+      const access = await authorizedProject(request, response);
+      if (!access) return;
+      const searchValidation = checkInSearchSchema.safeParse(
+        request.query.search,
+      );
+      if (!searchValidation.success) {
+        response.status(400).json({
+          error: {
+            code: "INVALID_SEARCH",
+            message: "A guest name search is required",
+          },
+        });
+        return;
+      }
+      if (!repository.listCheckInGuests) {
+        response.status(501).json({
+          error: {
+            code: "NOT_IMPLEMENTED",
+            message: "Check-in guest search is unavailable",
+          },
+        });
+        return;
+      }
+      const guests = await repository.listCheckInGuests(
+        access.project.id,
+        searchValidation.data,
+      );
+      response.status(200).json({ guests });
+    },
+  );
+
+  app.post(
+    "/api/v1/projects/:projectId/guests/:guestId/invitation",
+    async (request, response) => {
+      const access = await authorizedProject(request, response);
+      if (!access) return;
+      if (!["PLATFORM_ADMIN", "TENANT_OWNER"].includes(access.principal.role)) {
+        response.status(403).json({
+          error: {
+            code: "FORBIDDEN",
+            message: "Only a project owner can issue guest invitations",
+          },
+        });
+        return;
+      }
+      if (!repository.createInvitation) {
+        response.status(501).json({
+          error: {
+            code: "NOT_IMPLEMENTED",
+            message: "Guest invitation issuance is unavailable",
+          },
+        });
+        return;
+      }
+
+      const qrToken = randomBytes(32).toString("base64url");
+      const invitation = await repository.createInvitation(
+        access.project.id,
+        request.params.guestId,
+        access.project.tenantId,
+        hashQrToken(qrToken),
+      );
+      if (!invitation) {
+        response.status(404).json({
+          error: { code: "GUEST_NOT_FOUND", message: "Guest not found" },
+        });
+        return;
+      }
+      response.status(201).json({
+        id: invitation.id,
+        guestId: invitation.guestId,
+        qrToken,
+        createdAt: invitation.createdAt,
+      });
+    },
+  );
+
+  app.post("/api/v1/projects/:projectId/checkin", async (request, response) => {
+    const access = await authorizedProject(request, response);
+    if (!access) return;
+    const validation = checkInSchema.safeParse(request.body);
+    if (!validation.success) {
+      response.status(400).json({
+        error: {
+          code: "INVALID_CHECK_IN",
+          message: "Check-in request is invalid",
+        },
+      });
+      return;
+    }
+    if (
+      validation.data.override &&
+      !["PLATFORM_ADMIN", "TENANT_OWNER"].includes(access.principal.role)
+    ) {
+      response.status(403).json({
+        error: {
+          code: "OVERRIDE_FORBIDDEN",
+          message: "Check-in override requires project owner access",
+        },
+      });
+      return;
+    }
+    if (validation.data.override && !access.principal.userId) {
+      response.status(403).json({
+        error: {
+          code: "OVERRIDE_IDENTITY_REQUIRED",
+          message: "Check-in override requires an identified user session",
+        },
+      });
+      return;
+    }
+    if (!repository.confirmCheckIn) {
+      response.status(501).json({
+        error: {
+          code: "NOT_IMPLEMENTED",
+          message: "Check-in confirmation is unavailable",
+        },
+      });
+      return;
+    }
+
+    let guestId = validation.data.guestId;
+    let invitationId;
+    if (validation.data.qrToken) {
+      if (!repository.validateInvitation) {
+        response.status(501).json({
+          error: {
+            code: "NOT_IMPLEMENTED",
+            message: "QR invitation validation is unavailable",
+          },
+        });
+        return;
+      }
+      const invitation = await repository.validateInvitation(
+        hashQrToken(validation.data.qrToken),
+      );
+      if (!invitation || invitation.projectId !== access.project.id) {
+        response.status(404).json({
+          error: {
+            code: "INVALID_INVITATION",
+            message: "Invitation is invalid or revoked",
+          },
+        });
+        return;
+      }
+      if (guestId && guestId !== invitation.guestId) {
+        response.status(400).json({
+          error: {
+            code: "INVITATION_GUEST_MISMATCH",
+            message: "Invitation does not match the selected guest",
+          },
+        });
+        return;
+      }
+      guestId = invitation.guestId;
+      invitationId = invitation.invitationId;
+    }
+
+    const result = await repository.confirmCheckIn(access.project.id, guestId, {
+      invitationId,
+      override: validation.data.override,
+      overrideReason: validation.data.overrideReason,
+      actor: access.principal,
+    });
+    if (result.status === "GUEST_NOT_FOUND") {
+      response.status(404).json({
+        error: { code: "GUEST_NOT_FOUND", message: "Guest not found" },
+      });
+      return;
+    }
+    if (result.status === "INVALID_INVITATION") {
+      response.status(404).json({
+        error: {
+          code: "INVALID_INVITATION",
+          message: "Invitation is invalid or revoked",
+        },
+      });
+      return;
+    }
+    if (result.status === "DUPLICATE") {
+      response.status(409).json({
+        error: {
+          code: "DUPLICATE_CHECK_IN",
+          message: "Guest has already checked in",
+        },
+      });
+      return;
+    }
+    if (result.status !== "CHECKED_IN") {
+      response.status(500).json({
+        error: {
+          code: "CHECK_IN_FAILED",
+          message: "Check-in could not be confirmed",
+        },
+      });
+      return;
+    }
+    response.status(200).json(result);
+  });
+
+  app.get(
+    "/api/v1/projects/:projectId/checkin/stats",
+    async (request, response) => {
+      const access = await authorizedProject(request, response);
+      if (!access) return;
+      if (!repository.getCheckInStats) {
+        response.status(501).json({
+          error: {
+            code: "NOT_IMPLEMENTED",
+            message: "Check-in statistics are unavailable",
+          },
+        });
+        return;
+      }
+      const stats = await repository.getCheckInStats(access.project.id);
+      response.status(200).json(stats);
+    },
+  );
 
   app.post("/api/v1/projects/:projectId/guests", async (request, response) => {
     const access = await authorizedProject(request, response);

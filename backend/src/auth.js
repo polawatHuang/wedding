@@ -19,6 +19,7 @@ export function signSessionToken(payload, secret = process.env.SESSION_SECRET) {
       tenantId: payload.tenantId,
       role: payload.role,
       exp: payload.exp,
+      ...(typeof payload.userId === "string" ? { userId: payload.userId } : {}),
     }),
   );
   const signingInput = `${header}.${body}`;
@@ -50,12 +51,17 @@ export function verifySessionToken(token, secret = process.env.SESSION_SECRET) {
       typeof payload.tenantId !== "string" ||
       typeof payload.role !== "string" ||
       typeof payload.exp !== "number" ||
+      (payload.userId !== undefined && typeof payload.userId !== "string") ||
       payload.exp <= Math.floor(Date.now() / 1000)
     ) {
       return null;
     }
 
-    return { tenantId: payload.tenantId, role: payload.role };
+    return {
+      tenantId: payload.tenantId,
+      role: payload.role,
+      ...(payload.userId ? { userId: payload.userId } : {}),
+    };
   } catch {
     return null;
   }

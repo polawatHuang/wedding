@@ -35,3 +35,12 @@
 
 - Added tenant-authorized guest CRUD, search, filtering, import, and CSV/Excel export APIs.
 - Added mobile guest roster controls to the tenant dashboard.
+
+## Secure Guest Check-in API
+
+- Added owner-only guest invitation issuance with random QR tokens stored as SHA-256 hashes; reissuing a token invalidates the previous token.
+- Added public invitation validation and project-authorized check-in confirmation with replay protection.
+- Added owner/admin-only overrides requiring an identified user session, with check-in, duplicate-rejection, and override audit events.
+- Added project-scoped check-in statistics (successful events and unique guests) and guest-name search for manual check-in.
+- Added Prisma models and migration plus equivalent in-memory repository behavior.
+- The mobile QR-scanning interface and real-time dashboard refresh remain to be implemented.

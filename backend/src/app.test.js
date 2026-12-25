@@ -366,4 +366,159 @@ describe("public wedding API", () => {
       .set("Authorization", authorization);
     expect(deleted.status).toBe(204);
   });
+
+  it("validates QR check-in and rejects replay unless an authorized override is confirmed", async () => {
+    const originalDatabaseUrl = process.env.DATABASE_URL;
+    const originalSessionSecret = process.env.SESSION_SECRET;
+    process.env.DATABASE_URL = "";
+    process.env.SESSION_SECRET = "test-session-secret";
+    try {
+      const app = createApp();
+      const ownerToken = signSessionToken({
+        tenantId: "tenant-1",
+        role: "TENANT_OWNER",
+        userId: "owner-user-1",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      });
+      const ownerAuthorization = `Bearer ${ownerToken}`;
+      const owner = { Authorization: ownerAuthorization };
+      const createGuest = async (name) =>
+        request(app)
+          .post("/api/v1/projects/project-1/guests")
+          .set(owner)
+          .send({ name });
+      const firstGuest = await createGuest("Guest One");
+      const secondGuest = await createGuest("Guest Two");
+      expect(firstGuest.status).toBe(201);
+      expect(secondGuest.status).toBe(201);
+
+      const guestId = firstGuest.body.guest.id;
+      const secondGuestId = secondGuest.body.guest.id;
+      const issueInvitation = () =>
+        request(app)
+          .post(`/api/v1/projects/project-1/guests/${guestId}/invitation`)
+          .set(owner);
+      const firstInvitation = await issueInvitation();
+      expect(firstInvitation.status).toBe(201);
+      const qrToken = firstInvitation.body.qrToken;
+      expect(qrToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
+
+      const validated = await request(app)
+        .post("/api/v1/public/checkin/validate")
+        .send({ qrToken });
+      const invalidToken = await request(app)
+        .post("/api/v1/public/checkin/validate")
+        .send({ qrToken: "unguessable-qr-token" });
+      expect(validated.status).toBe(200);
+      expect(validated.body).toMatchObject({
+        guestId,
+        guestName: "Guest One",
+        alreadyCheckedIn: false,
+      });
+      expect(invalidToken.status).toBe(404);
+
+      const mismatchedGuest = await request(app)
+        .post("/api/v1/projects/project-1/checkin")
+        .set(owner)
+        .send({ guestId: secondGuestId, qrToken });
+      expect(mismatchedGuest.status).toBe(400);
+
+      const firstCheckIn = await request(app)
+        .post("/api/v1/projects/project-1/checkin")
+        .set(owner)
+        .send({ guestId, qrToken });
+      const replay = await request(app)
+        .post("/api/v1/projects/project-1/checkin")
+        .set(owner)
+        .send({ guestId, qrToken });
+      expect(firstCheckIn.status).toBe(200);
+      expect(firstCheckIn.body.status).toBe("CHECKED_IN");
+      expect(replay.status).toBe(409);
+
+      const staffToken = signSessionToken({
+        tenantId: "tenant-1",
+        role: "TENANT_STAFF",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      });
+      const staffAuthorization = `Bearer ${staffToken}`;
+      const staffInvitation = await request(app)
+        .post(`/api/v1/projects/project-1/guests/${secondGuestId}/invitation`)
+        .set("Authorization", staffAuthorization);
+      const staffOverride = await request(app)
+        .post("/api/v1/projects/project-1/checkin")
+        .set("Authorization", staffAuthorization)
+        .send({ guestId, override: true });
+      expect(staffInvitation.status).toBe(403);
+      expect(staffOverride.status).toBe(403);
+
+      const unidentifiedOwnerToken = signSessionToken({
+        tenantId: "tenant-1",
+        role: "TENANT_OWNER",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      });
+      const unidentifiedOverride = await request(app)
+        .post("/api/v1/projects/project-1/checkin")
+        .set("Authorization", `Bearer ${unidentifiedOwnerToken}`)
+        .send({ guestId, override: true });
+      expect(unidentifiedOverride.status).toBe(403);
+      expect(unidentifiedOverride.body.error.code).toBe("OVERRIDE_IDENTITY_REQUIRED");
+
+      const override = await request(app)
+        .post("/api/v1/projects/project-1/checkin")
+        .set(owner)
+        .send({ guestId, qrToken, override: true });
+      expect(override.status).toBe(200);
+      expect(override.body.override).toBe(true);
+
+      const stats = await request(app)
+        .get("/api/v1/projects/project-1/checkin/stats")
+        .set(owner);
+      expect(stats.body).toMatchObject({
+        totalGuests: 2,
+        checkedIn: 2,
+        checkedInGuests: 1,
+        pending: 1,
+        duplicatesRejected: 1,
+        overrides: 1,
+      });
+
+      const manualSearch = await request(app)
+        .get("/api/v1/projects/project-1/checkin/guests?search=Guest+Two")
+        .set(owner);
+      expect(manualSearch.status).toBe(200);
+      expect(manualSearch.body.guests).toEqual([
+        { id: secondGuestId, name: "Guest Two", alreadyCheckedIn: false, checkedInAt: null },
+      ]);
+
+      const manualCheckIn = await request(app)
+        .post("/api/v1/projects/project-1/checkin")
+        .set(owner)
+        .send({ guestId: secondGuestId });
+      expect(manualCheckIn.status).toBe(200);
+
+      const reissuedInvitation = await issueInvitation();
+      expect(reissuedInvitation.status).toBe(201);
+      expect(reissuedInvitation.body.qrToken).not.toBe(qrToken);
+      const revokedToken = await request(app)
+        .post("/api/v1/public/checkin/validate")
+        .send({ qrToken });
+      const activeToken = await request(app)
+        .post("/api/v1/public/checkin/validate")
+        .send({ qrToken: reissuedInvitation.body.qrToken });
+      expect(revokedToken.status).toBe(404);
+      expect(activeToken.body.alreadyCheckedIn).toBe(true);
+    } finally {
+      if (originalDatabaseUrl === undefined) {
+        delete process.env.DATABASE_URL;
+      } else {
+        process.env.DATABASE_URL = originalDatabaseUrl;
+      }
+      if (originalSessionSecret === undefined) {
+        delete process.env.SESSION_SECRET;
+      } else {
+        process.env.SESSION_SECRET = originalSessionSecret;
+      }
+    }
+  });
+
 });
