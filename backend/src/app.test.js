@@ -1,7 +1,10 @@
+import { createServer } from "node:http";
 import request from "supertest";
 import { describe, expect, it } from "vitest";
+import WebSocket from "ws";
 import { createApp } from "./app.js";
 import { signSessionToken } from "./auth.js";
+import { createLiveUpdateHub } from "./live-updates.js";
 
 const testProject = {
   id: "project-1",
@@ -24,7 +27,11 @@ function createProjectRepository() {
       return projectId === testProject.id ? draft : null;
     },
     async saveDraft(projectId, configuration) {
-      draft = { projectId, configuration, updatedAt: new Date("2026-12-24T09:00:00Z") };
+      draft = {
+        projectId,
+        configuration,
+        updatedAt: new Date("2026-12-24T09:00:00Z"),
+      };
       return draft;
     },
     async publish(projectId) {
@@ -56,7 +63,11 @@ function createProjectRepository() {
       return previewSessions.get(token) ?? null;
     },
     async saveEnvelope(projectId, configuration) {
-      envelope = { projectId, configuration, updatedAt: new Date("2026-12-24T09:10:00Z") };
+      envelope = {
+        projectId,
+        configuration,
+        updatedAt: new Date("2026-12-24T09:10:00Z"),
+      };
       return envelope;
     },
     async getEnvelope(projectId) {
@@ -74,7 +85,9 @@ describe("public wedding API", () => {
   });
 
   it("rejects protected tenant operations without authentication", async () => {
-    const response = await request(createApp()).get("/api/v1/projects/project-1");
+    const response = await request(createApp()).get(
+      "/api/v1/projects/project-1",
+    );
 
     expect(response.status).toBe(401);
     expect(response.body).toEqual({
@@ -125,7 +138,9 @@ describe("public wedding API", () => {
     expect(preview.status).toBe(201);
     expect(preview.body.token).toBe("preview-token-123");
 
-    const previewPublic = await request(app).get("/api/v1/preview/preview-token-123");
+    const previewPublic = await request(app).get(
+      "/api/v1/preview/preview-token-123",
+    );
     expect(previewPublic.status).toBe(200);
     expect(previewPublic.body.configuration).toEqual(configuration);
 
@@ -137,7 +152,9 @@ describe("public wedding API", () => {
     expect(published.status).toBe(200);
     expect(published.body.published).toBe(true);
 
-    const publicPage = await request(app).get("/api/v1/public/projects/project-1");
+    const publicPage = await request(app).get(
+      "/api/v1/public/projects/project-1",
+    );
     expect(publicPage.status).toBe(200);
     expect(publicPage.body.configuration).toEqual(configuration);
   });
@@ -203,7 +220,9 @@ describe("public wedding API", () => {
       .set("Authorization", `Bearer ${token}`);
     expect(preview.status).toBe(201);
 
-    const previewPublic = await request(app).get("/api/v1/preview/preview-token-123");
+    const previewPublic = await request(app).get(
+      "/api/v1/preview/preview-token-123",
+    );
     expect(previewPublic.status).toBe(200);
     expect(previewPublic.body.envelope).toEqual(envelope);
   });
@@ -215,17 +234,32 @@ describe("public wedding API", () => {
     const repository = {
       async findProject(projectId) {
         return projectId === "project-1"
-          ? { id: "project-1", tenantId: "tenant-1", name: "Aom & Polawat", status: "PUBLISHED" }
+          ? {
+              id: "project-1",
+              tenantId: "tenant-1",
+              name: "Aom & Polawat",
+              status: "PUBLISHED",
+            }
           : null;
       },
       async getPublished(projectId) {
         return projectId === "project-1"
-          ? { projectId, configuration: {}, envelope: null, publishedAt: new Date() }
+          ? {
+              projectId,
+              configuration: {},
+              envelope: null,
+              publishedAt: new Date(),
+            }
           : null;
       },
       async getPreview(token) {
         return token === "valid-preview"
-          ? { token, projectId: "project-1", configuration: {}, expiresAt: new Date(Date.now() + 60000) }
+          ? {
+              token,
+              projectId: "project-1",
+              configuration: {},
+              expiresAt: new Date(Date.now() + 60000),
+            }
           : null;
       },
       async saveRSVP(projectId, rsvp) {
@@ -299,13 +333,26 @@ describe("public wedding API", () => {
     const repository = {
       async findProject(projectId) {
         return projectId === "project-1"
-          ? { id: "project-1", tenantId: "tenant-1", name: "Aom & Polawat", status: "PUBLISHED" }
+          ? {
+              id: "project-1",
+              tenantId: "tenant-1",
+              name: "Aom & Polawat",
+              status: "PUBLISHED",
+            }
           : null;
       },
       async listGuests(projectId, filters = {}) {
         return [...guests.values()].filter((guest) => {
-          if (filters.attendanceStatus && guest.attendanceStatus !== filters.attendanceStatus) return false;
-          if (filters.search && !guest.name.toLowerCase().includes(filters.search.toLowerCase())) return false;
+          if (
+            filters.attendanceStatus &&
+            guest.attendanceStatus !== filters.attendanceStatus
+          )
+            return false;
+          if (
+            filters.search &&
+            !guest.name.toLowerCase().includes(filters.search.toLowerCase())
+          )
+            return false;
           return guest.projectId === projectId;
         });
       },
@@ -339,11 +386,17 @@ describe("public wedding API", () => {
     const created = await request(app)
       .post("/api/v1/projects/project-1/guests")
       .set("Authorization", authorization)
-      .send({ name: "Guest One", phone: "0812345678", attendanceStatus: "ATTENDING" });
+      .send({
+        name: "Guest One",
+        phone: "0812345678",
+        attendanceStatus: "ATTENDING",
+      });
     expect(created.status).toBe(201);
 
     const listed = await request(app)
-      .get("/api/v1/projects/project-1/guests?search=Guest&attendanceStatus=ATTENDING")
+      .get(
+        "/api/v1/projects/project-1/guests?search=Guest&attendanceStatus=ATTENDING",
+      )
       .set("Authorization", authorization);
     expect(listed.status).toBe(200);
     expect(listed.body.guests).toHaveLength(1);
@@ -461,7 +514,9 @@ describe("public wedding API", () => {
         .set("Authorization", `Bearer ${unidentifiedOwnerToken}`)
         .send({ guestId, override: true });
       expect(unidentifiedOverride.status).toBe(403);
-      expect(unidentifiedOverride.body.error.code).toBe("OVERRIDE_IDENTITY_REQUIRED");
+      expect(unidentifiedOverride.body.error.code).toBe(
+        "OVERRIDE_IDENTITY_REQUIRED",
+      );
 
       const override = await request(app)
         .post("/api/v1/projects/project-1/checkin")
@@ -487,7 +542,12 @@ describe("public wedding API", () => {
         .set(owner);
       expect(manualSearch.status).toBe(200);
       expect(manualSearch.body.guests).toEqual([
-        { id: secondGuestId, name: "Guest Two", alreadyCheckedIn: false, checkedInAt: null },
+        {
+          id: secondGuestId,
+          name: "Guest Two",
+          alreadyCheckedIn: false,
+          checkedInAt: null,
+        },
       ]);
 
       const manualCheckIn = await request(app)
@@ -521,4 +581,99 @@ describe("public wedding API", () => {
     }
   });
 
+  it("authenticates project-scoped live updates and publishes non-sensitive events", async () => {
+    const originalDatabaseUrl = process.env.DATABASE_URL;
+    const originalSessionSecret = process.env.SESSION_SECRET;
+    process.env.DATABASE_URL = "";
+    process.env.SESSION_SECRET = "test-session-secret";
+    const liveUpdates = createLiveUpdateHub();
+    const app = createApp({ publishProjectEvent: liveUpdates.publish });
+    const server = createServer(app);
+
+    try {
+      liveUpdates.attach(server, app.locals.authorizeLiveProject);
+      await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+      const address = server.address();
+      const url = `ws://127.0.0.1:${address.port}/api/v1/projects/project-1/live`;
+      const rejectedOriginStatus = await new Promise((resolve, reject) => {
+        const socket = new WebSocket(url, {
+          headers: { Origin: "https://untrusted.example" },
+        });
+        socket.once("unexpected-response", (_request, response) => {
+          response.resume();
+          resolve(response.statusCode);
+        });
+        socket.once("error", reject);
+      });
+      expect(rejectedOriginStatus).toBe(403);
+
+      const connect = async (token) => {
+        const socket = new WebSocket(url, {
+          headers: { Origin: "http://localhost:3000" },
+        });
+        const firstMessage = new Promise((resolve) =>
+          socket.once("message", resolve),
+        );
+        const closed = new Promise((resolve) => socket.once("close", resolve));
+        socket.once("open", () => {
+          socket.send(JSON.stringify({ type: "authenticate", token }));
+        });
+        return { socket, firstMessage, closed };
+      };
+      const tenantToken = signSessionToken({
+        tenantId: "another-tenant",
+        role: "TENANT_OWNER",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      });
+      const denied = await connect(tenantToken);
+      const deniedClose = await denied.closed;
+      expect(deniedClose).toBe(4403);
+
+      const ownerToken = signSessionToken({
+        tenantId: "tenant-1",
+        role: "TENANT_OWNER",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      });
+      const authorized = await connect(ownerToken);
+      expect(JSON.parse(await authorized.firstMessage)).toEqual({
+        type: "authenticated",
+      });
+
+      const authorization = `Bearer ${ownerToken}`;
+      const guestUpdate = new Promise((resolve) =>
+        authorized.socket.once("message", resolve),
+      );
+      const guest = await request(app)
+        .post("/api/v1/projects/project-1/guests")
+        .set("Authorization", authorization)
+        .send({ name: "Guest One" });
+      expect(guest.status).toBe(201);
+      expect(JSON.parse(await guestUpdate)).toEqual({ type: "guest-updated" });
+
+      const checkInUpdate = new Promise((resolve) =>
+        authorized.socket.once("message", resolve),
+      );
+      const checkedIn = await request(app)
+        .post("/api/v1/projects/project-1/checkin")
+        .set("Authorization", authorization)
+        .send({ guestId: guest.body.guest.id });
+      expect(checkedIn.status).toBe(200);
+      expect(JSON.parse(await checkInUpdate)).toEqual({
+        type: "checkin-updated",
+      });
+    } finally {
+      liveUpdates.close();
+      await new Promise((resolve) => server.close(resolve));
+      if (originalDatabaseUrl === undefined) {
+        delete process.env.DATABASE_URL;
+      } else {
+        process.env.DATABASE_URL = originalDatabaseUrl;
+      }
+      if (originalSessionSecret === undefined) {
+        delete process.env.SESSION_SECRET;
+      } else {
+        process.env.SESSION_SECRET = originalSessionSecret;
+      }
+    }
+  });
 });

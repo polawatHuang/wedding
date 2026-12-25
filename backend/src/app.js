@@ -938,6 +938,7 @@ export function createApp(options = {}) {
   const repository =
     options.repository ??
     (process.env.DATABASE_URL ? createPrismaRepository() : createMemoryRepository());
+  const publishProjectEvent = options.publishProjectEvent ?? (() => {});
 
   app.disable("x-powered-by");
   app.use(helmet());
@@ -1055,6 +1056,7 @@ export function createApp(options = {}) {
       ...rsvp,
       tenantId: project.tenantId,
     });
+    publishProjectEvent(project.id, "rsvp-updated");
     response.status(201).json({
       id: saved.id,
       isPreview: false,
@@ -1299,6 +1301,7 @@ export function createApp(options = {}) {
       });
       return;
     }
+    publishProjectEvent(access.project.id, "checkin-updated");
     response.status(200).json(result);
   });
 
@@ -1341,6 +1344,7 @@ export function createApp(options = {}) {
       ...validation.data,
       tenantId: access.project.tenantId,
     });
+    publishProjectEvent(access.project.id, "guest-updated");
     response.status(201).json({ guest });
   });
 
@@ -1371,6 +1375,7 @@ export function createApp(options = {}) {
       });
       return;
     }
+    publishProjectEvent(access.project.id, "guest-updated");
     response.status(200).json({ guest });
   });
 
@@ -1390,6 +1395,7 @@ export function createApp(options = {}) {
       });
       return;
     }
+    publishProjectEvent(access.project.id, "guest-updated");
     response.status(204).send();
   });
 
@@ -1409,6 +1415,7 @@ export function createApp(options = {}) {
       return;
     }
     const result = await repository.importGuests(access.project.id, access.project.tenantId, request.body.guests);
+    if (result.imported > 0) publishProjectEvent(access.project.id, "guest-updated");
     response.status(200).json(result);
   });
 
@@ -1523,6 +1530,21 @@ export function createApp(options = {}) {
     }
     return { principal, project };
   }
+
+  app.locals.authorizeLiveProject = async (projectId, token) => {
+    const principal = verifySessionToken(token);
+    if (
+      !principal ||
+      !["PLATFORM_ADMIN", "TENANT_OWNER", "TENANT_STAFF"].includes(principal.role)
+    ) {
+      return false;
+    }
+    const project = await repository.findProject(projectId);
+    return Boolean(
+      project &&
+      (principal.role === "PLATFORM_ADMIN" || principal.tenantId === project.tenantId),
+    );
+  };
 
   app.put("/api/v1/projects/:projectId/configuration", async (request, response) => {
     const access = await authorizedProject(request, response);

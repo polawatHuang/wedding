@@ -43,4 +43,5 @@
 - Added owner/admin-only overrides requiring an identified user session, with check-in, duplicate-rejection, and override audit events.
 - Added project-scoped check-in statistics (successful events and unique guests) and guest-name search for manual check-in.
 - Added Prisma models and migration plus equivalent in-memory repository behavior.
-- The mobile QR-scanning interface and real-time dashboard refresh remain to be implemented.
+- Added a mobile check-in panel with QR camera scanning, denied-camera recovery, guest search, QR issuance, invitation validation, manual check-in, and authorized duplicate overrides.
+- Added authenticated, origin-validated, tenant-scoped WebSocket notifications for check-in, guest, and RSVP changes, with dashboard polling and reconnect fallback.
