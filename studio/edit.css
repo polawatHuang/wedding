@@ -1,0 +1,112 @@
+/* ---------- หน้าแก้การ์ด: หน้าตาเรียบ ให้การ์ดเป็นพระเอก สีเน้นตามชุดสีที่เลือก ---------- */
+#studio,#start{font:500 16px/1.5 'Anuphan',system-ui,sans-serif;color:#2d2427;text-align:start;font-variant-numeric:lining-nums}
+#studio button,#start button,#studio input,#studio textarea,#start input{font:inherit;color:inherit}
+#studio [hidden]{display:none!important}
+#studio button{min-width:44px;min-height:44px;border:0;border-radius:12px;background:none;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#studio button:hover{background:#2d24270d}
+#studio svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#studio :disabled{opacity:.32;cursor:default}
+#studio .main,#start .main{min-height:46px;padding:0 20px;border:0;border-radius:23px;background:var(--wine);color:#fff;font-weight:600;cursor:pointer}
+#studio .main:hover,#start .main:hover{background:var(--wine);filter:brightness(1.15)}
+#studio .quiet{padding:0 16px;border:1px solid #2d242733}
+
+#edtop,#edbar,#sheet,#edback,#edtoast{position:fixed;z-index:62}
+#edtop,#edbar,#sheet,#edback{visibility:hidden}
+.editing #edtop,.editing #edbar,.editing #sheet,.preview #edback{visibility:visible}
+#edtop{left:calc(50% - var(--w)/2 + 12px);top:calc(16px + env(safe-area-inset-top,0px));display:flex;gap:2px;padding:1px;border-radius:24px;background:#fffffff2;box-shadow:0 3px 14px #2d242726}
+#studio #edtop button{border-radius:22px}
+#studio #edtop .main{min-height:44px;padding:0 16px 0 12px;font-size:15px}
+#edbar{left:50%;bottom:0;width:var(--w);translate:-50% 0;display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:#fffffff7;border-radius:18px 18px 0 0;box-shadow:0 -4px 22px #2d242724}
+#studio #edbar button{flex:1;flex-direction:column;gap:1px;padding:5px 0;font-size:13px;line-height:1.35;white-space:nowrap}
+#studio #edbar [aria-pressed=true]{color:var(--wine);background:color-mix(in srgb,var(--wine) 10%,#fff)}
+#edback{left:calc(50% - var(--w)/2 + 14px);top:calc(16px + env(safe-area-inset-top,0px));box-shadow:0 4px 14px #0004}
+#edtoast{left:50%;bottom:92px;translate:-50% 12px;margin:0;width:max-content;max-width:calc(var(--w) - 40px);padding:11px 20px;border-radius:22px;background:#2d2427;color:#fff;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:.35s}
+#edtoast.show{opacity:1;translate:-50% 0}
+.sheet-open #edtoast{bottom:calc(54dvh + 14px)}
+
+#sheet{left:50%;translate:-50% 0;width:var(--w);bottom:var(--kb,0px);max-height:min(54dvh,calc(100dvh - var(--kb,0px) - 90px));display:flex;flex-direction:column;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -8px 34px #2d242733;animation:rise .3s ease-out}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
+#sheet header{display:flex;align-items:center;justify-content:space-between;padding:8px 8px 0 20px}
+#sheet h2{font:600 18px/1.4 'Anuphan',system-ui,sans-serif;font-size-adjust:none;scale:1}
+#sheet .body{overflow-y:auto;overscroll-behavior:contain;padding:6px 20px calc(20px + env(safe-area-inset-bottom,0px));display:grid;gap:14px;align-content:start}
+#sheet .pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#sheet p{margin:0}
+#sheet .tip{font-size:14px;color:#6d5f64;line-height:1.5}
+#sheet a.tip{color:var(--wine);text-decoration:underline;text-underline-offset:3px;padding:6px 0;justify-self:start}
+.field{display:grid;gap:4px;align-content:start}
+.field>span{font-size:14px;color:#6d5f64}
+.field input,.field textarea{width:100%;min-height:46px;padding:10px 13px;border:1px solid #2d24273d;border-radius:12px;background:#fff;resize:none;line-height:1.5;display:block}
+.field input:focus,.field textarea:focus{outline:2px solid var(--wine);outline-offset:-1px}
+.field input[type=range]{padding:0;border:0;accent-color:var(--wine)}
+.field input[type=color]{height:52px;padding:5px;cursor:pointer}
+.field input[type=date],.field input[type=time]{-webkit-appearance:none;appearance:none;text-align:start}
+#sheet .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#sheet .thumb{width:84px;height:84px;object-fit:contain;border-radius:10px;background:#f5f1f2}
+#sheet .round{border-radius:50%;object-fit:cover}
+.cropping #sheet{max-height:calc(100dvh - 90px)}
+.cropper{width:auto;max-width:100%;max-height:40dvh;height:auto;margin:auto;border-radius:12px;touch-action:none;cursor:grab;box-shadow:0 0 0 1px #2d242733}
+
+#sheet .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#studio .cards button{flex-direction:column;gap:6px;padding:10px 8px;border:1px solid #2d242726;border-radius:14px}
+#studio .cards [aria-pressed=true]{border-color:var(--wine);box-shadow:0 0 0 1.5px var(--wine)}
+.skin img{width:min(100%,150px);height:auto}
+.skin i{display:flex}.skin b{width:20px;height:20px;border-radius:50%;margin-inline:-3px;box-shadow:0 0 0 2px #fff}
+#studio .fonts{grid-template-columns:1fr}
+#studio .fonts b{font:400 28px/1.45 var(--script);overflow-wrap:anywhere}
+.fonts [data-font=hand]{--script:'Pinyon Script','Charmonman',cursive}
+.fonts span{font-size:14px;color:#6d5f64}
+.busy .skin{opacity:.6}
+
+#sheet .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px}
+#studio .grid button{padding:0;aspect-ratio:7/10;overflow:hidden;border-radius:9px}
+.grid img{width:100%;height:100%;object-fit:cover}
+#studio .grid [aria-pressed=true]{outline:3px solid var(--wine);outline-offset:1px}
+#studio .grid .add{border:1.5px dashed #2d242766}
+#sheet .list{display:grid;border-top:1px solid #2d24271a}
+#sheet .item{display:flex;align-items:center;min-height:50px;border-bottom:1px solid #2d24271a}
+#sheet .item.on{background:color-mix(in srgb,var(--wine) 7%,#fff)}
+#sheet .item .name{flex:1;display:flex;align-items:center;justify-content:start;gap:10px;min-height:48px;padding-inline:6px;text-align:start;cursor:pointer}
+#sheet .name input{width:22px;height:22px;accent-color:var(--wine);flex:none}
+#sheet .icons{display:flex;flex-wrap:wrap;gap:6px}
+#studio .icons svg{width:30px;height:30px;stroke-width:1.8}
+#studio .icons [aria-pressed=true]{background:color-mix(in srgb,var(--wine) 12%,#fff);color:var(--wine)}
+
+/* ---------- การ์ดระหว่างแก้ ---------- */
+.editing #sound,.editing .hint,.editing .frame+.hint{display:none}
+.editing.sheet-open #edbar{visibility:hidden}
+.editing #card{padding-bottom:76px}
+.editing.sheet-open #card{padding-bottom:56dvh}
+.editing #card :is([data-t],#cap,#watch,.qr,#plan time){cursor:pointer}
+/* เส้นประจาง ๆ บอกว่าแตะแก้ได้ โดยไม่กวนความสวยของการ์ด */
+.editing .hero .ln{width:fit-content;margin-inline:auto}
+.editing #card :is(h2,h3,.content p[data-t],.who span,.who b,#cap){outline:1px dashed color-mix(in srgb,var(--wine) 34%,transparent);outline-offset:3px;border-radius:5px}
+.editing #card :is([data-t],#cap,#watch,.qr):hover{outline:1.5px dashed var(--wine);outline-offset:3px}
+.editing #card .picked{outline:2px solid var(--wine)!important;outline-offset:4px;border-radius:6px}
+.editing #card [data-t]:empty::before{content:"แตะเพื่อเพิ่มข้อความ";font:500 15px 'Anuphan',sans-serif;opacity:.6}
+.preview #lang{z-index:60}
+/* กลับเข้าหน้าแก้แล้วต้องเห็นข้อความทันที ไม่ต้องรอไล่ขึ้นทีละบรรทัดเหมือนแขก */
+.editing .go .ln{animation-delay:0s!important;animation-duration:.01s!important}
+/* ข้อความชั้นหน้าแรกต้องรับการแตะได้ แม้มีกลีบกุหลาบบินทับ */
+.editing #petals,.editing #couple{pointer-events:none}
+
+@media(min-width:1000px){
+  #sheet{left:calc(50% + var(--w)/2 + 24px);translate:0;bottom:auto;top:24px;width:min(360px,calc(50vw - var(--w)/2 - 40px));max-height:calc(100dvh - 48px);border-radius:20px;box-shadow:0 10px 40px #2d242730}
+  .editing.sheet-open #edbar{visibility:visible}
+  #edbar{left:calc(50% - var(--w)/2 - 24px);bottom:auto;top:50%;translate:-100% -50%;width:96px;flex-direction:column;border-radius:18px;padding:6px}
+  #studio #edbar button{padding:9px 0}
+  .editing.sheet-open #card,.editing #card{padding-bottom:0}
+  .sheet-open #edtoast,#edtoast{bottom:28px}
+}
+
+/* ---------- หน้าเริ่ม: ใส่สองชื่อ ---------- */
+#start{position:fixed;inset:0;z-index:70;display:grid;place-items:center;overflow-y:auto;padding:20px;background:color-mix(in srgb,var(--paper2) 45%,transparent);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);transition:opacity .9s}
+#start.bye{opacity:0;pointer-events:none}
+#start form{width:min(100%,420px);padding:34px 26px 26px;border-radius:26px;background:#fffdfaf5;box-shadow:0 20px 60px #4a1a1c40;text-align:center;display:grid;gap:16px}
+#start h1{font:700 clamp(32px,9.500vw,42px)/1.35 'Charmonman',cursive;color:var(--wine)}
+#start p{margin:0}
+#start small{font-size:14px;color:#6d5f64}
+.names{display:grid;gap:2px;text-align:start}
+.names .script{font:400 34px/1 'Pinyon Script',cursive;color:var(--rose);text-align:center;margin-bottom:-14px}
+#start .main{min-height:52px;font-size:17px;border-radius:26px}
+body.loading::after{content:"กำลังเปิดการ์ดของคุณ";position:fixed;inset:0;z-index:69;display:grid;place-items:center;background:var(--paper2);color:var(--wine);font:600 18px 'Anuphan',sans-serif}
+@media(prefers-reduced-motion:reduce){#start,#edtoast{transition:none}}

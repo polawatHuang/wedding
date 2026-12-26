@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>ลองทำการ์ดแต่งงาน</title>
+<meta name="claude:search" content="A try-it wedding e-card editor in Thai. Type two names, open a 3D envelope, then tap any text, photo or date on the animated card to change it, switch the colour set of the whole card, reorder sections and preview it as a guest. Works like a simple Canva for a digital wedding invitation. A prototype: drafts stay in this browser and nothing is published.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f3d3c6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Charmonman:wght@400;700&family=Great+Vibes&family=Italiana&family=Noto+Serif+Thai:wght@300;400;600&family=Srisakdi:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Petit+Formal+Script&family=Pinyon+Script&family=Trirong:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="skins.css">
+<link rel="stylesheet" href="edit.css">
+</head>
+<body class="locked">
+
+<!-- ===== 1. ซองจดหมาย: ภาพเรนเดอร์ 3D เล่นเมื่อแตะ ===== -->
+<div id="envelope">
+  <div class="cover">
+    <img class="still" data-src="assets/envelope.webp" alt="" fetchpriority="high">
+    <canvas id="film" width="640" height="1387"></canvas>
+    <div class="flap-text">
+      <p class="script" id="guest"></p>
+      <p class="formal" data-t="invited"></p>
+      <p class="caps tap" role="status"></p>
+    </div>
+    <i class="ring"></i>
+  </div>
+  <button id="open" data-aria="open"></button>
+</div>
+
+<main id="card" inert>
+  <!-- ===== 2. หน้าแรก: สวนปาล์มกับคู่บ่าวสาว ===== -->
+  <section class="hero">
+    <div class="cover scene">
+      <img data-src="assets/palms.webp" alt="" fetchpriority="high">
+      <canvas id="couple" width="400" height="480" role="img" data-aria="altCouple"></canvas>
+    </div>
+    <canvas id="petals" aria-hidden="true"></canvas>
+    <div class="hero-text">
+      <h1><span class="ln" data-t="name1"></span><span class="ln amp">&amp;</span><span class="ln" data-t="name2"></span></h1>
+      <p class="formal req"><span class="ln" data-t="req1"></span><span class="ln" data-t="req2"></span><span class="ln" data-t="req3"></span><span class="ln" data-t="req4"></span></p>
+      <p class="caps date ln" data-t="date"></p>
+      <p class="caps quote"><span class="ln" data-t="quote1"></span><span class="ln" data-t="quote2"></span></p>
+    </div>
+  </section>
+
+  <div class="content">
+    <!-- ===== แกลเลอรี: รูปและคำบรรยายตั้งที่ CONFIG.photos และ text.js ===== -->
+    <section class="gallery" id="gallery">
+      <h2 class="rv" data-t="gallery"></h2>
+      <p class="formal rv" data-t="galleryNote"></p>
+      <div class="reel rv" id="reel" role="group" data-aria="galleryHelp">
+        <img class="spray" data-src="assets/spray.webp" alt="">
+        <img class="spray two" data-src="assets/spray.webp" alt="">
+      </div>
+      <p class="script cap" id="cap" aria-live="off"></p>
+      <div class="nav rv"><button data-go="-1" data-aria="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><i id="dots" aria-hidden="true"></i><button data-go="1" data-aria="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    </section>
+
+    <!-- ===== 3. นับถอยหลัง ===== -->
+    <section class="count">
+      <h2 class="rv" data-t="countdown"></h2>
+      <p class="formal rv" data-t="until"></p>
+      <button class="watch rv" id="watch" data-aria="watch">
+        <canvas id="lid" width="680" height="1090"></canvas>
+        <span class="locket"><img data-src="" alt=""></span>
+        <svg class="hands" viewBox="-100 -100 200 200" aria-hidden="true">
+          <defs><linearGradient id="au" x1="0" x2="1"><stop stop-color="#8a5a22"/><stop offset=".48" stop-color="#e9c078"/><stop offset=".52" stop-color="#a26d2c"/><stop offset="1" stop-color="#6d4416"/></linearGradient></defs>
+          <g id="hh"><path d="M-1.6 10L-1.800-26C-8-30-7-39 0-48 7-39 8-30 1.800-26L1.600 10z"/></g>
+          <g id="mh"><path d="M-1.300 12L-1.500-48C-6-52-5-60 0-80 5-60 6-52 1.500-48L1.300 12z"/></g>
+          <g id="sh"><path class="r" d="M-.5 22L-.4-84H.4L.5 22zM0 15a4 4 0 100 8 4 4 0 000-8z"/></g>
+          <circle r="4.200" fill="url(#au)"/><circle r="1.500" fill="#6d4416"/>
+        </svg>
+        <img class="bloom" data-src="assets/watch-roses.webp" alt="">
+      </button>
+      <div class="clock rv" role="timer">
+        <div><b id="d">0</b><span data-t="days"></span></div><div><b id="h">00</b><span data-t="hours"></span></div><div><b id="m">00</b><span data-t="minutes"></span></div><div><b id="s">00</b><span data-t="seconds"></span></div>
+      </div>
+    </section>
+
+    <!-- ===== 4. สถานที่ ===== -->
+    <section class="place">
+      <h2 class="rv" data-t="location"></h2>
+      <img class="barn rv" data-src="assets/barn.webp" width="1000" height="980" data-alt="altBarn" alt="">
+      <svg class="pin rv" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M24 35c-6-7-9-11-9-15a9 9 0 0118 0c0 4-3 8-9 15z"/><circle cx="24" cy="20" r="3.4"/></svg>
+      <h3 class="rv" data-t="venue"></h3>
+      <p class="rv" data-t="venueNote"></p>
+      <a class="map rv" id="map" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 3L3 10.500l7.500 3L13.500 21z"/></svg>
+        <span><b data-t="map"></b><small data-t="mapNote"></small></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H5v14h14v-4M13 4h7v7M20 4l-9 9"/></svg>
+      </a>
+    </section>
+
+    <!-- ===== 5. กำหนดการ ===== -->
+    <section class="plan">
+      <svg class="ico rv" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="30" r="13"/><circle cx="24" cy="30" r="10"/><path d="M18 11h12l4 5-10 8-10-8zM14 16h20M20 16l4 8 4-8-4-5z"/></svg>
+      <h2 class="small rv" data-t="planTitle"></h2>
+      <ol id="plan"></ol>
+    </section>
+
+    <!-- ===== 6. การแต่งกาย ===== -->
+    <section class="dress">
+      <h2 class="rv" data-t="attire"></h2>
+      <div class="party rv" aria-hidden="true">
+        <img class="wist" data-src="assets/wisteria.webp" alt="">
+        <canvas id="dance" width="640" height="446"></canvas>
+        <canvas id="dust"></canvas>
+      </div>
+      <h3 class="rv" data-t="casual"></h3>
+      <div class="who rv"><p><b data-t="ladies"></b><span data-t="ladiesNote"></span></p><p><b data-t="gents"></b><span data-t="gentsNote"></span></p></div>
+      <p class="rv" data-t="palette"></p>
+      <p class="try rv" data-t="tryColor"></p>
+      <!-- สีชุด: แก้รหัสสีตรงนี้ ชุดของตุ๊กตาเปลี่ยนตามเอง ชื่อสีอยู่ใน text.js -->
+      <div class="swatch rv" id="swatch"><button style="--c:#b9a59d" data-t="color1"></button><button style="--c:#8d93c4" data-t="color2"></button><button style="--c:#2742b8" data-t="color3"></button></div>
+    </section>
+
+    <!-- ===== 7. เมนู ===== -->
+    <section class="menu">
+      <h2 class="rv" data-t="menu"></h2>
+      <h3 class="rv" data-t="starter"></h3><p class="rv" data-t="starterNote"></p>
+      <h3 class="rv" data-t="main"></h3><p class="rv" data-t="mainNote"></p>
+      <h3 class="rv" data-t="dessert"></h3><p class="rv" data-t="dessertNote"></p>
+      <img class="table rv" data-src="assets/table.webp" width="1100" height="880" data-alt="altTable" alt="">
+    </section>
+
+    <!-- ===== 8. ซองของขวัญ ===== -->
+    <section class="gift">
+      <div class="note rv">
+        <img class="back" data-src="assets/gift-back.webp" alt="">
+        <div class="slot"><div class="slip">
+          <img data-src="assets/gift-card.webp" alt="">
+          <div class="shine" aria-hidden="true"></div>
+          <div class="msg">
+            <p class="script pair"><span data-t="name2"></span> &amp; <span data-t="name1"></span></p>
+            <p data-t="giftNote"></p>
+            <div class="qr"><img id="qr" data-alt="altQr" alt=""><b id="qr-sample" data-t="giftSample" hidden></b></div>
+            <p class="acc"><b data-t="giftAccount"></b><small data-t="giftTip"></small></p>
+          </div>
+        </div></div>
+        <img class="front" data-src="assets/gift-front.webp" alt="">
+      </div>
+    </section>
+
+    <!-- ===== 9. ตอบรับ ===== -->
+    <section class="rsvp">
+      <button class="cheers rv" id="cheers" data-aria="cheers">
+        <span class="glass"><img data-src="assets/glass.webp" alt=""></span><span class="glass two"><img data-src="assets/glass.webp" alt=""></span>
+        <canvas id="spark"></canvas><img class="posy" data-src="assets/cheers-roses.webp" alt="">
+      </button>
+      <h2 class="rv" data-t="join"></h2>
+      <p class="rv" data-t="joinNote"></p>
+      <button class="btn rv" id="rsvp">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C5 15 3 11.500 3 8.500A4.500 4.500 0 0112 7a4.500 4.500 0 019 1.500c0 3-2 6.500-9 11.500z"/></svg><span data-t="rsvp"></span></button>
+      <p class="script sign rv"><span data-t="name1"></span> &amp; <span data-t="name2"></span></p>
+    </section>
+  </div>
+</main>
+
+<!-- กรอบดอกไม้ ตรึงอยู่กับจอ เนื้อหาเลื่อนผ่านข้างใต้ -->
+<div class="paper" aria-hidden="true"></div>
+<div class="frame" aria-hidden="true"><img class="ft" data-src="assets/frame-top.webp" alt=""><img class="fb" data-src="assets/frame-bottom.webp" alt=""></div>
+<div class="hint" aria-hidden="true"><span class="caps" data-t="scroll"></span><i></i></div>
+<button id="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="sp" d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path class="on" d="M15 9a4 4 0 010 6M17.500 6.500a8 8 0 010 11"/><path class="off" d="M15.500 9.500l5 5M20.500 9.500l-5 5"/></svg></button>
+
+<button id="lang"><span></span></button>
+
+<dialog id="view" data-aria="gallery">
+  <button class="x" data-aria="close">&times;</button>
+  <figure><img id="big" alt=""><figcaption class="script" id="bigcap"></figcaption></figure>
+  <button data-go="-1" data-aria="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button data-go="1" data-aria="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</dialog>
+
+<dialog id="thanks" aria-labelledby="th1">
+  <canvas id="sky"></canvas>
+  <canvas id="kiss" aria-hidden="true"></canvas>
+  <div class="words"><p class="formal" data-t="thanks"></p><h2 id="th1"></h2><p class="formal" id="th2"></p><p class="script pair"><span data-t="name1"></span> &amp; <span data-t="name2"></span></p></div>
+  <div class="foot"><p id="th3"></p><button class="btn" id="thx" data-t="close"></button></div>
+</dialog>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <form id="form">
+    <button type="button" class="x" id="close" data-aria="close">&times;</button>
+    <h2 id="dt" data-t="rsvp"></h2>
+    <label for="f-name" data-t="yourName"></label><input id="f-name" required autocomplete="name">
+    <fieldset><legend data-t="attend"></legend>
+      <label><input type="radio" name="go" id="f-yes" value="yes" checked><span data-t="yes"></span></label>
+      <label><input type="radio" name="go" id="f-no" value="no"><span data-t="no"></span></label></fieldset>
+    <label for="f-n" data-t="guests"></label><select id="f-n"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+    <label for="f-note" data-t="note"></label><textarea id="f-note" rows="2"></textarea>
+    <a class="btn" id="line" target="_blank" rel="noopener" data-t="send"></a>
+    <button type="button" class="ghost" id="copy" data-t="copy"></button>
+    <p id="msg" role="status"></p>
+  </form>
+</dialog>
+<script src="text.js"></script>
+<script src="draft.js"></script>
+<script src="script.js"></script>
+<script src="edit.js"></script>
+</body>
+</html>

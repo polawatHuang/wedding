@@ -1,0 +1,226 @@
+/* ================= หน้าแก้การ์ด =================
+   หลักคิด: แตะตรงไหน แก้ตรงนั้น บนการ์ดจริง ไม่มีหน้าจำลองแยก
+   ไม่ให้ลากวางอิสระ เพราะการ์ดต้องสวยทุกครั้งไม่ว่าลูกค้าแก้อะไร */
+{
+  const root = document.documentElement;
+  const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k in props) if (/^(aria-|data-)/.test(k)) e.setAttribute(k, props[k]); e.append(...kids.filter(k => k != null)); return e; };
+  const icon = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
+  const I = {
+    info: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4', color: 'M12 3s6.500 7 6.500 11.500a6.500 6.500 0 01-13 0C5.500 10 12 3 12 3zM9 15a3 3 0 003 3', font: 'M5 19l6-14h2l6 14M7.500 14h9', photo: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9.500h.01', list: 'M4 6h16M4 12h16M4 18h16',
+    undo: 'M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-2', redo: 'M15 6l5 5-5 5M20 11H10a5 5 0 000 10h2', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6', x: 'M6 6l12 12M18 6L6 18', up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6', left: 'M15 6l-6 6 6 6', right: 'M9 6l6 6-6 6', plus: 'M12 5v14M5 12h14', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13'
+  };
+  const btn = (label, d, onclick, cls = '') => el('button', { type: 'button', className: cls, onclick, 'aria-label': label, title: label }, icon(d));
+
+  /* ---------- ชุดสีและแบบอักษร ---------- */
+  // แต่ละชุดสีมีสีชุดแขกที่เข้ากันมาให้ จนกว่าลูกค้าจะเลือกสีชุดเอง
+  const SKINS = {
+    rose: { name: 'กุหลาบพีช', dots: ['#8a4a50', '#f0a981', '#f4cfc0'], dress: null },
+    lavender: { name: 'ลาเวนเดอร์', dots: ['#54457d', '#b58de0', '#dccdf0'], dress: [['#b9a3cf', 'ม่วงลาเวนเดอร์', 'Lavender'], ['#a9b0bd', 'เทาเงิน', 'Silver grey'], ['#4d3a86', 'ม่วงเข้ม', 'Deep violet']] },
+    blue: { name: 'ฟ้าหมอก', dots: ['#3f6f86', '#86aee6', '#c7daee'], dress: [['#9db9d6', 'ฟ้าหมอก', 'Dusty blue'], ['#c4b8a6', 'ทราย', 'Sand'], ['#27466f', 'กรมท่า', 'Navy']] },
+    sage: { name: 'ขาวเสจ', dots: ['#6d7355', '#c8c2ac', '#f3efe0'], dress: [['#a9b494', 'เขียวเสจ', 'Sage'], ['#cdbfa3', 'แชมเปญ', 'Champagne'], ['#5d6b43', 'เขียวมะกอก', 'Olive']] }
+  };
+  const FONTS = { hand: 'ลายมืออ่อนหวาน', classic: 'หรูคลาสสิก', modern: 'เรียบโมเดิร์น' };
+  const NAMES = { gallery: 'รูปของเรา', count: 'นับถอยหลัง', place: 'สถานที่', plan: 'กำหนดการ', dress: 'การแต่งกาย', menu: 'เมนูอาหาร', gift: 'ซองของขวัญ', rsvp: 'ตอบรับคำเชิญ' };
+  const PLAN_ICONS = [...BASE.config.plan.map(p => p[1]),
+    'M24 42c-12-9-17-15-17-22a9 9 0 0117-4 9 9 0 0117 4c0 7-5 13-17 22z', 'M6 15h9l3-5h12l3 5h9v24H6zM24 19a7.500 7.500 0 100 15 7.500 7.500 0 000-15z',
+    'M24 40c-10 0-17-6-19-15 6 0 10 2 13 6-3-8-1-15 6-22 7 7 9 14 6 22 3-4 7-6 13-6-2 9-9 15-19 15z', 'M8 21h32v20H8zM6 14h36v7H6zM24 14v27M24 14c-9 0-12-3-10-7s8 0 10 7c2-7 8-11 10-7s-1 7-10 7z'];
+
+  /* ---------- ฉบับร่าง + ย้อนกลับ ---------- */
+  // คัดลอกโครงแต่ใช้สตริงร่วมกัน รูปที่ฝังมาจึงไม่ถูกทำซ้ำทุกขั้นที่ย้อนได้
+  const copy = v => Array.isArray(v) ? v.map(copy) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)])) : v;
+  let past = [], future = [], lastKey = '', lastAt = 0, saveT = 0;
+  const d = () => Draft.data;
+  function save() { clearTimeout(saveT); saveT = setTimeout(() => { if (!Draft.write()) toast('เครื่องนี้เก็บเพิ่มไม่ได้แล้ว ลองลดจำนวนรูป'); }, 250); }
+  addEventListener('pagehide', () => d() && Draft.write());
+  // พิมพ์ต่อเนื่องที่เดิมนับเป็นขั้นเดียว กดย้อนครั้งเดียวกลับทั้งประโยค
+  function change(key, fn, live) {
+    if (key !== lastKey || Date.now() - lastAt > 2500) { past.push(copy(d())); if (past.length > 40) past.shift(); }
+    lastKey = key; lastAt = Date.now(); future = []; fn(d()); save(); bar(); return live ? live() : applyDraft();
+  }
+  function step(from, to) { if (!from.length) return; to.push(copy(d())); Draft.data = from.pop(); lastKey = ''; save(); applyDraft(); bar(); if (view) sheets[view.kind](view.arg); }
+  const words = (l, k) => k.split('.').reduce((o, i) => o?.[i], TEXT[l]);
+  function put(dr, l, key, val) {
+    const [top, ...rest] = key.split('.'); if (!rest.length) return void (dr.text[l][top] = val);
+    const v = copy(TEXT[l][top]); let o = v; while (rest.length > 1) o = o[rest.shift()]; o[rest[0]] = val; dr.text[l][top] = v;
+  }
+  const liveText = (l, key) => () => { TEXT[l][key.split('.')[0]] = d().text[l][key.split('.')[0]]; if (l === lang) $$(`[data-t="${key}"]`).forEach(fillText); if (key.startsWith('photos.') && l === lang) onLang.forEach(f => f()); };
+
+  /* ---------- วันที่: แก้ที่เดียว ข้อความวันที่ทุกแห่งเปลี่ยนตาม ---------- */
+  const say2 = (t, l) => new Date(t).toLocaleDateString(l === 'th' ? 'th-TH-u-ca-buddhist' : 'en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' }).replace('พ.ศ. ', '');
+  const MONTH = 30 * 864e5;
+  function setDate(day, time) {
+    const iso = `${day}T${time}:00+07:00`; if (isNaN(new Date(iso))) return;
+    const was = +new Date(CONFIG.date), now = +new Date(iso);
+    change('date', dr => {
+      dr.date = iso;
+      for (const l of ['th', 'en']) for (const k of ['date', 'seeYou', 'joinNote', 'quote1', 'quote2', 'until']) {
+        const s = TEXT[l][k], n = s.replaceAll(say2(was, l), say2(now, l)).replaceAll(say2(was - MONTH, l), say2(now - MONTH, l)); if (n !== s) dr.text[l][k] = n;
+      }
+    });
+  }
+  const parts = () => { const t = new Date(+new Date(CONFIG.date) + 7 * 36e5).toISOString(); return [t.slice(0, 10), t.slice(11, 16)]; };
+
+  /* ---------- รูป: เลือก จัดตำแหน่ง ย่อ ---------- */
+  function pickFile() { return new Promise(ok => { const i = el('input', { type: 'file', accept: 'image/*', hidden: true }); i.onchange = () => { ok(i.files[0]); i.remove(); }; i.oncancel = () => { ok(null); i.remove(); }; document.body.append(i); i.click(); }); }
+  async function openImage() {
+    const f = await pickFile(); if (!f) return null; const url = URL.createObjectURL(f), im = new Image();
+    try { await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = url; }); return im; } catch { toast('เปิดรูปนี้ไม่ได้ ลองเลือกไฟล์ JPG หรือ PNG'); URL.revokeObjectURL(url); return null; }
+  }
+  // ลากเลื่อนและซูมในกรอบเดียวกับที่จะเห็นบนการ์ด จะได้ไม่ตัดหน้าใครออก
+  async function crop(w, h, done, round) {
+    const im = await openImage(); if (!im) return; const cv = el('canvas', { width: w, height: h, className: 'cropper' + (round ? ' round' : '') }), c = cv.getContext('2d');
+    const base = Math.max(w / im.naturalWidth, h / im.naturalHeight); let z = 1, x = .5, y = .4;
+    const draw = () => { const s = base * z, iw = im.naturalWidth * s, ih = im.naturalHeight * s; c.imageSmoothingQuality = 'high'; c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.drawImage(im, (w - iw) * x, (h - ih) * y, iw, ih); };
+    let p = null; cv.onpointerdown = e => { p = [e.clientX, e.clientY, x, y]; cv.setPointerCapture(e.pointerId); }; cv.onpointerup = cv.onpointercancel = () => p = null;
+    cv.onpointermove = e => { if (!p) return; const k = w / cv.clientWidth, s = base * z, rx = im.naturalWidth * s - w, ry = im.naturalHeight * s - h, lim = v => Math.min(1, Math.max(0, v)); if (rx > 1) x = lim(p[2] - (e.clientX - p[0]) * k / rx); if (ry > 1) y = lim(p[3] - (e.clientY - p[1]) * k / ry); draw(); };
+    draw(); const back = view;
+    open('จัดรูปให้พอดี', { kind: 'crop' }, cv, field('ซูม', el('input', { type: 'range', id: 'ed-zoom', min: 1, max: 3, step: .01, value: 1, oninput: e => { z = +e.target.value; draw(); } })), el('p', { className: 'tip' }, 'ลากรูปเพื่อเลื่อนตำแหน่ง'),
+      el('button', { type: 'button', className: 'main', onclick: () => { const u = cv.toDataURL('image/jpeg', .84); URL.revokeObjectURL(im.src); view = back; done(u); if (back && sheets[back.kind]) sheets[back.kind](back.arg); else shut(); } }, 'ใช้รูปนี้'));
+  }
+
+  /* ---------- แผ่นเครื่องมือ ---------- */
+  let view = null, marked = null;
+  const title = el('h2', { id: 'ed-title' }), body = el('div', { className: 'body' }), sheet = el('section', { id: 'sheet', hidden: true, 'aria-labelledby': 'ed-title' }, el('header', {}, title, btn('ปิด', I.x, () => shut(), 'close')), body);
+  const field = (label, input, extra) => el('label', { className: 'field' }, el('span', {}, label), input, extra);
+  function open(name, v, ...kids) {
+    const same = view && view.kind === v.kind && view.arg === v.arg, top = body.scrollTop; view = v; title.textContent = name; body.replaceChildren(...kids.filter(Boolean)); body.scrollTop = same ? top : 0;
+    sheet.hidden = false; note.classList.remove('show'); root.classList.add('sheet-open'); root.classList.toggle('cropping', v.kind === 'crop'); bar();
+  }
+  function shut() { view = null; sheet.hidden = true; root.classList.remove('sheet-open', 'cropping'); mark(null); bar(); }
+  function mark(e) { marked?.classList.remove('picked'); marked = e; e?.classList.add('picked'); }
+  // เลื่อนให้สิ่งที่กำลังแก้พ้นแผ่นเครื่องมือ จะได้เห็นผลทันทีที่พิมพ์
+  function reveal(e) { requestAnimationFrame(() => { const r = e.getBoundingClientRect(), room = innerWidth >= 1000 ? innerHeight : (sheet.hidden ? innerHeight : sheet.getBoundingClientRect().top); if (r.top < 70 || r.bottom > room - 16) scrollBy({ top: r.top - Math.max(76, (room - r.height) / 2), behavior: calm ? 'instant' : 'smooth' }); }); }
+
+  const area = (l, key, id) => { const v = words(l, key) ?? '', t = el('textarea', { id, value: v, rows: Math.max(1, v.split('\n').length), lang: l, maxLength: 220 }); t.oninput = () => { t.rows = Math.max(1, t.value.split('\n').length); change(`${l}.${key}`, dr => put(dr, l, key, t.value), liveText(l, key)); }; return t; };
+  const two = key => [lang, lang === 'th' ? 'en' : 'th'].map((l, i) => field(l === 'th' ? 'ภาษาไทย' : 'ภาษาอังกฤษ', area(l, key, 'ed-t' + i)));
+  const move = (list, i, by) => { const a = [...list], [x] = a.splice(i, 1); a.splice(i + by, 0, x); return a; };
+
+  const sheets = {
+    text(key) { open('แก้ข้อความ', { kind: 'text', arg: key }, ...two(key), el('p', { className: 'tip' }, 'กด Enter เพื่อขึ้นบรรทัดใหม่ ลบจนว่างเพื่อซ่อน')); },
+    info() {
+      const [day, time] = parts(), name = (l, k, label) => field(label, el('input', { id: `ed-${k}-${l}`, value: words(l, k), maxLength: 40, lang: l, oninput: e => change(`${l}.${k}`, dr => put(dr, l, k, e.target.value), liveText(l, k)) }));
+      open('ข้อมูลงาน', { kind: 'info' },
+        el('div', { className: 'pair' }, name('th', 'name1', 'ชื่อคนแรก'), name('th', 'name2', 'ชื่อคนที่สอง')),
+        el('div', { className: 'pair' }, name('en', 'name1', 'ชื่ออังกฤษคนแรก'), name('en', 'name2', 'ชื่ออังกฤษคนที่สอง')),
+        el('div', { className: 'pair' }, field('วันแต่งงาน', el('input', { type: 'date', id: 'ed-day', value: day, onchange: e => e.target.value && setDate(e.target.value, parts()[1]) })), field('เวลาเริ่ม', el('input', { type: 'time', id: 'ed-time', value: time, onchange: e => e.target.value && setDate(parts()[0], e.target.value) }))),
+        el('p', { className: 'tip' }, 'วันที่บนการ์ด นาฬิกานับถอยหลัง และวันสุดท้ายที่ให้ตอบรับ (30 วันก่อนงาน) เปลี่ยนตามให้เอง'),
+        mapField(), el('button', { type: 'button', className: 'quiet', onclick: restart }, 'เริ่มทำการ์ดใหม่'));
+    },
+    map() { open('แผนที่นำทาง', { kind: 'map' }, mapField(), ...two('map'), ...two('mapNote').map((f, i) => (f.lastChild.id = 'ed-n' + i, f.firstChild.textContent += ' (บรรทัดเล็ก)', f))); },
+    skin() {
+      open('สีทั้งการ์ด', { kind: 'skin' }, el('div', { className: 'cards', role: 'group', 'aria-label': 'ชุดสี' }, ...Object.entries(SKINS).map(([id, s]) => el('button', { type: 'button', className: 'skin', 'aria-pressed': String((CONFIG.skin || 'rose') === id), onclick: () => setSkinDraft(id) },
+        el('img', { src: `assets/${id === 'rose' ? '' : id + '/'}gift-front.webp`, alt: '' }), el('i', {}, ...s.dots.map(c => { const b = el('b'); b.style.background = c; return b; })), el('span', {}, s.name)))),
+        el('p', { className: 'tip' }, 'ดอกไม้ ซอง ฉาก และสีชุดเปลี่ยนให้เข้ากันทั้งใบ'));
+    },
+    font() { open('แบบอักษร', { kind: 'font' }, el('div', { className: 'cards fonts', role: 'group', 'aria-label': 'แบบอักษร' }, ...Object.entries(FONTS).map(([id, n]) => el('button', { type: 'button', 'data-font': id, 'aria-pressed': String((CONFIG.font || 'hand') === id), onclick: () => { change('font', dr => dr.font = id); sheets.font(); } }, el('b', { className: 'script' }, `${words(lang, 'name1')} & ${words(lang, 'name2')}`), el('span', {}, n))))); },
+    photos(i) {
+      const n = CONFIG.photos.length; i = i == null ? null : Math.min(i, n - 1);
+      const set = (key, fn, at) => { change(key, dr => { const p = [...CONFIG.photos], caps = { th: [...TEXT.th.photos], en: [...TEXT.en.photos] }; for (const l in caps) while (caps[l].length < p.length) caps[l].push(''); fn(p, caps); dr.photos = p; for (const l in caps) dr.text[l].photos = caps[l].slice(0, p.length); }); gallery.rebuild(at ?? 0); sheets.photos(at); };
+      const add = () => crop(700, 1000, u => set('photo-add', (p, c) => { p.push(u); c.th[p.length - 1] = c.en[p.length - 1] = ''; }, n));
+      const grid = el('div', { className: 'grid' }, ...CONFIG.photos.map((s, k) => el('button', { type: 'button', 'aria-label': `รูปที่ ${k + 1}`, 'aria-pressed': String(k === i), onclick: () => { gallery.rebuild(k); sheets.photos(k); } }, el('img', { src: s, alt: '' }))), n < 12 ? btn('เพิ่มรูป', I.plus, add, 'add') : null);
+      const tools = i == null ? el('p', { className: 'tip' }, 'แตะรูปเพื่อเปลี่ยน ย้าย หรือลบ') : el('div', { className: 'row' },
+        el('button', { type: 'button', className: 'main', onclick: () => crop(700, 1000, u => set('photo' + i, p => p[i] = u, i)) }, 'เปลี่ยนรูปนี้'),
+        i > 0 ? btn('ย้ายไปก่อนหน้า', I.left, () => set('photo-move', (p, c) => { for (const a of [p, c.th, c.en]) a.splice(0, a.length, ...move(a, i, -1)); }, i - 1)) : null,
+        i < n - 1 ? btn('ย้ายไปถัดไป', I.right, () => set('photo-move', (p, c) => { for (const a of [p, c.th, c.en]) a.splice(0, a.length, ...move(a, i, 1)); }, i + 1)) : null,
+        n > 3 ? btn('ลบรูปนี้', I.bin, () => set('photo-del', (p, c) => { for (const a of [p, c.th, c.en]) a.splice(i, 1); }, Math.max(0, i - 1))) : null);
+      open('รูปของเรา', { kind: 'photos', arg: i }, grid, tools, ...(i == null ? [] : two('photos.' + i).map(f => (f.firstChild.textContent = 'คำใต้รูป ' + f.firstChild.textContent, f))));
+    },
+    watch() { open('รูปในนาฬิกา', { kind: 'watch' }, el('div', { className: 'row' }, el('img', { className: 'thumb round', src: CONFIG.watchPhoto, alt: '' }), el('button', { type: 'button', className: 'main', onclick: () => crop(480, 480, u => change('watchPhoto', dr => dr.watchPhoto = u), true) }, 'เปลี่ยนรูปนี้'))); },
+    qr() {
+      open('QR รับของขวัญ', { kind: 'qr' }, el('div', { className: 'row' }, el('img', { className: 'thumb', src: CONFIG.giftQr, alt: '' }), el('button', { type: 'button', className: 'main', onclick: async () => {
+        const im = await openImage(); if (!im) return; const k = Math.min(1, 900 / Math.max(im.naturalWidth, im.naturalHeight)), cv = el('canvas', { width: Math.round(im.naturalWidth * k), height: Math.round(im.naturalHeight * k) }); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(im.src); change('giftQr', dr => dr.giftQr = cv.toDataURL('image/png')); sheets.qr();
+      } }, 'ใส่ QR ของเรา')), el('p', { className: 'tip' }, 'ตัดรูปให้เหลือเฉพาะ QR แล้วลองสแกนทดสอบก่อนส่งการ์ด'), ...two('giftAccount'));
+    },
+    dress(i) {
+      const L = dye.cols;
+      open('สีชุดของแขก', { kind: 'dress', arg: i }, field('สีนี้', el('input', { type: 'color', id: 'ed-color', value: L[i], oninput: e => { change('dress' + i, dr => { dr.dress = [...dye.cols]; dr.dress[i] = e.target.value; dr.ownDress = true; }, () => { CONFIG.dress = d().dress; dye.recolor(CONFIG.dress); }); } })), el('p', { className: 'tip' }, 'ชุดของตุ๊กตาทุกตัวเปลี่ยนตามทันที'), ...two('color' + (i + 1)));
+    },
+    plan(i) {
+      const rows = CONFIG.plan, set = (key, fn, at) => { change(key, dr => { const p = copy(CONFIG.plan), t = { th: copy(TEXT.th.plan), en: copy(TEXT.en.plan) }; fn(p, t); dr.plan = p; dr.text.th.plan = t.th; dr.text.en.plan = t.en; }); sheets.plan(at); };
+      const list = el('div', { className: 'list' }, ...rows.map(([t], k) => el('div', { className: 'item' + (k === i ? ' on' : '') }, el('button', { type: 'button', className: 'name', onclick: () => sheets.plan(k) }, el('b', {}, t), ' ' + (words(lang, `plan.${k}.0`) || '')),
+        k ? btn('เลื่อนขึ้น', I.up, () => set('plan-move', (p, t) => { for (const a of [p, t.th, t.en]) a.splice(0, a.length, ...move(a, k, -1)); }, k - 1)) : null, rows.length > 1 ? btn('ลบช่วงนี้', I.bin, () => set('plan-del', (p, t) => { for (const a of [p, t.th, t.en]) a.splice(k, 1); }, null)) : null)));
+      const add = rows.length < 10 ? el('button', { type: 'button', className: 'quiet', onclick: () => set('plan-add', (p, t) => { p.push([p.at(-1)[0], PLAN_ICONS[4]]); t.th.push(['ช่วงใหม่', 'รายละเอียด']); t.en.push(['New moment', 'Details']); }, rows.length) }, 'เพิ่มช่วงเวลา') : null;
+      if (i == null || !rows[i]) return open('กำหนดการ', { kind: 'plan' }, list, add);
+      const icons = el('div', { className: 'icons', role: 'group', 'aria-label': 'ไอคอน' }, ...PLAN_ICONS.map((p, k) => { const b = btn(`ไอคอนแบบที่ ${k + 1}`, p, () => set('plan-icon' + i, q => q[i][1] = p, i)); b.firstChild.setAttribute('viewBox', '0 0 48 48'); b.setAttribute('aria-pressed', String(rows[i][1] === p)); return b; }));
+      const det = two(`plan.${i}.1`).map((f, k) => (f.lastChild.id = 'ed-p' + k, f.firstChild.textContent = 'รายละเอียด ' + f.firstChild.textContent, f));
+      open('กำหนดการ', { kind: 'plan', arg: i }, field('เวลา', el('input', { type: 'time', id: 'ed-ptime', value: rows[i][0], onchange: e => e.target.value && set('plan-time' + i, p => p[i][0] = e.target.value, i) })), ...two(`plan.${i}.0`), ...det, icons, list, add);
+    },
+    parts() {
+      const L = CONFIG.order || SECTIONS, off = CONFIG.hidden || [];
+      open('ส่วนต่าง ๆ ของการ์ด', { kind: 'parts' }, el('div', { className: 'list' }, ...L.map((k, i) => el('div', { className: 'item' },
+        el('label', { className: 'name' }, el('input', { type: 'checkbox', id: 'ed-on-' + k, checked: !off.includes(k), onchange: e => { const on = e.target.checked; change('hide', dr => dr.hidden = on ? off.filter(x => x !== k) : [...off, k]); if (on) go(k); sheets.parts(); } }), NAMES[k]),
+        i ? btn('เลื่อนขึ้น', I.up, () => { change('order', dr => dr.order = move(L, i, -1)); go(k); sheets.parts(); }) : null, i < L.length - 1 ? btn('เลื่อนลง', I.down, () => { change('order', dr => dr.order = move(L, i, 1)); go(k); sheets.parts(); }) : null))), el('p', { className: 'tip' }, 'เอาเครื่องหมายออกเพื่อซ่อน แตะลูกศรเพื่อย้ายลำดับ'));
+    }
+  };
+  const go = k => $('section.' + k).scrollIntoView({ behavior: calm ? 'instant' : 'smooth', block: 'start' });
+  const mapField = () => field('ชื่อสถานที่ หรือพิกัด', el('input', { id: 'ed-map', value: CONFIG.mapQuery, maxLength: 160, oninput: e => change('map', dr => dr.mapQuery = e.target.value, () => { CONFIG.mapQuery = d().mapQuery; mapLink.href = $('#map').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONFIG.mapQuery); }) }), (mapLink.href = $('#map').href, mapLink));
+  const mapLink = el('a', { target: '_blank', rel: 'noopener', className: 'tip' }, 'ลองเปิดดูใน Google Maps');
+  async function setSkinDraft(id) {
+    const own = d().ownDress, n = SKINS[id].dress; root.classList.add('busy');
+    const done = change('skin', dr => {
+      dr.skin = id; if (own) return; dr.dress = n ? n.map(x => x[0]) : DRESS0;
+      [0, 1, 2].forEach(i => { dr.text.th['color' + (i + 1)] = n ? n[i][1] : BASE.text.th['color' + (i + 1)]; dr.text.en['color' + (i + 1)] = n ? n[i][2] : BASE.text.en['color' + (i + 1)]; });
+    });
+    sheets.skin(); await done; root.classList.remove('busy');
+  }
+  const DRESS0 = $$('#swatch button').map((b, i) => ['#b9a59d', '#8d93c4', '#2742b8'][i]);
+
+  /* ---------- แถบเครื่องมือ ---------- */
+  const undo = btn('ย้อนกลับ', I.undo, () => step(past, future)), redo = btn('ทำซ้ำ', I.redo, () => step(future, past));
+  const topbar = el('div', { id: 'edtop' }, undo, redo, el('button', { type: 'button', className: 'main', onclick: preview }, icon(I.eye), 'ดูแบบแขก'));
+  const TOOLS = [['info', 'ข้อมูลงาน', I.info], ['skin', 'สี', I.color], ['font', 'ตัวอักษร', I.font], ['photos', 'รูป', I.photo], ['parts', 'จัดส่วน', I.list]];
+  const tools = el('nav', { id: 'edbar', 'aria-label': 'เครื่องมือแก้การ์ด' }, ...TOOLS.map(([k, n, i]) => el('button', { type: 'button', 'data-tool': k, onclick: () => { if (view?.kind === k) return shut(); mark(null); sheets[k](); if (k === 'photos') go('gallery'); } }, icon(i), el('span', {}, n))));
+  const back = el('button', { type: 'button', id: 'edback', className: 'main', onclick: resume }, 'กลับไปแก้ต่อ'), note = el('p', { id: 'edtoast', role: 'status' });
+  const ui = el('div', { id: 'studio' }, topbar, tools, sheet, back, note);
+  let noteT = 0; function toast(t) { note.textContent = t; note.classList.add('show'); clearTimeout(noteT); noteT = setTimeout(() => note.classList.remove('show'), 4200); }
+  function bar() { undo.disabled = !past.length; redo.disabled = !future.length; $$('button', tools).forEach(b => b.setAttribute('aria-pressed', String(view?.kind === b.dataset.tool))); }
+  // คีย์บอร์ดมือถือบังส่วนล่างของจอ ยกแผ่นเครื่องมือขึ้นพ้น
+  if (window.visualViewport) visualViewport.addEventListener('resize', () => { root.style.setProperty('--kb', Math.max(0, innerHeight - visualViewport.height - visualViewport.offsetTop) + 'px'); if (marked) reveal(marked); });
+
+  /* ---------- แตะบนการ์ด ---------- */
+  const editing = () => root.classList.contains('editing');
+  document.addEventListener('click', e => {
+    if (!editing() || !e.target.closest('#card')) return;
+    const t = e.target, hit = s => t.closest(s); let m, fn;
+    if (hit('.nav')) return; // ลูกศรแกลเลอรียังเลื่อนรูปได้ตามปกติ
+    if (hit('.reel')) return;
+    if (m = hit('#cap')) fn = () => sheets.photos(gallery.cur);
+    else if (m = hit('#swatch button')) { const i = $$('#swatch button').indexOf(m); mark(m); sheets.dress(i); reveal(m); return; }
+    else if (m = hit('#plan li')) { const i = $$('#plan li').indexOf(m); fn = () => sheets.plan(i); }
+    else if (m = hit('.qr')) fn = () => sheets.qr();
+    else if (m = hit('#watch')) fn = () => { m.classList.add('open'); sheets.watch(); };
+    else if (m = hit('#map')) fn = () => sheets.map();
+    else if (m = hit('.clock b, .date')) fn = () => sheets.info();
+    else if (m = hit('[data-t]') || $('[data-t]', hit('#rsvp') || document.createElement('i'))) { const k = m.dataset.t; fn = () => sheets.text(k); }
+    e.preventDefault(); e.stopPropagation(); if (!fn) return shut();
+    mark(m); fn(); reveal(m); if (view.kind === 'text' && matchMedia('(pointer:fine)').matches) $('#ed-t0').focus();
+  }, true);
+  window.onPhoto = i => { if (!editing()) return false; mark(null); sheets.photos(i); reveal($('#reel')); return true; };
+  addEventListener('keydown', e => {
+    if (!editing()) return; if (e.key === 'Escape' && view) shut();
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? step(future, past) : step(past, future); }
+  });
+  $('#lang').addEventListener('click', () => view && sheets[view.kind]?.(view.arg));
+
+  /* ---------- เริ่ม / ดูแบบแขก / กลับมาแก้ ---------- */
+  function edit() { root.classList.remove('preview'); root.classList.add('editing'); dye.stop(); bar(); }
+  function preview() { shut(); note.classList.remove('show'); root.classList.remove('editing'); root.classList.add('preview'); replay(); $('#open', env).focus({ preventScroll: true }); }
+  async function resume() { if ($('#view').open) $('#view').close(); if ($('#dlg').open) $('#dlg').close(); await skip(); edit(); }
+  let hello = false; addEventListener('card-open', () => { if (!hello && !root.classList.contains('preview')) { hello = true; setTimeout(() => { edit(); toast('แตะตรงไหน แก้ตรงนั้นได้เลย'); }, calm ? 0 : 3200); } });
+  function restart() {
+    open('เริ่มทำการ์ดใหม่', { kind: 'restart' }, el('p', {}, 'ข้อความและรูปที่แก้ไว้จะหายทั้งหมด'), el('div', { className: 'row' }, el('button', { type: 'button', className: 'main', onclick: () => { Draft.clear(); location.reload(); } }, 'เริ่มใหม่'), el('button', { type: 'button', className: 'quiet', onclick: () => sheets.info() }, 'ทำใบเดิมต่อ')));
+  }
+  document.body.append(ui); bar();
+
+  if (d()) { document.body.classList.add('loading'); hello = true; skip().then(() => { edit(); document.body.classList.remove('loading'); }); }
+  else {
+    const a = el('input', { id: 'st-a', maxLength: 40, autocomplete: 'off', required: true }), b = el('input', { id: 'st-b', maxLength: 40, autocomplete: 'off', required: true });
+    const form = el('form', {}, el('h1', {}, 'การ์ดแต่งงาน', el('br'), 'ของคุณสองคน'), el('p', {}, 'ใส่ชื่อ แล้วเปิดซองดูได้เลย'), el('div', { className: 'names' }, field('ชื่อคนแรก', a), el('span', { className: 'script', 'aria-hidden': 'true' }, '&'), field('ชื่อคนที่สอง', b)), el('button', { className: 'main' }, 'ดูการ์ดของเรา'), el('small', {}, 'ลองทำได้เลย ไม่ต้องสมัครสมาชิก'));
+    const start = el('div', { id: 'start' }, form); document.body.append(start); env.inert = true;
+    form.onsubmit = e => {
+      e.preventDefault(); const x = a.value.trim(), y = b.value.trim(); if (!x || !y) return (x ? b : a).focus();
+      Draft.data = { v: 1, text: { th: { name1: x, name2: y, giftAccount: `บัญชี ${y}` }, en: { name1: x, name2: y, giftAccount: `Account name: ${y}` } } }; Draft.write(); applyDraft();
+      env.inert = false; document.activeElement?.blur(); start.classList.add('bye'); setTimeout(() => start.remove(), calm ? 0 : 900);
+    };
+  }
+}

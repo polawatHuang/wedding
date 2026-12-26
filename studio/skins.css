@@ -1,0 +1,10 @@
+/* ชุดสีของธีม: รูปอยู่ใน assets/<ชุดสี>/ สีตัวอักษรและพื้นอยู่ตรงนี้ */
+[data-skin=lavender]{--edge:#d9cdea;--paper:#f6f0fb;--paper2:#dccdf0;--flap:#5d4a78;--hero:#2f1650;--glow:#e9dcff;--ink:#33224a;--soft:#66557e;--wine:#4a2a78;--rose:#7d55b8;--backdrop:url(assets/lavender/backdrop.webp);--palms:url(assets/lavender/palms.webp);--night:radial-gradient(120% 70% at 50% 100%,#6a4596,#2f1c58 45%,#120b26)}
+[data-skin=blue]{--edge:#c5d6e8;--paper:#eff5fb;--paper2:#c7daee;--flap:#41597a;--hero:#0f2c4f;--glow:#dcecff;--ink:#1c3049;--soft:#4c6480;--wine:#1f4a74;--rose:#3d76ae;--backdrop:url(assets/blue/backdrop.webp);--palms:url(assets/blue/palms.webp);--night:radial-gradient(120% 70% at 50% 100%,#3a6a98,#16345c 45%,#081426)}
+[data-skin=sage]{--edge:#e6e2d3;--paper:#fbf9f1;--paper2:#e9e4d3;--flap:#6b654e;--hero:#33371f;--glow:#fffdf0;--ink:#30341f;--soft:#646650;--wine:#4b5735;--rose:#6d7f4e;--backdrop:url(assets/sage/backdrop.webp);--palms:url(assets/sage/palms.webp);--night:radial-gradient(120% 70% at 50% 100%,#5d6b43,#2b351f 45%,#10160c)}
+
+/* แบบอักษร */
+[data-font=classic]{--script:'Great Vibes','Srisakdi',cursive;--formal:'Cormorant Garamond','Noto Serif Thai',serif;--serif:'Cormorant Garamond','Noto Serif Thai',serif}
+[data-font=modern]{--script:'Italiana','Noto Serif Thai',serif;--formal:'Cormorant Garamond','Noto Serif Thai',serif;--serif:'Cormorant Garamond','Noto Serif Thai',serif}
+[data-font=modern] :is(#plan time,.clock b){font-family:var(--formal);font-variant-numeric:lining-nums}
+[data-font=modern]:lang(th) h1,[data-font=modern]:lang(th) h2,[data-font=modern]:lang(th) h3,[data-font=modern]:lang(th) .script{font-weight:300;font-size-adjust:none;scale:.86}
