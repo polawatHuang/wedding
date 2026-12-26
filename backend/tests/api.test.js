@@ -81,3 +81,56 @@ test('เรียกข้ามโดเมนได้เฉพาะหน�
   assert.equal((await call('/api/health', { headers: { origin: 'https://evil.test' } })).headers.get('access-control-allow-origin'), null);
   const r = await fetch(`${base}/api/cards`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{bad' }); assert.equal(r.status, 400); assert.equal((await r.json()).error.code, 'bad_request');
 });
+
+/* ---------- ห้องเกม ---------- */
+const room = async (slug, n = 3) => {
+  const c = await make(); await publish(c, slug); const u = `/api/public/${slug}/game`; const people = [];
+  for (let i = 0; i < n; i += 1) people.push((await call(`${u}/join`, { method: 'POST', body: { name: `แขก${i}`, team: i % 2 ? 'b' : 'a' } })).body);
+  const act = (a, more) => call(`/api/cards/${c.id}/game`, { method: 'POST', key: c.key, body: { a, ...more } });
+  const as = (p, path_, body, method = body ? 'POST' : 'GET') => call(`${u}/${path_}`, { method, body, headers: { 'x-player': p.token } });
+  return { c, u, people, act, as, look: async () => (await call(u)).body };
+};
+const jump = async (c, fn) => { const [[r]] = await pool.query('SELECT live FROM rooms WHERE card_id = ?', [c.id]); const L = JSON.parse(r.live); fn(L); await pool.query('UPDATE rooms SET live = ?, rev = rev + 1 WHERE card_id = ?', [JSON.stringify(L), c.id]); await new Promise((ok) => { setTimeout(ok, 520); }); };
+
+test('ตอบคำถาม: เฉลยไม่หลุดก่อนเวลา ตอบได้ครั้งเดียว ข้อสุดท้ายจบด้วยอันดับ', async () => {
+  const { c, people: [a, b, d], act, as, look } = await room('quiz-room');
+  const setup = (await call(`/api/cards/${c.id}/game`, { key: c.key })).body.setup;
+  assert.equal((await call(`/api/cards/${c.id}/game`, { method: 'PUT', key: c.key, body: { setup: { ...setup, quiz: [{ q: 'หนึ่ง', choices: ['ก', 'ข'], answer: 1 }, { q: 'สอง', choices: ['ก', 'ข'], answer: 0 }] } } })).status, 200);
+  assert.equal((await call(`/api/cards/${c.id}/game`, { method: 'PUT', key: c.key, body: { setup: { ...setup, quiz: [{ q: 'x', choices: ['ก', 'ข'], answer: 3 }] } } })).status, 400);
+  await act('quiz.open'); await act('quiz.next', { i: -1 }); await act('quiz.next', { i: -1 }); // กดซ้ำต้องไม่ข้ามข้อ
+  let s = await look(); assert.equal(s.i, 0); assert.equal(s.answer, undefined); assert.ok(!JSON.stringify(s).includes('answer":1'));
+  assert.equal((await as(a, 'answer', { i: 0, choice: 1 })).body.error.code, 'early');
+  await jump(c, (L) => { L.startsAt = Date.now() - 100; });
+  assert.equal((await as(a, 'answer', { i: 0, choice: 1 })).status, 201); assert.equal((await as(a, 'answer', { i: 0, choice: 0 })).body.error.code, 'answered');
+  assert.equal((await as(b, 'answer', { i: 0, choice: 0 })).status, 201); assert.equal((await as(d, 'answer', { i: 1, choice: 0 })).status, 409); assert.equal((await as({ token: 'x' }, 'answer', { i: 0, choice: 0 })).status, 403);
+  assert.equal((await as(a, 'me')).body.gained, null); // ระหว่างตอบยังไม่บอกว่าถูกหรือผิด
+  await act('quiz.show'); s = await look(); assert.equal(s.answer, 1); assert.deepEqual(s.counts, [1, 1]); assert.ok(s.score.a > 0 && s.score.b === 0 && s.close > 0 && s.close < 1);
+  const m = (await as(a, 'me')).body; assert.ok(m.gained >= 500); assert.equal(m.rank, 1);
+  await act('quiz.next', { i: 0 }); await jump(c, (L) => { L.startsAt = Date.now() - 90000; L.endsAt = Date.now() - 5000; }); assert.equal((await as(d, 'answer', { i: 1, choice: 0 })).body.error.code, 'late');
+  await act('quiz.show'); s = await look(); assert.equal(s.phase, 'end'); assert.equal(s.close, 1); assert.equal(s.top[0].name, 'แขก0');
+});
+
+test('สุ่มชื่อ: ผู้โชคดีไม่หลุดก่อนเฉลย คนที่ได้แล้วไม่ได้ซ้ำ และรวมคนที่ตอบรับไว้ได้', async () => {
+  const { c, act, look, u } = await room('draw-room', 2);
+  await call('/api/public/draw-room/rsvp', { method: 'POST', body: { key: crypto.randomUUID(), name: 'คุณแขก0', going: true, guests: 1 } }); await call('/api/public/draw-room/rsvp', { method: 'POST', body: { key: crypto.randomUUID(), name: 'ป้าสมศรี', going: true, guests: 1 } });
+  await act('draw.open'); const won = [];
+  for (let i = 0; i < 3; i += 1) {
+    await act('draw.spin', { everyone: true }); let s = await look(); assert.equal(s.phase, 'spin'); assert.equal(s.winner, undefined); assert.equal(s.past.length, i); assert.equal(s.poolSize, 3 - i);
+    await jump(c, (L) => { L.revealAt = Date.now() - 1; }); s = await look(); assert.equal(s.phase, 'show'); won.push(s.winner.name);
+  }
+  assert.deepEqual([...won].sort(), ['ป้าสมศรี', 'แขก0', 'แขก1'].sort()); assert.equal((await act('draw.spin', { everyone: true })).body.error.code, 'empty'); assert.ok(u);
+});
+
+test('บิงโก: กระดานต่างกัน ครบแถวจริงเท่านั้นถึงชนะ', async () => {
+  const { c, people: [a, b], act, as, look } = await room('bingo-room', 2); await act('bingo.open');
+  const A = (await as(a, 'me')).body.board; const B = (await as(b, 'me')).body.board; assert.equal(new Set(A).size, 16); assert.notDeepEqual(A, B); assert.deepEqual((await as(a, 'me')).body.board, A);
+  assert.equal((await as(a, 'bingo', undefined, 'POST')).body.error.code, 'not_yet'); await act('bingo.call'); assert.equal((await look()).called.length, 1);
+  await jump(c, (L) => { L.called = A.slice(0, 3); }); assert.equal((await as(a, 'bingo', undefined, 'POST')).status, 409);
+  await jump(c, (L) => { L.called = A.slice(0, 4); }); const r = await Promise.all([1, 2, 3].map(() => as(a, 'bingo', undefined, 'POST'))); assert.deepEqual(r.map((x) => x.body.place), [1, 1, 1]); assert.equal((await look()).winners.length, 1);
+});
+
+test('ห้องเกม: เจ้าของเท่านั้นที่คุมได้ และต้องเผยแพร่การ์ดก่อน', async () => {
+  const c = await make(); assert.equal((await call(`/api/cards/${c.id}/game`, { method: 'POST', key: c.key, body: { a: 'quiz.open' } })).body.error.code, 'not_published');
+  assert.equal((await call(`/api/cards/${c.id}/game`, { method: 'POST', body: { a: 'quiz.open' } })).status, 403);
+  const r = await room('own-room', 2); assert.equal((await r.act('constructor')).status, 400); await r.act('players.clear'); assert.equal((await r.look()).players, 0); assert.equal((await r.as(r.people[0], 'me')).status, 403);
+});

@@ -60,6 +60,13 @@ async function live(slug) {
 }
 export const open = async (slug) => { const c = await live(slug); return { id: c.id, draft: JSON.parse(c.draft) }; };
 
+// ห้องเกมเรียกถี่มาก จึงจำการ์ดที่เพิ่งเปิดไว้ครู่หนึ่ง
+const hot = new Map();
+export async function liveCard(slug) {
+  const h = hot.get(slug); if (h && Date.now() - h.at < 15e3) return h.card;
+  const { id, published_at } = await live(slug); const card = { id, published_at }; if (hot.size > 500) hot.clear(); hot.set(slug, { at: Date.now(), card }); return card;
+}
+
 const rsvpSchema = z.object({ key: z.uuid(), name: z.string().trim().min(1).max(80), going: z.boolean(), guests: z.number().int().min(1).max(10), note: z.string().trim().max(500).default('') });
 export async function reply(slug, body) {
   const c = await live(slug); const r = parse(rsvpSchema, body, 'กรอกชื่อและจำนวนคนให้ครบ แล้วส่งอีกครั้ง');

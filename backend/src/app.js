@@ -11,7 +11,7 @@ app.set('trust proxy', env.trustProxy);
 // หน้าเว็บอยู่คนละโดเมน (Vercel) จึงต้องเปิดให้โหลดรูปข้ามโดเมนได้
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use('/files', express.static(env.uploads, { maxAge: '365d', immutable: true, index: false, redirect: false, dotfiles: 'deny' }), (req, res) => res.sendStatus(404));
-app.use(cors({ origin: env.origins, allowedHeaders: ['Content-Type', 'X-Edit-Key'], methods: ['GET', 'POST', 'PUT'], maxAge: 86400 }));
+app.use(cors({ origin: env.origins, allowedHeaders: ['Content-Type', 'X-Edit-Key', 'X-Player'], methods: ['GET', 'POST', 'PUT'], maxAge: 86400 }));
 app.get('/api/health', async (req, res) => { await query('SELECT 1'); res.json({ ok: true }); });
 app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); }, cards);
 app.use((req, res) => res.status(404).json({ error: { code: 'not_found', message: 'ไม่พบหน้านี้' } }));

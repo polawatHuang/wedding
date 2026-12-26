@@ -1,0 +1,20 @@
+import { query } from '../db.js';
+
+const one = async (sql, p) => (await query(sql, p))[0] ?? null;
+export const room = (id) => one('SELECT setup, live, rev FROM rooms WHERE card_id = :id', { id });
+export const createRoom = (id, setup, live) => query('INSERT IGNORE INTO rooms (card_id, setup, live) VALUES (:id, :setup, :live)', { id, setup, live });
+export const saveSetup = (id, setup) => query('UPDATE rooms SET setup = :setup WHERE card_id = :id', { id, setup });
+export const saveLive = async (id, rev, live) => (await query('UPDATE rooms SET live = :live, rev = rev + 1 WHERE card_id = :id AND rev = :rev', { id, rev, live })).affectedRows === 1;
+export const addPlayer = async (p) => (await query('INSERT INTO players (card_id, token_hash, name, team) VALUES (:id, :hash, :name, :team)', p)).insertId;
+export const player = (id, hash) => one('SELECT id, name, team FROM players WHERE card_id = :id AND token_hash = :hash', { id, hash });
+export const teamCounts = (id) => query('SELECT team, COUNT(*) n FROM players WHERE card_id = :id GROUP BY team', { id });
+export const names = (id) => query('SELECT id, name FROM players WHERE card_id = :id ORDER BY id', { id });
+export const rsvpNames = (id) => query('SELECT name FROM rsvps WHERE card_id = :id AND going = 1 ORDER BY id', { id });
+export const clearPlayers = (id) => query('DELETE FROM players WHERE card_id = :id', { id });
+export const answer = async (a) => (await query('INSERT IGNORE INTO answers (card_id, run, q, player_id, choice, points) VALUES (:id, :run, :q, :player, :choice, :points)', a)).affectedRows === 1;
+export const answered = async (id, run, q) => (await one('SELECT COUNT(*) n FROM answers WHERE card_id = :id AND run = :run AND q = :q', { id, run, q })).n;
+export const choices = (id, run, q) => query('SELECT choice, COUNT(*) n FROM answers WHERE card_id = :id AND run = :run AND q = :q GROUP BY choice', { id, run, q });
+export const teamPoints = (id, run) => query('SELECT p.team, SUM(a.points) total, SUM(a.points > 0) correct, COUNT(*) n FROM answers a JOIN players p ON p.id = a.player_id WHERE a.card_id = :id AND a.run = :run GROUP BY p.team', { id, run });
+export const top = (id, run) => query('SELECT p.id, p.name, p.team, SUM(a.points) points FROM answers a JOIN players p ON p.id = a.player_id WHERE a.card_id = :id AND a.run = :run GROUP BY p.id, p.name, p.team ORDER BY points DESC, p.id LIMIT 5', { id, run });
+export const mine = (id, run, player) => query('SELECT q, choice, points FROM answers WHERE card_id = :id AND run = :run AND player_id = :player ORDER BY q', { id, run, player });
+export const ahead = async (id, run, points) => (await one('SELECT COUNT(*) n FROM (SELECT SUM(points) s FROM answers WHERE card_id = :id AND run = :run GROUP BY player_id HAVING s > :points) x', { id, run, points })).n;

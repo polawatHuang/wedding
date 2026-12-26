@@ -1,0 +1,32 @@
+CREATE TABLE rooms (
+  card_id CHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
+  setup MEDIUMTEXT NOT NULL,
+  live MEDIUMTEXT NOT NULL,
+  rev INT UNSIGNED NOT NULL DEFAULT 1,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  CONSTRAINT fk_rooms_card FOREIGN KEY (card_id) REFERENCES cards (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE players (
+  id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  card_id CHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  token_hash CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  name VARCHAR(40) NOT NULL,
+  team CHAR(1) CHARACTER SET ascii NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_players_token (token_hash),
+  KEY ix_players_card (card_id),
+  CONSTRAINT fk_players_card FOREIGN KEY (card_id) REFERENCES cards (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE answers (
+  card_id CHAR(16) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  run CHAR(8) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  q TINYINT UNSIGNED NOT NULL,
+  player_id BIGINT UNSIGNED NOT NULL,
+  choice TINYINT UNSIGNED NOT NULL,
+  points SMALLINT UNSIGNED NOT NULL,
+  PRIMARY KEY (card_id, run, q, player_id),
+  KEY ix_answers_player (player_id),
+  CONSTRAINT fk_answers_player FOREIGN KEY (player_id) REFERENCES players (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

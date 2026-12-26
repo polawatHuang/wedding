@@ -1,0 +1,71 @@
+'use client';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { call, useRoom, useTick } from './useRoom.js';
+
+/** รีโมตของเจ้าของงาน: ใช้มือเดียวกลางงานได้ จึงมีปุ่มหลักเพียงปุ่มเดียวต่อหนึ่งจังหวะ */
+export default function Host({ api }) {
+  const [own, setOwn] = useState(undefined); const [err, setErr] = useState('');
+  useEffect(() => {
+    let me = null; try { me = JSON.parse(localStorage['wedding-cloud'] || 'null'); } catch { /* ไม่มีการ์ดในเครื่องนี้ */ }
+    const m = /^#edit=([a-f0-9]{16})\.([\w-]{20,})$/.exec(location.hash); if (m) { me = { id: m[1], key: m[2] }; history.replaceState(null, '', location.pathname); }
+    if (!me) { setOwn(null); return; }
+    call(`${api}/api/cards/${me.id}`, { headers: { 'X-Edit-Key': me.key } }).then((c) => setOwn({ ...me, slug: c.published ? c.slug : null, a: c.draft.text?.th?.name1 || 'บ่าว', b: c.draft.text?.th?.name2 || 'สาว' })).catch((e) => { setErr(e.message); setOwn(null); });
+  }, [api]);
+  if (own === undefined) return <main className="host"><p>กำลังเปิดห้องเกม</p></main>;
+  if (!own) return <main className="host"><h1>ยังไม่พบการ์ดของคุณ</h1><p>{err || 'เปิดลิงก์แก้ไขของคุณในเครื่องนี้ก่อน แล้วกดเกมวันงานอีกครั้ง'}</p><a className="main" href="/">ไปหน้าการ์ด</a></main>;
+  if (!own.slug) return <main className="host"><h1>สร้างลิงก์ให้แขกก่อน</h1><p>แขกจะเข้าห้องเกมจากการ์ดใบเดียวกัน</p><a className="main" href="/">ไปหน้าการ์ด</a></main>;
+  return <Panel api={api} own={own} />;
+}
+const GAMES = [['quiz', 'ตอบคำถาม', 'ทีมบ่าวแข่งทีมสาว'], ['draw', 'สุ่มผู้โชคดี', 'ชื่อแขกในพายุกลีบกุหลาบ'], ['bingo', 'บิงโก', 'กระดานรูปของคุณสองคน']];
+
+function Panel({ api, own }) {
+  const { state: s, lost, now, refresh } = useRoom(`${api}/api/public/${own.slug}/game`, 900); const [tab, setTab] = useState('live'); const [setup, setSetup] = useState(null); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false); const [everyone, setEveryone] = useState(false); const [sure, setSure] = useState('');
+  useTick(300, s?.phase === 'ask' || s?.phase === 'spin');
+  const own_ = useCallback((method, body) => call(`${api}/api/cards/${own.id}/game`, { method, body, headers: { 'X-Edit-Key': own.key } }), [api, own]);
+  useEffect(() => { own_('GET').then((r) => setSetup(r.setup)).catch((e) => setErr(e.message)); }, [own_]);
+  const lock = useRef(false);
+  const act = useCallback(async (a, more) => { if (lock.current) return; lock.current = true; setBusy(true); setErr(''); setSure(''); try { await own_('POST', { a, ...more }); } catch (e) { setErr(e.message); } lock.current = false; setBusy(false); refresh(); }, [own_, refresh]);
+  // หมดเวลาหรือทุกคนตอบแล้ว เปิดเฉลยให้เอง เจ้าของงานไม่ต้องจ้องนาฬิกา
+  const due = s?.kind === 'quiz' && s.phase === 'ask' && now() > s.startsAt && (now() > s.endsAt + 1300 || (s.players > 0 && s.answered >= s.players));
+  const auto = useRef(''); useEffect(() => { const k = s && `${s.run}:${s.i}`; if (due && auto.current !== k) { auto.current = k; act('quiz.show'); } }, [due, s, act]);
+  const Btn = ({ a, more, children, ...p }) => <button type="button" className="main" disabled={busy} onClick={() => act(a, more)} {...p}>{children}</button>;
+  return (
+    <main className="host">
+      <header><a href="/">กลับหน้าการ์ด</a><b>เกมวันงาน</b></header>
+      <nav>{[['live', 'คุมเกม'], ['quiz', 'คำถาม'], ['bingo', 'คำบิงโก']].map(([k, n]) => <button type="button" key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</nav>
+      {tab === 'live' && s && <>
+        <p className="stat"><b>{s.players}</b> คนในห้อง <span>ทีม{own.a} {s.teams.a} · ทีม{own.b} {s.teams.b}</span></p>
+        {!s.kind && <><div className="links"><a href={`/w/${own.slug}/screen`} target="_blank" rel="noopener">เปิดจอใหญ่</a><a href={`/w/${own.slug}/play`} target="_blank" rel="noopener">ลองเป็นแขก</a></div><p className="tip">เปิดจอใหญ่บนโน้ตบุ๊กที่ต่อโปรเจกเตอร์ แขกสแกนคิวอาร์บนจอเพื่อเข้าห้อง</p><div className="games">{GAMES.map(([k, n, d]) => <button type="button" key={k} disabled={busy} onClick={() => act(`${k}.open`)}><b>{n}</b><small>{d}</small></button>)}</div></>}
+        {s.kind === 'quiz' && <div className="step">
+          {s.phase === 'lobby' && <><h2>รอแขกเข้าห้อง</h2><p>พร้อมแล้วกดเริ่มข้อแรก มี {s.n} ข้อ</p><Btn a="quiz.next" more={{ i: s.i }}>เริ่มข้อแรก</Btn></>}
+          {s.phase === 'ask' && <><h2>ข้อ {s.i + 1}: {s.q}</h2><p>ตอบแล้ว {s.answered} จาก {s.players} คน เหลือ {Math.max(0, Math.ceil((s.endsAt - now()) / 1000))} วินาที</p><Btn a="quiz.show">เปิดเฉลยเลย</Btn></>}
+          {s.phase === 'show' && <><h2>เฉลยข้อ {s.i + 1}: {s.choices[s.answer]}</h2><p>ตอบถูก {s.counts[s.answer]} คน</p><Btn a="quiz.next" more={{ i: s.i }}>{s.i + 2 === s.n ? 'ไปข้อสุดท้าย' : 'ไปข้อต่อไป'}</Btn></>}
+          {s.phase === 'end' && <><h2>จบเกมแล้ว</h2><ol>{(s.top || []).map((t) => <li key={t.id}>{t.name} <b>{t.points.toLocaleString()}</b></li>)}</ol></>}</div>}
+        {s.kind === 'draw' && <div className="step"><h2>{s.phase === 'show' ? s.winner.name : s.phase === 'spin' ? 'กำลังสุ่ม' : 'สุ่มผู้โชคดี'}</h2>{s.past.length > 0 && <p>ได้ไปแล้ว: {s.past.map((p) => p.name).join(', ')}</p>}
+          <label className="tick"><input type="checkbox" checked={everyone} onChange={(e) => setEveryone(e.target.checked)} />รวมคนที่ตอบรับในการ์ดด้วย</label><Btn a="draw.spin" more={{ everyone }} disabled={busy || s.phase === 'spin'}>{s.past.length ? 'สุ่มคนต่อไป' : 'เริ่มสุ่ม'}</Btn></div>}
+        {s.kind === 'bingo' && <div className="step"><h2>{s.called.length ? s.items[s.called.at(-1)] : 'พร้อมเรียกใบแรก'}</h2><p>เรียกแล้ว {s.called.length} จาก {s.items.length} ใบ{s.winners.length ? ` · บิงโก: ${s.winners.map((w) => w.name).join(', ')}` : ''}</p>{s.phase === 'play' && <><Btn a="bingo.call" disabled={busy || s.called.length === s.items.length}>เรียกใบต่อไป</Btn><button type="button" className="soft" onClick={() => act('bingo.end')}>จบเกมบิงโก</button></>}</div>}
+        {s.kind && (sure === 'close' ? <button type="button" className="soft warn" onClick={() => act('close')}>แตะอีกครั้งเพื่อปิดเกมนี้</button> : <button type="button" className="soft" onClick={() => (['end', 'idle', 'lobby'].includes(s.phase) ? act('close') : setSure('close'))}>กลับไปเลือกเกม</button>)}
+        {!s.kind && s.players > 0 && (sure === 'clear' ? <button type="button" className="soft warn" onClick={() => act('players.clear')}>แตะอีกครั้ง ทุกคนต้องเข้าห้องใหม่</button> : <button type="button" className="soft" onClick={() => setSure('clear')}>ซ้อมเสร็จแล้ว ล้างห้อง</button>)}
+      </>}
+      {tab !== 'live' && setup && <Setup key={tab} kind={tab} setup={setup} save={async (v) => { await own_('PUT', { setup: v }); setSetup(v); }} />}
+      {lost && <p className="err" role="status">อินเทอร์เน็ตหลุด กำลังต่อใหม่ให้เอง</p>}<p className="err" role="alert">{err}</p>
+    </main>
+  );
+}
+
+function Setup({ kind, setup, save }) {
+  const [v, setV] = useState(() => structuredClone(setup)); const [msg, setMsg] = useState(''); const [bad, setBad] = useState(false); const [words, setWords] = useState(setup.bingo.join('\n'));
+  const edit = (fn) => { setMsg(''); setV((o) => { const n = structuredClone(o); fn(n); return n; }); };
+  const list = [...new Set(words.split('\n').map((w) => w.trim()).filter(Boolean))];
+  const done = async (e) => { e.preventDefault(); setBad(false); setMsg('กำลังบันทึก'); try { await save(kind === 'bingo' ? { ...v, bingo: list } : v); setMsg('บันทึกแล้ว ใช้กับเกมรอบต่อไป'); } catch (x) { setBad(true); setMsg(x.message); } };
+  return (
+    <form onSubmit={done} className="setup">
+      {kind === 'bingo' ? <><label htmlFor="words">คำในบิงโก บรรทัดละคำ 16 ถึง 40 คำ</label><textarea id="words" rows={14} value={words} onChange={(e) => { setWords(e.target.value); setMsg(''); }} /><p className="tip">ตอนนี้มี {list.length} คำ</p></> : <>
+        <label htmlFor="sec">เวลาตอบต่อข้อ</label><select id="sec" value={v.seconds} onChange={(e) => edit((n) => { n.seconds = Number(e.target.value); })}>{[...new Set([10, 15, 20, 30, 45, v.seconds])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n} วินาที</option>)}</select>
+        {v.quiz.map((q, i) => <fieldset key={i}><legend>ข้อ {i + 1}</legend><input aria-label={`คำถามข้อ ${i + 1}`} value={q.q} maxLength={120} required onChange={(e) => edit((n) => { n.quiz[i].q = e.target.value; })} placeholder="คำถาม" />
+          {q.choices.map((c, j) => <div className="opt" key={j}><input type="radio" name={`r${i}`} aria-label={`เฉลยข้อ ${i + 1} คือตัวเลือก ${j + 1}`} checked={q.answer === j} onChange={() => edit((n) => { n.quiz[i].answer = j; })} /><input aria-label={`ตัวเลือก ${j + 1}`} value={c} maxLength={50} required onChange={(e) => edit((n) => { n.quiz[i].choices[j] = e.target.value; })} />{q.choices.length > 2 && <button type="button" aria-label={`ลบตัวเลือก ${j + 1}`} onClick={() => edit((n) => { n.quiz[i].choices.splice(j, 1); if (n.quiz[i].answer > j || n.quiz[i].answer >= n.quiz[i].choices.length) n.quiz[i].answer -= 1; })}>ลบ</button>}</div>)}
+          <div className="row">{q.choices.length < 4 && <button type="button" onClick={() => edit((n) => n.quiz[i].choices.push(''))}>เพิ่มตัวเลือก</button>}{v.quiz.length > 1 && <button type="button" onClick={() => edit((n) => n.quiz.splice(i, 1))}>ลบข้อนี้</button>}</div></fieldset>)}
+        <p className="tip">แตะวงกลมหน้าตัวเลือกที่ถูก</p>{v.quiz.length < 20 && <button type="button" className="soft" onClick={() => edit((n) => n.quiz.push({ q: '', choices: ['', ''], answer: 0 }))}>เพิ่มคำถาม</button>}</>}
+      <button className="main">บันทึก</button><p className={bad ? 'err' : 'tip'} role="status">{msg}</p>
+    </form>);
+}
