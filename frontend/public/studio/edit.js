@@ -7,7 +7,7 @@
   const icon = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
   const I = {
     info: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4', color: 'M12 3s6.500 7 6.500 11.500a6.500 6.500 0 01-13 0C5.500 10 12 3 12 3zM9 15a3 3 0 003 3', font: 'M5 19l6-14h2l6 14M7.500 14h9', photo: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9.500h.01', list: 'M4 6h16M4 12h16M4 18h16',
-    undo: 'M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-2', redo: 'M15 6l5 5-5 5M20 11H10a5 5 0 000 10h2', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6', x: 'M6 6l12 12M18 6L6 18', up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6', left: 'M15 6l-6 6 6 6', right: 'M9 6l6 6-6 6', plus: 'M12 5v14M5 12h14', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13'
+    undo: 'M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-2', redo: 'M15 6l5 5-5 5M20 11H10a5 5 0 000 10h2', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6', x: 'M6 6l12 12M18 6L6 18', up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6', send: 'M21 3L3 10.500l7.500 3L13.500 21z', left: 'M15 6l-6 6 6 6', right: 'M9 6l6 6-6 6', plus: 'M12 5v14M5 12h14', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13'
   };
   const btn = (label, d, onclick, cls = '') => el('button', { type: 'button', className: cls, onclick, 'aria-label': label, title: label }, icon(d));
 
@@ -30,7 +30,7 @@
   const copy = v => Array.isArray(v) ? v.map(copy) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)])) : v;
   let past = [], future = [], lastKey = '', lastAt = 0, saveT = 0;
   const d = () => Draft.data;
-  function save() { clearTimeout(saveT); saveT = setTimeout(() => { if (!Draft.write()) toast('เครื่องนี้เก็บเพิ่มไม่ได้แล้ว ลองลดจำนวนรูป'); }, 250); }
+  function save() { clearTimeout(saveT); saveT = setTimeout(() => { if (!Draft.write()) toast('เครื่องนี้เก็บเพิ่มไม่ได้แล้ว ลองลดจำนวนรูป'); Cloud.later(); }, 250); }
   addEventListener('pagehide', () => d() && Draft.write());
   // พิมพ์ต่อเนื่องที่เดิมนับเป็นขั้นเดียว กดย้อนครั้งเดียวกลับทั้งประโยค
   function change(key, fn, live) {
@@ -108,7 +108,7 @@
     },
     map() { open('แผนที่นำทาง', { kind: 'map' }, mapField(), ...two('map'), ...two('mapNote').map((f, i) => (f.lastChild.id = 'ed-n' + i, f.firstChild.textContent += ' (บรรทัดเล็ก)', f))); },
     skin() {
-      open('สีทั้งการ์ด', { kind: 'skin' }, el('div', { className: 'cards', role: 'group', 'aria-label': 'ชุดสี' }, ...Object.entries(SKINS).map(([id, s]) => el('button', { type: 'button', className: 'skin', 'aria-pressed': String((CONFIG.skin || 'rose') === id), onclick: () => setSkinDraft(id) },
+      open('สีทั้งการ์ด', { kind: 'skin' }, el('div', { className: 'cards', role: 'group', 'aria-label': 'ชุดสี' }, ...Object.entries(SKINS).map(([id, s]) => el('button', { type: 'button', className: 'skin', 'aria-pressed': String((CONFIG.skin || 'rose') === id), onclick: e => setSkinDraft(id, e.currentTarget) },
         el('img', { src: `assets/${id === 'rose' ? '' : id + '/'}gift-front.webp`, alt: '' }), el('i', {}, ...s.dots.map(c => { const b = el('b'); b.style.background = c; return b; })), el('span', {}, s.name)))),
         el('p', { className: 'tip' }, 'ดอกไม้ ซอง ฉาก และสีชุดเปลี่ยนให้เข้ากันทั้งใบ'));
     },
@@ -152,11 +152,41 @@
         i ? btn('เลื่อนขึ้น', I.up, () => { change('order', dr => dr.order = move(L, i, -1)); go(k); sheets.parts(); }) : null, i < L.length - 1 ? btn('เลื่อนลง', I.down, () => { change('order', dr => dr.order = move(L, i, 1)); go(k); sheets.parts(); }) : null))), el('p', { className: 'tip' }, 'เอาเครื่องหมายออกเพื่อซ่อน แตะลูกศรเพื่อย้ายลำดับ'));
     }
   };
+  /* ---------- ส่งการ์ด: ลิงก์แขก ลิงก์แก้ไข และคำตอบ ---------- */
+  const STATE = { '': '', saving: 'กำลังบันทึก', saved: 'บันทึกแล้ว', failed: 'ยังบันทึกไม่ได้ จะลองใหม่เมื่อแก้ครั้งถัดไป', conflict: 'การ์ดถูกแก้จากเครื่องอื่น โหลดหน้าใหม่เพื่อดูฉบับล่าสุด' };
+  const stateLine = el('p', { className: 'tip', role: 'status' }); Cloud.listen(s => { stateLine.textContent = STATE[s]; if (s === 'conflict') toast(STATE[s]); });
+  function copyRow(label, get, id) {
+    const i = el('input', { id, readOnly: true, value: get(), onfocus: e => e.target.select() });
+    return el('div', { className: 'copy' }, field(label, i), el('button', { type: 'button', className: 'main', onclick: async () => { try { await navigator.clipboard.writeText(i.value); toast('คัดลอกลิงก์แล้ว'); } catch { i.focus(); toast('แตะค้างที่ลิงก์เพื่อคัดลอก'); } } }, 'คัดลอก'));
+  }
+  const slugGuess = () => { const s = ['name1', 'name2'].map(k => TEXT.en[k].normalize('NFD').toLowerCase().replace(/[^a-z0-9]+/g, '')).filter(Boolean).join('-').slice(0, 40); return /^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$/.test(s) ? s : ''; };
+  let slugText = null;
+  sheets.share = () => {
+    const live = Cloud.me?.slug;
+    if (!live) {
+      const err = el('p', { className: 'bad', role: 'alert' }), i = el('input', { id: 'ed-slug', value: slugText ?? slugGuess(), maxLength: 40, autocapitalize: 'none', spellcheck: false, placeholder: 'phum-mali', oninput: e => slugText = e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') });
+      const b = el('button', { type: 'button', className: 'main', onclick: async () => { b.disabled = true; err.textContent = ''; try { await Cloud.publish(i.value); sheets.share(); thanks('', true, '', ['การ์ดพร้อมส่งแล้ว', 'ขอให้เป็นวันที่ดีที่สุดของคุณสองคน', 'ปิดหน้านี้แล้วคัดลอกลิงก์ส่งให้แขกได้เลย']); } catch (e) { err.textContent = e.message; if (Cloud.me && e.code === 'unpaid') err.after(...own()); } finally { b.disabled = false; } } }, 'สร้างลิงก์ให้แขก');
+      return open('ส่งการ์ด', { kind: 'share' }, field('ชื่อลิงก์ (a-z 0-9 และขีดกลาง)', i), el('p', { className: 'tip' }, `แขกจะเปิดที่ ${location.host}/w/ชื่อลิงก์ สร้างแล้วเปลี่ยนชื่อไม่ได้`), b, err, stateLine, ...(Cloud.me ? own() : []));
+    }
+    const to = el('input', { id: 'ed-to', maxLength: 40, placeholder: 'เช่น คุณสมชาย', oninput: e => { link.querySelector('input').value = Cloud.guestLink(e.target.value.trim()); } }), link = copyRow('ลิงก์ของแขก', () => Cloud.guestLink(''), 'ed-link'), list = el('div', {}, el('p', { className: 'tip' }, 'กำลังโหลดคำตอบ'));
+    open('ส่งการ์ด', { kind: 'share' }, field('ชื่อแขกบนซอง (ไม่ใส่ก็ได้)', to), link, el('p', { className: 'tip' }, 'แก้การ์ดหลังส่งแล้วได้ แขกเห็นฉบับล่าสุดเสมอ'), el('h3', {}, 'คำตอบจากแขก'), list, ...own(), stateLine);
+    Cloud.replies().then(r => list.replaceChildren(r.list.length ? el('p', { className: 'sum' }, el('b', {}, String(r.going)), ` คนจะมา  `, el('b', {}, String(r.declined)), ' คำตอบมาไม่ได้') : el('p', { className: 'tip' }, 'ยังไม่มีใครตอบ คำตอบจะขึ้นที่นี่'), el('div', { className: 'list' }, ...r.list.map(x => el('div', { className: 'item reply' }, el('span', { className: 'name' }, x.name, x.note ? el('small', {}, x.note) : null), el('span', {}, x.going ? `${x.guests} คน` : 'มาไม่ได้')))))).catch(e => list.replaceChildren(el('p', { className: 'bad' }, e.message)));
+  };
+  const own = () => [copyRow('ลิงก์แก้ไข เก็บไว้เองคนเดียว', Cloud.editLink, 'ed-own'), el('p', { className: 'tip' }, 'ใครมีลิงก์นี้แก้การ์ดและเห็นคำตอบแขกได้ ใช้เปิดแก้จากเครื่องอื่น')];
   const go = k => $('section.' + k).scrollIntoView({ behavior: calm ? 'instant' : 'smooth', block: 'start' });
   const mapField = () => field('ชื่อสถานที่ หรือพิกัด', el('input', { id: 'ed-map', value: CONFIG.mapQuery, maxLength: 160, oninput: e => change('map', dr => dr.mapQuery = e.target.value, () => { CONFIG.mapQuery = d().mapQuery; mapLink.href = $('#map').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONFIG.mapQuery); }) }), (mapLink.href = $('#map').href, mapLink));
   const mapLink = el('a', { target: '_blank', rel: 'noopener', className: 'tip' }, 'ลองเปิดดูใน Google Maps');
-  async function setSkinDraft(id) {
-    const own = d().ownDress, n = SKINS[id].dress; root.classList.add('busy');
+  // สีใหม่แผ่เป็นวงจากปุ่มที่แตะไปทั้งการ์ด โหลดรูปให้ครบก่อน จะได้ไม่สะดุดกลางทาง
+  async function setSkinDraft(id, from) {
+    if (id === (CONFIG.skin || 'rose') || root.classList.contains('busy')) return; root.classList.add('busy');
+    const q = from.getBoundingClientRect(), names = ['palms', 'backdrop', 'frame-top', 'frame-bottom', 'wisteria', 'gift-back', 'gift-front', 'spray', 'watch-roses', 'cheers-roses', 'table', 'dance', 'barn', 'envelope', 'petals'];
+    await Promise.all(names.map(n => { const im = new Image(); im.src = `assets/${id === 'rose' ? '' : id + '/'}${n}.webp`; return im.decode().catch(() => {}); }));
+    if (calm || !document.startViewTransition) return paintSkin(id);
+    root.style.setProperty('--vx', q.left + q.width / 2 + 'px'); root.style.setProperty('--vy', q.top + q.height / 2 + 'px');
+    try { await document.startViewTransition(() => paintSkin(id)).finished; } catch { } root.classList.remove('busy');
+  }
+  async function paintSkin(id) {
+    const own = d().ownDress, n = SKINS[id].dress;
     const done = change('skin', dr => {
       dr.skin = id; if (own) return; dr.dress = n ? n.map(x => x[0]) : DRESS0;
       [0, 1, 2].forEach(i => { dr.text.th['color' + (i + 1)] = n ? n[i][1] : BASE.text.th['color' + (i + 1)]; dr.text.en['color' + (i + 1)] = n ? n[i][2] : BASE.text.en['color' + (i + 1)]; });
@@ -168,7 +198,7 @@
   /* ---------- แถบเครื่องมือ ---------- */
   const undo = btn('ย้อนกลับ', I.undo, () => step(past, future)), redo = btn('ทำซ้ำ', I.redo, () => step(future, past));
   const topbar = el('div', { id: 'edtop' }, undo, redo, el('button', { type: 'button', className: 'main', onclick: preview }, icon(I.eye), 'ดูแบบแขก'));
-  const TOOLS = [['info', 'ข้อมูลงาน', I.info], ['skin', 'สี', I.color], ['font', 'ตัวอักษร', I.font], ['photos', 'รูป', I.photo], ['parts', 'จัดส่วน', I.list]];
+  const TOOLS = [['info', 'ข้อมูลงาน', I.info], ['skin', 'สี', I.color], ['font', 'ตัวอักษร', I.font], ['photos', 'รูป', I.photo], ['parts', 'จัดส่วน', I.list], ...(Cloud.on ? [['share', 'ส่งการ์ด', I.send]] : [])];
   const tools = el('nav', { id: 'edbar', 'aria-label': 'เครื่องมือแก้การ์ด' }, ...TOOLS.map(([k, n, i]) => el('button', { type: 'button', 'data-tool': k, onclick: () => { if (view?.kind === k) return shut(); mark(null); sheets[k](); if (k === 'photos') go('gallery'); } }, icon(i), el('span', {}, n))));
   const back = el('button', { type: 'button', id: 'edback', className: 'main', onclick: resume }, 'กลับไปแก้ต่อ'), note = el('p', { id: 'edtoast', role: 'status' });
   const ui = el('div', { id: 'studio' }, topbar, tools, sheet, back, note);
@@ -211,6 +241,7 @@
     open('เริ่มทำการ์ดใหม่', { kind: 'restart' }, el('p', {}, 'ข้อความและรูปที่แก้ไว้จะหายทั้งหมด'), el('div', { className: 'row' }, el('button', { type: 'button', className: 'main', onclick: () => { Draft.clear(); location.reload(); } }, 'เริ่มใหม่'), el('button', { type: 'button', className: 'quiet', onclick: () => sheets.info() }, 'ทำใบเดิมต่อ')));
   }
   document.body.append(ui); bar();
+  Cloud.boot().then(m => m && toast(m));
 
   if (d()) { document.body.classList.add('loading'); hello = true; skip().then(() => { edit(); document.body.classList.remove('loading'); }); }
   else {

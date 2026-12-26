@@ -7,3 +7,6 @@ coverage/
 *.log
 playwright-report/
 test-results/
+backend/tmp/
+backend/uploads/
+!.env.example

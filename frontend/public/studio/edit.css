@@ -71,6 +71,13 @@
 #studio .icons svg{width:30px;height:30px;stroke-width:1.8}
 #studio .icons [aria-pressed=true]{background:color-mix(in srgb,var(--wine) 12%,#fff);color:var(--wine)}
 
+#sheet h3{font:600 16px/1.5 'Anuphan',system-ui,sans-serif;font-size-adjust:none;scale:1;margin-top:6px}
+.copy{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
+.copy input{color:#6d5f64;font-size:15px}
+#sheet .bad{color:#a3182c;font-weight:600}#sheet .bad:empty{display:none}
+#sheet .sum b{font-size:24px}
+#sheet .reply .name{cursor:auto;flex-direction:column;align-items:start;gap:0;overflow-wrap:anywhere}#sheet .reply small{font-size:14px;color:#6d5f64}#sheet .reply>span:last-child{flex:none;padding-right:6px}
+
 /* ---------- การ์ดระหว่างแก้ ---------- */
 .editing #sound,.editing .hint,.editing .frame+.hint{display:none}
 .editing.sheet-open #edbar{visibility:hidden}
@@ -110,3 +117,8 @@
 #start .main{min-height:52px;font-size:17px;border-radius:26px}
 body.loading::after{content:"กำลังเปิดการ์ดของคุณ";position:fixed;inset:0;z-index:69;display:grid;place-items:center;background:var(--paper2);color:var(--wine);font:600 18px 'Anuphan',sans-serif}
 @media(prefers-reduced-motion:reduce){#start,#edtoast{transition:none}}
+
+/* ---------- เปลี่ยนชุดสี: แผ่เป็นวงจากจุดที่แตะ ---------- */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){animation:bloom 1.1s cubic-bezier(.3,.1,.2,1) both}
+@keyframes bloom{from{clip-path:circle(0 at var(--vx) var(--vy))}to{clip-path:circle(150vmax at var(--vx) var(--vy))}}

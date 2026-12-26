@@ -171,8 +171,8 @@ h3{font-size:34px;line-height:1.2}
 #sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
 
 /* ---------- ฟอร์มตอบรับ ---------- */
-dialog{width:min(92vw,400px);max-height:92dvh;overflow:auto;padding:26px 24px;border:0;border-radius:18px;background:#fdf1ea;color:var(--ink);box-shadow:0 24px 70px #3d0d1a88}
-dialog::backdrop{background:#3d0d1a8c}
+dialog{width:min(92vw,400px);max-height:92dvh;overflow:auto;padding:26px 24px;border:0;border-radius:18px;background:color-mix(in srgb,var(--paper) 70%,#fff);color:var(--ink);box-shadow:0 24px 70px color-mix(in srgb,var(--hero) 53%,transparent)}
+dialog::backdrop{background:color-mix(in srgb,var(--hero) 55%,transparent)}
 dialog[open]{animation:pop .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes pop{from{opacity:0;transform:translateY(24px) scale(.96)}}
 form{position:relative;text-align:left;display:grid;gap:6px}
@@ -299,3 +299,7 @@ form .btn{margin-top:16px}
 :lang(th) .msg p{font-size:max(12.5px,4.15cqw);line-height:1.55}
 :lang(th) .msg small{font-size:max(11.5px,3.5cqw)}
 @media(prefers-reduced-motion:reduce){.slip,.shine::after{transition:none!important}}
+
+#form [hidden]{display:none}
+#form .btn:disabled{opacity:.6}
+#thanks.mine .words>p:first-child{display:none}

@@ -1,0 +1,28 @@
+import { z } from 'zod';
+
+/* ฉบับร่างถูกนำไปแสดงบนหน้าของแขก จึงรับเฉพาะรูปแบบที่รู้จัก
+   รูปต้องเป็นของธีม (assets/…) หรือไฟล์ที่ลูกค้าอัปโหลดกับการ์ดใบนี้ (file:…) เท่านั้น */
+const text = (n) => z.string().max(n);
+const image = z.string().regex(/^(assets\/[a-z0-9-]+\.(webp|png)|file:[a-f0-9]{32}\.(jpg|png))$/);
+const section = z.enum(['gallery', 'count', 'place', 'plan', 'dress', 'menu', 'gift', 'rsvp']);
+const words = z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9]{0,30}$/), z.union([text(400), z.array(z.union([text(300), z.array(text(300)).max(2)])).max(12)]));
+
+export const draftSchema = z.strictObject({
+  v: z.literal(1),
+  skin: z.enum(['rose', 'lavender', 'blue', 'sage']).optional(),
+  font: z.enum(['hand', 'classic', 'modern']).optional(),
+  date: z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:00\+07:00$/).refine((s) => !Number.isNaN(Date.parse(s))).optional(),
+  mapQuery: text(200).optional(),
+  photos: z.array(image).min(1).max(12).optional(),
+  watchPhoto: image.optional(),
+  giftQr: image.optional(),
+  plan: z.array(z.tuple([z.string().regex(/^\d\d:\d\d$/), z.string().max(600).regex(/^[MmLlHhVvCcSsQqTtAaZz0-9 ,.\-]+$/)])).min(1).max(10).optional(),
+  dress: z.array(z.string().regex(/^#[0-9a-f]{6}$/i)).length(3).optional(),
+  ownDress: z.boolean().optional(),
+  order: z.array(section).length(8).refine((a) => new Set(a).size === 8).optional(),
+  hidden: z.array(section).max(8).optional(),
+  text: z.strictObject({ th: words, en: words }),
+});
+
+/** อายุการ์ด: เปิดให้แขกดูได้ถึง 1 ปีหลังวันงาน */
+export const expired = (draft, now = Date.now()) => { const d = Date.parse(draft.date ?? ''); return !Number.isNaN(d) && now > d + 365 * 864e5; };

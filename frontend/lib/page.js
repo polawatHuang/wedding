@@ -1,0 +1,33 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+
+/* ตัวการ์ดเป็น HTML/CSS/JS ล้วนใน public/studio เพื่อให้แขกเปิดได้เร็ว ไม่ต้องโหลด React
+   Next.js ทำหน้าที่ประกอบหน้า: ใส่ข้อมูลการ์ด ชื่อคู่บ่าวสาว และภาพพรีวิวตอนแชร์ใน LINE */
+const file = path.join(process.cwd(), 'public/studio/index.html');
+let cache;
+const template = async () => (process.env.NODE_ENV === 'production' ? (cache ??= await fs.readFile(file, 'utf8')) : fs.readFile(file, 'utf8'));
+
+export const api = () => (process.env.API_URL || '').replace(/\/$/, '');
+export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+// ข้อความของลูกค้าอยู่ในแท็ก script จึงต้องกันการปิดแท็กก่อนเวลา
+const safeJson = (v) => JSON.stringify(v).replace(/[<>&\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+
+export async function cardPage({ card, title, description, image, url, guest }) {
+  let h = await template();
+  const head = [
+    '<base href="/studio/">', `<title>${esc(title)}</title>`, `<meta name="description" content="${esc(description)}">`,
+    guest ? '<meta name="robots" content="noindex">' : '',
+    '<meta property="og:type" content="website">', `<meta property="og:title" content="${esc(title)}">`, `<meta property="og:description" content="${esc(description)}">`,
+    `<meta property="og:image" content="${esc(image)}">`, '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">', `<meta property="og:url" content="${esc(url)}">`,
+    '<meta name="twitter:card" content="summary_large_image">', `<script>window.CARD=${safeJson(card)}</script>`,
+  ].join('\n');
+  h = h.replace(/<title>.*?<\/title>\s*<meta name="claude:search"[^>]*>/s, () => head);
+  if (guest) h = h.replace(/<link rel="stylesheet" href="edit\.css">\s*/, '').replace(/<script src="(cloud|edit)\.js"><\/script>\s*/g, '');
+  return h;
+}
+
+export const html = (body, status = 200) => new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+export const notice = (title, text, status) => html(`<!DOCTYPE html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><style>body{margin:0;min-height:100dvh;display:grid;place-content:center;text-align:center;padding:24px;background:#f4cfc0;color:#5c1420;font:500 17px/1.6 system-ui,sans-serif}h1{font-size:26px;margin:0 0 6px}p{margin:0}</style><h1>${esc(title)}</h1><p>${esc(text)}</p></html>`, status);
+export function origin(req) {
+  const h = req.headers; return `${h.get('x-forwarded-proto')?.split(',')[0] || 'http'}://${h.get('x-forwarded-host') || h.get('host')}`;
+}

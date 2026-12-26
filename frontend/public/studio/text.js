@@ -40,11 +40,13 @@ const TEXT = {
     join: 'มาร่วมงานกันนะ', joinNote: 'แค่คุณมาก็เป็นของขวัญที่ดีที่สุด\nกรุณาตอบรับภายใน\n25 พฤศจิกายน 2570',
     rsvp: 'ตอบรับคำเชิญ', yourName: 'ชื่อของคุณ', attend: 'คุณจะมาร่วมงานไหม',
     yes: 'ยินดีไปร่วมงาน', no: 'ขออภัย ไปไม่ได้', guests: 'จำนวนผู้มาร่วมงาน', note: 'อาหารที่แพ้ หรือข้อความถึงเรา',
+    sendNow: 'ส่งคำตอบ', sending: 'กำลังส่ง', sendFail: 'ส่งไม่สำเร็จ ลองอีกครั้ง หรือส่งทาง LINE แทน',
     send: 'ส่งทาง LINE', copy: 'คัดลอกคำตอบ',
     copied: 'คัดลอกแล้ว นำไปวางในแชตของบ่าวสาวได้เลย', copyFail: 'คัดลอกไม่ได้ กรุณากดส่งทาง LINE แทน',
     msgTitle: 'ตอบรับงานแต่งงาน', msgName: 'ชื่อ', msgGuests: 'จำนวน', msgNote: 'หมายเหตุ',
     // ฉากขอบคุณหลังตอบรับ
     cheers: 'ชนแก้วฉลอง', thanks: 'ขอบคุณ', dearYou: 'คุณ', seeYou: 'แล้วพบกันนะ\n25 ธันวาคม 2570', missYou: 'ขอบคุณที่บอกเรา\nเราจะคิดถึงคุณในวันนั้น',
+    sentApi: 'บ่าวสาวได้รับคำตอบของคุณแล้ว', sentTry: 'นี่คือตัวอย่าง ยังไม่ได้ส่งคำตอบ',
     sentLine: 'อย่าลืมกดส่งข้อความใน LINE ด้วยนะ', sentCopy: 'คัดลอกคำตอบแล้ว นำไปวางในแชตของบ่าวสาวได้เลย',
     // คำอธิบายสำหรับโปรแกรมอ่านหน้าจอ
     close: 'ปิด', mute: 'ปิดเพลง', play: 'เปิดเพลง',
@@ -77,10 +79,12 @@ const TEXT = {
     join: 'Will you join us?', joinNote: 'Your presence is our gift.\nKindly reply by\n25 November 2027',
     rsvp: 'RSVP', yourName: 'Your name', attend: 'Will you attend?',
     yes: 'Joyfully accept', no: 'Regretfully decline', guests: 'Number of guests', note: 'Food allergies or a note',
+    sendNow: 'Send reply', sending: 'Sending', sendFail: 'Could not send. Try again, or send it via LINE.',
     send: 'Send via LINE', copy: 'Copy reply',
     copied: 'Copied. Paste it in a chat to the couple.', copyFail: 'Could not copy. Please use LINE instead.',
     msgTitle: 'RSVP', msgName: 'Name', msgGuests: 'Guests', msgNote: 'Note',
     cheers: 'Clink the glasses', thanks: 'Thank you', dearYou: '', seeYou: 'See you on\n25 December 2027', missYou: 'Thank you for letting us know.\nYou will be missed',
+    sentApi: 'The couple has received your reply.', sentTry: 'This is a preview. No reply was sent.',
     sentLine: 'Remember to press send in LINE.', sentCopy: 'Reply copied. Paste it in a chat to the couple.',
     close: 'Close', mute: 'Mute music', play: 'Play music',
     altCouple: 'The couple walk together, turn to each other and kiss', altBarn: 'A white wooden barn dressed with roses, drapes and fairy lights', altQr: 'QR code for sending a wedding gift', altTable: 'A place setting with gold cutlery, candles and roses'

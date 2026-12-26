@@ -149,8 +149,9 @@ async function breeze() {
 const to = new URLSearchParams(location.search).get('to');
 $('#map').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONFIG.mapQuery);
 const planList = cls => {
-  $('#plan').innerHTML = CONFIG.plan.map(([, p], i) => `<li class="${cls}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="${p}"/></svg><time></time><b data-t="plan.${i}.0"></b><p data-t="plan.${i}.1"></p></li>`).join('');
-  $$('#plan time').forEach((e, i) => e.textContent = CONFIG.plan[i][0]);
+  $('#plan').innerHTML = CONFIG.plan.map((_, i) => `<li class="${cls}"><svg viewBox="0 0 48 48" aria-hidden="true"><path/></svg><time></time><b data-t="plan.${i}.0"></b><p data-t="plan.${i}.1"></p></li>`).join('');
+  // ค่ามาจากลูกค้า จึงใส่ผ่าน DOM ไม่ต่อเป็น HTML
+  $$('#plan li').forEach((e, i) => { $('path', e).setAttribute('d', CONFIG.plan[i][1]); $('time', e).textContent = CONFIG.plan[i][0]; });
 };
 planList('rv');
 $$('.ln').forEach((e, i) => e.style.setProperty('--i', i));
@@ -393,7 +394,8 @@ function sparks(cv, { night = false } = {}) {
 /* ---------- ฉากขอบคุณหลังแขกตอบรับ: พลุ กลีบกุหลาบ และคู่บ่าวสาว ---------- */
 const thanks = (() => {
   const dlg = $('#thanks'), kiss = $('#kiss'); let sky, timer, yes = true, how = '', who = '';
-  const fill = () => { $('#th1').textContent = who; $('#th2').replaceChildren(...T(yes ? 'seeYou' : 'missYou').split('\n').flatMap((l, i) => i ? [document.createElement('br'), l] : [l])); $('#th3').textContent = yes || how === 'sentCopy' ? T(how) : ''; };
+  let party = null; // ฉากเดียวกันใช้ฉลองตอนเจ้าของการ์ดสร้างลิงก์เสร็จ
+  const fill = () => { if (party) { $('#th1').textContent = party[0]; $('#th2').textContent = party[1]; $('#th3').textContent = party[2]; return; } $('#th1').textContent = who; $('#th2').replaceChildren(...T(yes ? 'seeYou' : 'missYou').split('\n').flatMap((l, i) => i ? [document.createElement('br'), l] : [l])); $('#th3').textContent = yes || how !== 'sentLine' ? T(how) : ''; };
   const sets = [['#ffd98a', '#fff3cf', '#f0a63c'], ['#ff9fae', '#ffd9df', '#ffcf8f'], ['#ffc38f', '#fff0dc', '#ef7d6a'], ['#d9b8ff', '#ffe9f3', '#ffd98a']];
   function shot(i = 0) {
     const R = Math.random, x = sky.w * (.5 + (R() - .5) * Math.min(.8, 620 / sky.w)), y = sky.h * (.08 + R() * .26), v = Math.min(sky.w, 520) * (.62 + R() * .4), c = sets[(i + Math.floor(R() * 2)) % 4];
@@ -401,8 +403,8 @@ const thanks = (() => {
   }
   dlg.addEventListener('close', () => { clearInterval(timer); sky?.clear(); });
   $('#thx').onclick = () => dlg.close(); onLang.push(() => who && fill());
-  return (name, go, by) => {
-    who = (T('dearYou') + name.replace(/^คุณ\s*/, lang === 'th' ? '' : '$&')).slice(0, 60); yes = go; how = by; fill(); dlg.classList.toggle('bye', !yes); if (!dlg.open) dlg.showModal();
+  return (name, go, by, own = null) => {
+    party = own; dlg.classList.toggle('mine', !!own); who = (T('dearYou') + name.replace(/^คุณ\s*/, lang === 'th' ? '' : '$&')).slice(0, 60); yes = go; how = by; fill(); dlg.classList.toggle('bye', !yes); if (!dlg.open) dlg.showModal();
     const im = couple.im, w = im.naturalWidth / 8, h = im.naturalHeight / 7; if (w) { kiss.width = w; kiss.height = h; kiss.getContext('2d').drawImage(im, 50 % 8 * w, Math.floor(50 / 8) * h, w, h, 0, 0, w, h); }
     if (calm) return; sky ||= sparks($('#sky'), { night: true }); sky.petals(yes ? 34 : 26, 9); clearInterval(timer);
     if (yes) { let i = 0; shot(0); setTimeout(() => dlg.open && shot(1), 450); timer = setInterval(() => { if (document.hidden) return; shot(++i); if (i % 5 === 0) sky.petals(16, 9); if (i > 40) clearInterval(timer); }, 1150); }
@@ -441,7 +443,7 @@ const Music = (() => {
   return { start };
 })();
 
-/* ---------- RSVP: ส่งผ่าน LINE หรือคัดลอก (หน้านี้ไม่มีเซิร์ฟเวอร์เก็บคำตอบ) ---------- */
+/* ---------- RSVP: ส่งเข้าระบบเมื่อมีเซิร์ฟเวอร์ ถ้าไม่มีหรือส่งไม่ได้ ใช้ LINE หรือคัดลอกแทน ---------- */
 {
   const dlg = $('#dlg'), form = $('#form'), msg = $('#msg');
   const text = () => [`${T('msgTitle')}: ${T('name1')} & ${T('name2')}`, `${T('msgName')}: ${$('#f-name').value.trim()}`, T(form.go.value), $('#f-yes').checked && `${T('msgGuests')}: ${$('#f-n').value}`, $('#f-note').value.trim() && `${T('msgNote')}: ${$('#f-note').value.trim()}`].filter(Boolean).join('\n');
@@ -450,6 +452,19 @@ const Music = (() => {
   try { const d = JSON.parse(sessionStorage.rsvp || '{}'); ids.forEach(i => i in d && ($('#' + i)[val($('#' + i))] = d[i])); } catch { }
   form.oninput = () => { sync(); try { sessionStorage.rsvp = JSON.stringify(Object.fromEntries(ids.map(i => [i, $('#' + i)[val($('#' + i))]]))); } catch { } };
   form.onsubmit = e => e.preventDefault(); sync(); onLang.push(sync);
+  // รหัสประจำเครื่องของแขก ส่งซ้ำจึงเป็นการแก้คำตอบเดิม ไม่ใช่เพิ่มคน
+  const direct = $('#send'), other = on => { $('#line').hidden = $('#copy').hidden = !on; };
+  const mine = () => { const n = 'rsvp-' + CARD.id; let k; try { k = localStorage[n]; } catch { } if (!k) { const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; k = [...b].map(x => x.toString(16).padStart(2, '0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-'); try { localStorage[n] = k; } catch { } } return k; };
+  if (CARD.api) { direct.hidden = false; other(false); }
+  direct.onclick = async () => {
+    if (!$('#f-name').value.trim()) $('#f-name').value = ''; if (!form.reportValidity()) return;
+    if (CARD.mode !== 'guest') { reply('sentTry'); return; } // เจ้าของการ์ดกำลังดูตัวอย่าง
+    direct.disabled = true; msg.textContent = T('sending');
+    try {
+      const go = $('#f-yes').checked, r = await fetch(`${CARD.api}/api/public/${CARD.slug}/rsvp`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: mine(), name: $('#f-name').value.trim(), going: go, guests: go ? +$('#f-n').value : 1, note: $('#f-note').value.trim() }) });
+      if (!r.ok) throw 0; msg.textContent = ''; reply('sentApi');
+    } catch { msg.textContent = T('sendFail'); other(true); } finally { direct.disabled = false; }
+  };
   $('#rsvp').onclick = () => { if (CONFIG.rsvpUrl) location.href = CONFIG.rsvpUrl; else dlg.showModal(); };
   $('#close').onclick = () => dlg.close(); 
   // ห้ามคืนค่า false จาก onclick ไม่งั้นเบราว์เซอร์ยกเลิกการกดปุ่มและลิงก์ทั้งฟอร์ม

@@ -1,8 +1,8 @@
 """อบชุดสีของธีม: ย้ายเฉดเฉพาะโทนกุหลาบ (แดง-ชมพู-พีช) เก็บใบไม้ ทอง และผิวคนไว้
-รันใหม่เมื่อแก้รูปต้นฉบับใน studio/assets: python3 tools/bake_skins.py (ต้องมี numpy, opencv-python-headless, pillow)"""
+รันใหม่เมื่อแก้รูปต้นฉบับใน frontend/public/studio/assets: python3 tools/bake_skins.py (ต้องมี numpy, opencv-python-headless, pillow)"""
 import cv2,numpy as np,os,sys
 from PIL import Image
-A=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../studio/assets/')
+A=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../frontend/public/studio/assets/')
 L=[f'open-{i}' for i in range(12)]+['envelope','petals','palms','backdrop','frame-top','frame-bottom','wisteria','gift-back','gift-front','spray','watch-roses','cheers-roses','table','dance','barn']
 S=dict(lavender=(268,.75,.80,1.0,.96),blue=(212,.70,.78,1.0,.97),sage=(38,.3,.30,.60,1.0))
 def ss(x,a,b): t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
