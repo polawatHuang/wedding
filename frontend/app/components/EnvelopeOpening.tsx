@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, FormEvent } from "react";
-import WeddingRenderer, {
-  type WeddingConfiguration,
-} from "./WeddingRenderer";
+import WeddingRenderer, { type WeddingConfiguration } from "./WeddingRenderer";
 
 export type EnvelopeConfiguration = {
   templateId?: string;
@@ -32,8 +30,17 @@ export default function EnvelopeOpening({
   const [opened, setOpened] = useState(false);
   const [opening, setOpening] = useState(false);
   const [guestName, setGuestName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [attendanceStatus, setAttendanceStatus] = useState("ATTENDING");
   const [attendeeCount, setAttendeeCount] = useState(1);
+  const [guestCategory, setGuestCategory] = useState("");
+  const [mealPreference, setMealPreference] = useState("");
+  const [dietaryRestrictions, setDietaryRestrictions] = useState("");
+  const [notes, setNotes] = useState("");
+  const [customAnswers, setCustomAnswers] = useState<Record<string, string>>(
+    {},
+  );
   const [consentAccepted, setConsentAccepted] = useState(false);
   const [rsvpStatus, setRsvpStatus] = useState("");
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
@@ -63,13 +70,14 @@ export default function EnvelopeOpening({
 
   useEffect(() => {
     if (!opening) return;
-    const duration = envelope?.reducedMotion || prefersReducedMotion
-      ? 0
-      : envelope?.transitionSpeed === "slow"
-        ? 1100
-        : envelope?.transitionSpeed === "fast"
-          ? 450
-          : 900;
+    const duration =
+      envelope?.reducedMotion || prefersReducedMotion
+        ? 0
+        : envelope?.transitionSpeed === "slow"
+          ? 1100
+          : envelope?.transitionSpeed === "fast"
+            ? 450
+            : 900;
     const timeout = window.setTimeout(() => setOpened(true), duration);
     return () => window.clearTimeout(timeout);
   }, [opening, envelope, prefersReducedMotion]);
@@ -87,21 +95,33 @@ export default function EnvelopeOpening({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           guestName,
+          phone: phone.trim() || undefined,
+          email: email.trim() || undefined,
           attendanceStatus,
           attendeeCount,
+          guestCategory: guestCategory.trim() || undefined,
+          mealPreference: mealPreference.trim() || undefined,
+          dietaryRestrictions: dietaryRestrictions.trim() || undefined,
+          notes: notes.trim() || undefined,
+          customAnswers,
           consentAccepted,
         }),
       });
       if (!response.ok) throw new Error("RSVP rejected");
-      setRsvpStatus(rsvpMode === "preview" ? "Test RSVP saved only in preview" : "RSVP submitted");
+      setRsvpStatus(
+        rsvpMode === "preview"
+          ? "Test RSVP saved only in preview"
+          : "RSVP submitted",
+      );
     } catch {
       setRsvpStatus("RSVP could not be submitted. Please try again.");
     }
   }
 
-  const speed = envelope?.reducedMotion || prefersReducedMotion
-    ? "reduced"
-    : envelope?.transitionSpeed ?? "medium";
+  const speed =
+    envelope?.reducedMotion || prefersReducedMotion
+      ? "reduced"
+      : (envelope?.transitionSpeed ?? "medium");
   const templateId = envelope?.templateId ?? "champagne-luxury";
   const templateColors: Record<string, string> = {
     "champagne-luxury": "#C7A86A",
@@ -113,12 +133,27 @@ export default function EnvelopeOpening({
     "chinese-red": "#B52A32",
     "premium-black": "#252525",
   };
-  const color = envelope?.envelopeColor ?? templateColors[templateId] ?? "#C7A86A";
+  const color =
+    envelope?.envelopeColor ?? templateColors[templateId] ?? "#C7A86A";
   const openingAnimation =
     envelope?.openingAnimation ??
     (templateId === "modern-minimal" || templateId === "premium-black"
       ? "fold-slide"
       : "flap-reveal");
+  const rsvpConfiguration = configuration.rsvp ?? {
+    title: "RSVP",
+    welcomeMessage: "Please let us know if you can celebrate with us.",
+    fields: {
+      phone: false,
+      email: false,
+      attendeeCount: true,
+      guestCategory: false,
+      mealPreference: false,
+      dietaryRestrictions: false,
+      notes: false,
+    },
+    customQuestions: [],
+  };
 
   if (opened) {
     return (
@@ -137,7 +172,8 @@ export default function EnvelopeOpening({
         <WeddingRenderer configuration={configuration} />
         {rsvpEndpoint ? (
           <form className="rsvp-form" onSubmit={submitRSVP}>
-            <h2>RSVP</h2>
+            <h2>{rsvpConfiguration.title}</h2>
+            <p>{rsvpConfiguration.welcomeMessage}</p>
             <label>
               Guest name
               <input
@@ -146,6 +182,26 @@ export default function EnvelopeOpening({
                 onChange={(event) => setGuestName(event.target.value)}
               />
             </label>
+            {rsvpConfiguration.fields.phone ? (
+              <label>
+                Phone number
+                <input
+                  type="tel"
+                  value={phone}
+                  onChange={(event) => setPhone(event.target.value)}
+                />
+              </label>
+            ) : null}
+            {rsvpConfiguration.fields.email ? (
+              <label>
+                Email
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </label>
+            ) : null}
             <label>
               Attendance
               <select
@@ -157,16 +213,73 @@ export default function EnvelopeOpening({
                 <option value="MAYBE">Maybe / Pending</option>
               </select>
             </label>
-            <label>
-              Number of attendees
-              <input
-                type="number"
-                min={1}
-                max={20}
-                value={attendeeCount}
-                onChange={(event) => setAttendeeCount(Number(event.target.value))}
-              />
-            </label>
+            {rsvpConfiguration.fields.attendeeCount ? (
+              <label>
+                Number of attendees
+                <input
+                  type="number"
+                  min={1}
+                  max={20}
+                  value={attendeeCount}
+                  onChange={(event) =>
+                    setAttendeeCount(Number(event.target.value))
+                  }
+                />
+              </label>
+            ) : null}
+            {rsvpConfiguration.fields.guestCategory ? (
+              <label>
+                Guest category
+                <input
+                  value={guestCategory}
+                  onChange={(event) => setGuestCategory(event.target.value)}
+                />
+              </label>
+            ) : null}
+            {rsvpConfiguration.fields.mealPreference ? (
+              <label>
+                Meal preference
+                <input
+                  value={mealPreference}
+                  onChange={(event) => setMealPreference(event.target.value)}
+                />
+              </label>
+            ) : null}
+            {rsvpConfiguration.fields.dietaryRestrictions ? (
+              <label>
+                Dietary restrictions
+                <input
+                  value={dietaryRestrictions}
+                  onChange={(event) =>
+                    setDietaryRestrictions(event.target.value)
+                  }
+                />
+              </label>
+            ) : null}
+            {rsvpConfiguration.fields.notes ? (
+              <label>
+                Additional notes
+                <textarea
+                  value={notes}
+                  onChange={(event) => setNotes(event.target.value)}
+                />
+              </label>
+            ) : null}
+            {rsvpConfiguration.customQuestions.map((question) => (
+              <label key={question.id}>
+                {question.label}
+                <input
+                  required={question.required}
+                  value={customAnswers[question.id] ?? ""}
+                  onChange={(event) =>
+                    setCustomAnswers((answers) => ({
+                      ...answers,
+                      [question.id]: event.target.value,
+                    }))
+                  }
+                />
+              </label>
+            ))}
             <label className="consent-row">
               <input
                 type="checkbox"
@@ -175,7 +288,9 @@ export default function EnvelopeOpening({
               />
               I consent to use of my RSVP details for wedding planning.
             </label>
-            <button type="submit" className="open-envelope">Submit RSVP</button>
+            <button type="submit" className="open-envelope">
+              Submit RSVP
+            </button>
             <p role="status">{rsvpStatus}</p>
           </form>
         ) : null}

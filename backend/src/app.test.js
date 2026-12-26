@@ -51,13 +51,46 @@ function createProjectRepository() {
     async createPreview(projectId, configuration, envelope) {
       const token = "preview-token-123";
       previewSessions.set(token, {
+        id: `preview-${previewSessions.size + 1}`,
         token,
         projectId,
         configuration: structuredClone(configuration),
         envelope: envelope ? structuredClone(envelope) : null,
+        createdAt: new Date("2026-12-24T09:15:00Z"),
         expiresAt: new Date("2026-12-31T09:00:00Z"),
       });
       return previewSessions.get(token);
+    },
+    async listPreviewVersions(projectId) {
+      return [...previewSessions.values()]
+        .filter((preview) => preview.projectId === projectId)
+        .sort((left, right) => right.createdAt - left.createdAt)
+        .map(({ id, createdAt, expiresAt }) => ({ id, createdAt, expiresAt }));
+    },
+    async restorePreview(projectId, previewId) {
+      const preview = [...previewSessions.values()].find(
+        (version) =>
+          version.projectId === projectId && version.id === previewId,
+      );
+      if (!preview) return null;
+      draft = {
+        projectId,
+        configuration: structuredClone(preview.configuration),
+        updatedAt: new Date("2026-12-24T09:20:00Z"),
+      };
+      envelope = preview.envelope
+        ? {
+            projectId,
+            configuration: structuredClone(preview.envelope),
+            updatedAt: new Date("2026-12-24T09:20:00Z"),
+          }
+        : null;
+      return {
+        projectId,
+        configuration: draft.configuration,
+        envelope: envelope?.configuration ?? null,
+        updatedAt: draft.updatedAt,
+      };
     },
     async getPreview(token) {
       return previewSessions.get(token) ?? null;
@@ -159,6 +192,75 @@ describe("public wedding API", () => {
     expect(publicPage.body.configuration).toEqual(configuration);
   });
 
+  it("loads drafts and restores a complete project preview version", async () => {
+    process.env.SESSION_SECRET = "test-session-secret";
+    const app = createApp({ repository: createProjectRepository() });
+    const token = signSessionToken({
+      tenantId: "tenant-1",
+      role: "TENANT_OWNER",
+      exp: Math.floor(Date.now() / 1000) + 3600,
+    });
+    const authorization = `Bearer ${token}`;
+    const originalConfiguration = {
+      couple: { brideName: "Aom", groomName: "Polawat" },
+      weddingDate: "2027-02-14",
+    };
+    const originalEnvelope = {
+      templateId: "classic-ivory",
+      envelopeColor: "#EEE6D3",
+      initials: "AP",
+      openingAnimation: "flap-reveal",
+      transitionSpeed: "medium",
+      reducedMotion: false,
+      soundEnabled: false,
+    };
+
+    await request(app)
+      .put("/api/v1/projects/project-1/configuration")
+      .set("Authorization", authorization)
+      .send(originalConfiguration);
+    await request(app)
+      .put("/api/v1/projects/project-1/envelope")
+      .set("Authorization", authorization)
+      .send(originalEnvelope);
+    await request(app)
+      .post("/api/v1/projects/project-1/preview")
+      .set("Authorization", authorization);
+
+    const versions = await request(app)
+      .get("/api/v1/projects/project-1/previews")
+      .set("Authorization", authorization);
+    expect(versions.status).toBe(200);
+    expect(versions.body.versions).toHaveLength(1);
+    expect(versions.body.versions[0]).toMatchObject({
+      id: "preview-1",
+      createdAt: "2026-12-24T09:15:00.000Z",
+    });
+    expect(versions.body.versions[0]).not.toHaveProperty("token");
+
+    await request(app)
+      .put("/api/v1/projects/project-1/configuration")
+      .set("Authorization", authorization)
+      .send({ couple: { brideName: "Mia", groomName: "Polawat" } });
+    await request(app)
+      .put("/api/v1/projects/project-1/envelope")
+      .set("Authorization", authorization)
+      .send({ ...originalEnvelope, templateId: "romantic-pink" });
+
+    const restored = await request(app)
+      .post("/api/v1/projects/project-1/previews/preview-1/restore")
+      .set("Authorization", authorization);
+    expect(restored.status).toBe(200);
+    expect(restored.body.configuration).toEqual(originalConfiguration);
+    expect(restored.body.envelope).toEqual(originalEnvelope);
+
+    const draft = await request(app)
+      .get("/api/v1/projects/project-1/configuration")
+      .set("Authorization", authorization);
+    expect(draft.status).toBe(200);
+    expect(draft.body.configuration).toEqual(originalConfiguration);
+  });
+
   it("offers the eight envelope designs and saves a tenant-owned envelope configuration", async () => {
     process.env.SESSION_SECRET = "test-session-secret";
     const repository = createProjectRepository();
@@ -231,6 +333,7 @@ describe("public wedding API", () => {
     process.env.SESSION_SECRET = "test-session-secret";
     let productionResponses = 0;
     let previewResponses = 0;
+    let savedProductionRSVP;
     const repository = {
       async findProject(projectId) {
         return projectId === "project-1"
@@ -268,6 +371,7 @@ describe("public wedding API", () => {
           return { id: "preview-rsvp", projectId, ...rsvp };
         }
         productionResponses += 1;
+        savedProductionRSVP = rsvp;
         return { id: "production-rsvp", projectId, ...rsvp };
       },
       async getRSVPAnalytics(projectId) {
@@ -292,10 +396,26 @@ describe("public wedding API", () => {
         guestName: "Test Guest",
         attendanceStatus: "ATTENDING",
         attendeeCount: 2,
+        phone: "0812345678",
+        guestCategory: "Family",
+        mealPreference: "Vegetarian",
+        dietaryRestrictions: "No peanuts",
+        notes: "Arriving early",
+        customAnswers: { song: "First dance" },
         consentAccepted: true,
       });
     expect(preview.status).toBe(201);
     expect(preview.body.isPreview).toBe(true);
+
+    const invalidCustomAnswer = await request(app)
+      .post("/api/v1/preview/valid-preview/rsvp")
+      .send({
+        guestName: "Test Guest",
+        attendanceStatus: "ATTENDING",
+        consentAccepted: true,
+        customAnswers: { song: { command: "unexpected object" } },
+      });
+    expect(invalidCustomAnswer.status).toBe(400);
 
     const ownerToken = signSessionToken({
       tenantId: "tenant-1",
@@ -314,10 +434,21 @@ describe("public wedding API", () => {
         guestName: "Real Guest",
         attendanceStatus: "ATTENDING",
         attendeeCount: 2,
+        email: "real@example.test",
+        guestCategory: "Friends",
+        mealPreference: "Vegetarian",
+        customAnswers: { song: "First dance" },
         consentAccepted: true,
       });
     expect(production.status).toBe(201);
     expect(production.body.isPreview).toBe(false);
+    expect(savedProductionRSVP).toMatchObject({
+      email: "real@example.test",
+      guestCategory: "Friends",
+      mealPreference: "Vegetarian",
+      customAnswers: { song: "First dance" },
+      invitationSource: "PUBLIC",
+    });
 
     const analytics = await request(app)
       .get("/api/v1/projects/project-1/rsvp-analytics")
@@ -325,6 +456,72 @@ describe("public wedding API", () => {
     expect(analytics.status).toBe(200);
     expect(analytics.body.totalResponses).toBe(1);
     expect(previewResponses).toBe(1);
+  });
+
+  it("reports RSVP dates, categories, invitation source, and check-in state", async () => {
+    process.env.SESSION_SECRET = "test-session-secret";
+    const databaseUrl = process.env.DATABASE_URL;
+    delete process.env.DATABASE_URL;
+    try {
+      const app = createApp();
+      const token = signSessionToken({
+        tenantId: "tenant-1",
+        role: "TENANT_OWNER",
+        exp: Math.floor(Date.now() / 1000) + 3600,
+      });
+      const authorization = `Bearer ${token}`;
+      await request(app)
+        .put("/api/v1/projects/project-1/configuration")
+        .set("Authorization", authorization)
+        .send({ couple: { brideName: "Aom", groomName: "Polawat" } });
+      await request(app)
+        .post("/api/v1/projects/project-1/publish")
+        .set("Authorization", authorization)
+        .send({ confirmed: true });
+      await request(app)
+        .post("/api/v1/public/projects/project-1/rsvp")
+        .send({
+          guestName: "Family Guest",
+          attendanceStatus: "ATTENDING",
+          attendeeCount: 2,
+          guestCategory: "Family",
+          customAnswers: { song: "First dance" },
+          consentAccepted: true,
+        });
+
+      const analytics = await request(app)
+        .get("/api/v1/projects/project-1/rsvp-analytics")
+        .set("Authorization", authorization);
+      expect(analytics.status).toBe(200);
+      expect(analytics.body).toMatchObject({
+        totalInvited: 1,
+        totalResponses: 1,
+        attending: 1,
+        accompanyingGuests: 1,
+        expectedAttendance: 2,
+        responseRate: 100,
+        checkedIn: 0,
+        notCheckedIn: 1,
+        categoryBreakdown: [{ category: "Family", count: 1 }],
+        responseRecords: [
+          {
+            attendanceStatus: "ATTENDING",
+            attendeeCount: 2,
+            guestCategory: "Family",
+            invitationSource: "PUBLIC",
+            checkedIn: false,
+          },
+        ],
+      });
+      expect(analytics.body.responseRecords[0].submittedAt).toBeTruthy();
+      expect(analytics.body.dailyResponses).toHaveLength(1);
+    } finally {
+      if (databaseUrl === undefined) {
+        delete process.env.DATABASE_URL;
+      } else {
+        process.env.DATABASE_URL = databaseUrl;
+      }
+    }
   });
 
   it("lets a tenant owner manage and export its guest roster", async () => {

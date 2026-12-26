@@ -26,6 +26,13 @@ const envelopeConfigurationSchema = z.object({
   soundEnabled: z.boolean().optional(),
 }).strict();
 
+const customRSVPAnswersSchema = z
+  .record(
+    z.string().trim().min(1).max(80),
+    z.string().trim().max(1000),
+  )
+  .refine((answers) => Object.keys(answers).length <= 20);
+
 const rsvpSchema = z.object({
   guestName: z.string().trim().min(1).max(120),
   attendanceStatus: z.enum(["ATTENDING", "NOT_ATTENDING", "MAYBE"]),
@@ -37,7 +44,7 @@ const rsvpSchema = z.object({
   dietaryRestrictions: z.string().trim().max(191).optional(),
   notes: z.string().trim().max(191).optional(),
   consentAccepted: z.boolean().refine((value) => value === true),
-  customAnswers: z.record(z.string(), z.unknown()).optional(),
+  customAnswers: customRSVPAnswersSchema.optional(),
 }).strict();
 
 const guestSchema = z.object({
@@ -63,6 +70,71 @@ const checkInSchema = z.object({
   overrideReason: z.string().trim().min(1).max(191).optional(),
 }).strict().refine((value) => Boolean(value.guestId || value.qrToken));
 const checkInSearchSchema = z.string().trim().min(1).max(191);
+
+function summarizeRSVPAnalytics(projectId, totalInvited, responses) {
+  const attending = responses.filter(
+    (response) => response.attendanceStatus === "ATTENDING",
+  );
+  const declined = responses.filter(
+    (response) => response.attendanceStatus === "NOT_ATTENDING",
+  );
+  const pending = responses.filter(
+    (response) => response.attendanceStatus === "MAYBE",
+  );
+  const categories = new Map();
+  const dailyResponses = new Map();
+  for (const response of responses) {
+    const category = response.guestCategory || "Uncategorized";
+    categories.set(category, (categories.get(category) ?? 0) + 1);
+    const submittedAt = new Date(response.submittedAt);
+    const date = submittedAt.toISOString().slice(0, 10);
+    dailyResponses.set(date, (dailyResponses.get(date) ?? 0) + 1);
+  }
+
+  return {
+    projectId,
+    totalInvited,
+    totalResponses: responses.length,
+    attending: attending.length,
+    declined: declined.length,
+    pending: pending.length,
+    accompanyingGuests: attending.reduce(
+      (sum, response) => sum + Math.max(0, response.attendeeCount - 1),
+      0,
+    ),
+    expectedAttendance: attending.reduce(
+      (sum, response) => sum + response.attendeeCount,
+      0,
+    ),
+    checkedIn: responses.filter((response) => response.checkedIn).length,
+    notCheckedIn: responses.filter((response) => !response.checkedIn).length,
+    responseRate:
+      totalInvited === 0
+        ? 0
+        : Math.round((responses.length / totalInvited) * 100),
+    categoryBreakdown: [...categories].map(([category, count]) => ({
+      category,
+      count,
+    })),
+    dailyResponses: [...dailyResponses]
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([date, count]) => ({ date, count })),
+    responseRecords: [...responses]
+      .sort(
+        (left, right) =>
+          new Date(right.submittedAt) - new Date(left.submittedAt),
+      )
+      .slice(0, 100)
+      .map((response) => ({
+      submittedAt: response.submittedAt,
+      attendanceStatus: response.attendanceStatus,
+      attendeeCount: response.attendeeCount,
+      guestCategory: response.guestCategory ?? null,
+      invitationSource: response.invitationSource,
+      checkedIn: Boolean(response.checkedIn),
+      })),
+  };
+}
 
 function hashQrToken(qrToken) {
   return createHash("sha256").update(qrToken).digest("hex");
@@ -165,6 +237,56 @@ function createPrismaRepository() {
             envelope: envelope ?? null,
             expiresAt,
           },
+        });
+      } finally {
+        await prisma.$disconnect();
+      }
+    },
+    async listPreviewVersions(projectId) {
+      const { PrismaClient } = await import("@prisma/client");
+      const prisma = new PrismaClient();
+      try {
+        return await prisma.previewVersion.findMany({
+          where: { projectId },
+          orderBy: { createdAt: "desc" },
+          select: { id: true, createdAt: true, expiresAt: true },
+        });
+      } finally {
+        await prisma.$disconnect();
+      }
+    },
+    async restorePreview(projectId, previewId) {
+      const { PrismaClient } = await import("@prisma/client");
+      const prisma = new PrismaClient();
+      try {
+        return await prisma.$transaction(async (transaction) => {
+          const preview = await transaction.previewVersion.findFirst({
+            where: { id: previewId, projectId },
+          });
+          if (!preview) return null;
+
+          const content = await transaction.weddingProjectContent.upsert({
+            where: { projectId },
+            create: { projectId, draft: preview.configuration },
+            update: { draft: preview.configuration },
+          });
+          if (preview.envelope === null) {
+            await transaction.envelopeConfiguration.deleteMany({
+              where: { projectId },
+            });
+          } else {
+            await transaction.envelopeConfiguration.upsert({
+              where: { projectId },
+              create: { projectId, configuration: preview.envelope },
+              update: { configuration: preview.envelope },
+            });
+          }
+          return {
+            projectId,
+            configuration: content.draft,
+            envelope: preview.envelope,
+            updatedAt: content.updatedAt,
+          };
         });
       } finally {
         await prisma.$disconnect();
@@ -565,6 +687,8 @@ function createPrismaRepository() {
               name: rsvp.guestName,
               phone: rsvp.phone ?? null,
               email: rsvp.email ?? null,
+              category: rsvp.guestCategory ?? null,
+              attendanceStatus: rsvp.attendanceStatus,
             },
           });
           return transaction.guestRSVP.create({
@@ -580,6 +704,7 @@ function createPrismaRepository() {
               notes: rsvp.notes ?? null,
               consentAccepted: rsvp.consentAccepted,
               customAnswers: rsvp.customAnswers ?? {},
+              invitationSource: rsvp.invitationSource,
             },
           });
         });
@@ -595,23 +720,28 @@ function createPrismaRepository() {
         const guestCount = await prisma.guest.count({ where: { projectId } });
         const responses = await prisma.guestRSVP.findMany({
           where: { projectId },
-          select: { attendanceStatus: true, attendeeCount: true },
+          orderBy: { submittedAt: "desc" },
+          select: {
+            attendanceStatus: true,
+            attendeeCount: true,
+            guestCategory: true,
+            invitationSource: true,
+            submittedAt: true,
+            guest: {
+              select: {
+                checkIns: { select: { id: true } },
+              },
+            },
+          },
         });
-        const attending = responses.filter((item) => item.attendanceStatus === "ATTENDING");
-        return {
+        return summarizeRSVPAnalytics(
           projectId,
-          totalInvited: guestCount,
-          totalResponses: responses.length,
-          attending: attending.length,
-          declined: responses.filter((item) => item.attendanceStatus === "NOT_ATTENDING").length,
-          pending: responses.filter((item) => item.attendanceStatus === "MAYBE").length,
-          accompanyingGuests: attending.reduce(
-            (sum, item) => sum + Math.max(0, item.attendeeCount - 1),
-            0,
-          ),
-          expectedAttendance: attending.reduce((sum, item) => sum + item.attendeeCount, 0),
-          responseRate: guestCount === 0 ? 0 : Math.round((responses.length / guestCount) * 100),
-        };
+          guestCount,
+          responses.map((response) => ({
+            ...response,
+            checkedIn: response.guest.checkIns.length > 0,
+          })),
+        );
       } finally {
         await prisma.$disconnect();
       }
@@ -669,10 +799,12 @@ function createMemoryRepository() {
     async createPreview(projectId, configuration, envelope) {
       const token = randomUUID();
       const preview = {
+        id: randomUUID(),
         token,
         projectId,
         configuration: structuredClone(configuration),
         envelope: envelope ? structuredClone(envelope) : null,
+        createdAt: new Date(),
         expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
       };
       previews.set(token, preview);
@@ -682,6 +814,40 @@ function createMemoryRepository() {
         }
       }
       return preview;
+    },
+    async listPreviewVersions(projectId) {
+      return [...previews.values()]
+        .filter((preview) => preview.projectId === projectId)
+        .sort((left, right) => right.createdAt - left.createdAt)
+        .map(({ id, createdAt, expiresAt }) => ({ id, createdAt, expiresAt }));
+    },
+    async restorePreview(projectId, previewId) {
+      const preview = [...previews.values()].find(
+        (version) =>
+          version.projectId === projectId && version.id === previewId,
+      );
+      if (!preview) return null;
+      const draft = {
+        projectId,
+        configuration: structuredClone(preview.configuration),
+        updatedAt: new Date(),
+      };
+      drafts.set(projectId, draft);
+      if (preview.envelope) {
+        envelopes.set(projectId, {
+          projectId,
+          configuration: structuredClone(preview.envelope),
+          updatedAt: new Date(),
+        });
+      } else {
+        envelopes.delete(projectId);
+      }
+      return {
+        projectId,
+        configuration: draft.configuration,
+        envelope: preview.envelope ? structuredClone(preview.envelope) : null,
+        updatedAt: draft.updatedAt,
+      };
     },
     async getPreview(token) {
       const preview = previews.get(token) ?? null;
@@ -704,28 +870,41 @@ function createMemoryRepository() {
         return { id: `preview-${randomUUID()}`, projectId, ...rsvp };
       }
       const records = rsvps.get(projectId) ?? [];
-      records.push({ id: `rsvp-${records.length + 1}`, projectId, ...rsvp });
+      const guestId = randomUUID();
+      guests.set(guestId, {
+        id: guestId,
+        projectId,
+        tenantId: rsvp.tenantId,
+        name: rsvp.guestName,
+        phone: rsvp.phone ?? null,
+        email: rsvp.email ?? null,
+        category: rsvp.guestCategory ?? null,
+        attendanceStatus: rsvp.attendanceStatus,
+      });
+      records.push({
+        id: `rsvp-${records.length + 1}`,
+        projectId,
+        guestId,
+        submittedAt: new Date(),
+        checkedIn: checkIns.has(`${projectId}:${guestId}`),
+        ...rsvp,
+      });
       rsvps.set(projectId, records);
       return records.at(-1);
     },
     async getRSVPAnalytics(projectId) {
       const records = rsvps.get(projectId) ?? [];
-      const attending = records.filter((item) => item.attendanceStatus === "ATTENDING");
-      const invited = records.length;
-      return {
+      const invited = [...guests.values()].filter(
+        (guest) => guest.projectId === projectId,
+      ).length;
+      return summarizeRSVPAnalytics(
         projectId,
-        totalInvited: invited,
-        totalResponses: records.length,
-        attending: attending.length,
-        declined: records.filter((item) => item.attendanceStatus === "NOT_ATTENDING").length,
-        pending: records.filter((item) => item.attendanceStatus === "MAYBE").length,
-        accompanyingGuests: attending.reduce(
-          (sum, item) => sum + Math.max(0, item.attendeeCount - 1),
-          0,
-        ),
-        expectedAttendance: attending.reduce((sum, item) => sum + item.attendeeCount, 0),
-        responseRate: invited === 0 ? 0 : 100,
-      };
+        invited,
+        records.map((record) => ({
+          ...record,
+          checkedIn: checkIns.has(`${projectId}:${record.guestId}`),
+        })),
+      );
     },
     async listGuests(projectId, filters = {}) {
       return [...guests.values()].filter((guest) => {
@@ -1055,6 +1234,7 @@ export function createApp(options = {}) {
     const saved = await repository.saveRSVP(project.id, {
       ...rsvp,
       tenantId: project.tenantId,
+      invitationSource: "PUBLIC",
     });
     publishProjectEvent(project.id, "rsvp-updated");
     response.status(201).json({
@@ -1546,6 +1726,17 @@ export function createApp(options = {}) {
     );
   };
 
+  app.get("/api/v1/projects/:projectId/configuration", async (request, response) => {
+    const access = await authorizedProject(request, response);
+    if (!access) return;
+    const draft = await repository.getDraft(access.project.id);
+    response.status(200).json({
+      projectId: access.project.id,
+      configuration: draft?.configuration ?? null,
+      updatedAt: draft?.updatedAt ?? null,
+    });
+  });
+
   app.put("/api/v1/projects/:projectId/configuration", async (request, response) => {
     const access = await authorizedProject(request, response);
     if (!access) return;
@@ -1641,6 +1832,44 @@ export function createApp(options = {}) {
       expiresAt: preview.expiresAt,
     });
   });
+
+  app.get("/api/v1/projects/:projectId/previews", async (request, response) => {
+    const access = await authorizedProject(request, response);
+    if (!access) return;
+    if (!repository.listPreviewVersions) {
+      response.status(501).json({
+        error: { code: "NOT_IMPLEMENTED", message: "Preview history is unavailable" },
+      });
+      return;
+    }
+    const versions = await repository.listPreviewVersions(access.project.id);
+    response.status(200).json({ projectId: access.project.id, versions });
+  });
+
+  app.post(
+    "/api/v1/projects/:projectId/previews/:previewId/restore",
+    async (request, response) => {
+      const access = await authorizedProject(request, response);
+      if (!access) return;
+      if (!repository.restorePreview) {
+        response.status(501).json({
+          error: { code: "NOT_IMPLEMENTED", message: "Preview restore is unavailable" },
+        });
+        return;
+      }
+      const restored = await repository.restorePreview(
+        access.project.id,
+        request.params.previewId,
+      );
+      if (!restored) {
+        response.status(404).json({
+          error: { code: "PREVIEW_VERSION_NOT_FOUND", message: "Preview version not found" },
+        });
+        return;
+      }
+      response.status(200).json(restored);
+    },
+  );
 
   app.post("/api/v1/projects/:projectId/publish", async (request, response) => {
     const access = await authorizedProject(request, response);

@@ -140,6 +140,7 @@ model GuestRSVP {
   notes               String?
   consentAccepted     Boolean          @default(false)
   customAnswers       Json             @default("{}")
+  invitationSource    String           @default("PUBLIC")
   submittedAt         DateTime         @default(now())
   createdAt           DateTime         @default(now())
   updatedAt           DateTime         @updatedAt
@@ -148,6 +149,7 @@ model GuestRSVP {
 
   @@index([tenantId, projectId])
   @@index([projectId, attendanceStatus])
+  @@index([projectId, submittedAt])
 }
 
 model GuestInvitation {

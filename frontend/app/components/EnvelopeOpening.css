@@ -49,7 +49,9 @@
   border-radius: 50%;
   background: rgba(37, 35, 31, 0.82);
   color: white;
-  font: 700 18px Georgia, serif;
+  font:
+    700 18px Georgia,
+    serif;
 }
 
 .open-envelope,
@@ -60,7 +62,9 @@
   padding: 0 24px;
   background: var(--charcoal);
   color: white;
-  font: 700 14px Arial, sans-serif;
+  font:
+    700 14px Arial,
+    sans-serif;
   letter-spacing: 0.12em;
   cursor: pointer;
 }
@@ -81,7 +85,9 @@
 }
 
 .sound-note {
-  font: 12px Arial, sans-serif;
+  font:
+    12px Arial,
+    sans-serif;
   opacity: 0.7;
 }
 
@@ -94,7 +100,9 @@
   border-radius: 16px;
   background: rgba(255, 255, 255, 0.78);
   text-align: left;
-  font: 14px Arial, sans-serif;
+  font:
+    14px Arial,
+    sans-serif;
 }
 
 .rsvp-form h2 {
@@ -110,13 +118,27 @@
 }
 
 .rsvp-form input,
-.rsvp-form select {
+.rsvp-form select,
+.rsvp-form textarea {
   min-height: 44px;
   border: 1px solid rgba(37, 35, 35, 0.24);
   border-radius: 8px;
   padding: 0 12px;
   background: white;
   font: inherit;
+}
+
+.rsvp-form textarea {
+  min-height: 96px;
+  padding: 10px 12px;
+}
+
+.rsvp-form input:focus-visible,
+.rsvp-form select:focus-visible,
+.rsvp-form textarea:focus-visible,
+.rsvp-form button:focus-visible {
+  outline: 3px solid #8b6b32;
+  outline-offset: 2px;
 }
 
 .rsvp-form .consent-row {
@@ -192,26 +214,52 @@
 }
 
 @keyframes envelope-arrive {
-  from { opacity: 0; transform: translateY(24px) rotateX(8deg); }
-  to { opacity: 1; transform: translateY(0) rotateX(0); }
+  from {
+    opacity: 0;
+    transform: translateY(24px) rotateX(8deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotateX(0);
+  }
 }
 
 @keyframes flap-open {
-  0% { transform: rotateX(0); }
-  100% { transform: rotateX(180deg); }
+  0% {
+    transform: rotateX(0);
+  }
+  100% {
+    transform: rotateX(180deg);
+  }
 }
 
 @keyframes reveal-card {
-  from { opacity: 0; transform: translateY(18px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes envelope-fold {
-  from { opacity: 0; transform: translateY(32px) scaleX(0.94); }
-  to { opacity: 1; transform: translateY(0) scaleX(1); }
+  from {
+    opacity: 0;
+    transform: translateY(32px) scaleX(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleX(1);
+  }
 }
 
 @keyframes fold-slide-open {
-  0% { transform: translateY(0) rotateX(0); }
-  100% { transform: translateY(-42%) rotateX(160deg); }
+  0% {
+    transform: translateY(0) rotateX(0);
+  }
+  100% {
+    transform: translateY(-42%) rotateX(160deg);
+  }
 }
