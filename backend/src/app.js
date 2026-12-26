@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import { env } from './env.js';
 import { query } from './db.js';
 import { AppError } from './errors.js';
+import { accounts } from './routes/accounts.js';
 import { cards } from './routes/cards.js';
 
 export const app = express();
@@ -11,9 +12,9 @@ app.set('trust proxy', env.trustProxy);
 // หน้าเว็บอยู่คนละโดเมน (Vercel) จึงต้องเปิดให้โหลดรูปข้ามโดเมนได้
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use('/files', express.static(env.uploads, { maxAge: '365d', immutable: true, index: false, redirect: false, dotfiles: 'deny' }), (req, res) => res.sendStatus(404));
-app.use(cors({ origin: env.origins, allowedHeaders: ['Content-Type', 'X-Edit-Key', 'X-Player'], methods: ['GET', 'POST', 'PUT'], maxAge: 86400 }));
+app.use(cors({ origin: env.origins, allowedHeaders: ['Content-Type', 'X-Edit-Key', 'X-Player', 'Authorization', 'X-Session'], methods: ['GET', 'POST', 'PUT', 'DELETE'], maxAge: 86400 }));
 app.get('/api/health', async (req, res) => { await query('SELECT 1'); res.json({ ok: true }); });
-app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); }, cards);
+app.use('/api', (req, res, next) => { res.set('Cache-Control', 'no-store'); next(); }, accounts, cards);
 app.use((req, res) => res.status(404).json({ error: { code: 'not_found', message: 'ไม่พบหน้านี้' } }));
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
   if (err instanceof AppError) return res.status(err.status).json({ error: { code: err.code, message: err.message } });

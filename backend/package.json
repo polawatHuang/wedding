@@ -5,12 +5,15 @@
   "description": "REST API ของการ์ดแต่งงานออนไลน์ (Atom Hosting + Plesk)",
   "type": "module",
   "main": "app.cjs",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node app.cjs",
     "dev": "node --watch app.cjs",
     "dev:local": "node scripts/dev-local.js",
     "db:migrate": "node scripts/migrate.js",
+    "admin:create": "node scripts/admin.js",
     "test": "node --test --test-concurrency=1 tests/*.test.js"
   },
   "dependencies": {
@@ -20,6 +23,7 @@
     "express-rate-limit": "^8.7.6",
     "helmet": "^8.3.0",
     "mysql2": "^3.27.0",
+    "qrcode": "^1.5.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {

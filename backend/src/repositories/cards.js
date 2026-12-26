@@ -12,3 +12,9 @@ export const hasRsvp = (id, key) => one('SELECT id FROM rsvps WHERE card_id = :i
 export const putRsvp = (r) => query(`INSERT INTO rsvps (card_id, client_key, name, going, guests, note) VALUES (:id, :key, :name, :going, :guests, :note)
   ON DUPLICATE KEY UPDATE name = :name, going = :going, guests = :guests, note = :note`, r);
 export const listRsvps = (id) => query('SELECT name, going, guests, note, updated_at FROM rsvps WHERE card_id = :id ORDER BY updated_at DESC, id DESC', { id });
+export const claim = async (id, user) => (await query('UPDATE cards SET user_id = :user WHERE id = :id AND (user_id IS NULL OR user_id = :user)', { id, user })).affectedRows >= 1;
+export const byUser = (user) => query('SELECT id, draft, slug, published_at, paid_at, updated_at FROM cards WHERE user_id = :user ORDER BY updated_at DESC LIMIT 50', { user });
+export const setKey = (id, hash) => query('UPDATE cards SET edit_hash = :hash WHERE id = :id', { id, hash });
+export const search = (q) => query('SELECT id, slug, draft, published_at, paid_at, created_at FROM cards WHERE :q = \'\' OR slug LIKE :like OR id = :q OR draft LIKE :like ORDER BY created_at DESC LIMIT 50', { q, like: `%${q.replace(/[\\%_]/g, '\\$&')}%` });
+export const markPaid = (id) => query('UPDATE cards SET paid_at = COALESCE(paid_at, UTC_TIMESTAMP()) WHERE id = :id', { id });
+export const remove = async (id) => (await query('DELETE FROM cards WHERE id = :id', { id })).affectedRows === 1;

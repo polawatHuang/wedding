@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { env } from '../env.js';
 import { AppError } from '../errors.js';
 import * as repo from '../repositories/cards.js';
+import { dropSlips, names } from './payments.js';
 import { draftSchema, expired } from './draft.js';
 
 const MAX_IMAGES = 60; const MAX_RSVPS = 3000;
@@ -12,7 +13,7 @@ const RESERVED = new Set(['admin', 'api', 'login', 'studio', 'wedding', 'support
 const hash = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const parse = (schema, v, message) => { const r = schema.safeParse(v); if (!r.success) throw new AppError(400, 'invalid', message); return r.data; };
 const asDraft = (v) => JSON.stringify(parse(draftSchema, v, 'ข้อมูลการ์ดไม่ถูกต้อง โหลดหน้าใหม่แล้วลองอีกครั้ง'));
-const view = (c) => ({ id: c.id, rev: c.rev, draft: JSON.parse(c.draft), slug: c.slug, published: Boolean(c.published_at) });
+const view = (c) => ({ id: c.id, rev: c.rev, draft: JSON.parse(c.draft), slug: c.slug, published: Boolean(c.published_at), paid: Boolean(c.paid_at), mine: Boolean(c.user_id) });
 
 export async function create(draft) {
   const id = crypto.randomBytes(8).toString('hex'); const key = crypto.randomBytes(24).toString('base64url');
@@ -20,10 +21,11 @@ export async function create(draft) {
   return { id, key, rev: 1 }; // กุญแจแก้ไขส่งให้ครั้งเดียว ในฐานข้อมูลเก็บเฉพาะ hash
 }
 
-/** ยืนยันว่าเป็นเจ้าของการ์ด ตอบเหมือนกันทั้งไม่พบและกุญแจผิด จะได้เดา id ไม่ได้ */
-export async function own(id, key) {
-  const c = /^[a-f0-9]{16}$/.test(id) && key ? await repo.byId(id) : null;
-  if (!c || !crypto.timingSafeEqual(Buffer.from(c.edit_hash), Buffer.from(hash(String(key))))) throw new AppError(403, 'no_access', 'เปิดการ์ดใบนี้ไม่ได้ ใช้ลิงก์แก้ไขที่บันทึกไว้');
+/** ยืนยันว่าเป็นเจ้าของการ์ดด้วยกุญแจในลิงก์แก้ไข หรือบัญชี LINE ที่ผูกไว้ ตอบเหมือนกันทั้งไม่พบและกุญแจผิด จะได้เดา id ไม่ได้ */
+export async function own(id, key, user) {
+  const c = /^[a-f0-9]{16}$/.test(id) && (key || user) ? await repo.byId(id) : null;
+  if (c && user && c.user_id === user) return c;
+  if (!c || !key || !crypto.timingSafeEqual(Buffer.from(c.edit_hash), Buffer.from(hash(String(key))))) throw new AppError(403, 'no_access', 'เปิดการ์ดใบนี้ไม่ได้ ใช้ลิงก์แก้ไขที่บันทึกไว้');
   return c;
 }
 export const read = (c) => view(c);
@@ -45,12 +47,22 @@ export async function addImage(c, buf) {
 export async function publish(c, body) {
   const { slug } = parse(z.object({ slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]([a-z0-9-]{1,38})[a-z0-9]$/) }), body, 'ชื่อลิงก์ใช้ได้เฉพาะ a-z 0-9 และขีดกลาง 3–40 ตัว');
   if (RESERVED.has(slug)) throw new AppError(409, 'slug_taken', 'ชื่อลิงก์นี้มีคนใช้แล้ว ลองชื่ออื่น');
-  if (!c.paid_at && !env.freePublish) throw new AppError(402, 'unpaid', 'ระบบชำระเงินยังไม่เปิด การ์ดของคุณถูกเก็บไว้แล้ว');
+  if (!c.paid_at && !env.freePublish) throw new AppError(402, 'unpaid', 'ชำระเงินก่อน แล้วลิงก์จะพร้อมส่งให้แขกทันที');
   // เผยแพร่แล้วห้ามเปลี่ยนลิงก์ เพราะแขกถือลิงก์เดิมอยู่
   if (c.published_at && c.slug !== slug) throw new AppError(409, 'slug_locked', 'ส่งลิงก์ให้แขกไปแล้ว จึงเปลี่ยนชื่อลิงก์ไม่ได้');
   try { await repo.publish(c.id, slug); } catch (err) { if (err.code === 'ER_DUP_ENTRY') throw new AppError(409, 'slug_taken', 'ชื่อลิงก์นี้มีคนใช้แล้ว ลองชื่ออื่น'); throw err; }
   return { slug, published: true };
 }
+
+export async function claim(c, user) { if (!await repo.claim(c.id, user)) throw new AppError(409, 'claimed', 'การ์ดใบนี้ผูกกับบัญชี LINE อื่นอยู่แล้ว'); return { ok: true }; }
+// ออกลิงก์แก้ไขใหม่ ลิงก์เดิมใช้ไม่ได้ทันที
+export async function newKey(c) { const key = crypto.randomBytes(24).toString('base64url'); await repo.setKey(c.id, hash(key)); return { key }; }
+const line = ({ draft, ...c }) => ({ ...c, names: names(draft), skin: JSON.parse(draft).skin || 'rose' });
+export const mine = async (user) => (await repo.byUser(user)).map(line);
+export const search = async (q) => (await repo.search(q)).map(line);
+const need = async (id) => { const c = /^[a-f0-9]{16}$/.test(id) ? await repo.byId(id) : null; if (!c) throw new AppError(404, 'not_found', 'ไม่พบการ์ดใบนี้'); return c; };
+export const grant = async (id) => { await need(id); await repo.markPaid(id); };
+export async function remove(id) { const c = await need(id); await dropSlips(id); await repo.remove(id); await fs.rm(path.join(env.uploads, id), { recursive: true, force: true }); hot.delete(c.slug); }
 
 async function live(slug) {
   const c = /^[a-z0-9-]{3,40}$/.test(slug) ? await repo.bySlug(slug) : null;

@@ -1,0 +1,47 @@
+import crypto from 'node:crypto';
+import { z } from 'zod';
+import { env } from '../env.js';
+import { AppError } from '../errors.js';
+import { checkPassword, hashPassword, sha256, token } from '../crypto.js';
+import * as line from '../integrations/line.js';
+import * as repo from '../repositories/accounts.js';
+import { all } from './settings.js';
+
+const DAY = 1440;
+async function open(kind, owner, minutes, challenge) { const t = token(); await repo.addSession({ hash: sha256(t), kind, owner, minutes, challenge }); return t; }
+const bearer = (h) => /^Bearer ([\w-]{20,100})$/.exec(h || '')?.[1];
+export async function whoami(header, kind) { const t = bearer(header); return t ? (await repo.session(sha256(t), kind))?.owner_id ?? null : null; }
+export async function signOut(header) { const t = bearer(header); if (t) await repo.dropSession(sha256(t)); return { ok: true }; }
+
+/* LINE Login: หน้าเว็บอยู่คนละโดเมนกับ API จึงส่งรหัสครั้งเดียวกลับทาง # แล้วแลกเป็น session
+   รหัสผูกกับเครื่องที่เริ่มเข้าสู่ระบบ คนอื่นได้ลิงก์ไปก็ใช้ไม่ได้ */
+const callback = () => `${env.apiUrl}/api/auth/line/callback`;
+export async function start({ web, challenge }) {
+  const s = await all(); if (!s.line_channel || !s.line_secret) throw new AppError(503, 'line_off', 'ยังไม่เปิดเข้าสู่ระบบด้วย LINE ใช้ลิงก์แก้ไขไปก่อนได้');
+  if (!env.origins.includes(web) || !/^[a-f0-9]{64}$/.test(challenge || '')) throw new AppError(400, 'invalid', 'เริ่มเข้าสู่ระบบใหม่จากหน้าการ์ด');
+  const flow = { state: token(18), nonce: token(18), verifier: token(48), web, challenge };
+  return { flow, url: line.authorizeUrl({ channel: s.line_channel, state: flow.state, nonce: flow.nonce, challenge: crypto.createHash('sha256').update(flow.verifier).digest('base64url'), redirect: callback() }) };
+}
+export async function finish(flow, { state, code }) {
+  if (!flow || !state || state !== flow.state) throw new AppError(400, 'login_expired', 'เข้าสู่ระบบไม่สำเร็จ ลองใหม่จากหน้าการ์ด');
+  if (!code) return `${flow.web}/#login=cancel`;
+  const s = await all(); const who = await line.identify({ channel: s.line_channel, secret: s.line_secret, code, verifier: flow.verifier, nonce: flow.nonce, redirect: callback() });
+  const u = await repo.upsertUser(who.sub, (who.name || '').slice(0, 100)); return `${flow.web}/#login=${await open('login', u.id, 2, flow.challenge)}`;
+}
+export async function exchange(body) {
+  const b = z.object({ code: z.string().min(20).max(100), verifier: z.string().min(20).max(200) }).safeParse(body); const fail = new AppError(401, 'login_expired', 'เข้าสู่ระบบไม่สำเร็จ กดเข้าด้วย LINE อีกครั้ง'); if (!b.success) throw fail;
+  const h = sha256(b.data.code); const s = await repo.session(h, 'login'); if (!s || s.challenge !== sha256(b.data.verifier) || !await repo.dropSession(h)) throw fail;
+  return { token: await open('user', s.owner_id, 90 * DAY), name: (await repo.user(s.owner_id)).name };
+}
+
+export async function createAdmin(name, password) {
+  if (!/^[a-z0-9_.-]{3,40}$/i.test(name) || password.length < 12) throw new Error('ชื่อผู้ใช้ a-z 0-9 อย่างน้อย 3 ตัว รหัสผ่านอย่างน้อย 12 ตัว');
+  await repo.putAdmin(name, await hashPassword(password)); await repo.dropAdminSessions((await repo.admin(name)).id);
+}
+let decoy;
+export async function adminLogin(body) {
+  const b = z.object({ username: z.string().max(40), password: z.string().max(200) }).safeParse(body); const a = b.success ? await repo.admin(b.data.username) : null;
+  // ตรวจรหัสเสมอแม้ไม่พบชื่อ เวลาตอบจึงไม่บอกว่ามีชื่อนี้หรือไม่
+  decoy ??= await hashPassword(token()); const ok = await checkPassword(b.data?.password ?? '', a?.password_hash ?? decoy);
+  if (!a || !ok) throw new AppError(401, 'bad_login', 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'); return { token: await open('admin', a.id, 12 * 60) };
+}

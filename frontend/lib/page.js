@@ -23,6 +23,12 @@ export async function cardPage({ card, title, description, image, url, guest }) 
   ].join('\n');
   h = h.replace(/<title>.*?<\/title>\s*<meta name="claude:search"[^>]*>/s, () => head);
   if (guest) h = h.replace(/<link rel="stylesheet" href="edit\.css">\s*/, '').replace(/<script src="(cloud|edit)\.js"><\/script>\s*/g, '');
+  if (guest) {
+    // วันแต่ง (เวลาไทย) การ์ดใบเดิมกลายเป็นทางเข้าห้องเกม
+    const day = (x) => new Date(x + 7 * 36e5).toISOString().slice(0, 10); const at = Date.parse(card.draft.date ?? '');
+    const today = !Number.isNaN(at) && day(at) === day(Date.now());
+    h = h.replace('</main>', () => `<p class="made"><a href="/">สร้างการ์ดแบบนี้</a></p></main>${today ? `<a class="play-now" href="/w/${esc(card.slug)}/play">วันนี้แล้ว เข้าห้องเกม</a>` : ''}`);
+  }
   return h;
 }
 

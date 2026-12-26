@@ -165,14 +165,67 @@
     const live = Cloud.me?.slug;
     if (!live) {
       const err = el('p', { className: 'bad', role: 'alert' }), i = el('input', { id: 'ed-slug', value: slugText ?? slugGuess(), maxLength: 40, autocapitalize: 'none', spellcheck: false, placeholder: 'phum-mali', oninput: e => slugText = e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') });
-      const b = el('button', { type: 'button', className: 'main', onclick: async () => { b.disabled = true; err.textContent = ''; try { await Cloud.publish(i.value); sheets.share(); thanks('', true, '', ['การ์ดพร้อมส่งแล้ว', 'ขอให้เป็นวันที่ดีที่สุดของคุณสองคน', 'ปิดหน้านี้แล้วคัดลอกลิงก์ส่งให้แขกได้เลย']); } catch (e) { err.textContent = e.message; if (Cloud.me && e.code === 'unpaid') err.after(...own()); } finally { b.disabled = false; } } }, 'สร้างลิงก์ให้แขก');
-      return open('ส่งการ์ด', { kind: 'share' }, field('ชื่อลิงก์ (a-z 0-9 และขีดกลาง)', i), el('p', { className: 'tip' }, `แขกจะเปิดที่ ${location.host}/w/ชื่อลิงก์ สร้างแล้วเปลี่ยนชื่อไม่ได้`), b, err, stateLine, ...(Cloud.me ? own() : []));
+      const b = el('button', { type: 'button', className: 'main', onclick: async () => { b.disabled = true; err.textContent = ''; try { await publish(i.value); } catch (e) { if (e.code === 'unpaid') { slugText = i.value; return sheets.pay(); } err.textContent = e.message; } finally { b.disabled = false; } } }, 'สร้างลิงก์ให้แขก');
+      const price = el('p', { className: 'tip' }); const show = () => { const c = Cloud.config; price.textContent = c.price && !c.free && !Cloud.me?.paid ? `${c.price.toLocaleString()} บาทต่องาน จ่ายครั้งเดียว ใช้ได้ถึง 1 ปีหลังวันงาน รวมเกมวันงาน` : ''; }; show(); Cloud.listen(show);
+      return open('ส่งการ์ด', { kind: 'share' }, field('ชื่อลิงก์ (a-z 0-9 และขีดกลาง)', i), el('p', { className: 'tip' }, `แขกจะเปิดที่ ${location.host}/w/ชื่อลิงก์ สร้างแล้วเปลี่ยนชื่อไม่ได้`), b, err, price, account(), stateLine, ...(Cloud.me ? own() : []));
     }
     const to = el('input', { id: 'ed-to', maxLength: 40, placeholder: 'เช่น คุณสมชาย', oninput: e => { link.querySelector('input').value = Cloud.guestLink(e.target.value.trim()); } }), link = copyRow('ลิงก์ของแขก', () => Cloud.guestLink(''), 'ed-link'), list = el('div', {}, el('p', { className: 'tip' }, 'กำลังโหลดคำตอบ'));
-    open('ส่งการ์ด', { kind: 'share' }, field('ชื่อแขกบนซอง (ไม่ใส่ก็ได้)', to), link, el('p', { className: 'tip' }, 'แก้การ์ดหลังส่งแล้วได้ แขกเห็นฉบับล่าสุดเสมอ'), el('a', { className: 'main', href: '/live' }, 'เกมวันงาน'), el('p', { className: 'tip' }, 'ตอบคำถาม สุ่มผู้โชคดี และบิงโก แขกใช้ลิงก์การ์ดใบเดิม'), el('h3', {}, 'คำตอบจากแขก'), list, ...own(), stateLine);
-    Cloud.replies().then(r => list.replaceChildren(r.list.length ? el('p', { className: 'sum' }, el('b', {}, String(r.going)), ` คนจะมา  `, el('b', {}, String(r.declined)), ' คำตอบมาไม่ได้') : el('p', { className: 'tip' }, 'ยังไม่มีใครตอบ คำตอบจะขึ้นที่นี่'), el('div', { className: 'list' }, ...r.list.map(x => el('div', { className: 'item reply' }, el('span', { className: 'name' }, x.name, x.note ? el('small', {}, x.note) : null), el('span', {}, x.going ? `${x.guests} คน` : 'มาไม่ได้')))))).catch(e => list.replaceChildren(el('p', { className: 'bad' }, e.message)));
+    open('ส่งการ์ด', { kind: 'share' }, field('ชื่อแขกบนซอง (ไม่ใส่ก็ได้)', to), link, el('p', { className: 'tip' }, 'แก้การ์ดหลังส่งแล้วได้ แขกเห็นฉบับล่าสุดเสมอ'), el('a', { className: 'main', href: '/live' }, 'เกมวันงาน'), el('p', { className: 'tip' }, 'ตอบคำถาม สุ่มผู้โชคดี และบิงโก แขกใช้ลิงก์การ์ดใบเดิม'), el('h3', {}, 'สวนคำอวยพร'), list, account(), ...own(), stateLine);
+    Cloud.replies().then(r => list.replaceChildren(...garden(r))).catch(e => list.replaceChildren(el('p', { className: 'bad' }, e.message)));
   };
-  const own = () => [copyRow('ลิงก์แก้ไข เก็บไว้เองคนเดียว', Cloud.editLink, 'ed-own'), el('p', { className: 'tip' }, 'ใครมีลิงก์นี้แก้การ์ดและเห็นคำตอบแขกได้ ใช้เปิดแก้จากเครื่องอื่น')];
+  async function publish(slug) { await Cloud.publish(slug); sheets.share(); thanks('', true, '', ['การ์ดพร้อมส่งแล้ว', 'ขอให้เป็นวันที่ดีที่สุดของคุณสองคน', 'ปิดหน้านี้แล้วคัดลอกลิงก์ส่งให้แขกได้เลย']); }
+
+  /* ---------- สวนคำอวยพร: แขกตอบหนึ่งคน ดอกไม้บานหนึ่งดอก แตะดอกอ่านคำอวยพร ---------- */
+  function garden(r) {
+    if (!r.list.length) return [el('p', { className: 'tip' }, 'ยังไม่มีใครตอบ แขกตอบหนึ่งคน ดอกไม้จะบานหนึ่งดอกที่นี่')];
+    const read = el('p', { className: 'wish', role: 'status' }), show = x => { read.replaceChildren(el('b', {}, x.name), x.note ? ` ${x.note}` : x.going ? ` มา ${x.guests} คน` : ' มาไม่ได้'); };
+    let seen = []; const mine = 'wedding-seen-' + Cloud.me.id; try { seen = JSON.parse(localStorage[mine] || '[]'); } catch { }
+    const key = x => x.name + x.at, bed = el('div', { className: 'garden', role: 'group', 'aria-label': 'ดอกไม้จากแขก' }, ...r.list.slice(0, 60).map((x, i) => { const k = [...x.name].reduce((n, c) => (n * 31 + c.charCodeAt(0)) >>> 0, 7), b = el('button', { type: 'button', className: (x.going ? '' : 'bud ') + (seen.includes(key(x)) ? '' : 'new'), 'aria-label': `อ่านคำอวยพรจาก ${x.name}`, onclick: () => show(x) }); b.style.cssText = `--i:${i};--s:${.8 + k % 5 / 10};--h:${k % 34 - 17}deg;--r:${k % 90}deg;--y:${k % 14}px`; return b; }));
+    try { localStorage[mine] = JSON.stringify(r.list.map(key).slice(0, 300)); } catch { }
+    show(r.list.find(x => x.note) || r.list[0]);
+    return [el('p', { className: 'sum' }, el('b', {}, String(r.going)), ' คนจะมา  ', el('b', {}, String(r.declined)), ' คำตอบมาไม่ได้'), bed, read, el('details', {}, el('summary', {}, 'ดูเป็นรายชื่อ'), el('div', { className: 'list' }, ...r.list.map(x => el('div', { className: 'item reply' }, el('span', { className: 'name' }, x.name, x.note ? el('small', {}, x.note) : null), el('span', {}, x.going ? `${x.guests} คน` : 'มาไม่ได้')))))];
+  }
+
+  /* ---------- จ่ายเงิน: สแกน แล้วส่งสลิป ผ่านแล้วตราครั่งประทับและลิงก์ถูกสร้างต่อทันที ---------- */
+  let payT = 0;
+  sheets.pay = async () => {
+    clearTimeout(payT); const box = el('div', { className: 'pay' }, el('p', { className: 'tip' }, 'กำลังเตรียม QR')); open('ชำระเงิน', { kind: 'pay' }, box);
+    const here = () => view?.kind === 'pay';
+    const draw = p => {
+      if (!here()) return; if (p.paid) return done();
+      if (!p.qr) return box.replaceChildren(el('p', {}, 'ยังไม่เปิดรับชำระเงิน การ์ดของคุณถูกเก็บไว้แล้ว'), p.contact ? el('p', { className: 'tip' }, 'ติดต่อ ' + p.contact) : '', ...own());
+      const msg = el('p', { className: p.message ? 'bad' : 'tip', role: 'status' }, p.message);
+      const send = el('button', { type: 'button', className: 'main', onclick: async () => { const f = await pickFile(); if (!f) return; send.disabled = true; msg.className = 'tip'; msg.textContent = 'กำลังตรวจสลิปกับธนาคาร'; try { draw(await Cloud.slip(await slipFile(f))); } catch (e) { msg.className = 'bad'; msg.textContent = e.message; } send.disabled = false; } }, 'ส่งรูปสลิป');
+      if (p.status === 'review') { box.replaceChildren(el('h3', {}, 'ได้รับสลิปแล้ว'), el('p', {}, 'กำลังให้เจ้าหน้าที่ตรวจ เปิดหน้านี้ทิ้งไว้หรือกลับมาใหม่ได้ การ์ดถูกเก็บไว้แล้ว'), p.contact ? el('p', { className: 'tip' }, 'ติดต่อ ' + p.contact) : '', ...own()); payT = setTimeout(() => here() && Cloud.payment().then(draw).catch(() => draw(p)), 15000); return; }
+      box.replaceChildren(el('p', { className: 'price' }, el('b', {}, p.price.toLocaleString()), ' บาท จ่ายครั้งเดียวต่องาน'), el('img', { src: p.qr, alt: `คิวอาร์พร้อมเพย์ ${p.price} บาท` }), el('p', {}, 'บัญชี ' + (p.account || 'พร้อมเพย์')), el('div', { className: 'row' }, el('a', { className: 'quiet', href: p.qr, download: 'promptpay.png' }, 'บันทึก QR'), send), msg, el('p', { className: 'tip' }, 'สแกนด้วยแอปธนาคาร แล้วส่งรูปสลิปเต็มใบกลับมาที่นี่'), p.contact ? el('p', { className: 'tip' }, 'มีปัญหาติดต่อ ' + p.contact) : '');
+    };
+    const done = async () => { Cloud.me.paid = true; await stamp(); if (slugText) { try { return await publish(slugText); } catch (e) { toast(e.message); } } sheets.share(); };
+    try { draw(await Cloud.payment()); } catch (e) { box.replaceChildren(el('p', { className: 'bad', role: 'alert' }, e.message)); }
+  };
+  // รูปจาก iPhone อาจเป็น HEIC หรือใหญ่เกิน แปลงเป็น JPG ก่อนส่ง
+  async function slipFile(f) {
+    if (/^image\/(jpeg|png)$/.test(f.type) && f.size < 4e6) return f; const u = URL.createObjectURL(f), im = new Image(); im.src = u; try { await im.decode(); } catch { throw new Error('เปิดรูปนี้ไม่ได้ ใช้รูปสลิป JPG หรือ PNG'); }
+    const k = Math.min(1, 2400 / Math.max(im.naturalWidth, im.naturalHeight)), cv = el('canvas', { width: im.naturalWidth * k, height: im.naturalHeight * k }); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(u); return new Promise(ok => cv.toBlob(ok, 'image/jpeg', .92));
+  }
+  function stamp() {
+    if (calm) return Promise.resolve(); const skin = CONFIG.skin && CONFIG.skin !== 'rose' ? CONFIG.skin + '/' : '';
+    const s = el('div', { id: 'stamp', role: 'status', 'aria-label': 'ชำระเงินเรียบร้อย' }, el('div', { className: 'letter' }, el('img', { src: `assets/${skin}envelope.webp`, alt: '' }), el('i', { className: 'wave' }), el('b', { className: 'seal' }, el('span', { className: 'script' }, [...words('en', 'name1')][0] || '♥', '&', [...words('en', 'name2')][0] || '♥'))), el('p', {}, 'ชำระเงินเรียบร้อย'));
+    document.body.append(s); setTimeout(() => navigator.vibrate?.(60), 900); return new Promise(ok => setTimeout(() => { s.remove(); ok(); }, 3600));
+  }
+
+  /* ---------- บัญชี LINE ---------- */
+  function account() {
+    const box = el('div', { className: 'acct' }); const draw = () => {
+      if (Cloud.user) box.replaceChildren(el('p', {}, `เก็บไว้ในบัญชี LINE ของ ${Cloud.user.name || 'คุณ'} แล้ว`), el('div', { className: 'row' }, el('button', { type: 'button', className: 'quiet', onclick: () => sheets.mine() }, 'การ์ดของฉัน'), el('button', { type: 'button', className: 'quiet', onclick: async () => { await Cloud.signOut(); draw(); } }, 'ออกจากระบบ')));
+      else if (Cloud.config.line) box.replaceChildren(el('button', { type: 'button', className: 'line', onclick: () => Cloud.signIn().catch(e => toast(e.message)) }, 'เก็บการ์ดไว้กับ LINE'), el('p', { className: 'tip' }, 'เปิดแก้จากเครื่องไหนก็ได้ ไม่ต้องกลัวลิงก์หาย')); else box.replaceChildren();
+    }; draw(); Cloud.listen(() => box.isConnected && draw()); return box;
+  }
+  sheets.mine = async () => {
+    const list = el('div', { className: 'list' }, el('p', { className: 'tip' }, 'กำลังโหลด')); open('การ์ดของฉัน', { kind: 'mine' }, list);
+    try { const r = await Cloud.myCards(); list.replaceChildren(...r.list.map(c => el('div', { className: 'item' }, el('button', { type: 'button', className: 'name', onclick: async () => { if (c.id === Cloud.me?.id) return sheets.share(); const m = await Cloud.openCard(c.id); if (m) toast(m); } }, el('b', {}, c.names)), el('span', {}, c.id === Cloud.me?.id ? 'ใบที่เปิดอยู่' : c.published_at ? 'ส่งแล้ว' : 'ฉบับร่าง')))); if (!r.list.length) list.replaceChildren(el('p', { className: 'tip' }, 'ยังไม่มีการ์ดในบัญชีนี้')); } catch (e) { list.replaceChildren(el('p', { className: 'bad' }, e.message)); }
+  };
+  const own = () => Cloud.me.key ? [copyRow('ลิงก์แก้ไข เก็บไว้เองคนเดียว', Cloud.editLink, 'ed-own'), el('p', { className: 'tip' }, 'ใครมีลิงก์นี้แก้การ์ดและเห็นคำตอบแขกได้ ใช้เปิดแก้จากเครื่องอื่น'), rekey('ลิงก์หลุดไปถึงคนอื่น ออกลิงก์ใหม่')] : [rekey('สร้างลิงก์แก้ไขให้อีกคน')];
+  const rekey = t => { const b = el('button', { type: 'button', className: 'quiet', onclick: async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'แตะอีกครั้ง ลิงก์แก้ไขเดิมจะใช้ไม่ได้'; return; } try { await Cloud.newKey(); toast('ได้ลิงก์แก้ไขใหม่แล้ว'); sheets[view.kind](); } catch (e) { toast(e.message); } } }, t); return b; };
   const go = k => $('section.' + k).scrollIntoView({ behavior: calm ? 'instant' : 'smooth', block: 'start' });
   const mapField = () => field('ชื่อสถานที่ หรือพิกัด', el('input', { id: 'ed-map', value: CONFIG.mapQuery, maxLength: 160, oninput: e => change('map', dr => dr.mapQuery = e.target.value, () => { CONFIG.mapQuery = d().mapQuery; mapLink.href = $('#map').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONFIG.mapQuery); }) }), (mapLink.href = $('#map').href, mapLink));
   const mapLink = el('a', { target: '_blank', rel: 'noopener', className: 'tip' }, 'ลองเปิดดูใน Google Maps');
@@ -238,7 +291,7 @@
   async function resume() { if ($('#view').open) $('#view').close(); if ($('#dlg').open) $('#dlg').close(); await skip(); edit(); }
   let hello = false; addEventListener('card-open', () => { if (!hello && !root.classList.contains('preview')) { hello = true; setTimeout(() => { edit(); toast('แตะตรงไหน แก้ตรงนั้นได้เลย'); }, calm ? 0 : 3200); } });
   function restart() {
-    open('เริ่มทำการ์ดใหม่', { kind: 'restart' }, el('p', {}, 'ข้อความและรูปที่แก้ไว้จะหายทั้งหมด'), el('div', { className: 'row' }, el('button', { type: 'button', className: 'main', onclick: () => { Draft.clear(); location.reload(); } }, 'เริ่มใหม่'), el('button', { type: 'button', className: 'quiet', onclick: () => sheets.info() }, 'ทำใบเดิมต่อ')));
+    open('เริ่มทำการ์ดใหม่', { kind: 'restart' }, el('p', {}, Cloud.me ? 'การ์ดใบเดิมยังอยู่ แต่ต้องใช้ลิงก์แก้ไขนี้กลับมาเปิด คัดลอกเก็บไว้ก่อน' : 'ข้อความและรูปที่แก้ไว้จะหายทั้งหมด'), ...(Cloud.me?.key ? [copyRow('ลิงก์แก้ไขของใบเดิม', Cloud.editLink, 'ed-own')] : []), el('div', { className: 'row' }, el('button', { type: 'button', className: 'main', onclick: () => { Draft.clear(); location.reload(); } }, 'เริ่มใหม่'), el('button', { type: 'button', className: 'quiet', onclick: () => sheets.info() }, 'ทำใบเดิมต่อ')));
   }
   document.body.append(ui); bar();
   Cloud.boot().then(m => m && toast(m));
@@ -246,7 +299,7 @@
   if (d()) { document.body.classList.add('loading'); hello = true; skip().then(() => { edit(); document.body.classList.remove('loading'); }); }
   else {
     const a = el('input', { id: 'st-a', maxLength: 40, autocomplete: 'off', required: true }), b = el('input', { id: 'st-b', maxLength: 40, autocomplete: 'off', required: true });
-    const form = el('form', {}, el('h1', {}, 'การ์ดแต่งงาน', el('br'), 'ของคุณสองคน'), el('p', {}, 'ใส่ชื่อ แล้วเปิดซองดูได้เลย'), el('div', { className: 'names' }, field('ชื่อคนแรก', a), el('span', { className: 'script', 'aria-hidden': 'true' }, '&'), field('ชื่อคนที่สอง', b)), el('button', { className: 'main' }, 'ดูการ์ดของเรา'), el('small', {}, 'ลองทำได้เลย ไม่ต้องสมัครสมาชิก'));
+    const form = el('form', {}, el('h1', {}, 'การ์ดแต่งงาน', el('br'), 'ของคุณสองคน'), el('p', {}, 'ใส่ชื่อ แล้วเปิดซองดูได้เลย'), el('div', { className: 'names' }, field('ชื่อคนแรก', a), el('span', { className: 'script', 'aria-hidden': 'true' }, '&'), field('ชื่อคนที่สอง', b)), el('button', { className: 'main' }, 'ดูการ์ดของเรา'), el('small', {}, 'ลองทำได้เลย ไม่ต้องสมัครสมาชิก'), el('p', { className: 'more' }, el('a', { href: '/about' }, 'ราคาและสิ่งที่ได้')));
     const start = el('div', { id: 'start' }, form); document.body.append(start); env.inert = true;
     form.onsubmit = e => {
       e.preventDefault(); const x = a.value.trim(), y = b.value.trim(); if (!x || !y) return (x ? b : a).focus();

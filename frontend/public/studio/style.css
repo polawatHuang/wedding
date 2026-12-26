@@ -303,3 +303,5 @@ form .btn{margin-top:16px}
 #form [hidden]{display:none}
 #form .btn:disabled{opacity:.6}
 #thanks.mine .words>p:first-child{display:none}
+.made{position:relative;z-index:3;margin:0;padding:18px 0 22px;text-align:center;font-size:15px}.made a{color:inherit;display:inline-block;padding:10px}
+.play-now{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:20;padding:13px 24px;border-radius:26px;background:var(--wine);color:#fff;font-weight:600;font-size:17px;text-decoration:none;white-space:nowrap;box-shadow:0 6px 24px #0007}#card:not(.go)~.play-now{visibility:hidden}

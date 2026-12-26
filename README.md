@@ -19,5 +19,7 @@ npm test
 
 ติดตั้งจริง: [docs/deploy.md](docs/deploy.md) · แผนฟีเจอร์ให้ว้าว: [docs/wow.md](docs/wow.md) · หน้าแก้การ์ด: [frontend/README.md](frontend/README.md)
 
-## ยังไม่มี
-สมาชิก (LINE Login), การจ่ายเงิน, เกม, ธีมที่ 2–3 ตอนนี้เจ้าของการ์ดยืนยันตัวด้วยลิงก์แก้ไข และปิดการเผยแพร่ไว้จนกว่าจะตั้ง `FREE_PUBLISH=true`
+## หน้าในระบบ
+`/` ทำการ์ด · `/about` ราคา · `/w/<ชื่อ>` การ์ดแขก · `/w/<ชื่อ>/play` มือถือแขกในเกม · `/w/<ชื่อ>/screen` จอใหญ่ · `/live` รีโมตของบ่าวสาว · `/admin` ผู้ดูแล (ในเครื่อง: admin / local-only-password)
+
+ทดสอบโหลดเกมในเครื่อง: `node backend/scripts/load-test.js 300`

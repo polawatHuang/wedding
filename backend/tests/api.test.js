@@ -19,7 +19,7 @@ const publish = (c, slug) => call(`/api/cards/${c.id}/publish`, { method: 'POST'
 
 before(async () => {
   db = await createDB({ dbName: 'wedding', logLevel: 'ERROR' });
-  Object.assign(process.env, { DB_HOST: '127.0.0.1', DB_PORT: String(db.port), DB_NAME: 'wedding', DB_USER: db.username, DB_PASSWORD: '', WEB_ORIGINS: 'https://web.test', FREE_PUBLISH: 'true', UPLOAD_DIR: await fs.mkdtemp(path.join(os.tmpdir(), 'wd-')) });
+  Object.assign(process.env, { DB_HOST: '127.0.0.1', DB_PORT: String(db.port), DB_NAME: 'wedding', DB_USER: db.username, DB_PASSWORD: '', WEB_ORIGINS: 'https://web.test', DATA_KEY: crypto.randomBytes(32).toString('base64'), SLIP_DIR: await fs.mkdtemp(path.join(os.tmpdir(), 'ws-')), API_URL: 'https://api.test', FREE_PUBLISH: 'true', UPLOAD_DIR: await fs.mkdtemp(path.join(os.tmpdir(), 'wd-')) });
   const m = await import('../src/migrate.js'); await m.migrate(); await m.migrate(); // รันซ้ำต้องไม่พัง
   ({ env } = await import('../src/env.js')); ({ pool } = await import('../src/db.js'));
   server = (await import('../src/app.js')).app.listen(0); await new Promise((r) => { server.once('listening', r); }); base = `http://127.0.0.1:${server.address().port}`;
@@ -133,4 +133,70 @@ test('ห้องเกม: เจ้าของเท่านั้นที
   const c = await make(); assert.equal((await call(`/api/cards/${c.id}/game`, { method: 'POST', key: c.key, body: { a: 'quiz.open' } })).body.error.code, 'not_published');
   assert.equal((await call(`/api/cards/${c.id}/game`, { method: 'POST', body: { a: 'quiz.open' } })).status, 403);
   const r = await room('own-room', 2); assert.equal((await r.act('constructor')).status, 400); await r.act('players.clear'); assert.equal((await r.look()).players, 0); assert.equal((await r.as(r.people[0], 'me')).status, 403);
+});
+
+/* ---------- เงิน สมาชิก ผู้ดูแล: ใช้ Slip2Go และ LINE จำลอง ไม่เรียกของจริง ---------- */
+const real = globalThis.fetch; let slipAnswer; let slipAsked; let lineSub = 'Uone';
+globalThis.fetch = async (u, o) => {
+  const { host, pathname } = new URL(u);
+  if (host === 'slip.test') { slipAsked = { auth: o.headers.Authorization, payload: JSON.parse(o.body.get('payload')) }; if (slipAnswer === 'down') throw new Error('down'); return Response.json(slipAnswer); }
+  if (host === 'api.line.me') { const f = Object.fromEntries(o.body); if (pathname.endsWith('/token')) return f.code === 'good' && f.code_verifier && f.client_secret === 'line-secret' ? Response.json({ id_token: 't' }) : Response.json({}, { status: 400 }); return Response.json({ iss: 'https://access.line.me', aud: f.client_id, nonce: f.nonce, sub: lineSub, name: 'มะลิ', exp: Date.now() / 1000 + 600 }); }
+  return real(u, o);
+};
+const auth = (t) => ({ authorization: `Bearer ${t}` });
+const adminOn = async () => { const { createAdmin } = await import('../src/services/auth.js'); await createAdmin('boss', 'a-long-test-password'); return (await call('/api/admin/login', { method: 'POST', body: { username: 'boss', password: 'a-long-test-password' } })).body.token; };
+const setup = async (body) => { const t = await adminOn(); const r = await call('/api/admin/settings', { method: 'PUT', headers: auth(t), body }); assert.equal(r.status, 200, JSON.stringify(r.body)); return t; };
+const jpg = () => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), crypto.randomBytes(200)]);
+const sendSlip = async (c, buf = jpg()) => { const r = await real(`${base}/api/cards/${c.id}/pay`, { method: 'POST', headers: { 'content-type': 'image/jpeg', 'x-edit-key': c.key }, body: buf }); return { status: r.status, body: await r.json() }; };
+const PAY = { price: 999, promptpay: '0812345678', account_name: 'ทดสอบ ระบบ', receiver_type: '02001', receiver_number: '0812345678', slip2go_url: 'https://slip.test', slip2go_secret: 'slip-secret' };
+
+test('QR พร้อมเพย์: checksum ตามมาตรฐานและล็อกยอดเงิน', async () => {
+  const { crc16, promptpay } = await import('../src/services/payments.js'); assert.equal(crc16('123456789'), '29B1');
+  const q = promptpay('0812345678', 999); assert.ok(q.includes('0113' + '0066812345678') && q.includes('5406999.00') && q.includes('5802TH')); assert.equal(q.slice(-4), crc16(q.slice(0, -4)));
+});
+
+test('จ่ายเงิน: ผ่านเมื่อ Slip2Go ยืนยันเท่านั้น สลิปเดิมใช้ซ้ำข้ามการ์ดไม่ได้', async () => {
+  await setup(PAY); env.freePublish = false; const c = await make(); assert.equal((await publish(c, 'pay-one')).status, 402);
+  const p = (await call(`/api/cards/${c.id}/pay`, { key: c.key })).body; assert.equal(p.price, 999); assert.match(p.qr, /^data:image\/png/);
+  slipAnswer = { code: '200402', message: 'x', data: { amount: 1, transRef: 'R0' } }; let r = await sendSlip(c); assert.equal(r.body.paid, false); assert.equal(r.body.status, 'rejected'); assert.match(r.body.message, /ยอดเงิน/);
+  assert.equal(slipAsked.auth, 'Bearer slip-secret'); assert.deepEqual(slipAsked.payload.checkAmount, { type: 'eq', amount: '999' }); assert.equal(slipAsked.payload.checkReceiver[0].accountNumber, '0812345678');
+  slipAnswer = { code: '200200', data: { amount: 500, transRef: 'R1' } }; assert.equal((await sendSlip(c)).body.paid, false); // ยอดในคำตอบต้องตรงด้วย
+  slipAnswer = { code: '200000', data: { amount: 999, transRef: 'R1b' } }; assert.equal((await sendSlip(c)).body.paid, false); // พบสลิปแต่ไม่ได้ตรวจเงื่อนไข
+  slipAnswer = { code: '200200', data: { amount: 999, transRef: 'R2' } }; const buf = jpg(); r = await sendSlip(c, buf); assert.equal(r.body.paid, true); assert.equal((await publish(c, 'pay-one')).status, 200);
+  const d = await make(); assert.equal((await sendSlip(d, buf)).body.error.code, 'slip_used'); assert.equal((await sendSlip(d)).body.paid, false); assert.equal((await publish(d, 'pay-two')).status, 402); // รูปใหม่แต่เลขอ้างอิงเดิม
+  const same = await Promise.all([await make(), await make()].map((x) => { slipAnswer = { code: '200200', data: { amount: 999, transRef: 'R3' } }; return sendSlip(x); })); assert.equal(same.filter((x) => x.body.paid).length, 1); // ส่งพร้อมกันได้แค่ใบเดียว
+  env.freePublish = true;
+});
+
+test('Slip2Go ล่ม: เก็บสลิปไว้ให้ผู้ดูแลอนุมัติ และสลิปถูกเข้ารหัส', async () => {
+  const t = await setup(PAY); env.freePublish = false; const c = await make(); slipAnswer = 'down'; const buf = jpg(); assert.equal((await sendSlip(c, buf)).body.status, 'review');
+  const { list } = (await call('/api/admin/payments?status=review', { headers: auth(t) })).body; const p = list.find((x) => x.card_id === c.id); assert.equal(p.names, 'ภูมิ & มะลิ');
+  assert.ok(!(await fs.readFile(path.join(env.slips, `${p.id}.bin`))).includes(buf.subarray(3, 40)));
+  const img = await real(`${base}/api/admin/payments/${p.id}/slip`, { headers: auth(t) }); assert.deepEqual(Buffer.from(await img.arrayBuffer()), buf); assert.equal((await real(`${base}/api/admin/payments/${p.id}/slip`)).status, 401);
+  assert.equal((await call(`/api/admin/payments/${p.id}`, { method: 'POST', headers: auth(t), body: { ok: true } })).status, 200); assert.equal((await call(`/api/admin/payments/${p.id}`, { method: 'POST', headers: auth(t), body: { ok: false } })).status, 409);
+  assert.equal((await publish(c, 'pay-review')).status, 200); env.freePublish = true;
+});
+
+test('ผู้ดูแล: ค่าลับไม่ถูกส่งกลับและเข้ารหัสในฐานข้อมูล ลูกค้าเข้าไม่ได้', async () => {
+  const t = await setup(PAY); const r = await call('/api/admin/overview', { headers: auth(t) }); assert.equal(r.body.settings.slip2go_secret, true); assert.ok(!JSON.stringify(r.body).includes('slip-secret'));
+  const [rows] = await pool.query('SELECT * FROM settings'); assert.ok(!JSON.stringify(rows).includes('slip-secret')); assert.equal((await call('/api/admin/overview')).status, 401);
+  assert.equal((await call('/api/admin/login', { method: 'POST', body: { username: 'boss', password: 'nope' } })).status, 401); assert.equal((await call('/api/admin/settings', { method: 'PUT', headers: auth(t), body: { slip2go_url: 'http://x' } })).status, 400);
+  const c = await make(); await publish(c, 'bye-card'); assert.equal((await call(`/api/admin/cards/${c.id}`, { method: 'DELETE', headers: auth(t) })).status, 200); assert.equal((await call('/api/public/bye-card')).status, 404);
+  const [a] = await pool.query("SELECT action FROM audits WHERE action = 'card.delete'"); assert.equal(a.length, 1);
+});
+
+const login = async (sub, verifier = 'v'.repeat(40)) => {
+  lineSub = sub; const ch = crypto.createHash('sha256').update(verifier).digest('hex');
+  const a = await real(`${base}/api/auth/line/start?web=https://web.test&c=${ch}`, { redirect: 'manual' }); const u = new URL(a.headers.get('location')); assert.equal(u.searchParams.get('redirect_uri'), 'https://api.test/api/auth/line/callback');
+  const cookie = a.headers.get('set-cookie').split(';')[0]; const b = await real(`${base}/api/auth/line/callback?code=good&state=${u.searchParams.get('state')}`, { redirect: 'manual', headers: { cookie } }); return { to: b.headers.get('location'), cookie };
+};
+test('LINE Login: รหัสใช้ครั้งเดียว ใช้ได้เฉพาะเครื่องที่เริ่ม แล้วเปิดการ์ดจากเครื่องอื่นได้', async () => {
+  await setup({ line_channel: '1234567890', line_secret: 'line-secret' }); const { to, cookie } = await login('Uone'); const code = to.split('#login=')[1]; assert.ok(to.startsWith('https://web.test/#login='));
+  const ex = (v) => call('/api/auth/line/exchange', { method: 'POST', body: { code, verifier: v } }); assert.equal((await ex('x'.repeat(40))).status, 401); const s = (await ex('v'.repeat(40))).body; assert.equal(s.name, 'มะลิ'); assert.equal((await ex('v'.repeat(40))).status, 401);
+  assert.match((await real(`${base}/api/auth/line/callback?code=good&state=bad`, { redirect: 'manual', headers: { cookie } })).headers.get('location'), /login=fail/); assert.equal((await real(`${base}/api/auth/line/start?web=https://evil.test&c=${'a'.repeat(64)}`, { redirect: 'manual' })).status, 400);
+  const c = await make(); assert.equal((await call(`/api/cards/${c.id}/claim`, { method: 'POST', key: c.key, headers: { 'x-session': s.token } })).status, 200);
+  assert.equal((await call('/api/me/cards', { headers: auth(s.token) })).body.list[0].id, c.id); assert.equal((await call(`/api/cards/${c.id}`, { headers: auth(s.token) })).status, 200);
+  const o = (await call('/api/auth/line/exchange', { method: 'POST', body: { code: (await login('Utwo')).to.split('#login=')[1], verifier: 'v'.repeat(40) } })).body; assert.equal((await call(`/api/cards/${c.id}`, { headers: auth(o.token) })).status, 403); assert.equal((await call(`/api/cards/${c.id}/claim`, { method: 'POST', key: c.key, headers: { 'x-session': o.token } })).status, 409);
+  const k = (await call(`/api/cards/${c.id}/key`, { method: 'POST', headers: auth(s.token) })).body.key; assert.equal((await call(`/api/cards/${c.id}`, { key: c.key })).status, 403); assert.equal((await call(`/api/cards/${c.id}`, { key: k })).status, 200);
+  await call('/api/auth/sign-out', { method: 'POST', headers: auth(s.token) }); assert.equal((await call('/api/me/cards', { headers: auth(s.token) })).status, 401);
 });

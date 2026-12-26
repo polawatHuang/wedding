@@ -1,0 +1,38 @@
+import { seal, unseal } from '../crypto.js';
+import { AppError } from '../errors.js';
+import { env } from '../env.js';
+import { audit } from '../repositories/accounts.js';
+import * as auth from '../services/auth.js';
+import * as cards from '../services/cards.js';
+import * as pay from '../services/payments.js';
+import * as settings from '../services/settings.js';
+
+export const config = async (req, res) => res.json(await settings.forWeb());
+/* ---------- LINE ---------- */
+const COOKIE = 'line_flow'; const cookie = { httpOnly: true, sameSite: 'lax', secure: env.apiUrl.startsWith('https'), path: '/api/auth/line', maxAge: 10 * 6e4 };
+export const lineStart = async (req, res) => { const { flow, url } = await auth.start({ web: String(req.query.web || ''), challenge: String(req.query.c || '') }); res.cookie(COOKIE, seal(Buffer.from(JSON.stringify(flow)), COOKIE).toString('base64url'), cookie).redirect(url); };
+export const lineCallback = async (req, res) => {
+  let flow = null; try { flow = JSON.parse(unseal(Buffer.from(/(?:^|; )line_flow=([\w-]+)/.exec(req.headers.cookie || '')?.[1] ?? '', 'base64url'), COOKIE)); } catch { /* คุกกี้หายหรือหมดอายุ */ }
+  res.clearCookie(COOKIE, { ...cookie, maxAge: undefined });
+  try { res.redirect(await auth.finish(flow, { state: req.query.state, code: req.query.code })); } catch (e) { if (!(e instanceof AppError)) throw e; const web = flow?.web || env.origins[0]; if (!web) throw e; res.redirect(`${web}/#login=fail`); }
+};
+export const exchange = async (req, res) => res.json(await auth.exchange(req.body));
+export const signOut = async (req, res) => res.json(await auth.signOut(req.get('authorization')));
+export const requireUser = async (req, res, next) => { req.user = await auth.whoami(req.get('authorization'), 'user'); if (!req.user) throw new AppError(401, 'sign_in', 'เข้าสู่ระบบด้วย LINE อีกครั้ง'); next(); };
+export const myCards = async (req, res) => res.json({ list: await cards.mine(req.user) });
+/* ---------- การ์ดของฉัน ---------- */
+export const claim = async (req, res) => { const u = await auth.whoami(req.get('x-session') ? `Bearer ${req.get('x-session')}` : '', 'user'); if (!u) throw new AppError(401, 'sign_in', 'เข้าสู่ระบบด้วย LINE อีกครั้ง'); res.json(await cards.claim(req.card, u)); };
+export const newKey = async (req, res) => res.json(await cards.newKey(req.card));
+export const payStatus = async (req, res) => res.json(await pay.status(req.card));
+export const paySlip = async (req, res) => res.status(201).json(await pay.submit(req.card, req.body));
+/* ---------- ผู้ดูแล ---------- */
+export const adminLogin = async (req, res) => res.json(await auth.adminLogin(req.body));
+export const requireAdmin = async (req, res, next) => { req.admin = await auth.whoami(req.get('authorization'), 'admin'); if (!req.admin) throw new AppError(401, 'sign_in', 'เข้าสู่ระบบอีกครั้ง'); next(); };
+export const overview = async (req, res) => res.json({ totals: await pay.totals(), settings: await settings.forAdmin(), callback: `${env.apiUrl}/api/auth/line/callback`, free: env.freePublish });
+export const saveSettings = async (req, res) => { const s = await settings.save(req.body); await audit(req.admin, 'settings.save', Object.keys(req.body).join(',')); res.json(s); };
+export const payments = async (req, res) => res.json({ list: await pay.list(String(req.query.status || '')) });
+export const slip = async (req, res) => { const s = await pay.slip(req.params.pid); res.type(s.type).send(s.b); };
+export const decide = async (req, res) => { const ok = req.body?.ok === true; await pay.decide(req.params.pid, ok); await audit(req.admin, ok ? 'payment.approve' : 'payment.reject', req.params.pid); res.json({ ok: true }); };
+export const search = async (req, res) => res.json({ list: await cards.search(String(req.query.q || '').trim().slice(0, 60)) });
+export const grant = async (req, res) => { await cards.grant(req.params.cid); await audit(req.admin, 'card.grant', req.params.cid); res.json({ ok: true }); };
+export const remove = async (req, res) => { await cards.remove(req.params.cid); await audit(req.admin, 'card.delete', req.params.cid); res.json({ ok: true }); };

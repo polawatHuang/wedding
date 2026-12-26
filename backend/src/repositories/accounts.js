@@ -1,0 +1,14 @@
+import { query } from '../db.js';
+
+const one = async (sql, p) => (await query(sql, p))[0] ?? null;
+export async function upsertUser(sub, name) { await query('INSERT INTO users (line_sub, name) VALUES (:sub, :name) ON DUPLICATE KEY UPDATE name = :name', { sub, name }); return one('SELECT id, name FROM users WHERE line_sub = :sub', { sub }); }
+export const user = (id) => one('SELECT id, name FROM users WHERE id = :id', { id });
+export const putAdmin = (name, hash) => query('INSERT INTO admins (username, password_hash) VALUES (:name, :hash) ON DUPLICATE KEY UPDATE password_hash = :hash', { name, hash });
+export const admin = (name) => one('SELECT id, password_hash FROM admins WHERE username = :name', { name });
+export const addSession = async (s) => { await query('DELETE FROM sessions WHERE expires_at < UTC_TIMESTAMP() LIMIT 500'); return query('INSERT INTO sessions (token_hash, kind, owner_id, challenge, expires_at) VALUES (:hash, :kind, :owner, :challenge, DATE_ADD(UTC_TIMESTAMP(), INTERVAL :minutes MINUTE))', { challenge: null, ...s }); };
+export const session = (hash, kind) => one('SELECT owner_id, challenge FROM sessions WHERE token_hash = :hash AND kind = :kind AND expires_at > UTC_TIMESTAMP()', { hash, kind });
+export const dropSession = async (hash) => (await query('DELETE FROM sessions WHERE token_hash = :hash', { hash })).affectedRows === 1;
+export const dropAdminSessions = (owner) => query("DELETE FROM sessions WHERE kind = 'admin' AND owner_id = :owner", { owner });
+export const settings = () => query('SELECT name, value FROM settings');
+export const setSetting = (name, value) => query('INSERT INTO settings (name, value) VALUES (:name, :value) ON DUPLICATE KEY UPDATE value = :value', { name, value });
+export const audit = (admin_, action, target = '') => query('INSERT INTO audits (admin_id, action, target) VALUES (:admin, :action, :target)', { admin: admin_, action, target: String(target).slice(0, 60) });
