@@ -7,6 +7,7 @@
 | หน้าเว็บ | Next.js บน Vercel | `frontend/` |
 | หลังบ้าน | JavaScript REST API (Express) + MySQL บน Atom Hosting (Plesk) | `backend/` |
 | ชุดสีของธีม | สคริปต์สร้างรูป | `tools/bake_skins.py` |
+| ภาพ 3D ธีมบัวหลวงและคืนดาว | สคริปต์ Blender | `tools/render3d/` |
 | โค้ดรุ่นเดิม | เก็บไว้อ้างอิง ไม่ได้ใช้ | `legacy/` |
 
 ## ลองในเครื่อง

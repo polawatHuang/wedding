@@ -11,3 +11,4 @@ backend/tmp/
 backend/uploads/
 backend/slips/
 !.env.example
+tools/render3d/out/

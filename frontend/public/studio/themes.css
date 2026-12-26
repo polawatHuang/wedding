@@ -1,0 +1,87 @@
+/* ธีมเต็มตัว: บัวหลวงยามเช้า และคืนดาวเต็มฟ้า ชุดสีเดิมไม่แตะไฟล์นี้ */
+[data-only]{display:none!important}
+[data-theme=rose] [data-only=rose],[data-theme=lotus] [data-only=lotus],[data-theme=night] [data-only=night]{display:block!important}
+#stars{position:absolute;inset:0;width:100%;height:100%}
+.near:empty{display:none}
+.near{margin-top:22px!important}
+.bloom3,.moon,.conch,.lamp{position:relative;display:block;padding:0;border:0;background:none;cursor:pointer;-webkit-user-select:none;user-select:none}
+.bloom3 canvas,.moon canvas,.lamp canvas,.conch canvas{display:block;width:100%;height:100%}
+
+/* ---------- บัวหลวงยามเช้า ---------- */
+[data-skin=lotus]{--edge:#f6ddd2;--paper:#fff7f0;--paper2:#fbdfd8;--flap:#8a3b57;--hero:#5e1536;--glow:#fff1ea;--ink:#4a1c30;--soft:#80495c;--wine:#8f2450;--rose:#d14f7e;--backdrop:none;--palms:url(assets/lotus/palms.webp);--night:radial-gradient(120% 60% at 50% 72%,#d98a86,#8a3f6d 42%,#2c1640)}
+[data-theme=lotus] body{background:linear-gradient(#e9d3de,#fbe3d6)}
+[data-theme=lotus] .hero{background:#f3d9d4}
+[data-theme=lotus] .ring{top:49%;width:42%}
+[data-theme=lotus] .flap-text{inset:12% 14% auto}
+[data-theme=lotus] #couple{height:auto;width:50%;top:auto;bottom:12.4%}
+[data-theme=lotus] .scene::after{left:24%;width:52%;top:84.1%;height:2.4%}
+.bloom3{width:calc(var(--w)*.86);aspect-ratio:640/560;margin:6px calc(var(--w)*-.10) 0}
+/* รูปแกลเลอรีทรงกลีบบัว ปลายแหลมแบบซุ้มเรือนแก้ว */
+[data-theme=lotus] .reel figure{border-radius:0;background:none;box-shadow:none;padding:0;filter:drop-shadow(0 12px 18px #6b203f45)}
+[data-theme=lotus] .reel figure::before{inset:0;border:0;border-radius:0;z-index:0;background:linear-gradient(150deg,#ffe6b0,#d9a04a 45%,#f6d58e);clip-path:var(--arch)}
+[data-theme=lotus] .reel figure::after{clip-path:var(--arch)}
+[data-theme=lotus] .reel{--arch:polygon(50% 0,54% 3.5%,62% 7.5%,74% 12%,86% 17.5%,94% 24%,98.5% 32%,100% 42%,100% 100%,0 100%,0 42%,1.5% 32%,6% 24%,14% 17.5%,26% 12%,38% 7.5%,46% 3.5%)}
+[data-theme=lotus] .reel figure span{position:relative;border-radius:0;margin:calc(var(--p)*.022);height:calc(100% - var(--p)*.044);clip-path:var(--arch)}
+.conch{width:calc(var(--w)*.80);aspect-ratio:1/1.06;margin:0 calc(var(--w)*-.07) 18px;touch-action:manipulation;-webkit-touch-callout:none}
+.conch .bowl{position:absolute;left:9%;bottom:0;width:82%;height:auto}
+.conch canvas{position:absolute;inset:0;z-index:2}
+.conch .shell{position:absolute;z-index:3;left:-4%;top:2%;width:64%;transform-origin:42% 42%;filter:drop-shadow(0 10px 10px #6b203f38);will-change:transform;pointer-events:none}
+.bless{position:absolute;z-index:4;left:-10%;right:-10%;top:-4%;opacity:0;font-size:clamp(24px,calc(var(--w)*.07),34px);line-height:1.5;color:var(--wine);text-shadow:0 0 8px #fff,0 0 8px #fff,0 0 3px #fff;pointer-events:none}
+[data-theme=lotus] #plan::before{background:#e8c48c}
+[data-theme=lotus] .btn{background:linear-gradient(180deg,#e0668f,#c23f70)}
+[data-theme=lotus] #thanks::before{opacity:0}
+[data-theme=lotus] #sky,[data-theme=night] #sky{-webkit-mask:none;mask:none}
+[data-theme=lotus] #thanks:not(.mine) #kiss{bottom:auto;top:47%;translate:-50% -4%;height:min(25dvh,230px);filter:brightness(.86) drop-shadow(0 0 18px #ffb27a66)}
+[data-theme=lotus] #thanks>#sky{z-index:1;pointer-events:none}[data-theme=lotus] #thanks>:is(.words,.foot){z-index:2}
+[data-theme=lotus] .words{top:9dvh}
+
+/* ---------- คืนดาวเต็มฟ้า: กระดาษสีท้องฟ้า ตัวอักษรสีแสงจันทร์ ---------- */
+[data-skin=night]{--edge:#0a1130;--paper:#16204c;--paper2:#0c1436;--flap:#f6e6c4;--hero:#fff0d2;--glow:#0a1238;--ink:#f7ebd0;--soft:#c6cdec;--wine:#e9c477;--rose:#e2b766;--backdrop:none;--palms:url(assets/night/palms.webp);--night:linear-gradient(#050920,#121c4c 55%,#3a3a86)}
+[data-theme=night] body{background:linear-gradient(#060a20,#1a2458)}
+[data-theme=night] .paper{background:radial-gradient(1.2px 1.2px at 22% 14%,#fff9,#0000),radial-gradient(1px 1px at 71% 9%,#fff8,#0000),radial-gradient(1.4px 1.4px at 38% 37%,#ffe9b8aa,#0000),radial-gradient(1px 1px at 62% 55%,#fff7,#0000),radial-gradient(1.2px 1.2px at 27% 71%,#fff8,#0000),radial-gradient(1.4px 1.4px at 76% 83%,#ffe9b899,#0000),linear-gradient(90deg,#0b1334,#17214f 30% 70%,#0b1334)}
+[data-theme=night] #envelope{background:#0a1130}
+[data-theme=night] .hero{background:#0f1840;box-shadow:0 6px 24px #0008}
+[data-theme=night] :is(#film,.ring){display:none}
+[data-theme=night] .flap-text{inset:9% 12% auto;text-shadow:0 0 12px #0a1238,0 0 4px #0a1238}
+[data-theme=night] .tap{position:absolute;left:0;right:0;top:calc(var(--ch)*.60)}
+[data-theme=night] .hero-text{text-shadow:0 0 12px #0a1238,0 0 5px #0a1238,0 2px 3px #0008}
+[data-theme=night] .hero::after{height:12%}
+/* พระจันทร์แกว่งเบา ๆ เหมือนชิงช้า แขวนจากฟ้า */
+[data-theme=night] #couple{height:auto;width:84%;top:auto;bottom:10.5%;margin-left:-42%;transform:none;transform-origin:50% -60%;animation:swing 7s ease-in-out infinite alternate}
+@keyframes swing{from{rotate:-1.7deg}to{rotate:1.7deg}}
+[data-theme=night] .scene::after{display:none}
+.mist{position:absolute;z-index:2;left:-30%;width:160%;bottom:5%;height:13%;background:radial-gradient(closest-side,#dfe4ff70,#dfe4ff00) 0 0/46% 100% repeat-x;filter:blur(7px);animation:drift 26s linear infinite;pointer-events:none}
+@keyframes drift{to{transform:translateX(-28.75%)}}
+.moon{width:calc(var(--w)*.80);aspect-ratio:1;margin:10px calc(var(--w)*-.07) 0;touch-action:pan-y;cursor:grab}
+.lamp{width:calc(var(--w)*.9);aspect-ratio:.86;margin:0 calc(var(--w)*-.12) 10px}
+.lamp canvas{-webkit-mask:linear-gradient(#0000,#000 10% 88%,#0000);mask:linear-gradient(#0000,#000 10% 88%,#0000)}
+/* รูปแกลเลอรีเป็นวงพระจันทร์ */
+[data-theme=night] .reel{height:calc(var(--p)*1.22)}
+[data-theme=night] .reel figure{aspect-ratio:1;border-radius:50%;width:calc(var(--p)*1.16);margin-left:calc(var(--p)*-.58);background:radial-gradient(circle at 34% 28%,#fff6d8,#e3bd72 62%,#b98a3f);box-shadow:0 0 34px #ffdc9a40,0 16px 34px #0009}
+[data-theme=night] .reel figure::before{border-color:#fff3cf99}
+[data-theme=night] .reel figure::after{background:#070d28;border-radius:50%}
+[data-theme=night] .reel figure span{border-radius:50%}
+/* เมฆรองใต้รูปทั้งสองข้าง เพราะหน้าคนมักอยู่ครึ่งบนของรูป */
+[data-theme=night] .reel>.spray{top:auto;bottom:calc(var(--p)*-.14);left:calc(50% - var(--p)*.80);width:calc(var(--p)*.56)}
+[data-theme=night] .reel>.spray.two{left:auto;right:calc(50% - var(--p)*.80);rotate:none;scale:-1 1}
+[data-theme=night] .content p b,[data-theme=night] .map{border-color:#e9c47777}
+[data-theme=night] #plan::before{background:#4b5a96}
+[data-theme=night] #plan li::before{background:#16204c}
+[data-theme=night] .btn{background:linear-gradient(180deg,#f3d594,#d3a14f);color:#1b2250;box-shadow:0 8px 24px #e9c4773d,inset 0 1px #fff9}
+[data-theme=night] .swatch button::before{box-shadow:0 0 0 3px #16204c,0 0 0 3px #16204c,0 3px 10px #0008}
+[data-theme=night] .swatch button[aria-pressed=true]::before{box-shadow:0 0 0 3px #16204c,0 0 0 5px #e9c477,0 6px 14px #0009}
+[data-theme=night] :is(.barn,.table){filter:drop-shadow(0 0 26px #6f7ddb30)}
+/* บนการ์ดและฟอร์มพื้นสว่าง ตัวอักษรกลับเป็นสีเข้ม */
+[data-theme=night] :is(.msg,#dlg){--ink:#1b2250;--soft:#4c5688;--wine:#26337c;--rose:#26337c;--paper:#f5f1e6;color:#1b2250}
+[data-theme=night] #dlg .btn{background:#26337c;color:#fff}
+[data-theme=night] :is(#lang){background:#16204cf0;border-color:#e9c47788;color:#f7ebd0}
+[data-theme=night] #thanks::before{opacity:.0}
+[data-theme=night] #thanks:not(.mine) #kiss{bottom:auto;top:45%;translate:-50% 0;height:min(36dvh,330px);filter:drop-shadow(0 0 30px #ffdc9a44)}
+[data-theme=night] #thanks>:is(.words,.foot){z-index:2}
+[data-theme=night] .words{top:9dvh}
+[data-theme=night] .play-now{color:#1b2250}
+@media(prefers-reduced-motion:reduce){[data-theme=night] #couple,.mist{animation:none}}
+/* โคมของแขกต้องลอยผ่านหน้าคู่บ่าวสาว ไม่งั้นชื่อบนโคมถูกบัง */
+[data-theme=night] #sky{z-index:1}
+/* จอเตี้ยข้อความอาจแตะยอดศาลา ปูหมอกจาง ๆ ให้อ่านออก */
+[data-theme=lotus] .quote{background:radial-gradient(closest-side,#fbeae4c0,#fbeae480 55%,#fbeae400);padding:2.2em 4em;margin:-2.2em -4em}

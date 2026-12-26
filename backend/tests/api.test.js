@@ -40,6 +40,12 @@ test('แก้จากสองเครื่อง เครื่องท�
   const c = await make(); assert.equal((await put(c, { v: 1, text })).status, 200); assert.equal((await put(c, { v: 1, text })).status, 409);
 });
 
+test('บันทึกได้ทุกธีม แต่ไม่รับธีมที่ไม่มีอยู่', async () => {
+  const c = await make();
+  for (const skin of ['lotus', 'night', 'blue']) { const r = await put(c, { v: 1, skin, text }); assert.equal(r.status, 200, skin); c.rev = r.body.rev; }
+  assert.equal((await put(c, { v: 1, skin: 'nope', text })).status, 400);
+});
+
 test('ไม่รับข้อมูลที่ฝังโค้ดหรือรูปจากที่อื่น', async () => {
   const c = await make();
   const bad = [{ photos: ['https://evil.test/a.jpg'] }, { photos: ['data:image/png;base64,AAAA'] }, { watchPhoto: 'javascript:alert(1)' }, { plan: [['14:00', 'M0 0"/><script>']] }, { dress: ['red;}', '#ffffff', '#ffffff'] }, { skin: 'x' }, { order: ['menu'] }, { extra: 1 }, { text: { th: { __proto__x: 'a' }, en: {} } }];

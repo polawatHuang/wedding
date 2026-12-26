@@ -9,7 +9,7 @@ const words = z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9]{0,30}$/), z.union(
 
 export const draftSchema = z.strictObject({
   v: z.literal(1),
-  skin: z.enum(['rose', 'lavender', 'blue', 'sage']).optional(),
+  skin: z.enum(['rose', 'lavender', 'blue', 'sage', 'lotus', 'night']).optional(),
   font: z.enum(['hand', 'classic', 'modern']).optional(),
   date: z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:00\+07:00$/).refine((s) => !Number.isNaN(Date.parse(s))).optional(),
   mapQuery: text(200).optional(),

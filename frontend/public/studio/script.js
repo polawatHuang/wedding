@@ -29,9 +29,9 @@ const env = $('#envelope'), card = $('#card');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function sheet(sel, src, n, cols) {
   const cv = $(sel), c = cv.getContext('2d'), im = new Image(); let at = 0;
-  const draw = i => { at = i; if (!im.complete || !im.naturalWidth) return; const w = im.naturalWidth / cols, h = im.naturalHeight / Math.ceil(n / cols); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(im, i % cols * w, Math.floor(i / cols) * h, w, h, 0, 0, cv.width, cv.height); };
-  im.addEventListener('load', () => draw(at));
-  return { draw, n, el: cv, im, src };
+  const s = { n, cols, el: cv, im, src }, draw = s.draw = i => { at = i; if (!im.complete || !im.naturalWidth) return; const { n, cols } = s, w = im.naturalWidth / cols, h = im.naturalHeight / Math.ceil(n / cols); if (cv.width / cv.height !== w / h) cv.height = Math.round(cv.width * h / w); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(im, i % cols * w, Math.floor(i / cols) * h, w, h, 0, 0, cv.width, cv.height); };
+  im.addEventListener('load', () => draw(Math.min(at, s.n - 1)));
+  return s;
 }
 const couple = sheet('#couple', 'assets/couple.webp', 51, 8), dance = sheet('#dance', 'assets/dance.webp', 18, 6), lid = sheet('#lid', 'assets/watch.webp', 20, 5);
 function playOnce(s, fps) { const t0 = performance.now(); (function f(t) { const i = Math.min(s.n - 1, Math.max(0, Math.floor((t - t0) / 1000 * fps))); s.draw(i); if (i < s.n - 1) requestAnimationFrame(f); })(t0); }
@@ -192,10 +192,12 @@ say();
 
 /* ---------- โหลดภาพให้ครบก่อนเปิดซอง ---------- */
 // ชุดสี: รูปที่มีโทนกุหลาบถูกอบแยกไว้ใน assets/<ชุดสี>/ รูปอื่นใช้ร่วมกัน
-const SKINNED = /assets\/(open-\d+|envelope|petals|palms|backdrop|frame-top|frame-bottom|wisteria|gift-back|gift-front|spray|watch-roses|cheers-roses|table|dance|barn)\.webp$/;
+const SKINNED = /assets\/([\w-]+)\.webp$/, th = () => THEMES[themeOf(skin)];
 let skin = CONFIG.skin || 'rose'; document.documentElement.dataset.skin = skin;
-const asset = s => skin !== 'rose' && SKINNED.test(s) ? s.replace('assets/', `assets/${skin}/`) : s;
-const film = Array.from({ length: 12 }, () => new Image()), PER = 8, FPS = 22;
+const asset = s => { const n = s.match(SKINNED)?.[1]; return skin !== 'rose' && n && (n.startsWith('open-') || th().own.includes(n)) ? s.replace('assets/', `assets/${skin}/`) : s; };
+Object.assign(couple, th().couple); document.documentElement.dataset.theme = themeOf(skin);
+const reel_ = () => film.slice(0, th().film); // แต่ละธีมมีจำนวนแผ่นฟิล์มไม่เท่ากัน ธีมคืนดาวไม่มีเลย
+const film = Array.from({ length: 12 }, () => new Image()), PER = 8;
 // ลองใหม่เมื่อเน็ตสะดุด ภาพไหนโหลดไม่ได้จริง ๆ ก็ข้าม ไม่ให้แขกค้างที่ซอง
 async function load(im, src, tries = 3) {
   for (let i = 0; i < tries; i++) {
@@ -204,9 +206,9 @@ async function load(im, src, tries = 3) {
   }
 }
 // ชุดแรกคือสิ่งที่เห็นตอนเปิดซอง ชุดหลังคือภาพที่ต้องเลื่อนลงไปถึงจะเจอ
-const own = e => [e, e.dataset.src];
-const first = [...(calm ? [] : [...film.map((im, i) => [im, `assets/open-${i}.webp`]), [petal, 'assets/petals.webp']]), [couple.im, couple.src], ...$$('.still, .scene>img').map(own)];
-const later = [...$$('[data-src]:not(.still, .scene>img)').map(own), [dance.im, dance.src], [dye.mask, 'assets/dance-mask.webp'], [lid.im, lid.src]];
+const own = e => [e, e.dataset.src], mine_ = e => !e.closest('[data-only]') || e.closest('[data-only]').dataset.only === themeOf(skin), lidOn = () => themeOf(skin) === 'rose';
+const first = [...(calm ? [] : [...reel_().map((im, i) => [im, `assets/open-${i}.webp`]), [petal, 'assets/petals.webp']]), [couple.im, couple.src], ...$$('.still, .scene>img').map(own)];
+const later = [...$$('[data-src]:not(.still, .scene>img)').filter(mine_).map(own), [dance.im, dance.src], [dye.mask, 'assets/dance-mask.webp'], ...(lidOn() ? [[lid.im, lid.src]] : [])];
 let got = 0; const tap = $('.tap'), total = first.length + later.length;
 const tell = () => { tap.textContent = env.classList.contains('ready') ? T('tap') : `${T('preparing')} ${Math.round(got / total * 100)}%`; };
 onLang.push(tell); tell();
@@ -219,7 +221,7 @@ const isReady = Promise.race([all, core.then(() => wait(12000))]).then(() => { e
 // วาดทีละเฟรมบน canvas ไม่ใช้ <video> เพราะมือถือบางเครื่อง (เช่นโหมดประหยัดแบต) ไม่ยอมเล่นเองและโชว์ปุ่มเล่นสีเทาทับ
 function playFilm() {
   return new Promise(done => {
-    const cv = $('#film'), c = cv.getContext('2d'), n = film.length * PER; let t = 0, last = 0, shown = -1;
+    const cv = $('#film'), c = cv.getContext('2d'), film = reel_(), FPS = th().fps, n = film.length * PER; let t = 0, last = 0, shown = -1;
     const f = now => {
       t += last ? Math.min(now - last, 90) : 0; last = now;
       const i = Math.min(n - 1, Math.floor(t / 1000 * FPS)), k = Math.floor(i / PER), im = film[k];
@@ -239,24 +241,30 @@ async function open() {
   if (env.classList.contains('opening')) return;
   env.classList.add('opening'); document.body.classList.add('film'); $('#open').disabled = true; Music.start(); // เพลงต้องเริ่มในจังหวะแตะ ไม่งั้นมือถือบล็อกเสียง
   await isReady; scrollTo(0, 0);
-  if (!calm && film.every(im => im.naturalWidth)) await playFilm();
+  if (!th().film) await Theme.opening(); else if (!calm && reel_().every(im => im.naturalWidth)) await playFilm();
   document.body.classList.remove('locked'); card.inert = false; card.classList.add('go');
-  if (calm) couple.draw(couple.n - 1); else { if (!started) petals(); wait(900).then(() => playOnce(couple, 10.5)); }
-  await env.animate([{ opacity: 1 }, { opacity: 0 }], { duration: calm ? 300 : 1300, easing: 'ease-in-out', fill: 'both' }).finished;
-  env.remove(); document.body.classList.remove('film');
+  if (calm) couple.draw(couple.n - 1); else { if (!started) petals(); wait(900).then(live); }
+  const fade = env.animate([{ opacity: 1 }, { opacity: 0 }], { duration: calm ? 300 : 1300, easing: 'ease-in-out', fill: 'both' }); await fade.finished;
+  env.remove(); fade.cancel(); // ยกเลิกตรงนี้ เพราะพอหลุดจากหน้าแล้วหาแอนิเมชันไม่เจอ ซองจะโปร่งใสค้างตอนดูแบบแขก
+  document.body.classList.remove('film');
   $('#sound').classList.add('show');
   if (!calm && !started) breeze();
   started = true; dispatchEvent(new Event('card-open'));
   await wait(calm ? 0 : 4200); ready = true; hint();
 }
 $('#open').onclick = open;
+// คู่บ่าวสาวขยับ: ธีมทั่วไปเล่นจบครั้งเดียว ธีมคืนดาวแกว่งขาบนพระจันทร์วนไปเรื่อย ๆ
+let beat = 0; function live() {
+  clearInterval(beat); const { n, fps, loop } = th().couple; if (!loop) return playOnce(couple, fps); if (calm) return couple.draw(0);
+  let i = 0; beat = setInterval(() => { if (scrollY < innerHeight && !document.hidden) { i = (i + 1) % (n * 2 - 2); couple.draw(i < n ? i : n * 2 - 2 - i); } }, 1000 / fps);
+}
 // เปิดซองซ้ำ (ดูในมุมแขก) และข้ามซอง (กลับมาแก้ต่อ)
 function replay() {
   scrollTo(0, 0); env.getAnimations().forEach(a => a.cancel()); env.classList.remove('opening'); $('#open', env).disabled = false; const cv = $('#film', env); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
-  card.classList.remove('go'); card.inert = true; couple.draw(0); document.body.classList.add('locked'); document.body.prepend(env);
+  card.classList.remove('go'); card.inert = true; couple.draw(0); document.body.classList.add('locked'); document.body.prepend(env); tell(); Theme.words(); if (!th().film) Theme.stars();
 }
 async function skip() {
-  env.classList.add('opening'); await core; document.body.classList.remove('locked'); card.inert = false; card.classList.add('go'); couple.draw(couple.n - 1); env.remove(); $('#sound').classList.add('show');
+  env.classList.add('opening'); await core; document.body.classList.remove('locked'); card.inert = false; card.classList.add('go'); couple.draw(couple.n - 1); if (th().couple.loop) live(); env.remove(); $('#sound').classList.add('show');
   if (!calm && !started) { petals(); all.then(breeze); } started = true; dispatchEvent(new Event('card-open'));
 }
 
@@ -401,11 +409,12 @@ const thanks = (() => {
     const R = Math.random, x = sky.w * (.5 + (R() - .5) * Math.min(.8, 620 / sky.w)), y = sky.h * (.08 + R() * .26), v = Math.min(sky.w, 520) * (.62 + R() * .4), c = sets[(i + Math.floor(R() * 2)) % 4];
     sky.rise(x, sky.h * .7, y, .85); sky.burst(x, y, 120, v * 1.15, c, { wait: .8, life: 2.3, k: 1.9, g: 55, ring: i % 2, s: 2 }); sky.burst(x, y, 40, v * .5, ['#fff6dd', c[0]], { wait: .8, life: 1.5, k: 1.9, g: 45 });
   }
-  dlg.addEventListener('close', () => { clearInterval(timer); sky?.clear(); });
+  dlg.addEventListener('close', () => { clearInterval(timer); sky?.clear(); Theme.end(); });
   $('#thx').onclick = () => dlg.close(); onLang.push(() => who && fill());
   return (name, go, by, own = null) => {
     party = own; dlg.classList.toggle('mine', !!own); who = (T('dearYou') + name.replace(/^คุณ\s*/, lang === 'th' ? '' : '$&')).slice(0, 60); yes = go; how = by; fill(); dlg.classList.toggle('bye', !yes); if (!dlg.open) dlg.showModal();
-    const im = couple.im, w = im.naturalWidth / 8, h = im.naturalHeight / 7; if (w) { kiss.width = w; kiss.height = h; kiss.getContext('2d').drawImage(im, 50 % 8 * w, Math.floor(50 / 8) * h, w, h, 0, 0, w, h); }
+    const im = couple.im, { n, cols } = couple, w = im.naturalWidth / cols, h = im.naturalHeight / Math.ceil(n / cols), f = th().couple.loop ? 0 : n - 1; if (w) { kiss.width = w; kiss.height = h; kiss.getContext('2d').drawImage(im, f % cols * w, Math.floor(f / cols) * h, w, h, 0, 0, w, h); }
+    if (!own && Theme.thanks(dlg, who, yes)) { clearInterval(timer); return; }
     if (calm) return; sky ||= sparks($('#sky'), { night: true }); sky.petals(yes ? 34 : 26, 9); clearInterval(timer);
     if (yes) { let i = 0; shot(0); setTimeout(() => dlg.open && shot(1), 450); timer = setInterval(() => { if (document.hidden) return; shot(++i); if (i % 5 === 0) sky.petals(16, 9); if (i > 40) clearInterval(timer); }, 1150); }
   };
@@ -413,7 +422,7 @@ const thanks = (() => {
 
 /* ---------- เพลง: สังเคราะห์ Canon in D (Pachelbel, สาธารณสมบัติ) ---------- */
 const Music = (() => {
-  let ac, out, el, on = true, next = 0, bar = 0;
+  let ac, out, el, on = true, next = 0, bar = 0, begun = false;
   const hz = m => 440 * 2 ** ((m - 69) / 12);
   const chord = [[50, 57, 62, 66], [45, 52, 57, 61], [47, 54, 59, 62], [42, 49, 54, 57], [43, 50, 55, 59], [38, 45, 50, 54], [43, 50, 55, 59], [45, 52, 57, 61]];
   const tune = [[78, 81], [76, 73], [74, 78], [73, 69], [71, 74], [69, 66], [71, 74], [73, 76]];
@@ -428,6 +437,7 @@ const Music = (() => {
     }
   }
   function start() {
+    if (begun) return; begun = true;
     if (CONFIG.music) { el = new Audio(CONFIG.music); el.loop = true; el.play().catch(() => set(false)); return; }
     try {
       ac = new (window.AudioContext || webkitAudioContext)(); out = ac.createGain(); const d = ac.createDelay(1), f = ac.createGain(); d.delayTime.value = .34; f.gain.value = .3;
@@ -440,7 +450,9 @@ const Music = (() => {
   onLang.push(label); label();
   document.addEventListener('visibilitychange', () => apply(on && !document.hidden));
   $('#sound').onclick = () => set(!on);
-  return { start };
+  // เสียงกรุ๊งกริ๊งตอนแตะของในการ์ด ดังเฉพาะเมื่อแขกเปิดเสียงอยู่
+  function ping(L) { if (!on) return; try { ac ||= new (window.AudioContext || webkitAudioContext)(); if (!out) { out = ac.createGain(); out.connect(ac.destination); } L.forEach((m, i) => note(m, ac.currentTime + .02 + i * .09, 1.6, .07)); } catch { } }
+  return { start, ping };
 })();
 
 /* ---------- RSVP: ส่งเข้าระบบเมื่อมีเซิร์ฟเวอร์ ถ้าไม่มีหรือส่งไม่ได้ ใช้ LINE หรือคัดลอกแทน ---------- */
@@ -478,10 +490,12 @@ const Music = (() => {
 /* ---------- ใส่ฉบับร่างใหม่ทั้งใบโดยไม่โหลดหน้าใหม่ (หน้าแก้การ์ดเรียกใช้) ---------- */
 const SECTIONS = ['gallery', 'count', 'place', 'plan', 'dress', 'menu', 'gift', 'rsvp'];
 async function setSkin(id) {
-  if (id === skin) return; skin = id; document.documentElement.dataset.skin = id;
-  const swap = (im, src) => SKINNED.test(src) && load(im, asset(src));
-  await Promise.all([...new Set([...$$('[data-src]'), $('.still', env)])].map(e => swap(e, e.dataset.src)).concat(swap(petal, 'assets/petals.webp'), swap(dance.im, dance.src)));
-  if (id === skin) { windOn?.(); film.forEach((im, i) => swap(im, `assets/open-${i}.webp`)); }
+  if (id === skin) return; const from = themeOf(skin); skin = id; document.documentElement.dataset.skin = id; const moved = from !== themeOf(id);
+  if (moved) { clearInterval(beat); document.documentElement.dataset.theme = themeOf(id); Object.assign(couple, th().couple); }
+  const swap = (im, src) => { const u = asset(src); return im.getAttribute('src') === u ? 0 : load(im, u); };
+  await Promise.all([...new Set([...$$('[data-src]').filter(mine_), $('.still', env)])].filter(e => /^assets\/[\w/-]+\.webp$/.test(e.dataset.src) && !/photo-/.test(e.dataset.src)).map(e => swap(e, e.dataset.src)).concat(swap(petal, 'assets/petals.webp'), swap(dance.im, dance.src), swap(couple.im, couple.src), lidOn() ? swap(lid.im, lid.src) : 0));
+  if (id === skin && moved) { Theme.enter(themeOf(id)); say(); if (started) { couple.draw(couple.n - 1); if (th().couple.loop) live(); } }
+  if (id === skin) { windOn?.(); reel_().forEach((im, i) => swap(im, `assets/open-${i}.webp`)); }
 }
 function layout() {
   const box = $('.content'), L = CONFIG.order || SECTIONS;
@@ -498,3 +512,4 @@ function applyDraft() {
   if (CONFIG.dress) dye.recolor(CONFIG.dress); layout(); say(); return setSkin(CONFIG.skin || 'rose');
 }
 document.documentElement.dataset.font = CONFIG.font || 'hand'; if (CONFIG.dress) dye.recolor(CONFIG.dress); layout();
+Theme.enter(themeOf(skin)); onLang.push(Theme.words); Theme.words(); isReady.then(Theme.words);

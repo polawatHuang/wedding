@@ -17,7 +17,9 @@
     rose: { name: 'กุหลาบพีช', dots: ['#8a4a50', '#f0a981', '#f4cfc0'], dress: null },
     lavender: { name: 'ลาเวนเดอร์', dots: ['#54457d', '#b58de0', '#dccdf0'], dress: [['#b9a3cf', 'ม่วงลาเวนเดอร์', 'Lavender'], ['#a9b0bd', 'เทาเงิน', 'Silver grey'], ['#4d3a86', 'ม่วงเข้ม', 'Deep violet']] },
     blue: { name: 'ฟ้าหมอก', dots: ['#3f6f86', '#86aee6', '#c7daee'], dress: [['#9db9d6', 'ฟ้าหมอก', 'Dusty blue'], ['#c4b8a6', 'ทราย', 'Sand'], ['#27466f', 'กรมท่า', 'Navy']] },
-    sage: { name: 'ขาวเสจ', dots: ['#6d7355', '#c8c2ac', '#f3efe0'], dress: [['#a9b494', 'เขียวเสจ', 'Sage'], ['#cdbfa3', 'แชมเปญ', 'Champagne'], ['#5d6b43', 'เขียวมะกอก', 'Olive']] }
+    sage: { name: 'ขาวเสจ', dots: ['#6d7355', '#c8c2ac', '#f3efe0'], dress: [['#a9b494', 'เขียวเสจ', 'Sage'], ['#cdbfa3', 'แชมเปญ', 'Champagne'], ['#5d6b43', 'เขียวมะกอก', 'Olive']] },
+    lotus: { name: 'บัวหลวงยามเช้า', dots: ['#b8456a', '#f0bd5c', '#fbdfd8'], dress: [['#efb3bf', 'ชมพูกลีบบัว', 'Lotus pink'], ['#dcc08a', 'ทองอ่อน', 'Pale gold'], ['#7f9a72', 'เขียวใบบัว', 'Lotus leaf']] },
+    night: { name: 'คืนดาวเต็มฟ้า', dots: ['#101a3f', '#e7c277', '#b9c4e6'], dress: [['#33426f', 'น้ำเงินเที่ยงคืน', 'Midnight blue'], ['#b4bccd', 'เงินแสงจันทร์', 'Moonlight silver'], ['#cdb283', 'ทองแชมเปญ', 'Champagne gold']] }
   };
   const FONTS = { hand: 'ลายมืออ่อนหวาน', classic: 'หรูคลาสสิก', modern: 'เรียบโมเดิร์น' };
   const NAMES = { gallery: 'รูปของเรา', count: 'นับถอยหลัง', place: 'สถานที่', plan: 'กำหนดการ', dress: 'การแต่งกาย', menu: 'เมนูอาหาร', gift: 'ซองของขวัญ', rsvp: 'ตอบรับคำเชิญ' };
@@ -37,7 +39,7 @@
     if (key !== lastKey || Date.now() - lastAt > 2500) { past.push(copy(d())); if (past.length > 40) past.shift(); }
     lastKey = key; lastAt = Date.now(); future = []; fn(d()); save(); bar(); return live ? live() : applyDraft();
   }
-  function step(from, to) { if (!from.length) return; to.push(copy(d())); Draft.data = from.pop(); lastKey = ''; save(); applyDraft(); bar(); if (view) sheets[view.kind](view.arg); }
+  function step(from, to) { if (!from.length || root.classList.contains('busy')) return; /* กำลังเปลี่ยนธีมอยู่ ย้อนตอนนี้จะโดนธีมใหม่เขียนทับ */ to.push(copy(d())); Draft.data = from.pop(); lastKey = ''; save(); applyDraft(); bar(); if (view) sheets[view.kind](view.arg); }
   const words = (l, k) => k.split('.').reduce((o, i) => o?.[i], TEXT[l]);
   function put(dr, l, key, val) {
     const [top, ...rest] = key.split('.'); if (!rest.length) return void (dr.text[l][top] = val);
@@ -108,7 +110,10 @@
     },
     map() { open('แผนที่นำทาง', { kind: 'map' }, mapField(), ...two('map'), ...two('mapNote').map((f, i) => (f.lastChild.id = 'ed-n' + i, f.firstChild.textContent += ' (บรรทัดเล็ก)', f))); },
     skin() {
-      open('สีทั้งการ์ด', { kind: 'skin' }, el('div', { className: 'cards', role: 'group', 'aria-label': 'ชุดสี' }, ...Object.entries(SKINS).map(([id, s]) => el('button', { type: 'button', className: 'skin', 'aria-pressed': String((CONFIG.skin || 'rose') === id), onclick: e => setSkinDraft(id, e.currentTarget) },
+      const now = CONFIG.skin || 'rose', fam = themeOf(now), shown = id => id === 'rose' && fam === 'rose' ? now : id;
+      const themes = el('div', { className: 'themes', role: 'group', 'aria-label': 'ธีม' }, ...[['rose', 'สวนกุหลาบ'], ['lotus', 'บัวหลวงยามเช้า'], ['night', 'คืนดาวเต็มฟ้า']].map(([id, n]) => el('button', { type: 'button', 'aria-pressed': String(fam === id), onclick: e => setSkinDraft(shown(id), e.currentTarget) }, el('img', { src: `assets/${shown(id) === 'rose' ? '' : shown(id) + '/'}palms.webp`, alt: '' }), el('span', {}, n))));
+      if (fam !== 'rose') return open('ธีม', { kind: 'skin' }, themes, el('p', { className: 'tip' }, 'แต่ละธีมมีฉากเปิดและลูกเล่นของตัวเอง ข้อความและรูปของคุณยังอยู่ครบ'));
+      open('ธีมและสี', { kind: 'skin' }, themes, el('div', { className: 'cards', role: 'group', 'aria-label': 'ชุดสี' }, ...Object.entries(SKINS).filter(([id]) => themeOf(id) === 'rose' && !THEMES[id] || id === 'rose').map(([id, s]) => el('button', { type: 'button', className: 'skin', 'aria-pressed': String((CONFIG.skin || 'rose') === id), onclick: e => setSkinDraft(id, e.currentTarget) },
         el('img', { src: `assets/${id === 'rose' ? '' : id + '/'}gift-front.webp`, alt: '' }), el('i', {}, ...s.dots.map(c => { const b = el('b'); b.style.background = c; return b; })), el('span', {}, s.name)))),
         el('p', { className: 'tip' }, 'ดอกไม้ ซอง ฉาก และสีชุดเปลี่ยนให้เข้ากันทั้งใบ'));
     },
@@ -232,7 +237,7 @@
   // สีใหม่แผ่เป็นวงจากปุ่มที่แตะไปทั้งการ์ด โหลดรูปให้ครบก่อน จะได้ไม่สะดุดกลางทาง
   async function setSkinDraft(id, from) {
     if (id === (CONFIG.skin || 'rose') || root.classList.contains('busy')) return; root.classList.add('busy');
-    const q = from.getBoundingClientRect(), names = ['palms', 'backdrop', 'frame-top', 'frame-bottom', 'wisteria', 'gift-back', 'gift-front', 'spray', 'watch-roses', 'cheers-roses', 'table', 'dance', 'barn', 'envelope', 'petals'];
+    const q = from.getBoundingClientRect(), names = THEMES[themeOf(id)].own;
     await Promise.all(names.map(n => { const im = new Image(); im.src = `assets/${id === 'rose' ? '' : id + '/'}${n}.webp`; return im.decode().catch(() => {}); }));
     if (calm || !document.startViewTransition) return paintSkin(id);
     root.style.setProperty('--vx', q.left + q.width / 2 + 'px'); root.style.setProperty('--vy', q.top + q.height / 2 + 'px');
@@ -251,7 +256,7 @@
   /* ---------- แถบเครื่องมือ ---------- */
   const undo = btn('ย้อนกลับ', I.undo, () => step(past, future)), redo = btn('ทำซ้ำ', I.redo, () => step(future, past));
   const topbar = el('div', { id: 'edtop' }, undo, redo, el('button', { type: 'button', className: 'main', onclick: preview }, icon(I.eye), 'ดูแบบแขก'));
-  const TOOLS = [['info', 'ข้อมูลงาน', I.info], ['skin', 'สี', I.color], ['font', 'ตัวอักษร', I.font], ['photos', 'รูป', I.photo], ['parts', 'จัดส่วน', I.list], ...(Cloud.on ? [['share', 'ส่งการ์ด', I.send]] : [])];
+  const TOOLS = [['info', 'ข้อมูลงาน', I.info], ['skin', 'ธีม', I.color], ['font', 'ตัวอักษร', I.font], ['photos', 'รูป', I.photo], ['parts', 'จัดส่วน', I.list], ...(Cloud.on ? [['share', 'ส่งการ์ด', I.send]] : [])];
   const tools = el('nav', { id: 'edbar', 'aria-label': 'เครื่องมือแก้การ์ด' }, ...TOOLS.map(([k, n, i]) => el('button', { type: 'button', 'data-tool': k, onclick: () => { if (view?.kind === k) return shut(); mark(null); sheets[k](); if (k === 'photos') go('gallery'); } }, icon(i), el('span', {}, n))));
   const back = el('button', { type: 'button', id: 'edback', className: 'main', onclick: resume }, 'กลับไปแก้ต่อ'), note = el('p', { id: 'edtoast', role: 'status' });
   const ui = el('div', { id: 'studio' }, topbar, tools, sheet, back, note);

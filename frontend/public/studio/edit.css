@@ -140,3 +140,10 @@ body.loading::after{content:"กำลังเปิดการ์ดของ
 #stamp .seal{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px;display:grid;place-items:center;border-radius:47% 53% 50% 50%/52% 47% 53% 48%;color:#ffe3b0;font-size:27px;background:radial-gradient(circle,#0000 50%,#0003 52%,#fff3 56%,#0000 60%),radial-gradient(circle at 34% 28%,#fff6,#0000 34%),var(--wine);box-shadow:inset -4px -7px 14px #0007,inset 4px 5px 9px #fff4,0 6px 14px #000a;animation:st-press .55s .45s cubic-bezier(.7,0,.9,.5) both}#stamp .seal .script{white-space:nowrap;text-shadow:0 1px #fff4,0 -1px #0009}
 #stamp .wave{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px;border-radius:50%;border:4px solid #ffd98a;opacity:0;animation:st-ring .9s .98s ease-out}#stamp p{animation:st-in .4s 1.1s both}
 @keyframes st-in{from{opacity:0}}@keyframes st-out{to{opacity:0}}@keyframes st-press{0%{transform:scale(3.6) rotate(-24deg);opacity:0}70%{opacity:1}100%{transform:none}}@keyframes st-ring{0%{transform:scale(.8);opacity:1}100%{transform:scale(4.4);opacity:0}}@keyframes st-fly{to{transform:translate(60vw,-90vh) rotate(26deg) scale(.4)}}
+
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+#studio .themes button{flex-direction:column;justify-content:flex-start;gap:0;padding:0;border:0;background:none;color:inherit;font:inherit;font-size:14px;line-height:1.35;cursor:pointer}
+.themes img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:50% 72%;border-radius:12px;outline:2px solid transparent;outline-offset:2px;transition:outline-color .2s}
+.themes [aria-pressed=true] img{outline-color:var(--wine)}
+.themes span{display:block;padding:7px 0 0;text-align:center;text-wrap:balance}
+[data-theme=night] :is(#studio,#start){--wine:#26337c}

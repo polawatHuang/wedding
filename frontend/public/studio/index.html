@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Charmonman:wght@400;700&family=Great+Vibes&family=Italiana&family=Noto+Serif+Thai:wght@300;400;600&family=Srisakdi:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Petit+Formal+Script&family=Pinyon+Script&family=Trirong:ital,wght@0,400;0,600;1,400&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="skins.css">
+<link rel="stylesheet" href="themes.css">
 <link rel="stylesheet" href="edit.css">
 </head>
 <body class="locked">
@@ -20,6 +21,7 @@
   <div class="cover">
     <img class="still" data-src="assets/envelope.webp" alt="" fetchpriority="high">
     <canvas id="film" width="640" height="1387"></canvas>
+    <canvas id="stars" data-only="night"></canvas>
     <div class="flap-text">
       <p class="script" id="guest"></p>
       <p class="formal" data-t="invited"></p>
@@ -35,6 +37,7 @@
   <section class="hero">
     <div class="cover scene">
       <img data-src="assets/palms.webp" alt="" fetchpriority="high">
+      <i class="mist" data-only="night"></i>
       <canvas id="couple" width="400" height="480" role="img" data-aria="altCouple"></canvas>
     </div>
     <canvas id="petals" aria-hidden="true"></canvas>
@@ -63,7 +66,9 @@
     <section class="count">
       <h2 class="rv" data-t="countdown"></h2>
       <p class="formal rv" data-t="until"></p>
-      <button class="watch rv" id="watch" data-aria="watch">
+      <button class="bloom3 rv" id="bloom" data-only="lotus"><canvas></canvas></button>
+      <button class="moon rv" id="moon" data-only="night"><canvas></canvas></button>
+      <button class="watch rv" id="watch" data-only="rose" data-aria="watch">
         <canvas id="lid" width="680" height="1090"></canvas>
         <span class="locket"><img data-src="" alt=""></span>
         <svg class="hands" viewBox="-100 -100 200 200" aria-hidden="true">
@@ -78,6 +83,7 @@
       <div class="clock rv" role="timer">
         <div><b id="d">0</b><span data-t="days"></span></div><div><b id="h">00</b><span data-t="hours"></span></div><div><b id="m">00</b><span data-t="minutes"></span></div><div><b id="s">00</b><span data-t="seconds"></span></div>
       </div>
+      <p class="near rv" id="near"></p>
     </section>
 
     <!-- ===== 4. สถานที่ ===== -->
@@ -146,7 +152,9 @@
 
     <!-- ===== 9. ตอบรับ ===== -->
     <section class="rsvp">
-      <button class="cheers rv" id="cheers" data-aria="cheers">
+      <button class="conch rv" id="conch" data-only="lotus"><img class="bowl" data-src="assets/lotus/bowl.webp" alt=""><canvas></canvas><img class="shell" data-src="assets/lotus/conch.webp" alt=""><span class="script bless"></span></button>
+      <button class="lamp rv" id="lamp" data-only="night"><canvas></canvas></button>
+      <button class="cheers rv" id="cheers" data-only="rose" data-aria="cheers">
         <span class="glass"><img data-src="assets/glass.webp" alt=""></span><span class="glass two"><img data-src="assets/glass.webp" alt=""></span>
         <canvas id="spark"></canvas><img class="posy" data-src="assets/cheers-roses.webp" alt="">
       </button>
@@ -198,6 +206,7 @@
 </dialog>
 <script src="text.js"></script>
 <script src="draft.js"></script>
+<script src="themes.js"></script>
 <script src="script.js"></script>
 <script src="cloud.js"></script>
 <script src="edit.js"></script>
