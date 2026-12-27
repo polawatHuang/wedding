@@ -19,3 +19,11 @@ accounts.post('/admin/payments/:pid', json, a.decide);
 accounts.get('/admin/cards', a.search);
 accounts.post('/admin/cards/:cid/grant', a.grant);
 accounts.delete('/admin/cards/:cid', a.remove);
+// ทุกเส้นทางนี้ต้องยืนยันรหัสผ่าน จึงจำกัดจำนวนครั้งร่วมกันกันการเดา
+const guess = limit(20, 15);
+accounts.get('/admin/admins', a.adminList);
+accounts.post('/admin/admins', guess, json, a.adminAdd);
+accounts.post('/admin/admins/:aid/reset', guess, json, a.adminReset);
+accounts.delete('/admin/admins/:aid', guess, json, a.adminRemove);
+accounts.put('/admin/password', guess, json, a.myPassword);
+accounts.get('/admin/history', a.history);

@@ -206,3 +206,40 @@ test('LINE Login: รหัสใช้ครั้งเดียว ใช้�
   const k = (await call(`/api/cards/${c.id}/key`, { method: 'POST', headers: auth(s.token) })).body.key; assert.equal((await call(`/api/cards/${c.id}`, { key: c.key })).status, 403); assert.equal((await call(`/api/cards/${c.id}`, { key: k })).status, 200);
   await call('/api/auth/sign-out', { method: 'POST', headers: auth(s.token) }); assert.equal((await call('/api/me/cards', { headers: auth(s.token) })).status, 401);
 });
+
+const boss = async (username, password) => (await import('../src/services/auth.js')).adminLogin({ username, password }).then((r) => r.token); // ไม่ผ่าน HTTP เพราะเส้นทางเข้าสู่ระบบจำกัดจำนวนครั้ง
+const as = (t, p, method = 'GET', body) => call(`/api/admin${p}`, { method, headers: auth(t), body });
+const MY = 'a-long-test-password';
+
+test('เปิด/ปิดใช้ฟรีจากหน้าผู้ดูแล มีผลทันทีและชนะค่าใน .env', async () => {
+  const t = await adminOn(); assert.equal(env.freePublish, true); assert.equal((await call('/api/config')).body.free, true);
+  assert.equal((await as(t, '/settings', 'PUT', { free: 'false' })).status, 400);
+  assert.equal((await as(t, '/settings', 'PUT', { free: false })).body.free, false); assert.equal((await call('/api/config')).body.free, false);
+  const c = await make(); assert.equal((await publish(c, 'free-switch')).status, 402);
+  await as(t, '/settings', 'PUT', { free: true }); assert.equal((await publish(c, 'free-switch')).status, 200);
+  await pool.query("DELETE FROM settings WHERE name = 'free'");
+});
+
+test('จัดการผู้ดูแล: ต้องยืนยันรหัสตัวเอง ลบตัวเองไม่ได้ คนที่ถูกลบหรือตั้งรหัสใหม่หลุดทันที', async () => {
+  const { createAdmin } = await import('../src/services/auth.js'); await createAdmin('boss', MY); const t = await boss('boss', MY);
+  assert.equal((await call('/api/admin/admins')).status, 401);
+  assert.equal((await as(t, '/admins', 'POST', { username: 'nid', confirm: 'wrong' })).status, 403); assert.equal((await as(t, '/admins', 'POST', { username: 'นิด', confirm: MY })).status, 400);
+  const n = await as(t, '/admins', 'POST', { username: 'nid', confirm: MY }); assert.equal(n.status, 201); assert.ok(n.body.password.length >= 12);
+  assert.equal((await as(t, '/admins', 'POST', { username: 'BOSS', confirm: MY })).status, 409); assert.ok(await boss('boss', MY), 'เพิ่มชื่อซ้ำต้องไม่เปลี่ยนรหัสเดิม');
+  const { list } = (await as(t, '/admins')).body; assert.ok(!JSON.stringify(list).includes('hash')); const id = (u) => list.find((x) => x.username === u).id; assert.equal(list.find((x) => x.me).username, 'boss');
+  assert.equal((await as(t, `/admins/${id('boss')}`, 'DELETE', { confirm: MY })).status, 409); assert.equal((await as(t, `/admins/${id('nid')}`, 'DELETE', {})).status, 403);
+  const n1 = await boss('nid', n.body.password); const r = await as(t, `/admins/${id('nid')}/reset`, 'POST', { confirm: MY }); assert.equal(r.status, 200); assert.equal((await as(n1, '/admins')).status, 401); await assert.rejects(boss('nid', n.body.password));
+  const [n2, n3] = [await boss('nid', r.body.password), await boss('nid', r.body.password)]; assert.equal((await as(n2, '/password', 'PUT', { confirm: r.body.password, password: 'short' })).status, 400); assert.equal((await as(n2, '/password', 'PUT', { confirm: 'wrong', password: 'new-long-password' })).status, 403);
+  assert.equal((await as(n2, '/password', 'PUT', { confirm: r.body.password, password: 'new-long-password' })).status, 200); assert.equal((await as(n2, '/admins')).status, 200); assert.equal((await as(n3, '/admins')).status, 401); assert.ok(await boss('nid', 'new-long-password'));
+  assert.equal((await as(t, `/admins/${id('nid')}`, 'DELETE', { confirm: MY })).status, 200); assert.equal((await as(n2, '/admins')).status, 401);
+});
+
+test('ประวัติ: บอกว่าใครทำอะไร ชื่อยังอยู่หลังลบผู้ดูแล ไม่มีรหัสหรือค่าลับ และเปิดดูย้อนหลังได้', async () => {
+  const t = await boss('boss', MY); assert.equal((await call('/api/admin/history')).status, 401); const c = await make(); await as(t, `/cards/${c.id}/grant`, 'POST');
+  await as(t, '/settings', 'PUT', { price: 1200, contact: '', slip2go_secret: 'hidden-value' }); await as(t, '/settings', 'PUT', { price: 1200, slip2go_secret: '' });
+  let { list } = (await as(t, '/history')).body; assert.equal(list[0].action, 'settings.save'); assert.ok(list[0].target.includes('price') && list[0].target.includes('slip2go_secret')); assert.equal(list[1].action, 'card.grant', 'บันทึกโดยไม่เปลี่ยนอะไรต้องไม่ขึ้นประวัติ'); assert.equal(list[1].names, 'ภูมิ & มะลิ'); assert.equal(list[1].actor, 'boss');
+  assert.ok(list.some((x) => x.actor === 'nid' && x.action === 'password.change')); assert.ok(list.some((x) => x.action === 'payment.approve' && x.names)); const all = JSON.stringify(list); for (const s of ['hidden-value', 'new-long-password', MY]) assert.ok(!all.includes(s));
+  await as(t, `/cards/${c.id}`, 'DELETE'); ({ list } = (await as(t, '/history')).body); assert.equal(list[0].action, 'card.delete'); assert.equal(list[0].names, '');
+  await pool.query(`INSERT INTO audits (admin_id, actor, action) VALUES ${Array(60).fill("(1, 'boss', 'login')").join(',')}`);
+  const p1 = (await as(t, '/history')).body; assert.equal(p1.list.length, 50); assert.equal(p1.more, true); const p2 = (await as(t, `/history?before=${p1.list[49].id}`)).body; assert.ok(p2.list[0].id < p1.list[49].id);
+});

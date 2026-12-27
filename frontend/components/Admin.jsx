@@ -19,9 +19,9 @@ function Panel({ ask, api, token, out }) {
   return (
     <main className="host admin"><header><b>ผู้ดูแลระบบ</b><button type="button" className="soft" onClick={out}>ออกจากระบบ</button></header>
       {o && <dl><div><dt>รอตรวจสลิป</dt><dd>{o.totals.review}</dd></div><div><dt>ส่งแขกแล้ว</dt><dd>{o.totals.published}</dd></div><div><dt>การ์ดทั้งหมด</dt><dd>{o.totals.cards}</dd></div><div><dt>รายรับ (บาท)</dt><dd>{Number(o.totals.income).toLocaleString()}</dd></div></dl>}
-      {o?.free && <p className="note">ตอนนี้เปิดให้เผยแพร่ฟรี (FREE_PUBLISH=true) ก่อนขายจริงให้ตั้งเป็น false แล้ว Restart App</p>}
-      <nav>{[['pay', 'การชำระเงิน'], ['cards', 'การ์ด'], ['set', 'ตั้งค่า']].map(([k, n]) => <button type="button" key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</nav><p className="err" role="alert">{err}</p>
-      {tab === 'pay' && <Pay ask={ask} api={api} token={token} changed={load} />}{tab === 'cards' && <Cards ask={ask} changed={load} />}{tab === 'set' && o && <Settings ask={ask} o={o} changed={load} />}
+      {o?.settings.free && <p className="note">ตอนนี้ลูกค้าส่งการ์ดได้ฟรี ปิดได้ที่แท็บ “ตั้งค่า” เมื่อพร้อมขาย</p>}
+      <nav>{[['pay', 'การชำระเงิน'], ['cards', 'การ์ด'], ['set', 'ตั้งค่า'], ['team', 'ผู้ดูแล'], ['log', 'ประวัติ']].map(([k, n]) => <button type="button" key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</nav><p className="err" role="alert">{err}</p>
+      {tab === 'pay' && <Pay ask={ask} api={api} token={token} changed={load} />}{tab === 'cards' && <Cards ask={ask} changed={load} />}{tab === 'set' && o && <><Free ask={ask} on={o.settings.free} ready={Boolean(o.settings.promptpay)} changed={load} /><Settings ask={ask} o={o} changed={load} /></>}{tab === 'team' && <Team ask={ask} />}{tab === 'log' && <Log ask={ask} />}
     </main>);
 }
 const SAY = { review: 'รอตรวจ', checking: 'รอตรวจ', paid: 'จ่ายแล้ว', rejected: 'ไม่ผ่าน' };
@@ -53,4 +53,46 @@ function Settings({ ask, o, changed }) {
     <fieldset><legend>ตรวจสลิปอัตโนมัติ (Slip2Go)</legend><p className="tip">ตั้งไม่ครบก็รับเงินได้ แต่ต้องกดอนุมัติเองทุกรายการ</p>{F({ n: 'slip2go_url', label: 'API URL จากหน้า Slip2Go', type: 'url' })}{S({ n: 'slip2go_secret', label: 'Secret Key' })}<label htmlFor="receiver_type">ประเภทบัญชีที่รับเงิน</label><select id="receiver_type" name="receiver_type" defaultValue={s.receiver_type}>{TYPES.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select>{F({ n: 'receiver_number', label: 'เลขบัญชีที่ปรากฏในสลิป', tip: 'ตัวเลขล้วน หลักที่ถูกปิดใช้ x เช่น xxxxxx1234' })}</fieldset>
     <fieldset><legend>LINE Login</legend>{F({ n: 'line_channel', label: 'Channel ID', inputMode: 'numeric' })}{S({ n: 'line_secret', label: 'Channel secret' })}<p className="tip">ใส่ Callback URL นี้ใน LINE Developers<br /><code>{o.callback}</code></p></fieldset>
     <button className="main">บันทึก</button><p className={bad ? 'err' : 'tip'} role="status">{msg}</p></form>);
+}
+function Free({ ask, on, ready, changed }) {
+  const [sure, setSure] = useState(false); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
+  const go = async () => { if (!sure) { setSure(true); return; } setSure(false); setBusy(true); setErr(''); try { await ask('/settings', { method: 'PUT', body: { free: !on } }); await changed(); } catch (e) { setErr(e.message); } setBusy(false); };
+  return (<section><article><h2>{on ? 'เปิดให้ใช้ฟรีอยู่' : 'เก็บเงินก่อนส่งการ์ด'}</h2><p>{on ? 'ลูกค้าส่งการ์ดให้แขกได้โดยไม่ต้องจ่าย' : 'ลูกค้าต้องจ่ายก่อนจึงส่งการ์ดให้แขกได้'}</p>
+    {on && !ready && <p className="note">ยังไม่ได้ใส่พร้อมเพย์ ถ้าปิดตอนนี้ลูกค้าจะจ่ายเงินและส่งการ์ดไม่ได้</p>}
+    <button type="button" className={sure ? 'soft warn' : 'soft'} disabled={busy} onClick={go}>{sure ? (on ? 'แตะอีกครั้ง เริ่มเก็บเงิน' : 'แตะอีกครั้ง เปิดให้ทุกคนใช้ฟรี') : (on ? 'ปิดใช้ฟรี' : 'เปิดใช้ฟรี')}</button>
+    <p className="tip">การ์ดที่ส่งแขกไปแล้วเปิดดูได้เหมือนเดิม</p><p className="err" role="alert">{err}</p></article></section>);
+}
+/* ทุกอย่างในแท็บนี้ให้กรอกรหัสของตัวเองก่อน กันคนอื่นใช้เครื่องที่เปิดค้างไว้ */
+function Confirm({ id, title, action, warn, run, close, children }) {
+  const [err, setErr] = useState(''); const [busy, setBusy] = useState(false);
+  return (<form className="setup" onSubmit={async (e) => { e.preventDefault(); setErr(''); setBusy(true); try { await run(Object.fromEntries(new FormData(e.currentTarget))); } catch (x) { setErr(x.message); setBusy(false); } }}>
+    <fieldset><legend>{title}</legend>{children}<label htmlFor={`${id}-c`}>รหัสผ่านปัจจุบันของคุณ</label><input id={`${id}-c`} name="confirm" type="password" autoComplete="current-password" required />
+      <p className="err" role="alert">{err}</p><div className="links"><button className={warn ? 'soft warn' : 'main'} disabled={busy}>{action}</button><button type="button" className="soft" onClick={close}>ยกเลิก</button></div></fieldset></form>);
+}
+function Team({ ask }) {
+  const [list, setList] = useState([]); const [act, setAct] = useState(null); const [made, setMade] = useState(null); const [msg, setMsg] = useState(''); const [err, setErr] = useState('');
+  const load = useCallback(() => ask('/admins').then((r) => setList(r.list)).catch((e) => setErr(e.message)), [ask]); useEffect(() => { load(); }, [load]);
+  const start = (a) => { setMade(null); setMsg(''); setAct(a); }; const close = () => setAct(null);
+  const done = (text, m = null) => { setAct(null); setMsg(text); setMade(m); load(); };
+  const copy = async () => { try { await navigator.clipboard.writeText(made.password); setMsg('คัดลอกรหัสผ่านแล้ว'); } catch { setMsg('คัดลอกไม่ได้ กดค้างที่รหัสผ่านเพื่อคัดลอก'); } };
+  return (<section><p className="err" role="alert">{err}</p><p className="tip" role="status">{msg}</p>
+    {made && <article className="note"><h2>รหัสผ่านของ {made.username}</h2><code className="secret">{made.password}</code><p>แสดงครั้งเดียว ส่งให้เจ้าตัวตอนนี้ แล้วให้เปลี่ยนรหัสเองในแท็บนี้</p><button type="button" className="soft" onClick={copy}>คัดลอกรหัสผ่าน</button></article>}
+    {act?.k === 'add' ? <Confirm id="add" title="เพิ่มผู้ดูแล" action="เพิ่ม" close={close} run={async (f) => { const r = await ask('/admins', { method: 'POST', body: f }); done('เพิ่มผู้ดูแลแล้ว', r); }}><label htmlFor="nu">ชื่อผู้ใช้</label><input id="nu" name="username" required minLength={3} maxLength={40} autoComplete="off" autoCapitalize="none" aria-describedby="nu-t" /><p className="tip" id="nu-t">a-z 0-9 อย่างน้อย 3 ตัว ระบบจะสุ่มรหัสผ่านให้</p></Confirm> : <button type="button" className="main" onClick={() => start({ k: 'add' })}>เพิ่มผู้ดูแล</button>}
+    {list.map((a) => <article key={a.id}><h2>{a.username}{a.me && ' (คุณ)'}</h2><p className="tip">เพิ่มเมื่อ {day(a.created_at)}</p>
+      {act?.id === a.id ? (act.k === 'mine'
+        ? <Confirm id="mine" title="เปลี่ยนรหัสผ่าน" action="เปลี่ยนรหัส" close={close} run={async (f) => { await ask('/password', { method: 'PUT', body: f }); done('เปลี่ยนรหัสผ่านแล้ว เครื่องอื่นต้องเข้าสู่ระบบใหม่'); }}><label htmlFor="np">รหัสผ่านใหม่ (12 ตัวขึ้นไป)</label><input id="np" name="password" type="password" autoComplete="new-password" minLength={12} maxLength={200} required /></Confirm>
+        : act.k === 'reset'
+          ? <Confirm id="reset" title={`ตั้งรหัสใหม่ให้ ${a.username}`} action="ตั้งรหัสใหม่" close={close} run={async (f) => { const r = await ask(`/admins/${a.id}/reset`, { method: 'POST', body: f }); done('ตั้งรหัสใหม่แล้ว รหัสเดิมใช้ไม่ได้', r); }} />
+          : <Confirm id="del" title={`ลบ ${a.username}`} action="ลบผู้ดูแล" warn close={close} run={async (f) => { await ask(`/admins/${a.id}`, { method: 'DELETE', body: f }); done(`ลบ ${a.username} แล้ว`); }} />)
+        : <div className="links">{a.me ? <button type="button" className="soft" onClick={() => start({ k: 'mine', id: a.id })}>เปลี่ยนรหัสผ่าน</button> : <><button type="button" className="soft" onClick={() => start({ k: 'reset', id: a.id })}>ตั้งรหัสใหม่</button><button type="button" className="soft" onClick={() => start({ k: 'del', id: a.id })}>ลบ</button></>}</div>}</article>)}</section>);
+}
+const DID = { login: 'เข้าสู่ระบบ', 'free.on': 'เปิดให้ใช้ฟรี', 'free.off': 'ปิดใช้ฟรี เริ่มเก็บเงิน', 'settings.save': 'แก้ตั้งค่า', 'payment.approve': 'อนุมัติสลิป', 'payment.reject': 'ไม่อนุมัติสลิป', 'card.grant': 'ให้ใช้การ์ดฟรี', 'card.delete': 'ลบการ์ด', 'admin.add': 'เพิ่มผู้ดูแล', 'admin.reset': 'ตั้งรหัสใหม่ให้', 'admin.delete': 'ลบผู้ดูแล', 'password.change': 'เปลี่ยนรหัสผ่านตัวเอง' };
+const FIELD = { price: 'ราคา', promptpay: 'พร้อมเพย์', account_name: 'ชื่อบัญชี', contact: 'ช่องทางติดต่อ', receiver_type: 'ประเภทบัญชี', receiver_number: 'เลขบัญชีในสลิป', slip2go_url: 'Slip2Go URL', slip2go_secret: 'Slip2Go Secret', line_channel: 'LINE Channel ID', line_secret: 'LINE Channel secret' };
+const what = (r) => { if (r.action === 'settings.save') return r.target.split(',').map((k) => FIELD[k] || k).join(', '); if (r.names) return r.names; return r.action.startsWith('payment.') ? `รายการ ${r.target}` : r.action.startsWith('card.') ? `รหัส ${r.target}` : r.target; };
+function Log({ ask }) {
+  const [list, setList] = useState(null); const [more, setMore] = useState(false); const [err, setErr] = useState('');
+  const load = useCallback(async (before) => { setErr(''); try { const r = await ask(`/history${before ? `?before=${before}` : ''}`); setList((o) => (before ? [...o, ...r.list] : r.list)); setMore(r.more); } catch (e) { setErr(e.message); } }, [ask]); useEffect(() => { load(); }, [load]);
+  return (<section><p className="err" role="alert">{err}</p>{list?.length === 0 && <p className="tip">ยังไม่มีประวัติ</p>}
+    {list?.length > 0 && <ol className="log">{list.map((r) => <li key={r.id}><p><b>{DID[r.action] || r.action}</b> {what(r)}</p><p className="tip">{r.actor || 'ผู้ดูแลที่ถูกลบ'} · {day(r.created_at)}</p></li>)}</ol>}
+    {more && <button type="button" className="soft" onClick={() => load(list.at(-1).id)}>ดูเก่ากว่านี้</button>}</section>);
 }

@@ -2,6 +2,7 @@ import { seal, unseal } from '../crypto.js';
 import { AppError } from '../errors.js';
 import { env } from '../env.js';
 import { audit } from '../repositories/accounts.js';
+import * as admins from '../services/admins.js';
 import * as auth from '../services/auth.js';
 import * as cards from '../services/cards.js';
 import * as pay from '../services/payments.js';
@@ -26,13 +27,24 @@ export const newKey = async (req, res) => res.json(await cards.newKey(req.card))
 export const payStatus = async (req, res) => res.json(await pay.status(req.card));
 export const paySlip = async (req, res) => res.status(201).json(await pay.submit(req.card, req.body));
 /* ---------- ผู้ดูแล ---------- */
-export const adminLogin = async (req, res) => res.json(await auth.adminLogin(req.body));
-export const requireAdmin = async (req, res, next) => { req.admin = await auth.whoami(req.get('authorization'), 'admin'); if (!req.admin) throw new AppError(401, 'sign_in', 'เข้าสู่ระบบอีกครั้ง'); next(); };
-export const overview = async (req, res) => res.json({ totals: await pay.totals(), settings: await settings.forAdmin(), callback: `${env.apiUrl}/api/auth/line/callback`, free: env.freePublish });
-export const saveSettings = async (req, res) => { const s = await settings.save(req.body); await audit(req.admin, 'settings.save', Object.keys(req.body).join(',')); res.json(s); };
+export const adminLogin = async (req, res) => { const { id, token } = await auth.adminLogin(req.body); await audit(id, 'login'); res.json({ token }); };
+export const requireAdmin = async (req, res, next) => { req.admin = await auth.whoAdmin(req.get('authorization')); if (!req.admin) throw new AppError(401, 'sign_in', 'เข้าสู่ระบบอีกครั้ง'); next(); };
+export const overview = async (req, res) => res.json({ totals: await pay.totals(), settings: await settings.forAdmin(), callback: `${env.apiUrl}/api/auth/line/callback` });
+export const saveSettings = async (req, res) => {
+  const changed = await settings.save(req.body); const rest = changed.filter((k) => k !== 'free');
+  if (changed.includes('free')) await audit(req.admin, req.body.free ? 'free.on' : 'free.off');
+  if (rest.length) await audit(req.admin, 'settings.save', rest.join(','));
+  res.json(await settings.forAdmin());
+};
 export const payments = async (req, res) => res.json({ list: await pay.list(String(req.query.status || '')) });
 export const slip = async (req, res) => { const s = await pay.slip(req.params.pid); res.type(s.type).send(s.b); };
 export const decide = async (req, res) => { const ok = req.body?.ok === true; await pay.decide(req.params.pid, ok); await audit(req.admin, ok ? 'payment.approve' : 'payment.reject', req.params.pid); res.json({ ok: true }); };
 export const search = async (req, res) => res.json({ list: await cards.search(String(req.query.q || '').trim().slice(0, 60)) });
 export const grant = async (req, res) => { await cards.grant(req.params.cid); await audit(req.admin, 'card.grant', req.params.cid); res.json({ ok: true }); };
 export const remove = async (req, res) => { await cards.remove(req.params.cid); await audit(req.admin, 'card.delete', req.params.cid); res.json({ ok: true }); };
+export const adminList = async (req, res) => res.json({ list: await admins.list(req.admin) });
+export const adminAdd = async (req, res) => { const a = await admins.add(req.admin, req.body); await audit(req.admin, 'admin.add', a.username); res.status(201).json(a); };
+export const adminReset = async (req, res) => { const a = await admins.reset(req.admin, req.params.aid, req.body); await audit(req.admin, 'admin.reset', a.username); res.json(a); };
+export const adminRemove = async (req, res) => { const a = await admins.remove(req.admin, req.params.aid, req.body); await audit(req.admin, 'admin.delete', a.username); res.json({ ok: true }); };
+export const myPassword = async (req, res) => { await admins.changePassword(req.admin, auth.sessionHash(req.get('authorization')), req.body); await audit(req.admin, 'password.change'); res.json({ ok: true }); };
+export const history = async (req, res) => res.json(await admins.history(req.query.before));

@@ -10,7 +10,10 @@ import { all } from './settings.js';
 const DAY = 1440;
 async function open(kind, owner, minutes, challenge) { const t = token(); await repo.addSession({ hash: sha256(t), kind, owner, minutes, challenge }); return t; }
 const bearer = (h) => /^Bearer ([\w-]{20,100})$/.exec(h || '')?.[1];
+export const sessionHash = (header) => sha256(bearer(header) ?? '');
 export async function whoami(header, kind) { const t = bearer(header); return t ? (await repo.session(sha256(t), kind))?.owner_id ?? null : null; }
+// ตรวจว่าบัญชียังอยู่ด้วย ผู้ดูแลที่ถูกลบจึงหลุดทันทีแม้เพิ่งเข้าสู่ระบบ
+export async function whoAdmin(header) { const id = await whoami(header, 'admin'); return id && await repo.adminById(id) ? id : null; }
 export async function signOut(header) { const t = bearer(header); if (t) await repo.dropSession(sha256(t)); return { ok: true }; }
 
 /* LINE Login: หน้าเว็บอยู่คนละโดเมนกับ API จึงส่งรหัสครั้งเดียวกลับทาง # แล้วแลกเป็น session
@@ -43,5 +46,5 @@ export async function adminLogin(body) {
   const b = z.object({ username: z.string().max(40), password: z.string().max(200) }).safeParse(body); const a = b.success ? await repo.admin(b.data.username) : null;
   // ตรวจรหัสเสมอแม้ไม่พบชื่อ เวลาตอบจึงไม่บอกว่ามีชื่อนี้หรือไม่
   decoy ??= await hashPassword(token()); const ok = await checkPassword(b.data?.password ?? '', a?.password_hash ?? decoy);
-  if (!a || !ok) throw new AppError(401, 'bad_login', 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'); return { token: await open('admin', a.id, 12 * 60) };
+  if (!a || !ok) throw new AppError(401, 'bad_login', 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'); return { id: a.id, token: await open('admin', a.id, 12 * 60) };
 }
