@@ -9,6 +9,7 @@
 - `pack.sh lotus|night` รวมภาพเป็น `.webp` ต้องมี ImageMagick · `og.js` ภาพพรีวิวใน LINE
 - ย้ายมาจากเครื่องที่ใช้เรนเดอร์และแก้พาธแล้ว ยังไม่ได้รันซ้ำจากโฟลเดอร์นี้
 - ประตูสู่ฟ้า วิลล่า วังทอง: `skyt.py` `villat.py` `palt.py` (`hero` `env` `film 0-64`) · `xparts.py <ธีม> <ชิ้น>` · `xtable.py <ธีม>` · `lay.py villa|palace 0-12` · `pack2.sh <ธีม>` · `couples.js` อบภาพคู่บ่าวสาว
+- ไร่องุ่น ชายฝั่ง สวนหมอก งานวัด: ฉากหลัก `vinet.py` `coastt.py` `forestt.py` `fairt.py` (`hero`) · `kparts.py <ธีม> <ชิ้น>` · `filmk.py <ธีม> env|0-64` ประกอบฉากเปิดจากชิ้นที่เรนเดอร์แล้ว · `xtable.py <ธีม>` · `pose4.py` ท่าคู่บ่าวสาว · `lay.py <ธีม> 0-12` · `pack3.sh <ธีม>` · `open_q.py coast 45` อัดฉากเปิดใหม่ถ้าไฟล์หนักเกิน
 - ตุ๊กตาแต่งได้: `couple.py` คู่บ่าวสาวธีมกุหลาบ · `lay.py rose|lotus|night 0-51` เรนเดอร์แยกชั้น (ตัว แผนที่สี ผมทีละทรง) ลง `out/f/lay` · `dollpack.py rose lotus night` รวมเป็น `assets/dolls/` และเขียน `doll-map.js`
 - เพิ่มทรงผม: เพิ่มชื่อใน `GH`/`FH` ของ `lay.py`, จำนวนใน `dollpack.py`, `HAIR` ใน `doll.js`, ชื่อไทยใน `edit.js` และ enum ใน `backend/src/services/draft.js` ให้ลำดับตรงกัน
 - ภาพหน้าขาย: `shots.js [ธีม]` ถ่ายการ์ดจริงลง `public/shots` · `home.js` ภาพแชร์ `home.jpg` ใช้ภาพจาก `shots.js` (เพิ่มไฟล์แล้วต้องเปิดเว็บใหม่ก่อนรัน `home.js`)

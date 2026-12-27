@@ -5,7 +5,7 @@ const clean = (s, d) => (s || '').trim().slice(0, 40) || d;
 
 /** การ์ดตัวอย่างในหน้าขาย เป็นการ์ดจริงทั้งใบ แต่ไม่ส่งคำตอบขึ้นเซิร์ฟเวอร์ */
 export async function GET(req, { params }) {
-  const { theme } = await params; if (!['rose', 'lotus', 'night', 'sky', 'villa', 'palace', 'lavender', 'blue', 'sage'].includes(theme)) return notice('ไม่พบธีมนี้', 'กลับไปเลือกธีมที่หน้าแรก', 404);
+  const { theme } = await params; if (!['rose', 'lotus', 'night', 'sky', 'villa', 'palace', 'vine', 'coast', 'forest', 'fair', 'lavender', 'blue', 'sage'].includes(theme)) return notice('ไม่พบธีมนี้', 'กลับไปเลือกธีมที่หน้าแรก', 404);
   const q = new URL(req.url).searchParams; const [name1, name2] = [clean(q.get('a'), 'ภูมิ'), clean(q.get('b'), 'มะลิ')];
   // วันงานตัวอย่างเป็นวันเสาร์อีกราวสี่เดือนเสมอ นับถอยหลังจึงไม่หมดอายุ
   const at = new Date(Date.now() + 120 * 864e5); at.setUTCDate(at.getUTCDate() + (6 - at.getUTCDay())); at.setUTCHours(9, 0, 0, 0);

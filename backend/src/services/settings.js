@@ -1,3 +1,4 @@
+import { SKINS } from './draft.js';
 import { z } from 'zod';
 import { env } from '../env.js';
 import { AppError } from '../errors.js';
@@ -35,4 +36,4 @@ export async function save({ confirm: _, ...body } = {}, prove = async () => {})
   cache = null; return changed.map(([k]) => k);
 }
 export const forAdmin = async () => { const s = await all(); return Object.fromEntries(Object.entries(s).map(([k, v]) => [k, SECRET.has(k) ? Boolean(v) : k === 'free' ? freeOf(s) : v])); };
-export const forWeb = async () => { const s = await all(); return { price: s.price, free: freeOf(s), pay: Boolean(s.promptpay), line: Boolean(s.line_channel && s.line_secret), contact: s.contact, seller: s.seller, line_oa: s.line_oa, chat: Boolean(s.minimax_key && s.chat_daily), chat_v: 2, can_delete: true }; };
+export const forWeb = async () => { const s = await all(); return { price: s.price, free: freeOf(s), pay: Boolean(s.promptpay), line: Boolean(s.line_channel && s.line_secret), contact: s.contact, seller: s.seller, line_oa: s.line_oa, chat: Boolean(s.minimax_key && s.chat_daily), chat_v: 2, can_delete: true, skins: SKINS }; };

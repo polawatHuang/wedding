@@ -50,7 +50,7 @@ export default function Landing({ price, free, contact, line, signin, qa }) {
       </section>
 
       <section className="themes" id="themes"><div className="head"><h2>หนึ่งธีม หนึ่งโลก ไม่มีฉากไหนซ้ำกัน</h2><p>แต่ละธีมมีวิธีเปิด นาฬิกานับถอยหลัง และลูกเล่นตอบรับเป็นของตัวเอง <span>เปลี่ยนธีมทีหลังได้ ข้อความกับรูปไม่หาย</span></p><a className="all" href="/create#themes">ดูธีมทั้งหมด</a></div>
-        {[0, 3].map((k) => <div className="worlds" key={k}>{THEMES.slice(k, k + 3).map((t) => (<article key={t.id} className={`t-${t.id}`}><img src={art(t.id, 'palms')} alt="" loading="lazy" /><Couple t={t} className="pair" />
+        {[[0, 3], [3, 6], [6, 10]].map(([k, e]) => <div className="worlds" key={k}>{THEMES.slice(k, e).map((t) => (<article key={t.id} className={`t-${t.id}`}><img src={art(t.id, 'palms')} alt="" loading="lazy" /><Couple t={t} className="pair" />
           <div><h3><a href={`/themes/${t.id}`}>ธีม{t.name}</a></h3><p>{t.line}</p><button type="button" onClick={() => see(t.id)}>{t.open}</button></div></article>))}</div>)}
       </section>
 

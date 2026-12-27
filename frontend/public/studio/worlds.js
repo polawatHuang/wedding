@@ -192,4 +192,5 @@
       const a = clamp((s - 1) / 2); if (a > 0) { c.save(); c.beginPath(); c.rect(0, 0, w / 2 - w * .5 + w * a, h); c.clip(); c.shadowColor = '#ffb24d'; c.shadowBlur = 16 + 5 * Math.sin(s * 3); write(c, label, w / 2, h * .845, WD * .070, w * .86, '#ffe9bd'); c.restore(); }
     };
   };
+  Object.assign(Theme.kit, { box_, greet, at, pic, glow, heartAt, write, flakes, hearts, show, own }); // ให้ worlds2.js ใช้ต่อ
 }

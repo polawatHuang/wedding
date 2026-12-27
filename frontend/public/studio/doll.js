@@ -9,7 +9,11 @@ window.Doll = (() => {
     // ท่าเดียวกับธีมกุหลาบแต่คนละชุด จึงใช้ภาพแยกชั้นร่วมกันผ่าน art
     sky: { n: 51, cols: 8, w: 400, h: 480, face: 40, spin: [12, 50], g: '#b9cbe6', f: '#ffffff', art: 'rose' },
     villa: { n: 12, cols: 6, w: 520, h: 520, face: 0, spin: [0, 11], g: '#77785a', f: '#fff4ee' },
-    palace: { n: 12, cols: 6, w: 520, h: 520, face: 6, spin: [0, 11], g: '#6b2a34', f: '#fff3ea' }
+    palace: { n: 12, cols: 6, w: 520, h: 520, face: 6, spin: [0, 11], g: '#6b2a34', f: '#fff3ea' },
+    vine: { n: 12, cols: 6, w: 520, h: 520, face: 0, spin: [0, 11], g: '#2b2320', f: '#fff6ea' },
+    coast: { n: 12, cols: 6, w: 520, h: 520, face: 0, spin: [0, 11], g: '#e9e2d2', f: '#ffffff' },
+    forest: { n: 12, cols: 6, w: 520, h: 520, face: 0, spin: [0, 11], g: '#4f6650', f: '#fdfdf4' },
+    fair: { n: 12, cols: 6, w: 560, h: 560, face: 0, spin: [0, 11], g: '#2b2768', f: '#fff6e6' }
   };
   const HAIR = { g: ['slick', 'side', 'messy', 'curly'], f: ['bun', 'long', 'pony', 'bob'] };
   const BASE = { g: { hair: 'slick', tint: '#2a211e', skin: '#f1c9b2' }, f: { hair: 'bun', tint: '#4a2c22', skin: '#f1c9b2' } };

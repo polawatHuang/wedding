@@ -24,7 +24,11 @@
     night: { name: 'คืนดาวเต็มฟ้า', dots: ['#101a3f', '#e7c277', '#b9c4e6'], dress: [['#33426f', 'น้ำเงินเที่ยงคืน', 'Midnight blue'], ['#b4bccd', 'เงินแสงจันทร์', 'Moonlight silver'], ['#cdb283', 'ทองแชมเปญ', 'Champagne gold']] },
     sky: { name: 'ประตูสู่ฟ้า', dots: ['#5a8fd4', '#ffffff', '#fbdcc4'], dress: [['#a9c3e6', 'ฟ้าใส', 'Sky blue'], ['#ecd3bd', 'พีชเมฆเย็น', 'Peach cloud'], ['#5f7fb4', 'น้ำเงินหม่น', 'Dusty navy']] },
     villa: { name: 'วิลล่าหลังม่าน', dots: ['#8b8a68', '#a990d4', '#f3cfc6'], dress: [['#b9a5da', 'ม่วงวิสทีเรีย', 'Wisteria'], ['#e6b9b2', 'ชมพูปูนเก่า', 'Plaster pink'], ['#8b8a68', 'เขียวมะกอก', 'Olive']] },
-    palace: { name: 'วังทองยามเย็น', dots: ['#b67a30', '#e9a27c', '#6b2a34'], dress: [['#dcb478', 'ทองแชมเปญ', 'Champagne gold'], ['#c9806a', 'ดินเผา', 'Terracotta'], ['#7b3540', 'แดงไวน์', 'Wine red']] }
+    palace: { name: 'วังทองยามเย็น', dots: ['#b67a30', '#e9a27c', '#6b2a34'], dress: [['#dcb478', 'ทองแชมเปญ', 'Champagne gold'], ['#c9806a', 'ดินเผา', 'Terracotta'], ['#7b3540', 'แดงไวน์', 'Wine red']] },
+    vine: { name: 'ไร่องุ่นสีทอง', dots: ['#2a2320', '#d9a85c', '#6b2f45'], dress: [['#d9a77f', 'แอปริคอต', 'Apricot'], ['#8a9a68', 'เขียวมะกอก', 'Olive'], ['#6b2f45', 'ม่วงองุ่น', 'Grape']] },
+    coast: { name: 'ชายฝั่งสีคราม', dots: ['#2f63b2', '#f2c94c', '#ffffff'], dress: [['#8fb2e2', 'ฟ้าทะเล', 'Sea blue'], ['#f3dc92', 'เหลืองเลมอน', 'Lemon'], ['#2a5596', 'น้ำเงินคราม', 'Cobalt']] },
+    forest: { name: 'สวนในม่านหมอก', dots: ['#3f6a4c', '#eab6cf', '#f7f8ea'], dress: [['#a9bf9c', 'เขียวมอส', 'Moss'], ['#e6b8cb', 'ชมพูกล้วยไม้', 'Orchid pink'], ['#3f5f49', 'เขียวป่า', 'Forest']] },
+    fair: { name: 'คืนงานวัด', dots: ['#2b2768', '#d8473f', '#f2ab35'], dress: [['#e08a80', 'แดงลูกกวาด', 'Candy red'], ['#efc070', 'เหลืองหลอดไฟ', 'Bulb gold'], ['#2f7f80', 'เขียวหัวเป็ด', 'Teal']] }
   };
   const FONTS = { hand: 'ลายมืออ่อนหวาน', classic: 'หรูคลาสสิก', modern: 'เรียบโมเดิร์น' };
   const NAMES = { gallery: 'รูปของเรา', count: 'นับถอยหลัง', place: 'สถานที่', plan: 'กำหนดการ', dress: 'การแต่งกาย', menu: 'เมนูอาหาร', gift: 'ซองของขวัญ', rsvp: 'ตอบรับคำเชิญ' };
@@ -343,7 +347,10 @@
   const mapField = () => field('ชื่อสถานที่ หรือพิกัด', el('input', { id: 'ed-map', value: CONFIG.mapQuery, maxLength: 160, oninput: e => change('map', dr => dr.mapQuery = e.target.value, () => { CONFIG.mapQuery = d().mapQuery; mapLink.href = $('#map').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONFIG.mapQuery); }) }), (mapLink.href = $('#map').href, mapLink));
   const mapLink = el('a', { target: '_blank', rel: 'noopener', className: 'tip' }, 'ลองเปิดดูใน Google Maps');
   // สีใหม่แผ่เป็นวงจากปุ่มที่แตะไปทั้งการ์ด โหลดรูปให้ครบก่อน จะได้ไม่สะดุดกลางทาง
+  // หลังบ้านรุ่นเก่ายังไม่รู้จักธีมใหม่ ถ้าปล่อยให้เลือก การ์ดจะบันทึกไม่ได้
+  const usable = id => { const c = Cloud.config; return !('price' in c) || (c.skins || ['rose', 'lavender', 'blue', 'sage', 'lotus', 'night', 'sky', 'villa', 'palace']).includes(id) || (toast.bad('ธีมนี้ยังไม่เปิดให้ใช้ ดูตัวอย่างก่อน แล้วเลือกธีมอื่นไปพลาง ๆ ได้'), false); };
   async function setSkinDraft(id, from) {
+    if (!usable(id)) return;
     if (id === (CONFIG.skin || 'rose') || root.classList.contains('busy')) return; root.classList.add('busy');
     const q = from.getBoundingClientRect(), names = THEMES[themeOf(id)].own;
     await Promise.all(names.map(n => { const im = new Image(); im.src = `assets/${id === 'rose' ? '' : id + '/'}${n}.webp`; return im.decode().catch(() => {}); }));
@@ -451,11 +458,11 @@
     // ค่าจากเซิร์ฟเวอร์มาหลังวาดหน้า จึงซ่อนไว้ก่อนแล้วค่อยเปิดเมื่อรู้ว่าฟรีจริง
     const trials = [], trial = () => { const t = el('p', { className: 'trial', hidden: !Cloud.config.free }, 'ช่วงทดลอง ฟรีทุกธีม ไม่ต้องจ่ายเงิน'); trials.push(t); return t; };
     const home = () => el('a', { className: 'back', href: '/' }, icon(I.left), 'หน้าแรก');
-    const choose = id => { wish.skin = id; if (page === form) { wish.a = a.value.trim(); wish.b = b.value.trim(); } kept ? swap() : wish.a && wish.b ? begin() : step2(); };
+    const choose = id => { if (!usable(id)) return; wish.skin = id; if (page === form) { wish.a = a.value.trim(); wish.b = b.value.trim(); } kept ? swap() : wish.a && wish.b ? begin() : step2(); };
     // มีการ์ดค้างอยู่: กลับไปทำต่อได้ทันที และถามก่อนเปลี่ยนธีม เพราะใบที่ส่งแขกแล้วแขกจะเห็นทันที
     const named = kept && `การ์ดของ ${wish.a} & ${wish.b}`, goOn = () => { chosen(); location.reload(); };
     const swap = () => { const same = wish.skin === themeOf(d().skin || 'rose'), nm = wish.skin === 'rose' ? 'สวนกุหลาบ' : SKINS[wish.skin].name;
-      const ok = el('button', { type: 'button', className: 'main', onclick: () => { if (same) return goOn(); d().skin = wish.skin; if (!d().ownDress) dressUp(d(), SKINS[wish.skin].dress); if (!Draft.write()) return toast.bad('เครื่องนี้เก็บเพิ่มไม่ได้ ลบรูปที่ไม่ใช้ออกก่อน'); Cloud.later(); try { sessionStorage['wedding-env'] = '1'; } catch { } goOn(); } }, same ? 'ทำการ์ดต่อ' : 'ใช้ธีมนี้ แล้วเปิดซองดู');
+      const ok = el('button', { type: 'button', className: 'main', onclick: () => { if (same) return goOn(); if (!usable(wish.skin)) return turn(pick); d().skin = wish.skin; if (!d().ownDress) dressUp(d(), SKINS[wish.skin].dress); if (!Draft.write()) return toast.bad('เครื่องนี้เก็บเพิ่มไม่ได้ ลบรูปที่ไม่ใช้ออกก่อน'); Cloud.later(); try { sessionStorage['wedding-env'] = '1'; } catch { } goOn(); } }, same ? 'ทำการ์ดต่อ' : 'ใช้ธีมนี้ แล้วเปิดซองดู');
       turn(el('div', { className: 'swap' }, el('img', { src: `/shots/${wish.skin}-hero.webp`, width: 585, height: 1266, alt: '' }), el('h1', {}, ...(same ? [el('span', {}, `ธีม${nm}`), ' ', el('span', {}, 'ใช้อยู่แล้ว')] : [el('span', {}, 'เปลี่ยนเป็นธีม'), el('span', {}, nm)])), el('p', { className: 'sub' }, same ? named : `${named} ข้อความกับรูปอยู่ครบ${Cloud.me?.slug ? ' แขกที่มีลิงก์จะเห็นธีมใหม่ทันที' : ''}`), ok, el('button', { type: 'button', className: 'quiet', onclick: () => turn(pick) }, 'ดูธีมอื่น'))); };
     const pick = el('div', { className: 'pick' }, home(), ...(kept ? [el('div', { className: 'onhand' }, el('p', {}, named), bin(), el('button', { type: 'button', className: 'main', onclick: goOn }, 'ทำต่อ'))] : []), el('h1', {}, 'เลือกธีมการ์ดของคุณ'), el('p', { className: 'sub' }, 'เปลี่ยนทีหลังได้ ข้อความกับรูปไม่หาย'), trial(), shelf());
     // แท็บตัวอย่างเรียกกลับมาเมื่อลูกค้ากด "เลือกธีมนี้"
@@ -505,6 +512,7 @@
     const step2 = () => { chose.replaceChildren(`ธีม${wish.skin === 'rose' ? 'สวนกุหลาบ' : SKINS[wish.skin].name} `, el('button', { type: 'button', onclick: () => { wish.a = a.value.trim(); wish.b = b.value.trim(); turn(pick); } }, 'เปลี่ยนธีม')); turn(form); if (matchMedia('(pointer:fine)').matches) (a.value ? b : a).focus(); };
     // โหลดหน้าใหม่ด้วยธีมที่เลือก ซองของธีมนั้นจึงมาครบตั้งแต่ภาพแรก
     function begin() {
+      if (!usable(wish.skin || 'rose')) return turn(pick);
       try { localStorage['wedding-start'] = JSON.stringify(wish); sessionStorage['wedding-env'] = '1'; chosen(); location.reload(); }
       catch { Draft.data = Draft.named(wish.a, wish.b); if (wish.skin !== 'rose') Draft.data.skin = wish.skin; applyDraft(); env.inert = false; start.remove(); chosen(); } // เบราว์เซอร์ปิดที่เก็บข้อมูล ทำต่อได้ในหน้านี้
     }

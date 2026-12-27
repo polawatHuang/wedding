@@ -26,6 +26,13 @@ elif TH=='lotus':
     exec(src); 
     def scene(i):
         a,b=frame(i); groom(a); bride(b); light(); setup(600,720,26,exposure=.28,look='AgX - Medium High Contrast'); c=cam((0,-12,1.40),(0,0,.955),lens=190); c.data.sensor_fit='VERTICAL'; c.data.sensor_height=36; c.data.lens=36*12.05/2.16
+elif TH in('vine','coast','forest','fair'):
+    from couple import *
+    import couple,ik,pose4; couple.human=human; couple.armpose=ik.armpose
+    def scene(i):
+        a,b=getattr(pose4,TH)(i); man(a); f=woman(b,.25)
+        if TH=='fair': pose4.balloons(i)
+        lights(); hh=dict(fair=2.62,forest=2.24).get(TH,2.16); setup(640,640,28,exposure=.62,look='AgX - Medium High Contrast'); cam((0,-12,hh/2+.27),(0,0,hh/2-.09),lens=36*12/hh)
 elif TH=='villa':
     from couple import *
     import couple,ik,pose3; couple.human=human; couple.armpose=ik.armpose

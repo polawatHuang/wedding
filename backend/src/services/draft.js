@@ -4,6 +4,8 @@ import { z } from 'zod';
    รูปต้องเป็นของธีม (assets/…) หรือไฟล์ที่ลูกค้าอัปโหลดกับการ์ดใบนี้ (file:…) เท่านั้น */
 const text = (n) => z.string().max(n);
 const image = z.string().regex(/^(assets\/[a-z0-9-]+\.(webp|png)|file:[a-f0-9]{32}\.(jpg|png))$/);
+/** ธีมที่เซิร์ฟเวอร์รับ ส่งให้หน้าเว็บรู้ด้วย หน้าเว็บรุ่นใหม่กว่าจะได้ไม่ให้เลือกธีมที่ยังบันทึกไม่ได้ */
+export const SKINS = ['rose', 'lavender', 'blue', 'sage', 'lotus', 'night', 'sky', 'villa', 'palace', 'vine', 'coast', 'forest', 'fair'];
 const section = z.enum(['gallery', 'count', 'place', 'plan', 'dress', 'menu', 'gift', 'rsvp']);
 const words = z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9]{0,30}$/), z.union([text(400), z.array(z.union([text(300), z.array(text(300)).max(2)])).max(12)]));
 
@@ -12,7 +14,7 @@ const doll = (hair) => z.strictObject({ hair: z.enum(hair).optional(), tint: hex
 
 export const draftSchema = z.strictObject({
   v: z.literal(1),
-  skin: z.enum(['rose', 'lavender', 'blue', 'sage', 'lotus', 'night', 'sky', 'villa', 'palace']).optional(),
+  skin: z.enum(SKINS).optional(),
   font: z.enum(['hand', 'classic', 'modern']).optional(),
   date: z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:00\+07:00$/).refine((s) => !Number.isNaN(Date.parse(s))).optional(),
   mapQuery: text(200).optional(),
