@@ -22,15 +22,17 @@
   const box = el('div', { id: 'ww-chat', role: 'dialog', 'aria-labelledby': 'ww-title', hidden: true }, el('header', {}, faces[1], el('div', {}, title, el('p', {}, 'ถามเรื่องการ์ด ราคา หรือวันงาน')), el('button', { type: 'button', className: 'shut', 'aria-label': 'ปิด', onclick: () => shut() }, svg('M6 6l12 12M18 6L6 18'))), log, form, note);
 
   /* ---------- พาไป ---------- */
+  const PAGES = ['refund', 'privacy', 'terms', 'services', 'about', 'contact'], at = location.pathname.split('/')[1], here = create ? 'create' : at === 'themes' ? 'theme' : PAGES.includes(at) ? at : 'home';
+  const theme = () => create ? document.documentElement.dataset.theme || '' : at === 'themes' ? location.pathname.split('/')[2] : '';
   const names = () => ['a', 'b'].map(k => document.getElementById('lp-' + k)?.value.trim()).every(Boolean) ? '&' + new URLSearchParams({ a: document.getElementById('lp-a').value.trim(), b: document.getElementById('lp-b').value.trim() }) : '';
   function visit(to) {
     if (to.startsWith('tool-')) { shut(); const b = document.querySelector(`#edbar [data-tool="${to.slice(5)}"]`); if (b?.getAttribute('aria-pressed') !== 'true') b?.click(); return; }
     if (create && to === 'create') return shut(); // อยู่หน้านี้แล้ว
     // หน้าขายรับไปเปิดเอง ชื่อที่พิมพ์ไว้จึงตามไปด้วย
     if (!create && (to === 'create' || to.startsWith('demo-'))) { shut(); if (!dispatchEvent(new CustomEvent('ww-go', { detail: to, cancelable: true }))) return; }
-    if (to === 'create') location.href = '/create';
+    if (to === 'create' || to === 'themes') location.href = '/create#themes';
     else if (to.startsWith('demo-')) create ? window.open(`/demo/${to.slice(5)}?open`, '_blank', 'noopener') : location.href = `/demo/${to.slice(5)}?open${names()}`;
-    else if (to === 'refund' || to === 'privacy') create ? window.open('/' + to, '_blank', 'noopener') : location.href = '/' + to;
+    else if (PAGES.includes(to)) create ? window.open('/' + to, '_blank', 'noopener') : location.href = '/' + to;
     else { const s = !create && document.getElementById(to); if (!s) return create ? window.open('/#' + to, '_blank', 'noopener') : location.href = '/#' + to; shut(); s.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); s.classList.remove('ww-glow'); void s.offsetWidth; s.classList.add('ww-glow'); }
   }
   const go = l => l.to === 'line' ? info?.line && el('a', { className: 'to line', href: `https://line.me/R/ti/p/${encodeURIComponent(info.line)}`, target: '_blank', rel: 'noopener' }, l.label) : el('button', { type: 'button', className: 'to', onclick: () => visit(l.to) }, l.label);
@@ -56,7 +58,7 @@
     const wait = el('p', {}, 'กำลังคิดคำตอบ'); log.append(wait); end(); act(THINK, true);
     const past = talk.slice(-9).map(({ role, content }) => ({ role, content: content.slice(0, 600) }));
     try {
-      const r = await fetch(info.api + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ page: create ? 'create' : 'home', messages: past }) }), j = await r.json(); if (!r.ok) throw new Error(j.error.message);
+      const r = await fetch(info.api + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...(info.v > 1 ? { page: here, ...(theme() && { theme: theme() }) } : { page: create ? 'create' : 'home' }), messages: past }) /* หลังบ้านรุ่นเก่าไม่รู้จักหน้าใหม่ */ }), j = await r.json(); if (!r.ok) throw new Error(j.error.message);
       wait.remove(); act(WAI); add({ role: 'assistant', content: j.text, links: j.links });
     } catch (e) {
       // คำตอบที่ล้มเหลวไม่เก็บ และคืนคำถามให้แก้หรือส่งใหม่ได้

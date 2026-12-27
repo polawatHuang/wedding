@@ -10,7 +10,7 @@ export const tel = (n) => n.replace(/^(\d{3})(\d{3})(\d{4})$/, '$1-$2-$3');
 export async function shop() {
   try {
     const r = await fetch(`${(process.env.API_URL || '').replace(/\/$/, '')}/api/config`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) });
-    if (!r.ok) throw new Error(`config ${r.status}`); const c = await r.json(); return { price: c.price, free: c.free, contact: c.contact || `โทร ${tel(OWNER.phone)}`, line: c.line_oa || OWNER.line, seller: c.seller || '', chat: Boolean(c.chat), signin: Boolean(c.line) };
+    if (!r.ok) throw new Error(`config ${r.status}`); const c = await r.json(); return { price: c.price, free: c.free, contact: c.contact || `โทร ${tel(OWNER.phone)}`, line: c.line_oa || OWNER.line, seller: c.seller || '', chat: Boolean(c.chat), chatV: c.chat_v || 1, signin: Boolean(c.line) };
   } catch (e) {
     // ตอน build หลังบ้านอาจยังไม่พร้อม แต่ตอนใช้งานจริงให้ล้มไปเลย Next จะเสิร์ฟหน้าเดิมที่ราคาถูกต้องต่อ
     if (process.env.NEXT_PHASE === 'phase-production-build' || process.env.NODE_ENV !== 'production') return { price: 999, free: false, contact: `โทร ${tel(OWNER.phone)}`, line: OWNER.line, seller: '', chat: false, signin: false }; throw e;

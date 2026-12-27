@@ -187,7 +187,6 @@ form>input,select,textarea{width:100%;min-height:46px;padding:9px 12px;font:500 
 form .btn{margin-top:16px}
 .ghost{min-height:46px;border:1px solid var(--wine);border-radius:30px;background:none;color:var(--wine);font-weight:600;cursor:pointer}
 .x{position:absolute;right:-12px;top:-14px;width:44px;height:44px;border:0;background:none;font-size:30px;line-height:1;cursor:pointer}
-#msg{min-height:1.5em;text-align:center;color:var(--wine)}
 
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01s!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01s!important;transition-delay:0s!important}

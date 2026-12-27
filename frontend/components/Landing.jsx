@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { doll } from '../lib/doll-client.js';
+import { GETS } from '../lib/sell.js';
 import { NAME } from '../lib/site.js';
 import { A, THEMES, art } from '../lib/themes.js';
 import CardFrame from './CardFrame.jsx';
@@ -12,9 +13,9 @@ const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 export default function Landing({ price, free, contact, line, signin, qa }) {
   const [a, setA] = useState(''); const [b, setB] = useState(''); const [live, setLive] = useState(''); const [ready, setReady] = useState(false);
-  const [show, setShow] = useState(null); const [back, setBack] = useState(false); const [member, setMember] = useState(false); const dlg = useRef(null); const phone = useRef(null);
+  const [show, setShow] = useState(null); const [member, setMember] = useState(false); const dlg = useRef(null); const phone = useRef(null);
   const [n1, n2] = [a.trim() || 'ภูมิ', b.trim() || 'มะลิ']; const both = Boolean(a.trim() && b.trim());
-  useEffect(() => { try { setBack(Boolean(localStorage['wedding-draft'])); setMember(Boolean(localStorage['wedding-user'])); } catch { /* เบราว์เซอร์ปิดที่เก็บข้อมูล */ } }, []);
+  useEffect(() => { try { setMember(Boolean(localStorage['wedding-user'])); } catch { /* เบราว์เซอร์ปิดที่เก็บข้อมูล */ } }, []);
   const demo = (skin) => `/demo/${skin}?open&${new URLSearchParams({ a: n1, b: n2 })}`;
   // จอใหญ่เล่นในโทรศัพท์บนหน้าเลย จอเล็กเปิดเต็มจอเหมือนที่แขกจะเห็น
   const openCard = () => { if (matchMedia('(min-width:900px)').matches) { setReady(false); setLive(demo('rose')); } else see('rose'); };
@@ -24,11 +25,11 @@ export default function Landing({ price, free, contact, line, signin, qa }) {
   const [deal, setDeal] = useState(null);
   useEffect(() => { const on = () => setDeal(window.Track?.deal ?? null); on(); addEventListener('ww-deal', on); return () => removeEventListener('ww-deal', on); }, []);
   // ไม่ระบุธีม = หน้าทำการ์ดให้เลือกธีมก่อน ชื่อที่ใส่ไว้ตามไปด้วย
-  const go = useCallback((skin) => { try { localStorage['wedding-start'] = JSON.stringify({ a: a.trim(), b: b.trim(), skin, ...(dolls && { dolls }) }); } catch { /* ไปต่อได้ แค่ต้องใส่ชื่ออีกครั้ง */ } location.href = '/create'; }, [a, b, both, dolls]);
+  const go = useCallback((skin) => { try { localStorage['wedding-start'] = JSON.stringify({ a: a.trim(), b: b.trim(), skin, ...(dolls && { dolls }) }); } catch { /* ไปต่อได้ แค่ต้องใส่ชื่ออีกครั้ง */ } location.href = '/create#themes'; }, [a, b, both, dolls]);
   // ผู้ช่วยมุมขวาล่างพามา ใช้ปุ่มเดียวกับหน้านี้ ชื่อและตุ๊กตาที่เลือกไว้จึงไม่หาย
   useEffect(() => { const on = (e) => { e.preventDefault(); if (e.detail === 'create') go(); else see(e.detail.slice(5)); }; addEventListener('ww-go', on); return () => removeEventListener('ww-go', on); });
   const rename = (f) => (e) => { f(e.target.value); setLive(''); };
-  const cta = back ? 'ทำการ์ดต่อ' : 'ทำการ์ดฟรี';
+  const cta = 'เลือกธีมการ์ด';
 
   return (<div className="lp">
     <header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ"><a href="#themes">ธีม</a><a href="#games">เกม</a><a href="#price">ราคา</a>{PAGES.map(([u, n]) => <a key={u} href={u}>{n}</a>)}</nav>{signin && <a className="login" href="/create#line">{member ? 'การ์ดของฉัน' : 'เข้าด้วย LINE'}</a>}<button type="button" className="go" onClick={() => go()}>{cta}</button><Menu signin={signin} /></header>
@@ -48,7 +49,7 @@ export default function Landing({ price, free, contact, line, signin, qa }) {
           {live && ready && <button type="button" className="go float" onClick={() => go()}>{both ? 'แก้การ์ดใบนี้ต่อ' : 'ทำการ์ดของฉัน'}</button>}</div></div>
       </section>
 
-      <section className="themes" id="themes"><div className="head"><h2>หนึ่งธีม หนึ่งโลก ไม่มีฉากไหนซ้ำกัน</h2><p>แต่ละธีมมีวิธีเปิด นาฬิกานับถอยหลัง และลูกเล่นตอบรับเป็นของตัวเอง <span>เปลี่ยนธีมทีหลังได้ ข้อความกับรูปไม่หาย</span></p><a className="all" href="/create">ดูธีมทั้งหมด</a></div>
+      <section className="themes" id="themes"><div className="head"><h2>หนึ่งธีม หนึ่งโลก ไม่มีฉากไหนซ้ำกัน</h2><p>แต่ละธีมมีวิธีเปิด นาฬิกานับถอยหลัง และลูกเล่นตอบรับเป็นของตัวเอง <span>เปลี่ยนธีมทีหลังได้ ข้อความกับรูปไม่หาย</span></p><a className="all" href="/create#themes">ดูธีมทั้งหมด</a></div>
         {[0, 3].map((k) => <div className="worlds" key={k}>{THEMES.slice(k, k + 3).map((t) => (<article key={t.id} className={`t-${t.id}`}><img src={art(t.id, 'palms')} alt="" loading="lazy" /><Couple t={t} className="pair" />
           <div><h3><a href={`/themes/${t.id}`}>ธีม{t.name}</a></h3><p>{t.line}</p><button type="button" onClick={() => see(t.id)}>{t.open}</button></div></article>))}</div>)}
       </section>
@@ -154,11 +155,6 @@ function Trip({ n1, n2 }) {
   </div></section>);
 }
 
-const GETS = [
-  ['การ์ดเชิญ 3D', ['ใช้ได้ทุกธีม เปลี่ยนธีมได้ ข้อความไม่หาย', 'แก้ได้ทุกจุด ทั้งก่อนและหลังส่งแขก', 'ตุ๊กตาแต่งผม สีผิว และชุดให้เหมือนคุณ', 'รูปของคุณเอง ไทยและอังกฤษในใบเดียว']],
-  ['ระบบดูแลแขก', ['ลิงก์ชื่อของคุณ และชื่อแขกบนซอง', 'ตอบรับในการ์ด นับจำนวนคนให้', 'แผนที่ กำหนดการ สีชุด คิวอาร์ของขวัญ', 'เปิดดูได้ถึง 1 ปีหลังวันงาน']],
-  ['เกมวันงาน 3 เกม', ['เกมคำถาม ทีมบ่าวแข่งทีมสาว', 'สุ่มชื่อแขกแจกของรางวัล', 'บิงโกรูปคู่ของคุณ']],
-];
 function Price({ price, deal, free, go, cta }) {
   const [n, setN] = useState(200); const pay = deal?.price ?? price; const per = pay / n;
   return (<section className="price" id="price"><div className="ticket"><div className="cost"><h2>{free ? 'ช่วงทดลอง ใช้ฟรีตั้งแต่การ์ดจนถึงเกมวันงาน' : 'จ่ายครั้งเดียว ได้ตั้งแต่การ์ดจนถึงเกมวันงาน'}</h2>{free ? <p className="num"><s>{baht(price)} บาท</s><b className="zero">ฟรี</b></p> : <p className="num">{deal && <s>{price.toLocaleString('en-US')}</s>}<b>{pay.toLocaleString('en-US')}</b> บาทต่องาน</p>}{deal && <p className="deal">โค้ด <b>{deal.code}</b> ลด {deal.discount.toLocaleString('en-US')} บาท</p>}<p>{free ? 'สร้างลิงก์ส่งแขกได้เลย ไม่ต้องจ่ายเงิน การ์ดที่สร้างลิงก์ช่วงนี้ใช้ต่อได้ฟรีจนครบอายุ' : 'ไม่มีรายเดือน ไม่มีค่าเกมเพิ่ม ไม่คิดตามจำนวนแขก'}</p>

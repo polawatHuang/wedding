@@ -467,9 +467,9 @@ const Music = (() => {
 
 /* ---------- RSVP: ส่งเข้าระบบเมื่อมีเซิร์ฟเวอร์ ถ้าไม่มีหรือส่งไม่ได้ ใช้ LINE หรือคัดลอกแทน ---------- */
 {
-  const dlg = $('#dlg'), form = $('#form'), msg = $('#msg');
+  const dlg = $('#dlg'), form = $('#form');
   const text = () => [`${T('msgTitle')}: ${T('name1')} & ${T('name2')}`, `${T('msgName')}: ${$('#f-name').value.trim()}`, T(form.go.value), $('#f-yes').checked && `${T('msgGuests')}: ${$('#f-n').value}`, $('#f-note').value.trim() && `${T('msgNote')}: ${$('#f-note').value.trim()}`].filter(Boolean).join('\n');
-  const sync = () => { $('#line').href = 'https://line.me/R/msg/text/?' + encodeURIComponent(text()); $('#f-n').disabled = $('#f-no').checked; msg.textContent = ''; };
+  const sync = () => { $('#line').href = 'https://line.me/R/msg/text/?' + encodeURIComponent(text()); $('#f-n').disabled = $('#f-no').checked; };
   const ids = ['f-name', 'f-yes', 'f-no', 'f-n', 'f-note'], val = e => e.type === 'radio' ? 'checked' : 'value';
   try { const d = JSON.parse(sessionStorage.rsvp || '{}'); ids.forEach(i => i in d && ($('#' + i)[val($('#' + i))] = d[i])); } catch { }
   form.oninput = () => { sync(); try { sessionStorage.rsvp = JSON.stringify(Object.fromEntries(ids.map(i => [i, $('#' + i)[val($('#' + i))]]))); } catch { } };
@@ -481,11 +481,11 @@ const Music = (() => {
   direct.onclick = async () => {
     if (!$('#f-name').value.trim()) $('#f-name').value = ''; if (!form.reportValidity()) return;
     if (CARD.mode !== 'guest') { reply('sentTry'); return; } // เจ้าของการ์ดกำลังดูตัวอย่าง
-    direct.disabled = true; msg.textContent = T('sending');
+    direct.disabled = true; const t = toast.wait(T('sending'));
     try {
       const go = $('#f-yes').checked, r = await fetch(`${CARD.api}/api/public/${CARD.slug}/rsvp`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: mine(), name: $('#f-name').value.trim(), going: go, guests: go ? +$('#f-n').value : 1, note: $('#f-note').value.trim() }) });
-      if (!r.ok) throw 0; msg.textContent = ''; reply('sentApi');
-    } catch { msg.textContent = T('sendFail'); other(true); } finally { direct.disabled = false; }
+      if (!r.ok) throw 0; t.close(); reply('sentApi');
+    } catch { t.bad(T('sendFail')); other(true); } finally { direct.disabled = false; }
   };
   $('#rsvp').onclick = () => { if (CONFIG.rsvpUrl) location.href = CONFIG.rsvpUrl; else dlg.showModal(); };
   $('#close').onclick = () => dlg.close(); 
@@ -494,7 +494,7 @@ const Music = (() => {
   const reply = by => { dlg.close(); thanks($('#f-name').value.trim(), form.go.value === 'yes', by); };
   // LINE เปิดในแท็บใหม่ จึงเตรียมฉากขอบคุณไว้รอตอนแขกกลับมาที่การ์ด
   $('#line').onclick = e => { if (!form.reportValidity()) { e.preventDefault(); return; } setTimeout(() => { if (!document.hidden) reply('sentLine'); else document.addEventListener('visibilitychange', () => reply('sentLine'), { once: true }); }, 900); };
-  $('#copy').onclick = async () => { if (!form.reportValidity()) return; try { await navigator.clipboard.writeText(text()); msg.textContent = T('copied'); reply('sentCopy'); } catch { msg.textContent = T('copyFail'); } };
+  $('#copy').onclick = async () => { if (!form.reportValidity()) return; try { await navigator.clipboard.writeText(text()); toast.ok(T('copied')); reply('sentCopy'); } catch { toast.bad(T('copyFail')); } };
 }
 
 /* ---------- ใส่ฉบับร่างใหม่ทั้งใบโดยไม่โหลดหน้าใหม่ (หน้าแก้การ์ดเรียกใช้) ---------- */

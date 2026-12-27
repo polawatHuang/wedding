@@ -1,4 +1,5 @@
 'use client';
+import { toast } from '../lib/toast.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 export async function call(url, { method = 'GET', body, headers } = {}) {
@@ -21,6 +22,8 @@ export function useRoom(url, every = 1000) {
     kick.current = go; go(); const wake = () => { if (!document.hidden) go(); }; document.addEventListener('visibilitychange', wake);
     return () => { dead = true; clearTimeout(t); document.removeEventListener('visibilitychange', wake); };
   }, [url, every]);
+  // เน็ตในงานหลุดบ่อย บอกค้างไว้ใบเดียวจนต่อได้
+  useEffect(() => { if (!lost) return undefined; const t = toast.wait('อินเทอร์เน็ตหลุด กำลังต่อใหม่ให้เอง'); return () => t.ok('ต่ออินเทอร์เน็ตได้แล้ว'); }, [lost]);
   return { state, lost, now: useCallback(() => Date.now() + skew.current, []), refresh: useCallback(() => kick.current(), []) };
 }
 /** นาฬิกาที่กระตุ้นให้วาดใหม่ */

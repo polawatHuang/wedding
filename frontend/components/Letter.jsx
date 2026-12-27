@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { toast } from '../lib/toast.js';
 import { A } from '../lib/themes.js';
 
 /** ซองที่จดหมายเลื่อนออกมาเอง แตะตราครั่งเพื่อเก็บแล้วเปิดใหม่ได้ */
@@ -13,7 +14,6 @@ export function Letter({ name }) {
 }
 
 export function Copy({ text, label }) {
-  const [said, setSaid] = useState('');
-  const go = async () => { try { await navigator.clipboard.writeText(text); setSaid('คัดลอกแล้ว'); } catch { setSaid('กดค้างที่ข้อความเพื่อคัดลอก'); } setTimeout(() => setSaid(''), 2500); };
-  return <button type="button" className="copy" onClick={go} aria-label={`คัดลอก${label}`}><span role="status">{said || 'คัดลอก'}</span></button>;
+  const go = async () => { try { await navigator.clipboard.writeText(text); toast.ok(`คัดลอก${label}แล้ว`); } catch { toast.bad(`คัดลอกไม่ได้ กดค้างที่${label}เพื่อคัดลอก`); } };
+  return <button type="button" className="copy" onClick={go} aria-label={`คัดลอก${label}`}>คัดลอก</button>;
 }

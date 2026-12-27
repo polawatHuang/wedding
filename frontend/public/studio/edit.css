@@ -10,7 +10,7 @@
 #studio .main:hover,#start .main:hover{background:var(--wine);filter:brightness(1.15)}
 #studio .quiet{padding:0 16px;border:1px solid #2d242733}
 
-#edtop,#edbar,#sheet,#edback,#edtoast{position:fixed;z-index:62}
+#edtop,#edbar,#sheet,#edback{position:fixed;z-index:62}
 #edtop,#edbar,#sheet,#edback{visibility:hidden}
 .editing #edtop,.editing #edbar,.editing #sheet,.preview #edback{visibility:visible}
 #edtop{left:calc(50% - var(--w)/2 + 12px);top:calc(16px + env(safe-area-inset-top,0px));display:flex;gap:2px;padding:1px;border-radius:24px;background:#fffffff2;box-shadow:0 3px 14px #2d242726}
@@ -28,9 +28,6 @@
 #studio #edbar button{flex:1;flex-direction:column;gap:1px;padding:5px 0;font-size:13px;line-height:1.35;white-space:nowrap}
 #studio #edbar [aria-pressed=true]{color:var(--wine);background:color-mix(in srgb,var(--wine) 10%,#fff)}
 #edback{left:calc(50% - var(--w)/2 + 14px);top:calc(16px + env(safe-area-inset-top,0px));box-shadow:0 4px 14px #0004}
-#edtoast{left:50%;bottom:92px;translate:-50% 12px;margin:0;width:max-content;max-width:calc(var(--w) - 40px);padding:11px 20px;border-radius:22px;background:#2d2427;color:#fff;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:.35s}
-#edtoast.show{opacity:1;translate:-50% 0}
-.sheet-open #edtoast{bottom:calc(54dvh + 14px)}
 
 #sheet{left:50%;translate:-50% 0;width:var(--w);bottom:var(--kb,0px);max-height:min(54dvh,calc(100dvh - var(--kb,0px) - 90px));display:flex;flex-direction:column;background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -8px 34px #2d242733;animation:rise .3s ease-out}
 @keyframes rise{from{transform:translateY(40px);opacity:0}}
@@ -112,7 +109,6 @@
   #edbar{left:calc(50% - var(--w)/2 - 24px);bottom:auto;top:calc(50% + 46px);translate:-100% -50%;width:96px;flex-direction:column;border-radius:18px;padding:6px}
   #studio #edbar button{padding:9px 0}
   .editing.sheet-open #card,.editing #card{padding-bottom:0}
-  .sheet-open #edtoast,#edtoast{bottom:28px}
 }
 
 /* ---------- หน้าเริ่ม: ใส่สองชื่อ ---------- */
@@ -126,7 +122,7 @@
 .names .script{font:400 34px/1 'Pinyon Script',cursive;color:var(--rose);text-align:center;margin-bottom:-14px}
 #start .main{min-height:52px;font-size:17px;border-radius:26px}
 body.loading::after{content:"กำลังเปิดการ์ดของคุณ";position:fixed;inset:0;z-index:69;display:grid;place-items:center;background:var(--paper2);color:var(--wine);font:600 18px 'Anuphan',sans-serif}
-@media(prefers-reduced-motion:reduce){#start,#edtoast{transition:none}}
+@media(prefers-reduced-motion:reduce){#start{transition:none}}
 
 /* ---------- เปลี่ยนชุดสี: แผ่เป็นวงจากจุดที่แตะ ---------- */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
@@ -195,7 +191,7 @@ body.loading::after{content:"กำลังเปิดการ์ดของ
 
 /* บัญชี LINE ในหน้าเริ่มทำการ์ด ใช้หน้าตาเดียวกับแผ่นเครื่องมือ */
 #start .acct.in{padding:0 0 8px;border-top:0}#start .item span{font-size:14px;color:#6d5f64}#start .item button{border:0;background:none}#start .quiet{min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-#start .tip{font-size:14px;color:#6d5f64}#start .bad{color:#a3182c;font-weight:600}#start .list .line{margin-top:10px}#start .list>p{padding:12px 0}#start .item b{color:var(--wine);text-decoration:underline;text-underline-offset:4px}#edtoast{z-index:71}
+#start .tip{font-size:14px;color:#6d5f64}#start .bad{color:#a3182c;font-weight:600}#start .list .line{margin-top:10px}#start .list>p{padding:12px 0}#start .item b{color:var(--wine);text-decoration:underline;text-underline-offset:4px}
 .line:disabled{opacity:.6;cursor:progress}
 @media(max-width:359px){.editing .hero h1{padding-top:8px}}
 
@@ -227,3 +223,11 @@ body.loading::after{content:"กำลังเปิดการ์ดของ
 @media(max-width:599px){#start .themes6{grid-template-columns:1fr 1fr;gap:14px}#start.choosing{padding:12px 14px 40px}#start .pages{gap:6px}#start .pages .step{order:1;flex:0 0 42%}#start .pages button{padding:0 10px}}
 @media(prefers-reduced-motion:reduce){#start .themes6 img,#start .shelf .themes6{transition:none}}
 @media(min-width:1100px){#start .shelf{grid-template-columns:340px minmax(0,1fr);align-items:center}#start .shelf>:nth-child(n+3){grid-column:1/-1}#start .find{width:100%}#start .kinds{justify-content:safe flex-start;margin:0;padding:2px 0}#start .found{text-align:left}}
+/* การแจ้งเตือนอยู่ใต้แถบบนของหน้าแก้การ์ด */
+:root.editing{--toast-top:76px}
+/* มีการ์ดค้างอยู่ แล้วกลับมาเลือกธีม */
+#start .onhand{display:flex;align-items:center;justify-content:space-between;gap:14px;justify-self:center;width:min(100%,520px);box-sizing:border-box;padding:10px 10px 10px 22px;border-radius:36px;background:#fff;box-shadow:0 10px 30px -14px #5c142055}#start .onhand p{margin:0;font-weight:600;text-align:start;overflow-wrap:anywhere}#start .onhand .main{flex:none}
+#start .onhand{margin-bottom:22px}
+#start .swap{display:grid;justify-items:center;gap:8px;text-align:center;width:min(100%,430px);box-sizing:border-box;margin:auto;padding:26px 24px 14px;border-radius:30px;background:#fffdf9;box-shadow:0 30px 70px -30px #3b0d1680}#start .swap img{width:min(44vw,190px);height:auto;aspect-ratio:3/5;max-height:40svh;object-fit:cover;object-position:50% 0;border-radius:20px;box-shadow:0 20px 36px -18px #3b0d1699;margin-bottom:14px}#start .swap h1{font:600 clamp(23px,6.4vw,28px)/1.4 'Anuphan',system-ui,sans-serif;color:var(--wine);margin:0}#start .swap h1 span{display:inline-block}#start .swap p{margin:0 0 14px;text-wrap:balance}#start .swap .main{width:100%}
+/* การแจ้งเตือนอยู่ใต้แถบบนของหน้าแก้การ์ด จอกว้างแถบอยู่ข้างการ์ด ไม่ต้องหลบ */
+@media(max-width:899px){:root.editing{--toast-top:76px}}

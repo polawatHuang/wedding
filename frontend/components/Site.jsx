@@ -11,7 +11,7 @@ export function Menu({ signin, at }) {
     <nav aria-label="เมนู">{[...SALE, ...PAGES].map(([u, n]) => <a key={u} href={u} aria-current={u === at ? 'page' : undefined}>{n}</a>)}{signin && <a href="/create#line">การ์ดของฉัน</a>}</nav></details>);
 }
 export function Bar({ at }) {
-  return (<header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ">{[...SALE, ...PAGES].map(([u, n]) => <a key={u} href={u} aria-current={u === at ? 'page' : undefined}>{n}</a>)}</nav><a className="go" href="/create">ทำการ์ดฟรี</a><Menu at={at} /></header>);
+  return (<header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ">{[...SALE, ...PAGES].map(([u, n]) => <a key={u} href={u} aria-current={u === at ? 'page' : undefined}>{n}</a>)}</nav><a className="go" href="/create#themes">เลือกธีมการ์ด</a><Menu at={at} /></header>);
 }
 /** ปีเปลี่ยนเองตามเวลาไทย */
 export const Copyright = () => <p className="copyright" suppressHydrationWarning>© {new Date(Date.now() + 7 * 36e5).getUTCFullYear()} {NAME} สงวนลิขสิทธิ์</p>;

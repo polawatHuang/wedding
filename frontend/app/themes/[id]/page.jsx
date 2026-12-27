@@ -37,6 +37,6 @@ export default async function Page({ params }) {
       <section className="more"><h2>ดูธีมอื่น</h2><ul>{related(t).map((x) => <li key={x.id}><a href={`/themes/${x.id}`}><img src={`/shots/${x.id}-hero.webp`} width="585" height="1266" alt="" loading="lazy" /><span>ธีม{x.name}</span></a></li>)}</ul></section>
     </main>
     <Foot line={line} />
-    <Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" />
+    <Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" /><Script src="/studio/chat.js" strategy="lazyOnload" />
   </div>);
 }

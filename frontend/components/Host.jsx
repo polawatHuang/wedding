@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { oops, toast } from '../lib/toast.js';
 import { call, useRoom, useTick } from './useRoom.js';
 
 /** รีโมตของเจ้าของงาน: ใช้มือเดียวกลางงานได้ จึงมีปุ่มหลักเพียงปุ่มเดียวต่อหนึ่งจังหวะ */
@@ -19,12 +20,12 @@ export default function Host({ api }) {
 const GAMES = [['quiz', 'ตอบคำถาม', 'ทีมบ่าวแข่งทีมสาว'], ['draw', 'สุ่มผู้โชคดี', 'ชื่อแขกในพายุกลีบกุหลาบ'], ['bingo', 'บิงโก', 'กระดานรูปของคุณสองคน']];
 
 function Panel({ api, own }) {
-  const { state: s, lost, now, refresh } = useRoom(`${api}/api/public/${own.slug}/game`, 900); const [tab, setTab] = useState('live'); const [setup, setSetup] = useState(null); const [err, setErr] = useState(''); const [busy, setBusy] = useState(false); const [everyone, setEveryone] = useState(false); const [sure, setSure] = useState('');
+  const { state: s, lost, now, refresh } = useRoom(`${api}/api/public/${own.slug}/game`, 900); const [tab, setTab] = useState('live'); const [setup, setSetup] = useState(null); const [busy, setBusy] = useState(false); const [everyone, setEveryone] = useState(false); const [sure, setSure] = useState('');
   useTick(300, s?.phase === 'ask' || s?.phase === 'spin');
   const own_ = useCallback((method, body) => call(`${api}/api/cards/${own.id}/game`, { method, body, headers: { 'X-Edit-Key': own.key } }), [api, own]);
-  useEffect(() => { own_('GET').then((r) => setSetup(r.setup)).catch((e) => setErr(e.message)); }, [own_]);
+  useEffect(() => { own_('GET').then((r) => setSetup(r.setup)).catch(oops); }, [own_]);
   const lock = useRef(false);
-  const act = useCallback(async (a, more) => { if (lock.current) return; lock.current = true; setBusy(true); setErr(''); setSure(''); try { await own_('POST', { a, ...more }); } catch (e) { setErr(e.message); } lock.current = false; setBusy(false); refresh(); }, [own_, refresh]);
+  const act = useCallback(async (a, more) => { if (lock.current) return; lock.current = true; setBusy(true); setSure(''); try { await own_('POST', { a, ...more }); } catch (e) { oops(e); } lock.current = false; setBusy(false); refresh(); }, [own_, refresh]);
   // หมดเวลาหรือทุกคนตอบแล้ว เปิดเฉลยให้เอง เจ้าของงานไม่ต้องจ้องนาฬิกา
   const due = s?.kind === 'quiz' && s.phase === 'ask' && now() > s.startsAt && (now() > s.endsAt + 1300 || (s.players > 0 && s.answered >= s.players));
   const auto = useRef(''); useEffect(() => { const k = s && `${s.run}:${s.i}`; if (due && auto.current !== k) { auto.current = k; act('quiz.show'); } }, [due, s, act]);
@@ -48,24 +49,24 @@ function Panel({ api, own }) {
         {!s.kind && s.players > 0 && (sure === 'clear' ? <button type="button" className="soft warn" onClick={() => act('players.clear')}>แตะอีกครั้ง ทุกคนต้องเข้าห้องใหม่</button> : <button type="button" className="soft" onClick={() => setSure('clear')}>ซ้อมเสร็จแล้ว ล้างห้อง</button>)}
       </>}
       {tab !== 'live' && setup && <Setup key={tab} kind={tab} setup={setup} save={async (v) => { await own_('PUT', { setup: v }); setSetup(v); }} />}
-      {lost && <p className="err" role="status">อินเทอร์เน็ตหลุด กำลังต่อใหม่ให้เอง</p>}<p className="err" role="alert">{err}</p>
+      
     </main>
   );
 }
 
 function Setup({ kind, setup, save }) {
-  const [v, setV] = useState(() => structuredClone(setup)); const [msg, setMsg] = useState(''); const [bad, setBad] = useState(false); const [words, setWords] = useState(setup.bingo.join('\n'));
-  const edit = (fn) => { setMsg(''); setV((o) => { const n = structuredClone(o); fn(n); return n; }); };
+  const [v, setV] = useState(() => structuredClone(setup)); const [words, setWords] = useState(setup.bingo.join('\n'));
+  const edit = (fn) => { setV((o) => { const n = structuredClone(o); fn(n); return n; }); };
   const list = [...new Set(words.split('\n').map((w) => w.trim()).filter(Boolean))];
-  const done = async (e) => { e.preventDefault(); setBad(false); setMsg('กำลังบันทึก'); try { await save(kind === 'bingo' ? { ...v, bingo: list } : v); setMsg('บันทึกแล้ว ใช้กับเกมรอบต่อไป'); } catch (x) { setBad(true); setMsg(x.message); } };
+  const done = async (e) => { e.preventDefault(); const t = toast.wait('กำลังบันทึก'); try { await save(kind === 'bingo' ? { ...v, bingo: list } : v); t.ok('บันทึกแล้ว ใช้กับเกมรอบต่อไป'); } catch (x) { t.bad(x.message); } };
   return (
     <form onSubmit={done} className="setup">
-      {kind === 'bingo' ? <><label htmlFor="words">คำในบิงโก บรรทัดละคำ 16 ถึง 40 คำ</label><textarea id="words" rows={14} value={words} onChange={(e) => { setWords(e.target.value); setMsg(''); }} /><p className="tip">ตอนนี้มี {list.length} คำ</p></> : <>
+      {kind === 'bingo' ? <><label htmlFor="words">คำในบิงโก บรรทัดละคำ 16 ถึง 40 คำ</label><textarea id="words" rows={14} value={words} onChange={(e) => { setWords(e.target.value); }} /><p className="tip">ตอนนี้มี {list.length} คำ</p></> : <>
         <label htmlFor="sec">เวลาตอบต่อข้อ</label><select id="sec" value={v.seconds} onChange={(e) => edit((n) => { n.seconds = Number(e.target.value); })}>{[...new Set([10, 15, 20, 30, 45, v.seconds])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n} วินาที</option>)}</select>
         {v.quiz.map((q, i) => <fieldset key={i}><legend>ข้อ {i + 1}</legend><input aria-label={`คำถามข้อ ${i + 1}`} value={q.q} maxLength={120} required onChange={(e) => edit((n) => { n.quiz[i].q = e.target.value; })} placeholder="คำถาม" />
           {q.choices.map((c, j) => <div className="opt" key={j}><input type="radio" name={`r${i}`} aria-label={`เฉลยข้อ ${i + 1} คือตัวเลือก ${j + 1}`} checked={q.answer === j} onChange={() => edit((n) => { n.quiz[i].answer = j; })} /><input aria-label={`ตัวเลือก ${j + 1}`} value={c} maxLength={50} required onChange={(e) => edit((n) => { n.quiz[i].choices[j] = e.target.value; })} />{q.choices.length > 2 && <button type="button" aria-label={`ลบตัวเลือก ${j + 1}`} onClick={() => edit((n) => { n.quiz[i].choices.splice(j, 1); if (n.quiz[i].answer > j || n.quiz[i].answer >= n.quiz[i].choices.length) n.quiz[i].answer -= 1; })}>ลบ</button>}</div>)}
           <div className="row">{q.choices.length < 4 && <button type="button" onClick={() => edit((n) => n.quiz[i].choices.push(''))}>เพิ่มตัวเลือก</button>}{v.quiz.length > 1 && <button type="button" onClick={() => edit((n) => n.quiz.splice(i, 1))}>ลบข้อนี้</button>}</div></fieldset>)}
         <p className="tip">แตะวงกลมหน้าตัวเลือกที่ถูก</p>{v.quiz.length < 20 && <button type="button" className="soft" onClick={() => edit((n) => n.quiz.push({ q: '', choices: ['', ''], answer: 0 }))}>เพิ่มคำถาม</button>}</>}
-      <button className="main">บันทึก</button><p className={bad ? 'err' : 'tip'} role="status">{msg}</p>
+      <button className="main">บันทึก</button>
     </form>);
 }

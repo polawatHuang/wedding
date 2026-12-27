@@ -38,7 +38,7 @@
 @media(hover:hover){#ww-chat .q:hover{background:#f6d3c7}#ww-chat .to:hover{filter:brightness(.88)}}
 /* หน้าทำการ์ด: อยู่เหนือแถบเครื่องมือ และหลบเมื่อเปิดแผ่นแก้หรือดูแบบแขก */
 .ww-create #ww-fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.ww-create #ww-fab .open{width:56px;height:56px}
-.ww-create:not(.editing) #ww-fab,.ww-create.sheet-open #ww-fab,.ww-create:has(#edtoast.show) #ww-fab{opacity:0;visibility:hidden}
+.ww-create:not(.editing) #ww-fab,.ww-create.sheet-open #ww-fab{opacity:0;visibility:hidden}
 @media(min-width:1000px){.ww-create #ww-fab{bottom:16px}}
 @media(max-width:560px){#ww-chat{right:0;left:0;width:100%;bottom:var(--ww-kb,0px);height:min(78dvh,calc(100dvh - var(--ww-kb,0px) - 12px));border-radius:24px 24px 0 0}#ww-chat small{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}}
 .ww-glow{animation:ww-glow 1.6s}

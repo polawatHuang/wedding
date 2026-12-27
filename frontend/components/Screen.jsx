@@ -24,7 +24,6 @@ export default function Screen({ card }) {
       {s?.kind === 'quiz' && !open && <Quiz s={s} card={card} now={now} />}
       {s?.kind === 'draw' && !open && <Draw s={s} card={card} now={now} boom={boom.current} />}
       {s?.kind === 'bingo' && !open && <Bingo s={s} join={join} />}
-      {lost && <p className="lost" role="status">อินเทอร์เน็ตหลุด กำลังต่อใหม่ให้เอง</p>}
     </main>
   );
 }

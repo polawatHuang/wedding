@@ -150,9 +150,11 @@ test('ห้องเกม: เจ้าของเท่านั้นที
 
 /* ---------- เงิน สมาชิก ผู้ดูแล: ใช้ Slip2Go และ LINE จำลอง ไม่เรียกของจริง ---------- */
 const real = globalThis.fetch; let slipAnswer; let slipAsked; let lineSub = 'Uone'; let aiAnswer; let aiAsked;
+let site = null; // หน้าเว็บที่ผู้ช่วยมาอ่านข้อมูล
 globalThis.fetch = async (u, o) => {
   const { host, pathname } = new URL(u);
   if (host === 'slip.test') { slipAsked = { auth: o.headers.Authorization, payload: JSON.parse(o.body.get('payload')) }; if (slipAnswer === 'down') throw new Error('down'); return Response.json(slipAnswer); }
+  if (host === 'web.test') { if (!site) throw new Error('down'); return site(); }
   if (host === 'api.minimax.io') { const b = JSON.parse(o.body); aiAsked = { url: String(u), auth: o.headers.Authorization, ...b }; if (aiAnswer === 'down') throw new Error('down'); return aiAnswer(b); }
   if (host === 'api.line.me') { const f = Object.fromEntries(o.body); if (pathname.endsWith('/token')) return f.code === 'good' && f.code_verifier && f.client_secret === 'line-secret' ? Response.json({ id_token: 't' }) : Response.json({}, { status: 400 }); return Response.json({ iss: 'https://access.line.me', aud: f.client_id, nonce: f.nonce, sub: lineSub, name: 'มะลิ', exp: Date.now() / 1000 + 600 }); }
   return real(u, o);
@@ -270,6 +272,20 @@ test('แชต: ปิดอยู่จนกว่าจะใส่ key ต�
   assert.equal(aiAsked.url, 'https://api.minimax.io/v1/chat/completions'); assert.equal(aiAsked.auth, 'Bearer mm-secret'); assert.equal(aiAsked.model, 'MiniMax-M3.1-Flash');
   assert.match(aiAsked.messages[0].content, /999 บาทต่องาน/); assert.match(aiAsked.messages[0].content, /ภายใน 7 วัน/); assert.ok(!/วิดีโอ/.test(aiAsked.messages[0].content), 'ฟีเจอร์ที่ยังไม่เปิดต้องไม่หลุดไปถึงลูกค้า');
   aiAnswer = say('ได้ค่ะ [[tool-doll]]'); assert.equal((await ask('เปลี่ยนผม', 'create')).body.links[0].to, 'tool-doll');
+});
+
+test('แชต: อ่านข้อมูลจากหน้าเว็บ รู้ธีมใหม่เอง และเว็บล่มก็ยังตอบได้', async () => {
+  const { forget } = await import('../src/integrations/site.js'); const t = await boss('boss', MY); await as(t, '/settings', 'PUT', { minimax_key: 'mm-secret', line_oa: '@jqwedding' }); const sys = () => aiAsked.messages[0].content;
+  aiAnswer = say('ลองดูที่ [[demo-beach]] ก่อนได้ค่ะ\n[[demo-beach]] [[demo-nope]] [[contact]]'); forget();
+  let r = await ask('มีธีมทะเลไหม'); assert.deepEqual(r.body.links.map((l) => l.to), ['contact'], 'ธีมที่ไม่มีจริงต้องไม่กลายเป็นปุ่ม'); assert.match(sys(), /วังทองยามเย็น/);
+  assert.equal((await as(t, '/chat-test', 'POST')).body.web, false);
+  site = () => Response.json({ text: `ธีมหาดทรายขาว (รหัส beach) ${'ก'.repeat(300)}`, themes: [{ id: 'beach', name: 'หาดทรายขาว' }] }); forget();
+  r = await ask('มีธีมทะเลไหม'); assert.match(sys(), /ธีมหาดทรายขาว/); assert.deepEqual(r.body, { text: 'ลองดูที่ “เปิดตัวอย่างหาดทรายขาว” ก่อนได้ค่ะ', links: [{ to: 'demo-beach', label: 'เปิดตัวอย่างหาดทรายขาว' }, { to: 'contact', label: 'ช่องทางติดต่อ' }] });
+  assert.equal((await as(t, '/chat-test', 'POST')).body.web, true);
+  await call('/api/chat', { method: 'POST', body: { page: 'theme', theme: 'beach', messages: [{ role: 'user', content: 'ธีมนี้เหมาะกับงานแบบไหน' }] } }); assert.match(sys(), /ธีมที่กำลังดูหรือใช้: หาดทรายขาว/);
+  // ราคาจากหน้าผู้ดูแลมาก่อนข้อความที่เว็บจำไว้
+  await as(t, '/settings', 'PUT', { price: 1290 }); await ask('ราคา'); assert.match(sys(), /1290 บาทต่องาน/); await as(t, '/settings', 'PUT', { price: 999 });
+  site = () => new Response('<html>', { status: 200 }); forget(); assert.equal((await ask('ราคา')).status, 200); assert.match(sys(), /วังทองยามเย็น/); site = null; forget();
 });
 
 test('แชต: คำถามผิดรูปแบบไม่ถึง MiniMax ล่มแล้วลูกค้าไม่เห็น error ดิบ และหยุดเมื่อครบโควตา', async () => {

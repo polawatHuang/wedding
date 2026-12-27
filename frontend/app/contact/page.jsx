@@ -21,6 +21,6 @@ export default async function Page() {
         <a className="chatus" href={url} target="_blank" rel="noopener"><span><small>LINE</small><b>{line}</b><em>ทักแชต</em></span><i className="qr" role="img" aria-label={`คิวอาร์ LINE ${line}`} dangerouslySetInnerHTML={{ __html: qr }} /></a>
         <ul><li><a href={`tel:${OWNER.phone}`}><small>โทร</small><b>{tel(OWNER.phone)}</b></a><Copy text={OWNER.phone} label="เบอร์โทร" /></li><li><a href={`mailto:${OWNER.email}`}><small>อีเมล</small><b>{OWNER.email}</b></a><Copy text={OWNER.email} label="อีเมล" /></li></ul>
         <p className="who">ผู้ติดต่อ <b>{OWNER.name}</b> <a href="/contact/card.vcf">บันทึกลงรายชื่อ</a></p></div></section>
-      <section className="quick"><h2>อาจตอบได้เร็วกว่ารอเรา</h2><nav aria-label="เรื่องที่ถามบ่อย"><a href="/#faq">คำถามที่พบบ่อย</a><a href="/create">เลือกธีมแล้วลองทำ</a><a href="/#price">ราคาและสิ่งที่ได้</a><a href="/refund">ขอคืนเงิน</a></nav></section></main>
-    <Foot line={line} /><Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" /></div>);
+      <section className="quick"><h2>อาจตอบได้เร็วกว่ารอเรา</h2><nav aria-label="เรื่องที่ถามบ่อย"><a href="/#faq">คำถามที่พบบ่อย</a><a href="/create#themes">เลือกธีมแล้วลองทำ</a><a href="/#price">ราคาและสิ่งที่ได้</a><a href="/refund">ขอคืนเงิน</a></nav></section></main>
+    <Foot line={line} /><Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" /><Script src="/studio/chat.js" strategy="lazyOnload" /></div>);
 }
