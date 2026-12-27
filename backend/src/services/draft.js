@@ -23,6 +23,7 @@ export const draftSchema = z.strictObject({
   dress: z.array(hex).length(3).optional(),
   dolls: z.strictObject({ g: doll(['slick', 'side', 'messy', 'curly']), f: doll(['bun', 'long', 'pony', 'bob']) }).optional(),
   ownDress: z.boolean().optional(),
+  credit: z.boolean().optional(), // false = ไม่แสดงลิงก์ของเราท้ายการ์ด
   order: z.array(section).length(8).refine((a) => new Set(a).size === 8).optional(),
   hidden: z.array(section).max(8).optional(),
   text: z.strictObject({ th: words, en: words }),

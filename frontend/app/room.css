@@ -99,3 +99,10 @@ button{cursor:pointer;touch-action:manipulation}
 .admin nav{display:flex;flex-wrap:wrap}.admin nav button{flex:1 1 auto;padding:0 4px}.admin .err:empty,.admin [role=status]:empty{display:none}.admin article.note{background:#fff1cf}.admin .secret{font-size:22px;user-select:all}.admin article h2{overflow-wrap:anywhere}
 .log{list-style:none;margin:0;padding:4px 16px;background:#fff;border-radius:14px}.log li{padding:12px 0;overflow-wrap:anywhere}.log li+li{border-top:1px solid #eeddd5}.log p{margin:0}
 .about ul{padding-left:1.2em;display:grid;gap:6px}.about h1{font-size:32px;text-wrap:balance}.about h2{margin-top:14px}
+
+/* สถิติการขาย */
+.funnel{list-style:none;margin:0;padding:0;display:grid;gap:10px}.funnel li{display:grid;grid-template-columns:8.5em 1fr 3.5em;gap:12px;align-items:center}.funnel i{height:18px}.funnel b{display:block;height:100%;min-width:2px;background:#8c2338;border-radius:0 4px 4px 0}.funnel strong{text-align:right;font-variant-numeric:tabular-nums}
+.bars{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid #cbb0a7}.bars button{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;display:flex;align-items:flex-end}.bars i{width:100%;max-width:26px;margin:auto;margin-bottom:0;background:#8c2338;border-radius:4px 4px 0 0}.bars button:hover,.bars button:focus-visible{background:#f7e9e3}.ends{display:flex;justify-content:space-between;font-size:15px;color:#6f4c50}
+.scroll{overflow-x:auto}.stats table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.stats :is(th,td){text-align:right;padding:9px 6px;border-bottom:1px solid #eeddd5;font-weight:400}.stats thead th{color:#6f4c50;font-size:15px}.stats :is(th:first-child){text-align:left}
+@media (max-width:560px){.admin nav{display:grid;grid-template-columns:repeat(4,auto)}}
+@media (max-width:420px){.funnel li{grid-template-columns:7.5em 1fr 2.6em;gap:8px}}

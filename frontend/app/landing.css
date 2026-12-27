@@ -80,3 +80,5 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}body{height:auto;background:
 @media(max-width:560px){.votes{grid-template-columns:1fr}}
 
 .lp .price .refund{font-size:16px}.lp .price .refund a{color:inherit;font-weight:600}
+
+.lp .deal{display:inline-block;border:2px dashed var(--red);border-radius:12px;padding:8px 16px;font-size:17px;color:var(--wine);background:#fff8f4;animation:lp-deal .6s cubic-bezier(.3,1.6,.5,1) both}.lp .say>.deal{margin-top:12px}@keyframes lp-deal{from{transform:scale(.8) rotate(-2deg);opacity:0}}.num s{display:block;width:max-content;font-size:30px;line-height:1.2;opacity:.65}@media(prefers-reduced-motion:reduce){.lp .deal{animation:none}}

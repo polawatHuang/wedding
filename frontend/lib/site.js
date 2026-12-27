@@ -7,10 +7,10 @@ export const NAME = 'วันวิวาห์ WanWiwa';
 export async function shop() {
   try {
     const r = await fetch(`${(process.env.API_URL || '').replace(/\/$/, '')}/api/config`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) });
-    if (!r.ok) throw new Error(`config ${r.status}`); const c = await r.json(); return { price: c.price, free: c.free, contact: c.contact || '', line: c.line_oa || '', chat: Boolean(c.chat) };
+    if (!r.ok) throw new Error(`config ${r.status}`); const c = await r.json(); return { price: c.price, free: c.free, contact: c.contact || '', line: c.line_oa || '', seller: c.seller || '', chat: Boolean(c.chat) };
   } catch (e) {
     // ตอน build หลังบ้านอาจยังไม่พร้อม แต่ตอนใช้งานจริงให้ล้มไปเลย Next จะเสิร์ฟหน้าเดิมที่ราคาถูกต้องต่อ
-    if (process.env.NEXT_PHASE === 'phase-production-build' || process.env.NODE_ENV !== 'production') return { price: 999, free: false, contact: '', line: '', chat: false }; throw e;
+    if (process.env.NEXT_PHASE === 'phase-production-build' || process.env.NODE_ENV !== 'production') return { price: 999, free: false, contact: '', line: '', seller: '', chat: false }; throw e;
   }
 }
 

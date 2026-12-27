@@ -1,7 +1,7 @@
 import { query } from '../db.js';
 
 const one = async (sql, p) => (await query(sql, p))[0] ?? null;
-export const insert = (c) => query('INSERT INTO cards (id, edit_hash, draft) VALUES (:id, :hash, :draft)', c);
+export const insert = (c) => query('INSERT INTO cards (id, edit_hash, draft, code, source) VALUES (:id, :hash, :draft, :code, :source)', c);
 export const byId = (id) => one('SELECT * FROM cards WHERE id = :id', { id });
 export const bySlug = (slug) => one('SELECT * FROM cards WHERE slug = :slug AND published_at IS NOT NULL', { slug });
 // บันทึกเฉพาะเมื่อ rev ตรงกัน กันสองเครื่องแก้ทับกันโดยไม่รู้ตัว

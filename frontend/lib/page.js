@@ -24,12 +24,14 @@ export async function cardPage({ card, title, description, image, url, guest, de
   h = h.replace(/<title>.*?<\/title>\s*<meta name="claude:search"[^>]*>/s, () => head);
   // ผู้ช่วยอยู่เฉพาะหน้าทำการ์ด ไม่ขึ้นบนการ์ดของแขก
   if (!guest) h = h.replace('</body>', () => '<script src="chat.js" defer></script></body>');
-  if (guest) h = h.replace(/<link rel="stylesheet" href="edit\.css">\s*/, '').replace(/<script src="(cloud|edit)\.js"><\/script>\s*/g, '');
+  if (guest) h = h.replace(/<link rel="stylesheet" href="edit\.css">\s*/, '').replace(/<script src="(track|cloud|edit)\.js"><\/script>\s*/g, '');
   if (guest && !demo) {
+    // ลูกค้าปิดลิงก์ของเราได้ที่ปุ่ม "จัดส่วน"
+    const made = card.draft.credit === false ? '' : '<p class="made"><a href="/?from=card">สร้างการ์ดแบบนี้กับ วันวิวาห์ WanWiwa</a></p>';
     // วันแต่ง (เวลาไทย) การ์ดใบเดิมกลายเป็นทางเข้าห้องเกม
     const day = (x) => new Date(x + 7 * 36e5).toISOString().slice(0, 10); const at = Date.parse(card.draft.date ?? '');
     const today = !Number.isNaN(at) && day(at) === day(Date.now());
-    h = h.replace('</main>', () => `<p class="made"><a href="/">สร้างการ์ดแบบนี้กับ วันวิวาห์ WanWiwa</a></p></main>${today ? `<a class="play-now" href="/w/${esc(card.slug)}/play">วันนี้แล้ว เข้าห้องเกม</a>` : ''}`);
+    h = h.replace('</main>', () => `${made}</main>${today ? `<a class="play-now" href="/w/${esc(card.slug)}/play">วันนี้แล้ว เข้าห้องเกม</a>` : ''}`);
   }
   return h;
 }

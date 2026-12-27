@@ -289,3 +289,31 @@ test('คืนเงิน: บันทึกได้เฉพาะการ
   const d = await make(); slipAnswer = { code: '200200', data: { amount: 999, transRef: 'RF2' } }; await sendSlip(d); assert.equal((await publish(d, 'kept-card')).status, 200);
   assert.equal((await as(t, `/payments/${(await of(d)).id}/refund`, 'POST')).body.error.code, 'published'); env.freePublish = true;
 });
+
+test('โค้ดส่วนลด: ยอดใน QR และสลิปลดตามโค้ด ปิดโค้ดแล้วคนที่ใส่ไว้ได้ราคาเดิม และเปลี่ยนโค้ดหลังส่งสลิปไม่ได้', async () => {
+  const t = await setup(PAY); env.freePublish = false; const add = (b) => as(t, '/codes', 'POST', b); const NID = { code: 'nid100', partner: 'ร้านนิด', discount: 100, commission: 150 };
+  assert.equal((await call('/api/admin/codes')).status, 401); assert.equal((await call('/api/admin/stats')).status, 401);
+  assert.equal((await add(NID)).body.code, 'NID100'); assert.equal((await add(NID)).status, 409);
+  for (const bad of [{ code: 'ก' }, { discount: 999 }, { discount: 900, commission: 150 }, { partner: '' }, { discount: -1 }]) assert.equal((await add({ ...NID, code: 'BAD', ...bad })).status, 400, JSON.stringify(bad));
+  const seen = await call('/api/codes/nid100'); assert.deepEqual(seen.body, { code: 'NID100', discount: 100, price: 899 }, 'ลูกค้าต้องไม่เห็นชื่อพาร์ตเนอร์หรือค่าคอม'); assert.equal((await call('/api/codes/NOPE')).status, 404);
+  const c = (await call('/api/cards', { method: 'POST', body: { draft: { v: 1, text }, code: 'nid100', source: 'partner' } })).body; const put_ = (x, code) => call(`/api/cards/${x.id}/code`, { method: 'PUT', key: x.key, body: { code } });
+  assert.equal((await call('/api/cards', { method: 'POST', body: { draft: { v: 1, text }, code: 'NOPE', source: '<x>' } })).status, 201, 'โค้ดผิดต้องไม่ขวางการทำการ์ด');
+  let p = (await call(`/api/cards/${c.id}/pay`, { key: c.key })).body; assert.deepEqual([p.price, p.full, p.discount, p.code], [899, 999, 100, 'NID100']); assert.ok(!JSON.stringify({ ...p, qr: 0 }).includes('150'));
+  assert.equal((await put_(c, '')).body.price, 999); assert.equal((await put_(c, 'NOPE')).status, 404); assert.equal((await put_(c, 'NID100')).body.price, 899); assert.equal((await call(`/api/cards/${c.id}/code`, { method: 'PUT', body: { code: 'NID100' } })).status, 403);
+  await as(t, '/codes/NID100', 'PUT', { active: false }); const d = await make(); assert.equal((await put_(d, 'NID100')).status, 404); assert.equal((await call(`/api/cards/${c.id}/pay`, { key: c.key })).body.price, 899);
+  slipAnswer = { code: '200200', data: { amount: 999, transRef: 'C0' } }; assert.equal((await sendSlip(c)).body.paid, false); assert.equal(slipAsked.payload.checkAmount.amount, '899'); assert.equal((await put_(c, '')).status, 409, 'สลิปรอตรวจอยู่');
+  p = (await as(t, '/payments?status=review')).body.list.find((x) => x.card_id === c.id); assert.equal(p.amount, 899); assert.equal(p.code, 'NID100'); await as(t, `/payments/${p.id}`, 'POST', { ok: true }); assert.equal((await put_(c, '')).status, 409);
+  const of = async () => (await as(t, '/codes')).body.list.find((x) => x.code === 'NID100'); let k = await of(); assert.deepEqual([k.used, k.sold, k.income, k.due, k.waiting, k.paid_out], [1, 1, 899, 0, 150, 0], 'ยังขอคืนเงินได้ ค่าคอมจึงยังไม่ถึงกำหนด');
+  assert.equal((await as(t, '/codes/NID100/payout', 'POST', { amount: 150 })).status, 409); assert.equal((await publish(c, 'code-card')).status, 200); assert.equal((await of()).due, 150);
+  assert.equal((await as(t, '/codes/NID100/payout', 'POST', { amount: 100 })).status, 409); const two = await Promise.all([1, 2].map(() => as(t, '/codes/NID100/payout', 'POST', { amount: 150 }))); assert.equal(two.filter((x) => x.status === 200).length, 1, 'กดซ้ำต้องไม่จ่ายสองรอบ');
+  k = await of(); assert.deepEqual([k.due, k.waiting, k.paid_out], [0, 0, 150]); assert.equal((await as(t, '/history')).body.list[0].target, 'NID100 150 บาท'); env.freePublish = true;
+});
+
+test('สถิติ: นับยอดรวมตามที่มาและยอดขายตามวันไทย ไม่รับค่าที่ไม่รู้จัก', async () => {
+  const t = await boss('boss', MY); const hit = (step, source) => call('/api/hit', { method: 'POST', body: { step, source } }); const s0 = (await as(t, '/stats?days=7')).body;
+  assert.equal((await hit('visit', 'tiktok')).status, 204); await hit('visit', 'tiktok'); await hit('start', 'tiktok'); assert.equal((await hit('visit', 'evil')).status, 400); assert.equal((await hit('paid', 'direct')).status, 400);
+  const s = (await as(t, '/stats?days=7')).body; assert.equal(s.total.visit - s0.total.visit, 2); const k = s.sources.find((x) => x.source === 'tiktok'); assert.deepEqual([k.visit, k.start, k.paid], [2, 1, 0]);
+  const p = s.sources.find((x) => x.source === 'partner'); assert.deepEqual([p.paid, p.published, p.baht], [1, 1, 899]); assert.equal(s.daily.length, 7); assert.equal(s.daily.at(-1).baht, s.total.baht, 'ทุกยอดในการทดสอบนี้จ่ายวันนี้');
+  assert.equal((await as(t, '/stats?days=1;x')).body.days, 30);
+  const c = await make(); await put(c, { v: 1, credit: false, text }); assert.equal((await call(`/api/cards/${c.id}`, { key: c.key })).body.draft.credit, false);
+});

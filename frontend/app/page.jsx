@@ -1,6 +1,7 @@
 import './landing.css';
 import Script from 'next/script';
 import Landing from '../components/Landing.jsx';
+import { api } from '../lib/page.js';
 import { NAME, SITE, faq, shop } from '../lib/site.js';
 
 export const revalidate = 300;
@@ -25,6 +26,7 @@ export default async function Page() {
     <script dangerouslySetInnerHTML={{ __html: "if(/^#(edit|login)=/.test(location.hash))location.replace('/create'+location.hash)" }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
     <Landing {...s} qa={qa} />
+    <Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" />
     <Script src="/studio/chat.js" strategy="lazyOnload" />
   </>);
 }

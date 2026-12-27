@@ -4,6 +4,8 @@ import { json, limit } from './common.js';
 
 export const accounts = express.Router();
 accounts.get('/config', a.config);
+accounts.get('/codes/:code', limit(60, 10), a.codeCheck);
+accounts.post('/hit', limit(120, 10), json, a.hit);
 // มือถือหลายคนใช้ IP เดียวกัน เพดานต่อ IP จึงไม่ต่ำเกินไป ค่าใช้จ่ายรวมคุมด้วยโควตาต่อวันในหน้า /admin
 accounts.post('/chat', limit(40, 10), json, a.chatReply);
 accounts.get('/auth/line/start', limit(60, 10), a.lineStart);
@@ -20,6 +22,11 @@ accounts.get('/admin/payments', a.payments);
 accounts.post('/admin/payments/:pid/refund', a.refund);
 accounts.get('/admin/payments/:pid/slip', a.slip);
 accounts.post('/admin/payments/:pid', json, a.decide);
+accounts.get('/admin/stats', a.report);
+accounts.get('/admin/codes', a.codeList);
+accounts.post('/admin/codes', json, a.codeAdd);
+accounts.put('/admin/codes/:code', json, a.codeSet);
+accounts.post('/admin/codes/:code/payout', json, a.codePayout);
 accounts.get('/admin/cards', a.search);
 accounts.post('/admin/cards/:cid/grant', a.grant);
 accounts.delete('/admin/cards/:cid', a.remove);

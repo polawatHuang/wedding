@@ -6,10 +6,14 @@ import * as admins from '../services/admins.js';
 import * as auth from '../services/auth.js';
 import * as chat from '../services/chat.js';
 import * as cards from '../services/cards.js';
+import * as codes from '../services/codes.js';
+import * as stats from '../services/stats.js';
 import * as pay from '../services/payments.js';
 import * as settings from '../services/settings.js';
 
 export const config = async (req, res) => res.json(await settings.forWeb());
+export const codeCheck = async (req, res) => res.json(await codes.check(req.params.code));
+export const hit = async (req, res) => { await stats.hit(req.body); res.status(204).end(); };
 export const chatReply = async (req, res) => res.json(await chat.reply(req.body));
 export const chatTest = async (req, res) => res.json(await chat.check());
 /* ---------- LINE ---------- */
@@ -28,6 +32,7 @@ export const myCards = async (req, res) => res.json({ list: await cards.mine(req
 export const claim = async (req, res) => { const u = await auth.whoami(req.get('x-session') ? `Bearer ${req.get('x-session')}` : '', 'user'); if (!u) throw new AppError(401, 'sign_in', 'เข้าสู่ระบบด้วย LINE อีกครั้ง'); res.json(await cards.claim(req.card, u)); };
 export const newKey = async (req, res) => res.json(await cards.newKey(req.card));
 export const payStatus = async (req, res) => res.json(await pay.status(req.card));
+export const payCode = async (req, res) => res.json(await pay.status(await codes.apply(req.card, req.body?.code)));
 export const paySlip = async (req, res) => res.status(201).json(await pay.submit(req.card, req.body));
 /* ---------- ผู้ดูแล ---------- */
 export const adminLogin = async (req, res) => { const { id, token } = await auth.adminLogin(req.body); await audit(id, 'login'); res.json({ token }); };
@@ -43,6 +48,11 @@ export const payments = async (req, res) => res.json({ list: await pay.list(Stri
 export const slip = async (req, res) => { const s = await pay.slip(req.params.pid); res.type(s.type).send(s.b); };
 export const refund = async (req, res) => { await pay.refund(req.params.pid); await audit(req.admin, 'payment.refund', req.params.pid); res.json({ ok: true }); };
 export const decide = async (req, res) => { const ok = req.body?.ok === true; await pay.decide(req.params.pid, ok); await audit(req.admin, ok ? 'payment.approve' : 'payment.reject', req.params.pid); res.json({ ok: true }); };
+export const report = async (req, res) => res.json(await stats.report(req.query.days));
+export const codeList = async (req, res) => res.json({ list: await codes.list() });
+export const codeAdd = async (req, res) => { const k = await codes.add(req.body); await audit(req.admin, 'code.add', k.code); res.status(201).json(k); };
+export const codeSet = async (req, res) => { const on = req.body?.active === true; await audit(req.admin, on ? 'code.on' : 'code.off', await codes.toggle(req.params.code, on)); res.json({ ok: true }); };
+export const codePayout = async (req, res) => { const k = await codes.payout(req.params.code, req.body?.amount); await audit(req.admin, 'code.payout', `${k} ${req.body.amount} บาท`); res.json({ ok: true }); };
 export const search = async (req, res) => res.json({ list: await cards.search(String(req.query.q || '').trim().slice(0, 60)) });
 export const grant = async (req, res) => { await cards.grant(req.params.cid); await audit(req.admin, 'card.grant', req.params.cid); res.json({ ok: true }); };
 export const remove = async (req, res) => { await cards.remove(req.params.cid); await audit(req.admin, 'card.delete', req.params.cid); res.json({ ok: true }); };

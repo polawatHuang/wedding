@@ -47,6 +47,9 @@ export default function Landing({ price, free, contact, line, qa }) {
   const openCard = () => { if (matchMedia('(min-width:900px)').matches) { setReady(false); setLive(demo('rose')); } else see('rose'); };
   const see = (skin) => { setShow({ skin, url: demo(skin) }); dlg.current.showModal(); };
   const [dolls, setDolls] = useState(null);
+  // มาจากลิงก์พาร์ตเนอร์: บอกส่วนลดตั้งแต่จอแรก
+  const [deal, setDeal] = useState(null);
+  useEffect(() => { const on = () => setDeal(window.Track?.deal ?? null); on(); addEventListener('ww-deal', on); return () => removeEventListener('ww-deal', on); }, []);
   const go = useCallback((skin) => { try { if (both) localStorage['wedding-start'] = JSON.stringify({ a: a.trim(), b: b.trim(), skin, ...(dolls && { dolls }) }); } catch { /* ไปต่อได้ แค่ต้องใส่ชื่ออีกครั้ง */ } location.href = '/create'; }, [a, b, both, dolls]);
   // ผู้ช่วยมุมขวาล่างพามา ใช้ปุ่มเดียวกับหน้านี้ ชื่อและตุ๊กตาที่เลือกไว้จึงไม่หาย
   useEffect(() => { const on = (e) => { e.preventDefault(); if (e.detail === 'create') go('rose'); else see(e.detail.slice(5)); }; addEventListener('ww-go', on); return () => removeEventListener('ww-go', on); });
@@ -61,7 +64,8 @@ export default function Landing({ price, free, contact, line, qa }) {
         <div className="say"><h1><span>การ์ดแต่งงานออนไลน์</span> <span>ที่แขกเปิดแล้วอยากเปิดอีก</span></h1><p>ใส่ชื่อสองคน แล้วดูซองของคุณคลี่ออกเป็นสวน 3D ทั้งใบ</p>
           <form onSubmit={(e) => { e.preventDefault(); document.activeElement?.blur(); openCard(); }}><div className="duo wear"><label htmlFor="lp-a">ชื่อคุณ</label><input id="lp-a" value={a} onChange={rename(setA)} maxLength={40} placeholder="ภูมิ" autoComplete="off" /><b className="amp" aria-hidden="true">&amp;</b><label htmlFor="lp-b">ชื่อแฟน</label><input id="lp-b" value={b} onChange={rename(setB)} maxLength={40} placeholder="มะลิ" autoComplete="off" /></div>
             <button className="go big">เปิดซองดูการ์ดของเรา</button></form>
-          <p className="small">ลองและแก้ได้ฟรี ไม่ต้องสมัคร จ่าย {price.toLocaleString('en-US')} บาทเมื่อพร้อมส่งให้แขก</p></div>
+          <p className="small">ลองและแก้ได้ฟรี ไม่ต้องสมัคร จ่าย {(deal?.price ?? price).toLocaleString('en-US')} บาทเมื่อพร้อมส่งให้แขก</p>
+          {deal && !free && <p className="deal" role="status">โค้ด <b>{deal.code}</b> ลด {deal.discount.toLocaleString('en-US')} บาท ใส่ให้แล้วตอนจ่าย</p>}</div>
         <div className="stage"><div className={live && ready ? 'phone on' : 'phone'} ref={phone}>
           <button type="button" className="cover" onClick={openCard} aria-label={`เปิดซองการ์ดของ ${n1} และ ${n2}`}><img src={`${A}envelope.webp`} width="1080" height="2340" alt="" fetchPriority="high" /><span className="flap"><em>{n1} &amp; {n2}</em><small>ขอเชิญร่วมงานแต่งงานของเรา</small></span><i className="seal" /><span className="tap">{live ? 'กำลังเปิดซอง' : 'แตะตราครั่ง'}</span></button>
           {live && <iframe key={live} src={live} title="ตัวอย่างการ์ดของคุณ" onLoad={() => setReady(true)} allow="autoplay" />}
@@ -77,13 +81,13 @@ export default function Landing({ price, free, contact, line, qa }) {
       <Editor n1={n1} n2={n2} setA={rename(setA)} setB={rename(setB)} a={a} b={b} go={go} dolls={dolls} setDolls={setDolls} />
       <Game n1={n1} n2={n2} />
       <Trip n1={n1} n2={n2} />
-      <Price price={price} free={free} go={go} cta={cta} />
+      <Price price={price} deal={free ? null : deal} free={free} go={go} cta={cta} />
 
       <section className="faq" id="faq"><h2>ก่อนตัดสินใจ</h2><div>{qa.map(([q, x]) => <details key={q}><summary>{q}</summary><p>{x}</p></details>)}</div></section>
       <section className="end"><i className="moonlit" aria-hidden="true" />{[n1, n2].map((n, i) => <span key={i} className={`lamp l${i}`} aria-hidden="true"><img src={`${A}night/lantern.webp`} alt="" loading="lazy" /><em>{n}</em></span>)}
         <h2>การ์ดของ {n1} กับ {n2} รออยู่ในซอง</h2><p>เริ่มฟรี เก็บงานไว้แก้ต่อวันหลังได้</p><button type="button" className="go big" onClick={() => go('rose')}>{cta}</button></section>
     </main>
-    <footer><p>{NAME} การ์ดแต่งงานออนไลน์</p><nav aria-label="ท้ายหน้า"><a href="#faq">คำถามที่พบบ่อย</a><a href="/refund">เงื่อนไขคืนเงิน</a><a href="/privacy">ข้อมูลส่วนตัว</a></nav>{line ? <p><a href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a></p> : contact && <p>ติดต่อ {contact}</p>}</footer>
+    <footer><p>{NAME} การ์ดแต่งงานออนไลน์</p><nav aria-label="ท้ายหน้า"><a href="#faq">คำถามที่พบบ่อย</a><a href="/terms">ข้อตกลง</a><a href="/refund">เงื่อนไขคืนเงิน</a><a href="/privacy">ข้อมูลส่วนตัว</a></nav>{line ? <p><a href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a></p> : contact && <p>ติดต่อ {contact}</p>}</footer>
     <dialog ref={dlg} className="full" onClose={() => setShow(null)} aria-label="ตัวอย่างการ์ด">{show && <><iframe src={show.url} title="ตัวอย่างการ์ด" allow="autoplay" /><div className="bar"><button type="button" className="shut" onClick={() => dlg.current.close()}>ปิด</button><button type="button" className="go" onClick={() => go(show.skin)}>ใช้ธีมนี้ ทำฟรี</button></div></>}</dialog>
   </div>);
 }
@@ -137,9 +141,9 @@ function Trip({ n1, n2 }) {
   </div></section>);
 }
 
-function Price({ price, free, go, cta }) {
-  const [n, setN] = useState(200); const per = price / n;
-  return (<section className="price" id="price"><div className="ticket"><div className="cost"><h2>แพ็กเกจเดียว ได้ครบทุกอย่าง</h2><p className="num"><b>{price.toLocaleString('en-US')}</b> บาทต่องาน</p><p>จ่ายครั้งเดียว ไม่มีรายเดือน ไม่คิดตามจำนวนแขก</p>
+function Price({ price, deal, free, go, cta }) {
+  const [n, setN] = useState(200); const pay = deal?.price ?? price; const per = pay / n;
+  return (<section className="price" id="price"><div className="ticket"><div className="cost"><h2>แพ็กเกจเดียว ได้ครบทุกอย่าง</h2><p className="num">{deal && <s>{price.toLocaleString('en-US')}</s>}<b>{pay.toLocaleString('en-US')}</b> บาทต่องาน</p>{deal && <p className="deal">โค้ด <b>{deal.code}</b> ลด {deal.discount.toLocaleString('en-US')} บาท</p>}<p>จ่ายครั้งเดียว ไม่มีรายเดือน ไม่คิดตามจำนวนแขก</p>
     <label htmlFor="lp-n">เชิญแขก <b>{n}</b> คน ตกคนละ <b>{per < 10 ? per.toFixed(2).replace(/\.?0+$/, '') : Math.round(per)}</b> บาท</label><input id="lp-n" type="range" min="50" max="600" step="10" value={n} onChange={(e) => setN(Number(e.target.value))} />
     <button type="button" className="go big" onClick={() => go('rose')}>{cta}</button><p className="small">{free ? 'ช่วงนี้เปิดให้ส่งการ์ดได้ฟรี' : 'ยังไม่ต้องจ่ายตอนนี้ ทำจนพอใจก่อน'}</p>{!free && <p className="refund"><a href="/refund">คืนเงินเต็มจำนวนใน 7 วัน</a> ถ้ายังไม่ได้สร้างลิงก์ให้แขก</p>}</div>
     <ul>{['ทั้ง 3 ธีม และ 4 ชุดสีของสวนกุหลาบ', 'แก้ได้ทุกจุด ทั้งก่อนและหลังส่งแขก', 'ตุ๊กตา 3D แต่งผม สีผิว และชุดให้เหมือนคุณ', 'รูปของคุณเองในแกลเลอรี', 'ภาษาไทยและอังกฤษในใบเดียว', 'ลิงก์ชื่อของคุณ และชื่อแขกบนซอง', 'ระบบตอบรับและนับจำนวนแขก', 'แผนที่ กำหนดการ สีชุด คิวอาร์ของขวัญ', 'เกมวันงานครบ 3 เกม', 'เปิดดูได้ถึง 1 ปีหลังวันงาน'].map((x) => <li key={x}>{x}</li>)}</ul></div>

@@ -7,6 +7,8 @@ import { AppError } from '../errors.js';
 import * as repo from '../repositories/cards.js';
 import { dropSlips, names } from './payments.js';
 import { isFree } from './settings.js';
+import { tryOpen } from './codes.js';
+import { sourceOf } from './stats.js';
 import { draftSchema, expired } from './draft.js';
 
 const MAX_IMAGES = 60; const MAX_RSVPS = 3000;
@@ -16,9 +18,9 @@ const parse = (schema, v, message) => { const r = schema.safeParse(v); if (!r.su
 const asDraft = (v) => JSON.stringify(parse(draftSchema, v, 'ข้อมูลการ์ดไม่ถูกต้อง โหลดหน้าใหม่แล้วลองอีกครั้ง'));
 const view = (c) => ({ id: c.id, rev: c.rev, draft: JSON.parse(c.draft), slug: c.slug, published: Boolean(c.published_at), paid: Boolean(c.paid_at), mine: Boolean(c.user_id) });
 
-export async function create(draft) {
+export async function create({ draft, code, source } = {}) {
   const id = crypto.randomBytes(8).toString('hex'); const key = crypto.randomBytes(24).toString('base64url');
-  await repo.insert({ id, hash: hash(key), draft: asDraft(draft) });
+  await repo.insert({ id, hash: hash(key), draft: asDraft(draft), code: await tryOpen(code), source: sourceOf(source) });
   return { id, key, rev: 1 }; // กุญแจแก้ไขส่งให้ครั้งเดียว ในฐานข้อมูลเก็บเฉพาะ hash
 }
 

@@ -1,7 +1,7 @@
 import { pool, query } from '../db.js';
 
 const one = async (sql, p) => (await query(sql, p))[0] ?? null;
-export const add = async (p) => (await query('INSERT INTO payments (card_id, amount, slip_hash) VALUES (:card, :amount, :hash)', p)).insertId;
+export const add = async (p) => (await query('INSERT INTO payments (card_id, amount, slip_hash, code, commission) VALUES (:card, :amount, :hash, :code, :commission)', p)).insertId;
 export const get = (id) => one('SELECT * FROM payments WHERE id = :id', { id });
 export const latest = (card) => one('SELECT * FROM payments WHERE card_id = :card ORDER BY id DESC LIMIT 1', { card });
 export const countToday = async (card) => (await one('SELECT COUNT(*) n FROM payments WHERE card_id = :card AND created_at > DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY)', { card })).n;
@@ -29,6 +29,6 @@ export async function refund(id) {
     if (!o.n) await c.query('UPDATE cards SET paid_at = NULL WHERE id = ?', [k.id]); return await done(true);
   } catch (e) { await c.rollback(); throw e; } finally { c.release(); }
 }
-export const list = (status) => query(`SELECT p.id, p.card_id, p.amount, p.status, p.result_code, p.trans_ref, p.created_at, p.decided_at, c.slug, c.published_at, c.draft FROM payments p JOIN cards c ON c.id = p.card_id WHERE (:status = '' OR p.status = :status OR (:status = 'review' AND p.status = 'checking')) ORDER BY p.id DESC LIMIT 100`, { status });
+export const list = (status) => query(`SELECT p.id, p.card_id, p.amount, p.status, p.result_code, p.trans_ref, p.code, p.created_at, p.decided_at, c.slug, c.published_at, c.draft FROM payments p JOIN cards c ON c.id = p.card_id WHERE (:status = '' OR p.status = :status OR (:status = 'review' AND p.status = 'checking')) ORDER BY p.id DESC LIMIT 100`, { status });
 export const totals = () => one("SELECT (SELECT COUNT(*) FROM cards) cards, (SELECT COUNT(*) FROM cards WHERE published_at IS NOT NULL) published, (SELECT COUNT(*) FROM payments WHERE status IN ('review', 'checking')) review, (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status = 'paid') income");
 export const ofCard = (card) => query('SELECT id FROM payments WHERE card_id = :card', { card });

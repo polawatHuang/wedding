@@ -29,7 +29,7 @@ const Cloud = (() => {
   async function push() {
     tell('saving');
     try {
-      if (!me) { const c = await call('/cards', { method: 'POST', body: { draft: { v: 1, text: Draft.data.text } } }); me = c; Draft.files(me.id); keep(); await claim(); }
+      if (!me) { const c = await call('/cards', { method: 'POST', body: { draft: { v: 1, text: Draft.data.text }, code: Track.code || undefined, source: Track.source } }); me = c; Draft.files(me.id); keep(); await claim(); }
       await images(); me.rev = (await call('/cards/' + me.id, { method: 'PUT', body: { rev: me.rev, draft: Draft.short(Draft.data) } })).rev; keep(); tell('saved');
     } catch (e) { tell(e.code === 'conflict' ? 'conflict' : 'failed'); throw e; }
   }
@@ -47,6 +47,7 @@ const Cloud = (() => {
     myCards: () => call('/me/cards', { head: { Authorization: 'Bearer ' + who.token } }),
     openCard(id) { if (Draft.data) localStorage['wedding-draft-old'] = localStorage[Draft.key]; me = { id, key: me?.id === id ? me.key : null, rev: 0, mine: true }; keep(); return this.boot(); },
     payment: () => call(`/cards/${me.id}/pay`),
+    code: c => call(`/cards/${me.id}/code`, { method: 'PUT', body: { code: c } }),
     slip: f => call(`/cards/${me.id}/pay`, { method: 'POST', body: f, type: f.type }),
     async newKey() { me.key = (await call(`/cards/${me.id}/key`, { method: 'POST' })).key; keep(); },
     replies: () => call(`/cards/${me.id}/rsvps`),
