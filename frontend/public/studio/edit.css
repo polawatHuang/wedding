@@ -15,7 +15,15 @@
 .editing #edtop,.editing #edbar,.editing #sheet,.preview #edback{visibility:visible}
 #edtop{left:calc(50% - var(--w)/2 + 12px);top:calc(16px + env(safe-area-inset-top,0px));display:flex;gap:2px;padding:1px;border-radius:24px;background:#fffffff2;box-shadow:0 3px 14px #2d242726}
 #studio #edtop button{border-radius:22px}
-#studio #edtop .main{min-height:44px;padding:0 16px 0 12px;font-size:15px}
+#studio #edtop .main{min-height:44px;padding:0 14px 0 11px;font-size:15px;gap:5px}#edtop .main span,#edtop .home span{display:none}
+#studio .home{min-width:44px;min-height:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:7px;color:inherit;text-decoration:none;font-size:15px}#studio .home:hover{background:#2d24270d}
+/* กว้างคงที่ ข้อความเปลี่ยนแล้วปุ่มข้าง ๆ ไม่ขยับหนีนิ้ว */
+#studio #edtop .save{width:114px;padding:0 6px;font-size:14px;gap:4px;white-space:nowrap}#edtop .save svg{width:19px;height:19px}#edtop .save.bad{color:#a3182c;background:#fde8e8}
+#studio .keep{display:grid;gap:12px}
+/* จอแคบ: ปุ่มต้องไม่ชนปุ่มเปลี่ยนภาษา และขยับชื่อลงพ้นแถบ */
+@media(max-width:429px){#studio #edtop .save{width:106px;font-size:13px}#studio #edtop .main{font-size:0;gap:0;padding:0 11px}}
+@media(max-width:359px){#studio #edtop .save{width:80px}#edtop .save svg,#edtop [aria-label=ทำซ้ำ]{display:none}}
+@media(max-width:999px){.editing .hero h1{padding-top:16px}}
 #edbar{left:50%;bottom:0;width:var(--w);translate:-50% 0;display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));background:#fffffff7;border-radius:18px 18px 0 0;box-shadow:0 -4px 22px #2d242724}
 #studio #edbar button{flex:1;flex-direction:column;gap:1px;padding:5px 0;font-size:13px;line-height:1.35;white-space:nowrap}
 #studio #edbar [aria-pressed=true]{color:var(--wine);background:color-mix(in srgb,var(--wine) 10%,#fff)}
@@ -99,7 +107,9 @@
 @media(min-width:1000px){
   #sheet{left:calc(50% + var(--w)/2 + 24px);translate:0;bottom:auto;top:24px;width:min(360px,calc(50vw - var(--w)/2 - 40px));max-height:calc(100dvh - 48px);border-radius:20px;box-shadow:0 10px 40px #2d242730}
   .editing.sheet-open #edbar{visibility:visible}
-  #edbar{left:calc(50% - var(--w)/2 - 24px);bottom:auto;top:50%;translate:-100% -50%;width:96px;flex-direction:column;border-radius:18px;padding:6px}
+  /* จอกว้างมีที่ข้างการ์ด ย้ายปุ่มออกมาไม่ให้ทับชื่อบ่าวสาว */
+  #edtop{left:auto;right:calc(50% + var(--w)/2 + 24px);width:min(226px,calc(50vw - var(--w)/2 - 44px));flex-wrap:wrap}#studio #edtop .save{width:104px}#studio #edtop .home{padding:0 6px;gap:5px}#edtop>*{flex:1 0 auto}#edtop .main span,#edtop .home span{display:inline}#studio #edtop .main{gap:0}#edtop .main svg{margin-right:6px}
+  #edbar{left:calc(50% - var(--w)/2 - 24px);bottom:auto;top:calc(50% + 46px);translate:-100% -50%;width:96px;flex-direction:column;border-radius:18px;padding:6px}
   #studio #edbar button{padding:9px 0}
   .editing.sheet-open #card,.editing #card{padding-bottom:0}
   .sheet-open #edtoast,#edtoast{bottom:28px}
@@ -187,3 +197,17 @@ body.loading::after{content:"กำลังเปิดการ์ดของ
 #start .acct.in{padding:0 0 8px;border-top:0}#start .item span{font-size:14px;color:#6d5f64}#start .item button{border:0;background:none}#start .quiet{min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 #start .tip{font-size:14px;color:#6d5f64}#start .bad{color:#a3182c;font-weight:600}#start .list .line{margin-top:10px}#start .list>p{padding:12px 0}#start .item b{color:var(--wine);text-decoration:underline;text-underline-offset:4px}#edtoast{z-index:71}
 .line:disabled{opacity:.6;cursor:progress}
+@media(max-width:359px){.editing .hero h1{padding-top:8px}}
+
+/* ---------- หน้าเริ่ม: เลือกธีม ---------- */
+#start.choosing{background:var(--paper2);backdrop-filter:none;-webkit-backdrop-filter:none;place-items:start center;padding:20px 20px 40px}
+#start .pick{width:min(100%,1180px);display:grid;gap:8px;text-align:center}#start .pick h1{font:700 clamp(26px,3.4vw,38px)/1.35 'Anuphan',sans-serif}#start .sub{font-size:17px;text-wrap:balance}
+#start .back{justify-self:start;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding-right:12px;color:var(--wine);font-weight:600;text-decoration:none}#start .back svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.themes6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;margin-top:14px}
+.themes6 button{display:grid;gap:4px;width:100%;padding:0 0 10px;border:0;border-radius:20px;background:#fffdfa;overflow:hidden;cursor:pointer;box-shadow:0 8px 24px -8px #4a1a1c55;transition:translate .25s,box-shadow .25s}.themes6 button:is(:hover,:focus-visible){translate:0 -5px;box-shadow:0 18px 34px -10px #4a1a1c77}
+.themes6 img{width:100%;height:auto;aspect-ratio:585/1080;object-fit:cover;object-position:50% 22%;display:block;background:var(--paper)}.themes6 b{font-size:16px;margin-top:6px;font-weight:600}
+.themes6 button span{justify-self:center;border-radius:99px;background:var(--wine);color:#fff;font-size:15px;font-weight:600;padding:7px 16px}
+.themes6 a{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;color:var(--wine);font-size:15px;text-underline-offset:4px}
+#start .pick .acct{width:min(100%,420px);justify-self:center;margin-top:12px}#start .chose button{border:0;background:none;min-height:44px;padding:0 6px;color:var(--wine);font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+@media(max-width:1023px){.themes6{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:599px){.themes6{grid-template-columns:1fr 1fr;gap:14px}#start.choosing{padding:12px 14px 40px}}
+@media(prefers-reduced-motion:reduce){.themes6 button{transition:none}}

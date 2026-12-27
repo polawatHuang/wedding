@@ -4,7 +4,7 @@
    รูปที่อัปโหลดแล้วเก็บเป็น "file:<ชื่อไฟล์>" ย้ายเซิร์ฟเวอร์ทีหลังได้โดยไม่ต้องแก้ร่าง */
 const CARD = window.CARD || {}; // { mode: 'guest' | 'edit', api, id, slug, draft }
 const Draft = {
-  key: 'wedding-draft', data: null, base: '',
+  key: 'wedding-draft', data: null, wish: null, base: '',
   read() {
     if (CARD.draft) { this.files(CARD.id); return this.data = this.full(CARD.draft); }
     try { const c = JSON.parse(localStorage['wedding-cloud'] || 'null'); if (c) this.files(c.id); const d = JSON.parse(localStorage[this.key]); if (d && d.v === 1 && d.text) this.data = this.full(d); } catch { } return this.data || this.start();
@@ -12,8 +12,9 @@ const Draft = {
   // มาจากหน้าขาย: ลูกค้าเปิดซองดูชื่อตัวเองไปแล้ว จึงเข้าหน้าแก้พร้อมชื่อและธีมที่เลือกได้เลย
   start() {
     try {
-      const s = JSON.parse(localStorage['wedding-start'] || 'null'); localStorage.removeItem('wedding-start'); const [a, b] = [s?.a, s?.b].map(x => typeof x === 'string' ? x.trim().slice(0, 40) : ''); if (!a || !b) return null;
-      this.fresh = true; this.data = this.named(a, b); if (s.skin && s.skin !== 'rose') this.data.skin = String(s.skin); if (s.dolls && typeof s.dolls === 'object') this.data.dolls = s.dolls; this.write();
+      const s = JSON.parse(localStorage['wedding-start'] || 'null'); const [a, b] = [s?.a, s?.b].map(x => typeof x === 'string' ? x.trim().slice(0, 40) : ''); const skin = typeof s?.skin === 'string' ? s.skin : '';
+      if (!a || !b || !skin) { this.wish = { a, b, skin, dolls: s?.dolls }; return null; } localStorage.removeItem('wedding-start'); // ยังขาดชื่อหรือธีม หน้าเริ่มถามเฉพาะที่ขาด
+      this.fresh = true; this.data = this.named(a, b); if (skin !== 'rose') this.data.skin = skin; if (s.dolls && typeof s.dolls === 'object') this.data.dolls = s.dolls; this.write();
     } catch { } return this.data;
   },
   named: (a, b) => ({ v: 1, text: { th: { name1: a, name2: b, giftAccount: `บัญชี ${b}` }, en: { name1: a, name2: b, giftAccount: `Account name: ${b}` } } }),

@@ -1,7 +1,7 @@
 /* ส่งร่างขึ้นเซิร์ฟเวอร์ ใช้เฉพาะเมื่อหน้าเว็บตั้ง CARD.api ไว้
    เจ้าของการ์ดยืนยันตัวด้วยกุญแจในลิงก์แก้ไข หรือบัญชี LINE ที่ผูกการ์ดไว้ */
 const Cloud = (() => {
-  const KEY = 'wedding-cloud'; let me = null, who = null, cfg = {}, busy = null, timer = 0, state = ''; const hear = []; let ready = Promise.resolve();
+  const KEY = 'wedding-cloud'; let me = null, who = null, cfg = {}, busy = null, timer = 0, edits = 0, state = ''; const hear = []; let ready = Promise.resolve();
   try { me = JSON.parse(localStorage[KEY] || 'null'); } catch { }
   try { who = JSON.parse(localStorage['wedding-user'] || 'null'); } catch { }
   const keep = () => { try { localStorage[KEY] = JSON.stringify(me); } catch { } };
@@ -27,10 +27,10 @@ const Cloud = (() => {
     try { who = await call('/auth/line/exchange', { method: 'POST', body: { code, verifier: v } }); localStorage['wedding-user'] = JSON.stringify(who); hear.forEach(f => f(state)); return await claim() || `เข้าสู่ระบบแล้ว สวัสดี ${who.name}`; } catch (e) { return e.message; }
   }
   async function push() {
-    tell('saving');
+    const n = edits; tell('saving');
     try {
       if (!me) { const c = await call('/cards', { method: 'POST', body: { draft: { v: 1, text: Draft.data.text }, code: Track.code || undefined, source: Track.source } }); me = c; Draft.files(me.id); keep(); await claim(); }
-      await images(); me.rev = (await call('/cards/' + me.id, { method: 'PUT', body: { rev: me.rev, draft: Draft.short(Draft.data) } })).rev; keep(); tell('saved');
+      await images(); me.rev = (await call('/cards/' + me.id, { method: 'PUT', body: { rev: me.rev, draft: Draft.short(Draft.data) } })).rev; const all = n === edits; if (all) delete me.dirty; keep(); tell(all ? 'saved' : 'saving'); // แก้เพิ่มระหว่างส่ง ยังมีอีกรอบรออยู่
     } catch (e) { tell(e.code === 'conflict' ? 'conflict' : 'failed'); throw e; }
   }
   // ทีละครั้งเสมอ: เรียกซ้อนระหว่างบันทึก จะบันทึกฉบับล่าสุดต่อท้ายอีกรอบเดียว
@@ -39,7 +39,7 @@ const Cloud = (() => {
   async function fetchCard() { const c = await call('/cards/' + me.id); Draft.files(me.id); return c; }
   return {
     get on() { return !!CARD.api; }, get me() { return me; }, get state() { return state; }, listen: f => hear.push(f), save,
-    later() { if (me && this.on && state !== 'conflict') { tell('saving'); clearTimeout(timer); timer = setTimeout(() => save().catch(() => {}), 1800); } },
+    later() { if (me && this.on && state !== 'conflict') { edits += 1; if (!me.dirty) { me.dirty = true; keep(); } tell('saving'); clearTimeout(timer); timer = setTimeout(() => save().catch(() => {}), 1800); } },
     async publish(slug) { await save(); const r = await call(`/cards/${me.id}/publish`, { method: 'POST', body: { slug } }); me.slug = r.slug; keep(); return r; },
     get user() { return who; }, get config() { return cfg; }, get ready() { return ready; },
     async signIn() { const v = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join(''); if (Draft.data) await save().catch(e => { if (!me || me.key) throw e; }); // การ์ดที่เปิดผ่านบัญชีบันทึกไม่ได้เมื่อหมดเวลาเข้าสู่ระบบ ร่างอยู่ในเครื่อง บันทึกต่อหลังเข้าใหม่
@@ -63,7 +63,8 @@ const Cloud = (() => {
       if (m) { history.replaceState(null, '', location.pathname); if (me?.id !== m[1]) me = { id: m[1], key: m[2], rev: 0 }; }
       if (!me) return say;
       try {
-        const c = await fetchCard(); me.mine = c.mine; me.paid = c.paid; me.slug = c.published ? c.slug : null; if (c.rev <= me.rev) { keep(); if (L && !me.key) this.later(); return say; }
+        const c = await fetchCard(); me.mine = c.mine; me.paid = c.paid; me.slug = c.published ? c.slug : null; if (c.rev <= me.rev) { keep(); if (me.dirty || (L && !me.key)) this.later(); return say; } // ครั้งก่อนปิดหน้าไปก่อนส่งเสร็จ ส่งต่อให้ครบ
+        delete me.dirty;
         if (was?.id !== me.id && localStorage[Draft.key]) localStorage['wedding-draft-old'] = localStorage[Draft.key]; // กันร่างเดิมในเครื่องหาย
         me.rev = c.rev; keep(); Draft.data = Draft.full(c.draft); Draft.write(); location.reload(); // ต้องเปลี่ยนใน Draft ด้วย เพราะหน้านี้เขียนร่างอีกครั้งตอนปิด
         await new Promise(() => {}); // หยุดรอหน้าใหม่ งานที่ต่อจากนี้จะได้ทำหลังโหลดเสร็จ

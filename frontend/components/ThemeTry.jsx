@@ -8,7 +8,7 @@ export default function ThemeTry({ id, name, shot, children }) {
   useEffect(() => { const m = matchMedia('(min-width:900px)'); const on = () => setWide(m.matches); on(); m.addEventListener('change', on); return () => m.removeEventListener('change', on); }, []);
   const [n1, n2] = [a.trim() || 'ภูมิ', b.trim() || 'มะลิ'];
   const see = () => { document.activeElement?.blur(); setReady(false); setLive(`/demo/${id}?open&${new URLSearchParams({ a: n1, b: n2 })}`); if (!wide) dlg.current.showModal(); };
-  const make = () => { try { if (a.trim() && b.trim()) localStorage['wedding-start'] = JSON.stringify({ a: a.trim(), b: b.trim(), skin: id }); } catch { /* ไปต่อได้ แค่ต้องใส่ชื่ออีกครั้ง */ } location.href = '/create'; };
+  const make = () => { try { localStorage['wedding-start'] = JSON.stringify({ a: a.trim(), b: b.trim(), skin: id }); } catch { /* ไปต่อได้ แค่ต้องใส่ชื่ออีกครั้ง */ } location.href = '/create'; };
   const type = (f) => (e) => { f(e.target.value); setLive(''); };
   return (<section className="hero one"><div className="say">{children}
     <form onSubmit={(e) => { e.preventDefault(); see(); }}><div className="duo wear"><label htmlFor="th-a">ชื่อคุณ</label><input id="th-a" className="n1" value={a} onChange={type(setA)} maxLength={40} placeholder="ภูมิ" autoComplete="off" /><b className="amp" aria-hidden="true">&amp;</b><label htmlFor="th-b">ชื่อแฟน</label><input id="th-b" className="n2" value={b} onChange={type(setB)} maxLength={40} placeholder="มะลิ" autoComplete="off" /></div>
