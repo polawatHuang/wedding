@@ -5,22 +5,23 @@ import { THEMES } from '../lib/themes.js';
 export const PAGES = [['/services', 'บริการ'], ['/about', 'เกี่ยวกับเรา'], ['/contact', 'ติดต่อเรา']];
 const SALE = [['/#themes', 'ธีม'], ['/games', 'เกม'], ['/#price', 'ราคา']];
 
-/** เมนูของจอแคบ ใช้ details จึงเปิดได้แม้สคริปต์ยังโหลดไม่เสร็จ */
-export function Menu({ at }) {
+/** เมนูบทความขึ้นเองเมื่อมีบทความแรก */
+export const pages = (news) => (news ? [PAGES[0], ['/articles', 'บทความ'], ...PAGES.slice(1)] : PAGES);
+export function Menu({ at, news }) {
   return (<details className="menu"><summary aria-label="เมนู"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg></summary>
-    <nav aria-label="เมนู">{[...SALE, ...PAGES].map(([u, n]) => <a key={u} href={u} aria-current={u === at ? 'page' : undefined}>{n}</a>)}<a href="/my" aria-current={at === '/my' ? 'page' : undefined}>งานของฉัน</a></nav></details>);
+    <nav aria-label="เมนู">{[...SALE, ...pages(news)].map(([u, n]) => <a key={u} href={u} aria-current={u === at ? 'page' : undefined}>{n}</a>)}<a href="/my" aria-current={at === '/my' ? 'page' : undefined}>งานของฉัน</a></nav></details>);
 }
-export function Bar({ at }) {
-  return (<header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ">{[...SALE, ...PAGES].map(([u, n]) => <a key={u} href={u} aria-current={u === at ? 'page' : undefined}>{n}</a>)}</nav><a className="login plain" href="/my" aria-current={at === '/my' ? 'page' : undefined}>งานของฉัน</a><a className="go" href="/create#themes">เลือกธีมการ์ด</a><Menu at={at} /></header>);
+export function Bar({ at, news }) {
+  return (<header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ">{[...SALE, ...pages(news)].map(([u, n]) => <a key={u} href={u} aria-current={u === at ? 'page' : undefined}>{n}</a>)}</nav><a className="login plain" href="/my" aria-current={at === '/my' ? 'page' : undefined}>งานของฉัน</a><a className="go" href="/create#themes">เลือกธีมการ์ด</a><Menu at={at} news={news} /></header>);
 }
 /** ปีเปลี่ยนเองตามเวลาไทย */
 export const Copyright = () => <p className="copyright" suppressHydrationWarning>© {new Date(Date.now() + 7 * 36e5).getUTCFullYear()} {NAME} สงวนลิขสิทธิ์</p>;
 const Col = ({ name, items }) => <nav aria-label={name}><h2>{name}</h2><ul>{items.map(([u, n]) => <li key={u}><a href={u}>{n}</a></li>)}</ul></nav>;
-export function Foot({ line }) {
+export function Foot({ line, social = [], news }) {
   return (<footer><div className="cols">
-    <div className="who"><a href="/" className="brand"><img src="/brand/header-white.svg" width="165" height="52" alt={NAME} loading="lazy" /></a><p>การ์ดแต่งงานออนไลน์ 3D พร้อมเกมในงาน อยู่ในลิงก์เดียว</p><a className="line" href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a></div>
+    <div className="who"><a href="/" className="brand"><img src="/brand/header-white.svg" width="165" height="52" alt={NAME} loading="lazy" /></a><p>การ์ดแต่งงานออนไลน์ 3D พร้อมเกมในงาน อยู่ในลิงก์เดียว</p><a className="line" href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a>{social.length > 0 && <ul className="social">{social.map(([n, u]) => <li key={n}><a href={u} target="_blank" rel="noopener">{n}</a></li>)}</ul>}</div>
     <Col name="ธีมการ์ด" items={THEMES.slice(0, 6).map((t) => [`/themes/${t.id}`, t.name])} />
-    <Col name="บริการ" items={[['/services', 'บริการทั้งหมด'], ['/games', 'เกมในงาน'], ['/#price', 'ราคา'], ['/about', 'เกี่ยวกับเรา']]} />
+    <Col name="บริการ" items={[['/services', 'บริการทั้งหมด'], ['/games', 'เกมในงาน'], ['/#price', 'ราคา'], ...(news ? [['/articles', 'บทความ']] : []), ['/about', 'เกี่ยวกับเรา']]} />
     <Col name="ช่วยเหลือ" items={[['/#faq', 'คำถามที่พบบ่อย'], ['/refund', 'เงื่อนไขคืนเงิน'], ['/terms', 'ข้อตกลง'], ['/privacy', 'ข้อมูลส่วนตัว']]} />
     <Col name="ติดต่อ" items={[[`tel:${OWNER.phone}`, tel(OWNER.phone)], [`mailto:${OWNER.email}`, OWNER.email], ['/contact', 'ช่องทางทั้งหมด']]} />
   </div><Copyright /></footer>);

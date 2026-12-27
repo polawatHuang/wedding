@@ -6,12 +6,14 @@ import { NAME } from '../lib/site.js';
 import { A, THEMES, art } from '../lib/themes.js';
 import CardFrame from './CardFrame.jsx';
 import Couple from './Couple.jsx';
-import { Foot, Menu, PAGES } from './Site.jsx';
+import { Foot, Menu, pages } from './Site.jsx';
 import { Sky, Storm } from './fx.jsx';
 
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-export default function Landing({ price, free, contact, line, signin, qa }) {
+/** ภาพสองขนาด จอธรรมดาโหลดใบเล็ก จอคมชัดได้ใบเต็ม สร้างใบเล็กด้วย tools/render3d/small.sh */
+const pic = (p, a, b, sizes) => ({ src: `${p}.webp`, srcSet: `${p}-s.webp ${a}w, ${p}.webp ${b}w`, sizes });
+export default function Landing({ price, free, contact, line, signin, qa, social, news }) {
   const [a, setA] = useState(''); const [b, setB] = useState(''); const [live, setLive] = useState(''); const [ready, setReady] = useState(false);
   const [show, setShow] = useState(null); const [member, setMember] = useState(false); const dlg = useRef(null); const phone = useRef(null);
   const [n1, n2] = [a.trim() || 'ภูมิ', b.trim() || 'มะลิ']; const both = Boolean(a.trim() && b.trim());
@@ -32,7 +34,7 @@ export default function Landing({ price, free, contact, line, signin, qa }) {
   const cta = 'เลือกธีมการ์ด';
 
   return (<div className="lp">
-    <header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ"><a href="#themes">ธีม</a><a href="/games">เกม</a><a href="#price">ราคา</a>{PAGES.map(([u, n]) => <a key={u} href={u}>{n}</a>)}</nav><a className={signin && !member ? 'login' : 'login plain'} href={signin && !member ? '/my#line' : '/my'}>{signin && !member ? 'เข้าด้วย LINE' : 'งานของฉัน'}</a><button type="button" className="go" onClick={() => go()}>{cta}</button><Menu /></header>
+    <header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ"><a href="#themes">ธีม</a><a href="/games">เกม</a><a href="#price">ราคา</a>{pages(news).map(([u, n]) => <a key={u} href={u}>{n}</a>)}</nav><a className={signin && !member ? 'login' : 'login plain'} href={signin && !member ? '/my#line' : '/my'}>{signin && !member ? 'เข้าด้วย LINE' : 'งานของฉัน'}</a><button type="button" className="go" onClick={() => go()}>{cta}</button><Menu news={news} /></header>
     <main>
       <section className="hero">
         <i className="vine l" aria-hidden="true" /><i className="vine r" aria-hidden="true" />
@@ -43,14 +45,14 @@ export default function Landing({ price, free, contact, line, signin, qa }) {
           {signin && <p className="small again">{member ? <a href="/my">เปิดงานของฉัน</a> : <>เคยทำการ์ดไว้แล้ว <a href="/my#line">เข้าด้วย LINE</a></>}</p>}
           {deal && !free && <p className="deal" role="status">โค้ด <b>{deal.code}</b> ลด {deal.discount.toLocaleString('en-US')} บาท ใส่ให้แล้วตอนจ่าย</p>}</div>
         <div className="stage"><div className="holder"><div className={live && ready ? 'phone on' : 'phone'} ref={phone}>
-          <button type="button" className="cover" onClick={openCard} aria-label={`เปิดซองการ์ดของ ${n1} และ ${n2}`}><img src={`${A}envelope.webp`} width="1080" height="2340" alt="" fetchPriority="high" /><span className="flap"><em>{n1} &amp; {n2}</em><small>ขอเชิญร่วมงานแต่งงานของเรา</small></span><i className="seal" /><span className="tap">{live ? 'กำลังเปิดซอง' : 'แตะตราครั่ง'}</span></button>
+          <button type="button" className="cover" onClick={openCard} aria-label={`เปิดซองการ์ดของ ${n1} และ ${n2}`}><img {...pic(`${A}envelope`, 540, 1080, "(max-width:480px) 74vw, 330px")} width="1080" height="2340" alt="ซองการ์ดแต่งงานออนไลน์ ธีมสวนกุหลาบ" fetchPriority="high" /><span className="flap"><em>{n1} &amp; {n2}</em><small>ขอเชิญร่วมงานแต่งงานของเรา</small></span><i className="seal" /><span className="tap">{live ? 'กำลังเปิดซอง' : 'แตะตราครั่ง'}</span></button>
           {live && <CardFrame key={live} src={live} title="ตัวอย่างการ์ดของคุณ" onLoad={() => setReady(true)} />}
         </div>
           {live && ready && <button type="button" className="go float" onClick={() => go()}>{both ? 'แก้การ์ดใบนี้ต่อ' : 'ทำการ์ดของฉัน'}</button>}</div></div>
       </section>
 
-      <section className="themes" id="themes"><div className="head"><h2>หนึ่งธีม หนึ่งโลก ไม่มีฉากไหนซ้ำกัน</h2><p>แต่ละธีมมีวิธีเปิด นาฬิกานับถอยหลัง และลูกเล่นตอบรับเป็นของตัวเอง <span>เปลี่ยนธีมทีหลังได้ ข้อความกับรูปไม่หาย</span></p><a className="all" href="/create#themes">ดูธีมทั้งหมด</a></div>
-        {[[0, 3], [3, 6], [6, 10]].map(([k, e]) => <div className="worlds" key={k}>{THEMES.slice(k, e).map((t) => (<article key={t.id} className={`t-${t.id}`}><img src={art(t.id, 'palms')} alt="" loading="lazy" /><Couple t={t} className="pair" />
+      <section className="themes" id="themes"><div className="head"><h2>ธีมการ์ดแต่งงาน 3D ไม่มีฉากไหนซ้ำกัน</h2><p>แต่ละธีมมีวิธีเปิด นาฬิกานับถอยหลัง และลูกเล่นตอบรับเป็นของตัวเอง <span>เปลี่ยนธีมทีหลังได้ ข้อความกับรูปไม่หาย</span></p><a className="all" href="/create#themes">ดูธีมทั้งหมด</a></div>
+        {[[0, 3], [3, 7], [7, 11]].map(([k, e]) => <div className="worlds" key={k}>{THEMES.slice(k, e).map((t) => (<article key={t.id} className={`t-${t.id}`}><img {...pic(art(t.id, 'palms').slice(0, -5), 560, 900, '560px')} alt={`การ์ดแต่งงาน ธีม${t.name}`} loading="lazy" /><Couple t={t} className="pair" />
           <div><h3><a href={`/themes/${t.id}`}>ธีม{t.name}</a></h3><p>{t.line}</p><button type="button" onClick={() => see(t.id)}>{t.open}</button></div></article>))}</div>)}
       </section>
 
@@ -59,10 +61,10 @@ export default function Landing({ price, free, contact, line, signin, qa }) {
       <Trip n1={n1} n2={n2} />
       <Price price={price} deal={free ? null : deal} free={free} go={go} cta={cta} />
 
-      <section className="faq" id="faq"><h2>ก่อนตัดสินใจ</h2><div>{qa.map(([q, x]) => <details key={q}><summary>{q}</summary><p>{x}</p></details>)}</div></section>
+      <section className="faq" id="faq"><h2>คำถามเรื่องการ์ดแต่งงานออนไลน์</h2><div>{qa.map(([q, x]) => <details key={q}><summary>{q}</summary><p>{x}</p></details>)}</div></section>
       <Ending n1={n1} n2={n2} go={() => go()} cta={cta} />
     </main>
-    <Foot line={line} />
+    <Foot line={line} social={social} news={news} />
     <dialog ref={dlg} className="full" onClose={() => setShow(null)} aria-label="ตัวอย่างการ์ด">{show && <><div className="view"><CardFrame src={show.url} title="ตัวอย่างการ์ด" /></div><div className="bar"><button type="button" className="shut" onClick={() => dlg.current.close()}>ปิด</button><button type="button" className="go" onClick={() => go(show.skin)}>ใช้ธีมนี้ ทำฟรี</button></div></>}</dialog>
   </div>);
 }
@@ -74,9 +76,9 @@ function Ending({ n1, n2, go, cta }) {
   const wide = Math.min(15, Math.max(4, ...[n1, n2].map((n) => n.replace(/\p{M}/gu, '').length)));
   useEffect(() => { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setUp(true); o.disconnect(); } }, { threshold: 0.55 }); o.observe(box.current); return () => o.disconnect(); }, []);
   return (<section className="end"><i className="garden" aria-hidden="true" /><Sky skin="rose" petals={22} />
-    <div className={up ? 'gift-env up' : 'gift-env'} ref={box}><img className="inner" src={`${A}gift-back.webp`} width="900" height="1071" alt="" loading="lazy" />
-      <div className="names" aria-hidden="true"><img src={`${A}gift-card.webp`} alt="" loading="lazy" /><p style={{ '--n': wide }}><b>{n1}</b><i>&amp;</i><b>{n2}</b></p></div>
-      <img className="front" src={`${A}gift-front.webp`} width="1040" height="750" alt="" loading="lazy" /><button type="button" onClick={() => setUp(!up)} aria-label={up ? 'เก็บการ์ดเข้าซอง' : 'เปิดซอง'} /></div>
+    <div className={up ? 'gift-env up' : 'gift-env'} ref={box}><img className="inner" {...pic(`${A}gift-back`, 450, 900, "350px")} width="900" height="1071" alt="ซองการ์ดในสวนกุหลาบ" loading="lazy" />
+      <div className="names" aria-hidden="true"><img {...pic(`${A}gift-card`, 420, 840, "272px")} alt="การ์ดแต่งงานที่มีชื่อคู่บ่าวสาว" loading="lazy" /><p style={{ '--n': wide }}><b>{n1}</b><i>&amp;</i><b>{n2}</b></p></div>
+      <img className="front" {...pic(`${A}gift-front`, 520, 1040, "400px")} width="1040" height="750" alt="ปากซองกุหลาบ" loading="lazy" /><button type="button" onClick={() => setUp(!up)} aria-label={up ? 'เก็บการ์ดเข้าซอง' : 'เปิดซอง'} /></div>
     <h2>การ์ดของ {n1} กับ {n2} รออยู่ในซอง</h2><p>เริ่มฟรี เก็บงานไว้แก้ต่อวันหลังได้</p><button type="button" className="go big" onClick={go}>{cta}</button></section>);
 }
 
@@ -96,8 +98,8 @@ function Editor({ n1, n2, setA, setB, a, b, go, dolls, setDolls }) {
     if (calm()) { setSkin(id); busy.current = false; return; }
     setNext({ id, x: q.left + q.width / 2 - r.left, y: q.top + q.height / 2 - r.top }); setTimeout(() => { setSkin(id); setNext(null); busy.current = false; }, 900);
   };
-  const Scene = (id, s, k) => <div className={`scene ${k}`} style={s} aria-hidden="true"><img src={art(id, 'palms')} alt="" loading="lazy" /><img className="fr" src={art(id, 'frame-bottom')} alt="" loading="lazy" /></div>;
-  return (<section className="edit" id="edit"><div className="say"><h2>แตะตรงไหน แก้ตรงนั้น</h2><p>ลองเลย แตะชื่อบนการ์ดแล้วพิมพ์ เปลี่ยนสีทั้งสวน แล้วแต่งตุ๊กตาให้เหมือนคุณสองคน</p>
+  const Scene = (id, s, k) => <div className={`scene ${k}`} style={s} aria-hidden="true"><img src={art(id, 'palms')} alt="ฉากการ์ดแต่งงานที่กำลังแต่ง" loading="lazy" /><img className="fr" src={art(id, 'frame-bottom')} alt="ดอกไม้ประดับการ์ด" loading="lazy" /></div>;
+  return (<section className="edit" id="edit"><div className="say"><h2>ทำการ์ดแต่งงานเอง แตะตรงไหน แก้ตรงนั้น</h2><p>ลองเลย แตะชื่อบนการ์ดแล้วพิมพ์ เปลี่ยนสีทั้งสวน แล้วแต่งตุ๊กตาให้เหมือนคุณสองคน</p>
     <fieldset><legend>ชุดสี</legend>{SKINS.map(([id, n, c]) => <button type="button" key={id} aria-pressed={(next?.id ?? skin) === id} onClick={(e) => paint(id, e)}><i style={{ background: c }} />{n}</button>)}</fieldset>
     <fieldset><legend>ตัวอักษร</legend>{FONTS.map(([id, n]) => <button type="button" key={id} aria-pressed={font === id} onClick={() => setFont(id)} className={`f-${id}`}>{n}</button>)}</fieldset>
     <fieldset className="wear"><legend>ทรงผมเจ้าสาว</legend>{HAIRS.map(([id, n]) => <button type="button" key={id} aria-pressed={f.hair === id} onClick={() => wear('f', 'hair', id)}>{n}</button>)}</fieldset>
@@ -159,17 +161,17 @@ function Bingo() {
 
 function Trip({ n1, n2 }) {
   const [g, setG] = useState(0); useEffect(() => { if (calm()) return undefined; const t = setInterval(() => setG((x) => (x + 1) % GUESTS.length), 2600); return () => clearInterval(t); }, []);
-  return (<section className="trip"><h2>ลิงก์เดียว ดูแลแขกให้ตั้งแต่เชิญจนหลังงาน</h2><div>
-    <article className="chat"><div className="bubble"><img src="/studio/og/rose.jpg" width="1200" height="630" alt="ภาพพรีวิวการ์ดในแชต" loading="lazy" /><b>{n1} &amp; {n2} ขอเชิญร่วมงานแต่งงาน</b><span>แตะเพื่อเปิดการ์ดเชิญ</span></div><h3>ส่งใน LINE แล้วขึ้นชื่อคู่ของคุณ</h3><p>แขกรู้ทันทีว่าเป็นการ์ดของใคร ไม่ใช่ลิงก์แปลกหน้า</p></article>
-    <article className="named"><div><img src={`${A}envelope.webp`} width="1080" height="2340" alt="" loading="lazy" /><p>เรียน<b key={g}>{GUESTS[g]}</b></p></div><h3>จ่าหน้าซองให้แขกทีละคน</h3><p>ใส่ชื่อแล้วคัดลอกลิงก์ แขกทุกคนได้ซองของตัวเอง</p></article>
+  return (<section className="trip"><h2>การ์ดเชิญลิงก์เดียว ดูแลแขกให้จนหลังงาน</h2><div>
+    <article className="chat"><div className="bubble"><img src="/studio/og/rose-s.webp" width="640" height="336" alt="ภาพพรีวิวการ์ดในแชต" loading="lazy" /><b>{n1} &amp; {n2} ขอเชิญร่วมงานแต่งงาน</b><span>แตะเพื่อเปิดการ์ดเชิญ</span></div><h3>ส่งใน LINE แล้วขึ้นชื่อคู่ของคุณ</h3><p>แขกรู้ทันทีว่าเป็นการ์ดของใคร ไม่ใช่ลิงก์แปลกหน้า</p></article>
+    <article className="named"><div><img {...pic(`${A}envelope`, 540, 1080, "350px")} width="1080" height="2340" alt="ซองการ์ดเชิญที่จ่าหน้าชื่อแขก" loading="lazy" /><p>เรียน<b key={g}>{GUESTS[g]}</b></p></div><h3>จ่าหน้าซองให้แขกทีละคน</h3><p>ใส่ชื่อแล้วคัดลอกลิงก์ แขกทุกคนได้ซองของตัวเอง</p></article>
     <article className="rsvp"><div><p><b>แก๊งมัธยม</b> มา 4 คน</p><q>เตรียมทิชชู่ไปแล้วสองห่อ</q><p><b>คุณป้าสมศรี</b> มา 2 คน</p><q>ขอให้รักกันนาน ๆ นะลูก</q><strong>รวมมา 6 คน</strong></div><h3>รู้จำนวนแขกโดยไม่ต้องไล่ถาม</h3><p>แขกตอบรับในการ์ด ระบบนับคนให้ คำอวยพรเก็บไว้อ่าน (ตัวอย่าง)</p></article>
-    <article className="gift"><div><img src={`${A}gift-back.webp`} alt="" loading="lazy" /><img src={`${A}gift-front.webp`} alt="ซองของขวัญ 3D" loading="lazy" /></div><h3>แผนที่ กำหนดการ และซองของขวัญ</h3><p>กดนำทางได้ ดูสีชุดได้ คนมาไม่ได้ส่งของขวัญผ่านคิวอาร์ของคุณ เปิดดูการ์ดได้ถึง 1 ปีหลังงาน</p></article>
+    <article className="gift"><div><img {...pic(`${A}gift-back`, 450, 900, "310px")} alt="ด้านในซองของขวัญ" loading="lazy" /><img {...pic(`${A}gift-front`, 520, 1040, "310px")} alt="ซองของขวัญ 3D" loading="lazy" /></div><h3>แผนที่ กำหนดการ และซองของขวัญ</h3><p>กดนำทางได้ ดูสีชุดได้ คนมาไม่ได้ส่งของขวัญผ่านคิวอาร์ของคุณ เปิดดูการ์ดได้ถึง 1 ปีหลังงาน</p></article>
   </div></section>);
 }
 
 function Price({ price, deal, free, go, cta }) {
   const [n, setN] = useState(200); const pay = deal?.price ?? price; const per = pay / n;
-  return (<section className="price" id="price"><div className="ticket"><div className="cost"><h2>{free ? 'ช่วงทดลอง ใช้ฟรีตั้งแต่การ์ดจนถึงเกมวันงาน' : 'จ่ายครั้งเดียว ได้ตั้งแต่การ์ดจนถึงเกมวันงาน'}</h2>{free ? <p className="num"><s>{baht(price)} บาท</s><b className="zero">ฟรี</b></p> : <p className="num">{deal && <s>{price.toLocaleString('en-US')}</s>}<b>{pay.toLocaleString('en-US')}</b> บาทต่องาน</p>}{deal && <p className="deal">โค้ด <b>{deal.code}</b> ลด {deal.discount.toLocaleString('en-US')} บาท</p>}<p>{free ? 'สร้างลิงก์ส่งแขกได้เลย ไม่ต้องจ่ายเงิน การ์ดที่สร้างลิงก์ช่วงนี้ใช้ต่อได้ฟรีจนครบอายุ' : 'ไม่มีรายเดือน ไม่มีค่าเกมเพิ่ม ไม่คิดตามจำนวนแขก'}</p>
+  return (<section className="price" id="price"><div className="ticket"><div className="cost"><h2>{free ? 'ช่วงทดลอง ใช้ฟรีตั้งแต่การ์ดจนถึงเกมวันงาน' : 'จ่ายครั้งเดียว ได้ตั้งแต่การ์ดจนถึงเกมวันงาน'}</h2>{free ? <p className="num"><del>{baht(price)} บาท</del><b className="zero">ฟรี</b></p> : <p className="num">{deal && <del>{price.toLocaleString('en-US')}</del>}<b>{pay.toLocaleString('en-US')}</b> บาทต่องาน</p>}{deal && <p className="deal">โค้ด <b>{deal.code}</b> ลด {deal.discount.toLocaleString('en-US')} บาท</p>}<p>{free ? 'สร้างลิงก์ส่งแขกได้เลย ไม่ต้องจ่ายเงิน การ์ดที่สร้างลิงก์ช่วงนี้ใช้ต่อได้ฟรีจนครบอายุ' : 'ไม่มีรายเดือน ไม่มีค่าเกมเพิ่ม ไม่คิดตามจำนวนแขก'}</p>
     {!free && <><label htmlFor="lp-n">เชิญแขก <b>{n}</b> คน ตกคนละ <b>{per < 10 ? per.toFixed(2).replace(/\.?0+$/, '') : Math.round(per)}</b> บาท</label><input id="lp-n" type="range" min="50" max="600" step="10" value={n} onChange={(e) => setN(Number(e.target.value))} /></>}
     <button type="button" className="go big" onClick={() => go()}>{cta}</button>{!free && <p className="small">ยังไม่ต้องจ่ายตอนนี้ ทำจนพอใจก่อน</p>}{!free && <p className="refund"><a href="/refund">คืนเงินเต็มจำนวนใน 7 วัน</a> ถ้ายังไม่ได้สร้างลิงก์ให้แขก</p>}</div>
     <div className="gets">{GETS.map(([h, list]) => <div key={h}><h3>{h}</h3><ul>{list.map((x) => <li key={x}>{x}</li>)}</ul></div>)}</div></div>

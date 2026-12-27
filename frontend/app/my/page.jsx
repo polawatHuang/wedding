@@ -12,6 +12,6 @@ export const revalidate = 300;
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#f6d3c7' };
 export const metadata = { title: 'งานของฉัน | JQ Wedding สมุทรปราการ', robots: { index: false } };
 export default async function Page() {
-  const { line } = await shop();
-  return <div className="lp"><OwnerScripts api={api()} /><Bar at="/my" /><main><My /></main><Foot line={line} /><Script src="/studio/chat.js" strategy="lazyOnload" /></div>;
+  const { line, social, news } = await shop();
+  return <div className="lp"><OwnerScripts api={api()} /><Bar at="/my" news={news} /><main><My /></main><Foot line={line} social={social} news={news} /><Script src="/studio/chat.js" strategy="lazyOnload" /></div>;
 }

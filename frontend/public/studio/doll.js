@@ -13,7 +13,8 @@ window.Doll = (() => {
     vine: { n: 12, cols: 6, w: 520, h: 520, face: 0, spin: [0, 11], g: '#2b2320', f: '#fff6ea' },
     coast: { n: 12, cols: 6, w: 520, h: 520, face: 0, spin: [0, 11], g: '#e9e2d2', f: '#ffffff' },
     forest: { n: 12, cols: 6, w: 520, h: 520, face: 0, spin: [0, 11], g: '#4f6650', f: '#fdfdf4' },
-    fair: { n: 12, cols: 6, w: 560, h: 560, face: 0, spin: [0, 11], g: '#2b2768', f: '#fff6e6' }
+    fair: { n: 12, cols: 6, w: 560, h: 560, face: 0, spin: [0, 11], g: '#2b2768', f: '#fff6e6' },
+    space: { n: 12, cols: 6, w: 560, h: 560, face: 0, spin: [0, 11], g: '#eef0fa', f: '#fff4f0', cap: true }
   };
   const HAIR = { g: ['slick', 'side', 'messy', 'curly'], f: ['bun', 'long', 'pony', 'bob'] };
   const BASE = { g: { hair: 'slick', tint: '#2a211e', skin: '#f1c9b2' }, f: { hair: 'bun', tint: '#4a2c22', skin: '#f1c9b2' } };
@@ -40,7 +41,7 @@ window.Doll = (() => {
   const full = (theme, o) => { const r = {}; for (const k of ['g', 'f']) r[k] = { ...BASE[k], cloth: SETS[theme][k], ...o?.[k] }; return r; };
   const names = (theme, o) => {
     const r = full(theme, o); const at = (k) => k + Math.max(0, HAIR[k].indexOf(r[k].hair));
-    return ['b', 'm', at('g'), at('f'), ...(DOLL_MAP[art(theme)].j && r.f.hair === 'bun' ? ['j'] : [])]; // j = พวงมะลิรอบมวย
+    return ['b', 'm', at('g'), at('f'), ...(DOLL_MAP[art(theme)].j && (SETS[theme].cap || r.f.hair === 'bun') ? ['j'] : [])]; // j = พวงมะลิรอบมวย หรือหมวกแก้วของชุดอวกาศ (cap) ที่ครอบผมทุกทรง
   };
   const load = (theme, o) => Promise.all(names(theme, o).map((n) => pic(url(theme, n))));
 

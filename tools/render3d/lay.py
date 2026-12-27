@@ -33,6 +33,12 @@ elif TH in('vine','coast','forest','fair'):
         a,b=getattr(pose4,TH)(i); man(a); f=woman(b,.25)
         if TH=='fair': pose4.balloons(i)
         lights(); hh=dict(fair=2.62,forest=2.24).get(TH,2.16); setup(640,640,28,exposure=.62,look='AgX - Medium High Contrast'); cam((0,-12,hh/2+.27),(0,0,hh/2-.09),lens=36*12/hh)
+elif TH=='space':
+    from couple import *
+    import couple,ik,astro; couple.human=human; couple.armpose=ik.armpose
+    def scene(i):
+        a,b=astro.pose(i); astro.person('m',a,i); astro.person('f',b,i); astro.flag(i)
+        astro.lights(); hh=2.72; setup(640,640,28,exposure=-.05,look='AgX - Medium High Contrast'); cam((0,-12,hh/2+.27),(0,0,hh/2-.10),lens=36*12/hh)
 elif TH=='villa':
     from couple import *
     import couple,ik,pose3; couple.human=human; couple.armpose=ik.armpose
@@ -84,7 +90,7 @@ def suitmask():
     m=emit((0,1,1)); n=m.node_tree.nodes;l=m.node_tree.links; t=n.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(H.A+'textures/outfit_toigo_suit_with_jacket_and_bowtie.png',check_existing=True); b=n.new('ShaderNodeRGBToBW'); l.new(t.outputs[0],b.inputs[0]); r=n.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position=.42; r.color_ramp.elements[0].color=(0,1,1,1); r.color_ramp.elements[1].position=.55; r.color_ramp.elements[1].color=(0,0,1,1); l.new(b.outputs[0],r.inputs[0]); l.new(r.outputs[0],[x for x in n if x.type=='EMISSION'][0].inputs[0]); return m
 OUT=f'./out/f/lay{"_low" if LOW else ""}/{TH}/'; os.makedirs(OUT,exist_ok=True)
 fs=[int(x) for x in FR.split(',') if x] if ',' in FR else range(*map(int,FR.split('-')))
-DYE_F={'sk','bodice','skirt','bod','sabai','tail','nung','gown','jong','fold'}
+DYE_F={'jk','sk','bodice','skirt','bod','sabai','tail','nung','gown','jong','fold'}
 for i in fs:
     if os.path.exists(OUT+f'{i:03d}_f3.png') and not LOW: continue
     t0=time.time(); clear(); GOT.clear(); scene(i); S=bpy.context.scene; S.render.use_persistent_data=False
@@ -99,8 +105,9 @@ for i in fs:
     mroot=GOT['man']['body'].parent
     pins=[o for o in other if o.name.split('.')[0]=='bd' and False]
     # พวงมะลิรอบมวยเป็นของทรงมวยเท่านั้น ทรงอื่นจะเห็นลอยอยู่
+    glass=[o for o in other if o.name.split('.')[0]=='helmet']; other=[o for o in other if o not in glass]
     ja=[o for o in other if TH=='lotus' and o.data.materials and o.data.materials[0].name.split('.')[0]=='ja']; other=[o for o in other if o not in ja]
-    for h in hair+ja: h.hide_render=True
+    for h in hair+ja+glass: h.hide_render=True
     rn('b')
     # ผม: อย่างอื่นเป็นช่องเจาะ จึงบังกันถูกต้องตามจริง
     for o in other: o.is_holdout=True
@@ -119,6 +126,12 @@ for i in fs:
         for o in ja: o.hide_render=False
         rn('j'); hf[0].hide_render=True
         for o in ja: o.hide_render=True
+    if glass: # หมวกแก้วเป็นชั้นบนสุด ครอบผมได้ทุกทรง
+        for o in other: o.hide_render=True
+        for o in glass: o.hide_render=False
+        rn('j')
+        for o in other: o.hide_render=False
+        for o in glass: o.hide_render=True
     # แผนที่
     for o in other: o.is_holdout=False
     SK=[emit((1,0,0)),emit((1,0,1))]; CL=[emit((0,1,0)),emit((0,1,1))]; NO=[emit((0,0,0)),emit((0,0,1))]; SU=suitmask()

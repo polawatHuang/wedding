@@ -6,14 +6,19 @@ export const NAME = 'JQ Wedding สมุทรปราการ';
 export const OWNER = { name: 'พลวัต ฮวง', phone: '0957249324', email: 'polawathuang@gmail.com', line: '@jqwedding' };
 export const tel = (n) => n.replace(/^(\d{3})(\d{3})(\d{4})$/, '$1-$2-$3');
 
+/** เพจที่เจ้าของร้านใส่ในหน้า /admin คืน [ชื่อ, ลิงก์] เฉพาะที่มีจริง */
+export const socials = (s) => [['facebook', 'Facebook'], ['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['youtube', 'YouTube'], ['x', 'X']].filter(([k]) => /^https:\/\//.test(s?.[k] ?? '')).map(([k, n]) => [n, s[k]]);
+/** ข้อมูลร้านให้ Google จังหวัดเท่านั้น ร้านไม่มีหน้าร้านให้ลูกค้าเดินเข้า */
+export const org = (s) => ({ '@type': ['Organization', 'LocalBusiness'], '@id': `${SITE}/#org`, name: NAME, alternateName: 'JQ Wedding', url: `${SITE}/`, logo: `${SITE}/brand/avatar.png`, image: `${SITE}/home.jpg`, email: OWNER.email, telephone: `+66${OWNER.phone.slice(1)}`, priceRange: s.free ? 'ฟรีช่วงทดลอง' : `${s.price} บาท`, address: { '@type': 'PostalAddress', addressRegion: 'สมุทรปราการ', addressCountry: 'TH' }, areaServed: { '@type': 'Country', name: 'ประเทศไทย' }, contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: `+66${OWNER.phone.slice(1)}`, email: OWNER.email, availableLanguage: 'th' }, sameAs: [lineUrl(s.line), ...(s.social || []).map(([, u]) => u)] });
+
 /** ราคาและช่องทางติดต่อจากหน้า /admin จำไว้ 5 นาที หน้าขายจึงเร็วแม้หลังบ้านเพิ่งตื่น */
 export async function shop() {
   try {
     const r = await fetch(`${(process.env.API_URL || '').replace(/\/$/, '')}/api/config`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) });
-    if (!r.ok) throw new Error(`config ${r.status}`); const c = await r.json(); return { price: c.price, free: c.free, contact: c.contact || `โทร ${tel(OWNER.phone)}`, line: c.line_oa || OWNER.line, seller: c.seller || '', chat: Boolean(c.chat), chatV: c.chat_v || 1, signin: Boolean(c.line) };
+    if (!r.ok) throw new Error(`config ${r.status}`); const c = await r.json(); return { price: c.price, free: c.free, contact: c.contact || `โทร ${tel(OWNER.phone)}`, line: c.line_oa || OWNER.line, seller: c.seller || '', chat: Boolean(c.chat), chatV: c.chat_v || 1, signin: Boolean(c.line), social: socials(c.social), news: Boolean(c.articles) };
   } catch (e) {
     // ตอน build หลังบ้านอาจยังไม่พร้อม แต่ตอนใช้งานจริงให้ล้มไปเลย Next จะเสิร์ฟหน้าเดิมที่ราคาถูกต้องต่อ
-    if (process.env.NEXT_PHASE === 'phase-production-build' || process.env.NODE_ENV !== 'production') return { price: 999, free: false, contact: `โทร ${tel(OWNER.phone)}`, line: OWNER.line, seller: '', chat: false, signin: false }; throw e;
+    if (process.env.NEXT_PHASE === 'phase-production-build' || process.env.NODE_ENV !== 'production') return { price: 999, free: false, contact: `โทร ${tel(OWNER.phone)}`, line: OWNER.line, seller: '', chat: false, signin: false, social: [] }; throw e;
   }
 }
 

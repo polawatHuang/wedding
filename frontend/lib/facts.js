@@ -19,7 +19,7 @@ export const theme = (t, i) => {
 export function facts(s, pages, list = CATALOG) {
   const part = (h, rows) => `## ${h}\n${Array.isArray(rows) ? rows.map((x) => `- ${x}`).join('\n') : rows}`;
   return [
-    part('ร้านและการติดต่อ', [`${NAME} ผู้ติดต่อ ${OWNER.name}`, `LINE ${s.line} (สะดวกที่สุด ส่งรูปหรือลิงก์มาให้ดูได้)`, `โทร ${tel(OWNER.phone)}`, `อีเมล ${OWNER.email}`]),
+    part('ร้านและการติดต่อ', [`${NAME} ผู้ติดต่อ ${OWNER.name}`, `LINE ${s.line} (สะดวกที่สุด ส่งรูปหรือลิงก์มาให้ดูได้)`, `โทร ${tel(OWNER.phone)}`, `อีเมล ${OWNER.email}`, ...(s.social || []).map((x) => x.join(' '))]),
     part('บริการ', SERVICES.map(([n, l]) => `${n}: ${l.join(' / ')}`)), part('ทุกอย่างที่ได้ในแพ็กเกจเดียว', GETS.map(([n, l]) => `${n}: ${l.join(' / ')}`)), part('คำสัญญา', VOWS.map((x) => x.join(': '))),
     part(`ธีมทั้งหมด ${list.length} ธีม`, list.map(theme).join('\n')), part('วิธีใช้', HOW), part('คำถามที่พบบ่อย', faq(s).map(([q, a]) => `${q} ตอบ: ${a}`)), ...pages.map(([h, el]) => part(h, plain(el).trim())),
   ].join('\n\n');

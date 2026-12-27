@@ -164,6 +164,7 @@ body.loading::after{content:"กำลังเปิดการ์ดของ
 #sheet .stage[data-theme=vine]{background:radial-gradient(90% 80% at 50% 35%,#ffe9c2,#e9a57c 68%,#6b4a3a)}
 #sheet .stage[data-theme=coast]{background:radial-gradient(90% 80% at 50% 30%,#fff,#bcdcf3 65%,#5f9fd6)}
 #sheet .stage[data-theme=forest]{background:radial-gradient(90% 80% at 50% 30%,#fbfff4,#d3e2cd 68%,#87a886)}
+#sheet .stage[data-theme=space]{background:radial-gradient(90% 90% at 50% 40%,#8a78c8,#3d3a8c 60%,#17164a)}
 #sheet .stage[data-theme=fair]{background:radial-gradient(90% 90% at 50% 45%,#8a5a9a,#3b2a74 65%,#17143e)}
 #sheet .stage[data-theme=night]{background:radial-gradient(90% 90% at 50% 40%,#4a5796,#1b2550 70%,#101a3f)}
 .stage canvas{position:absolute;left:50%;bottom:-2%;height:100%;width:auto;transform:translateX(-50%)}

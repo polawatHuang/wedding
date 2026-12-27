@@ -1,3 +1,4 @@
+import './fonts.css';
 import './room.css';
 
 export const metadata = { title: 'ห้องเกมงานแต่ง', robots: { index: false } };
@@ -6,8 +7,8 @@ export default function Layout({ children }) {
   return (
     <html lang="th">
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Charmonman:wght@400;700&family=Noto+Serif+Thai:wght@300&family=Pinyon+Script&family=Trirong:wght@700&display=swap" />
+        {/* ฟอนต์ตัวเนื้อความโหลดพร้อมหน้า ตัวหนังสือจึงไม่กระพริบเปลี่ยนแบบ */}
+        <link rel="preload" href="/fonts/anuphan-400-thai-v1.woff2" as="font" type="font/woff2" crossOrigin="" />
       </head>
       <body>{children}<script src="/studio/toast.js" defer /></body>
     </html>

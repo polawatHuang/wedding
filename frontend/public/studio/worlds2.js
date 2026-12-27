@@ -1,4 +1,4 @@
-/* ลูกเล่นของอีกสี่ธีม: ไร่องุ่นสีทอง (vine) ชายฝั่งสีคราม (coast) สวนในม่านหมอก (forest) คืนงานวัด (fair)
+/* ลูกเล่นของอีกห้าธีม: ไร่องุ่นสีทอง (vine) ชายฝั่งสีคราม (coast) สวนในม่านหมอก (forest) คืนงานวัด (fair) ทะยานสู่ดวงจันทร์ (space)
    ใช้เครื่องมือวาดชุดเดียวกับ worlds.js แต่ละธีมมีของเล่นสองชิ้นและฉากขอบคุณหนึ่งฉาก ไม่ซ้ำธีมอื่น */
 {
   const { stage, near, once, img, clamp, ease, TAU, make, fin, box_, greet, at, pic, glow, heartAt, write, flakes, hearts, show, own } = Theme.kit, R = Math.random;
@@ -6,16 +6,17 @@
     vine: { film: 8, fps: 15, couple: { n: 12, cols: 6, fps: 7, loop: true }, own, parts: ['hourglass', 'olive'] },
     coast: { film: 8, fps: 15, couple: { n: 12, cols: 6, fps: 9, loop: true }, own, parts: ['sailing', 'bottle'] },
     forest: { film: 8, fps: 15, couple: { n: 12, cols: 6, fps: 6, loop: true }, own, parts: ['flutter', 'chimes'] },
-    fair: { film: 8, fps: 15, couple: { n: 12, cols: 6, fps: 8, loop: true }, own, parts: ['wheel', 'darts'] }
+    fair: { film: 8, fps: 15, couple: { n: 12, cols: 6, fps: 8, loop: true }, own, parts: ['wheel', 'darts'] },
+    space: { film: 8, fps: 15, couple: { n: 12, cols: 6, fps: 7, loop: true }, own, parts: ['voyage', 'moonflag'] }
   });
   const say = { th: {
-    hourglass: 'แตะเพื่อพลิกนาฬิกาทราย', olive: 'แตะต้นมะกอก', sailing: 'แตะทะเลเรียกโลมา', bottle: 'แตะขวดเพื่อส่งข้อความ', flutter: 'แตะผีเสื้อ', chimes: 'ลากนิ้วผ่านกระดิ่งลม', wheel: 'ปัดเพื่อหมุนชิงช้าสวรรค์', darts: 'แตะลูกโป่งให้แตก',
-    tap: { vine: 'แตะตราทองเพื่อเปิด', coast: 'แตะป้ายเพื่อเปิด', forest: 'แตะป้ายเพื่อเปิด', fair: 'แตะสวิตช์เปิดไฟ' },
-    left: { vine: n => n > 0 ? `อีก ${n} วัน ทรายทองจะไหลลงจนหมด` : 'วันนี้ทรายทองไหลลงครบแล้ว', coast: n => n > 0 ? `อีก ${n} วัน เรือจะถึงฝั่ง` : 'วันนี้เรือถึงฝั่งแล้ว', forest: n => n > 0 ? `ผีเสื้อบินมาบอกว่าอีก ${n} วัน` : 'วันนี้ผีเสื้อมารวมเป็นหัวใจ', fair: n => n > 0 ? `อีก ${n} วัน ไฟชิงช้าจะติดครบทุกดวง` : 'คืนนี้ไฟติดครบทุกดวง' }
+    hourglass: 'แตะเพื่อพลิกนาฬิกาทราย', olive: 'แตะต้นมะกอก', sailing: 'แตะทะเลเรียกโลมา', bottle: 'แตะขวดเพื่อส่งข้อความ', flutter: 'แตะผีเสื้อ', chimes: 'ลากนิ้วผ่านกระดิ่งลม', wheel: 'ปัดเพื่อหมุนชิงช้าสวรรค์', darts: 'แตะลูกโป่งให้แตก', voyage: 'แตะเพื่อเร่งเครื่องจรวด', moonflag: 'แตะดวงจันทร์เพื่อปักธง',
+    tap: { vine: 'แตะตราทองเพื่อเปิด', coast: 'แตะป้ายเพื่อเปิด', forest: 'แตะป้ายเพื่อเปิด', fair: 'แตะสวิตช์เปิดไฟ', space: 'กดปุ่มปล่อยจรวด' },
+    left: { vine: n => n > 0 ? `อีก ${n} วัน ทรายทองจะไหลลงจนหมด` : 'วันนี้ทรายทองไหลลงครบแล้ว', coast: n => n > 0 ? `อีก ${n} วัน เรือจะถึงฝั่ง` : 'วันนี้เรือถึงฝั่งแล้ว', forest: n => n > 0 ? `ผีเสื้อบินมาบอกว่าอีก ${n} วัน` : 'วันนี้ผีเสื้อมารวมเป็นหัวใจ', fair: n => n > 0 ? `อีก ${n} วัน ไฟชิงช้าจะติดครบทุกดวง` : 'คืนนี้ไฟติดครบทุกดวง', space: n => n > 0 ? `อีก ${n} วัน จรวดจะถึงดวงจันทร์` : 'วันนี้จรวดถึงดวงจันทร์แล้ว' }
   }, en: {
-    hourglass: 'Tap to turn the hourglass', olive: 'Touch the olive tree', sailing: 'Tap the sea for dolphins', bottle: 'Tap to send the bottle', flutter: 'Touch the butterflies', chimes: 'Sweep across the chimes', wheel: 'Swipe to spin the wheel', darts: 'Pop the balloons',
-    tap: { vine: 'Tap the seal to open', coast: 'Tap the plaque to open', forest: 'Tap the card to open', fair: 'Flip the switch' },
-    left: { vine: n => n > 0 ? `${n} days until the last grain of gold` : 'The last grain has fallen', coast: n => n > 0 ? `${n} days until the boat comes home` : 'The boat is home today', forest: n => n > 0 ? `The butterflies say ${n} more days` : 'The butterflies form a heart today', fair: n => n > 0 ? `${n} days until every bulb is lit` : 'Every bulb is lit tonight' }
+    hourglass: 'Tap to turn the hourglass', olive: 'Touch the olive tree', sailing: 'Tap the sea for dolphins', bottle: 'Tap to send the bottle', flutter: 'Touch the butterflies', chimes: 'Sweep across the chimes', wheel: 'Swipe to spin the wheel', darts: 'Pop the balloons', voyage: 'Tap to fire the engines', moonflag: 'Tap the moon to plant a flag',
+    tap: { vine: 'Tap the seal to open', coast: 'Tap the plaque to open', forest: 'Tap the card to open', fair: 'Flip the switch', space: 'Press to launch' },
+    left: { vine: n => n > 0 ? `${n} days until the last grain of gold` : 'The last grain has fallen', coast: n => n > 0 ? `${n} days until the boat comes home` : 'The boat is home today', forest: n => n > 0 ? `The butterflies say ${n} more days` : 'The butterflies form a heart today', fair: n => n > 0 ? `${n} days until every bulb is lit` : 'Every bulb is lit tonight', space: n => n > 0 ? `${n} days until we reach the moon` : 'We are on the moon today' }
   } };
   for (const l of ['th', 'en']) { const { left, tap, ...rest } = say[l]; Object.assign(WORDS[l], rest); Object.assign(WORDS[l].left, left); Object.assign(WORDS[l].tap, tap); }
   const days = () => Math.max(0, Math.ceil((due - Date.now()) / 864e5));
@@ -227,6 +228,69 @@
       const u = ease(clamp(s / 1.4)), W = Math.min(w * .90, WD * .86), H = W * .25, x = w / 2 - W / 2, y = Math.min(h * .79, h * .885 - H) + (1 - u) * h * .3, r = H * .32; c.save(); c.shadowColor = '#140a30cc'; c.shadowBlur = 22; c.shadowOffsetY = 8; const g = c.createLinearGradient(0, y, 0, y + H); g.addColorStop(0, '#e4544a'); g.addColorStop(1, '#a92f34'); c.fillStyle = g; c.beginPath(); c.roundRect(x, y, W, H, r); c.fill(); c.restore(); c.fillStyle = '#23184e'; c.beginPath(); c.roundRect(x + H * .16, y + H * .16, W - H * .32, H * .68, r * .6); c.fill();
       const n = 44, L = 2 * (W + H) - 8 * r + TAU * r, pt = d => { const e = H * .08, X = x + e, Y = y + e, Q = W - 2 * e, Z = H - 2 * e, p = d * 2 * (Q + Z); return p < Q ? [X + p, Y] : p < Q + Z ? [X + Q, Y + p - Q] : p < 2 * Q + Z ? [X + Q - (p - Q - Z), Y + Z] : [X, Y + Z - (p - 2 * Q - Z)]; }; for (let k = 0; k < n; k++) { const [X, Y] = pt(k / n); bulb(c, X, Y, H * .085, s * 26 > k ? ((k + Math.floor(s * 7)) % 3 ? 1 : .35) : 0); }
       const on = s < 1.6 ? 0 : s < 2.3 ? (Math.sin(s * 60) > .2 ? .9 : .25) : 1; c.shadowColor = '#ffb347'; c.shadowBlur = 18 * on; write(c, label, w / 2, y + H * .52, H * .40, W - H * .55, on > .5 ? '#fff0c4' : '#6a5a96'); c.shadowBlur = 0;
+    };
+  };
+
+  /* ---------- ทะยานสู่ดวงจันทร์: จรวดเดินทางตามวันที่เหลือ ---------- */
+  const ship = once('ship', () => img('space/rocket')), stars_ = n => Array.from({ length: n }, () => [R(), R(), R() * 6, .5 + R() * 1.1]);
+  const night_ = (c, w, h, t, S, g3) => { const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0d1038'); g.addColorStop(.6, '#33297a'); g.addColorStop(1, g3); c.fillStyle = g; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; for (const [x, y, p, s] of S) { c.globalAlpha = .35 + .4 * Math.sin(t / 800 + p); c.beginPath(); c.arc(x * w, y * h, s, 0, TAU); c.fill(); } c.globalAlpha = 1; };
+  /** จรวดหันหัวไปทางมุม a (0 = ขวา) สูง z มีไฟท้ายแรง f */
+  const fly = (c, x, y, a, z, f, t) => {
+    const im = ship(), W = z * im.naturalWidth / (im.naturalHeight || 1); if (!im.naturalWidth) return; c.save(); c.translate(x, y); c.rotate(a + Math.PI / 2);
+    if (f > 0) { c.globalCompositeOperation = 'lighter'; glow(c, 0, z * .56, z * .34 * (1 + f * .5), '255,150,80', .5 * f); for (const [k, l, col] of [[1, 1, '#ff7a3399'], [.66, .74, '#ffb14fcc'], [.34, .46, '#fff3d0']]) { const L = z * (.30 + .42 * f) * l * (.93 + .07 * Math.sin(t / 28 + k * 9)), b = z * .070 * k; c.fillStyle = col; c.beginPath(); c.moveTo(-b, z * .44); c.quadraticCurveTo(-b * 1.9, z * .44 + L * .38, 0, z * .44 + L); c.quadraticCurveTo(b * 1.9, z * .44 + L * .38, b, z * .44); c.fill(); } c.globalCompositeOperation = 'source-over'; }
+    c.drawImage(im, -W / 2, -z / 2, W, z); c.restore();
+  };
+  make.voyage = once('voyage', () => {
+    const box = box_('voyage'), cv = $('canvas', box), moon = img('space/moon'), earth = img('space/earth'), S = stars_(90), H = hearts(), D = []; let go = 0, shown = 0;
+    // เส้นทางโค้งจากโลกถึงดวงจันทร์ k = 0..1
+    const way = (k, w, h) => { const a = [w * .22, h * .80], b = [w * .92, h * .80], d = [w * .17, h * .40], e = [w * .70, h * .285], m = 1 - k; return [0, 1].map(i => m ** 3 * a[i] + 3 * m * m * k * b[i] + 3 * m * k * k * d[i] + k ** 3 * e[i]); };
+    const st = stage(cv, (c, w, h, q, t) => {
+      night_(c, w, h, t, S, '#8a5a9c'); const home = .16 + .80 * near(), mx = w * .74, my = h * .20, mr = w * .165, er = w * .27; shown += (home - shown) * (calm ? 1 : 1 - Math.exp(-q * 1.6));
+      glow(c, mx, my, mr * 2.3, '255,232,205', .42); c.save(); c.translate(mx, my); c.rotate(t / 46000); pic(c, moon, -mr, -mr, mr * 2, mr * 2); c.restore(); glow(c, w * .13, h * .93, er * 1.6, '96,160,255', .40); pic(c, earth, w * .13 - er, h * .93 - er, er * 2, er * 2);
+      const s = go ? (t - go) / 1000 : 9, on = s < 5.4; if (go && !on) { go = 0; shown = home; }
+      // เร่งเครื่อง: ไปถึงดวงจันทร์ วนหนึ่งรอบ แล้วเที่ยวใหม่ออกจากโลก
+      const orbit = a => [mx + Math.cos(a) * mr * 1.42, my + Math.sin(a) * mr * 1.42]; const k = !on ? shown : s < 1.5 ? shown + (1 - shown) * ease(s / 1.5) : s < 3.5 ? 1 : home * ease((s - 3.5) / 1.9), far = on && s < 3.5 ? 1 : k;
+      for (let i = 1; i < 44; i++) { const u = i / 44, [x, y] = way(u, w, h), lit = u < far; c.fillStyle = lit ? '#ffd58a' : '#ffffff66'; c.beginPath(); c.arc(x, y, lit ? 2.5 : 1.7, 0, TAU); c.fill(); }
+      const bob = on ? 0 : Math.sin(t / 700) * 2.2; let p, a, z = w * .235, f = on ? 1 : .32;
+      if (on && s >= 1.5 && s < 3.5) { const v = (s - 1.5) / 2, a0 = Math.atan2(h * .285 - my, w * .70 - mx), e = a0 + v * TAU; p = orbit(e); const n = orbit(e + .02); a = Math.atan2(n[1] - p[1], n[0] - p[0]); z *= .72; if (v > .1 && R() < q * 10) H.add(p[0], p[1], 1, w * .035); }
+      else { p = way(k, w, h); const n = way(Math.min(1, k + .012), w, h), o = way(Math.max(0, k - .012), w, h); a = Math.atan2(n[1] - o[1], n[0] - o[0]); z *= 1 - .28 * k; if (on && s >= 3.5) c.globalAlpha = clamp((s - 3.5) * 4); }
+      if (!calm && R() < q * (on ? 46 : 9)) D.push({ x: p[0] - Math.cos(a) * z * .6, y: p[1] - Math.sin(a) * z * .6, t: 0, s: 1 + R() * 1.8 }); for (let i = D.length; i--;) { const d = D[i]; d.t += q; if (d.t > 1.3) { D.splice(i, 1); continue; } c.fillStyle = '#ffd9a0'; const g = c.globalAlpha; c.globalAlpha = g * (1 - d.t / 1.3); c.beginPath(); c.arc(d.x, d.y, d.s, 0, TAU); c.fill(); c.globalAlpha = g; }
+      fly(c, p[0], p[1] + bob, a, z, f, t); c.globalAlpha = 1; H.draw(c, q);
+    });
+    const boost = () => { if (calm || go) return; go = performance.now(); Music.ping([60, 64, 67, 72, 76, 79]); st.go(); }; box.onclick = boost; greet(box, boost, 900);
+  });
+
+  /* ---------- ทะยานสู่ดวงจันทร์: ดวงจันทร์หมุนได้ แขกแตะเพื่อปักธง ---------- */
+  make.moonflag = once('moonflag', () => {
+    const box = box_('moonflag'), cv = $('canvas', box), map = img('space/moonmap'), flag = img('space/flag'), rose = img('space/bloom'), earth = img('space/earth'), S = stars_(80), H = hearts(), F = [], N = 300, W = 1024, HH = 512, TILT = .32; let yaw = 0, v = .16, drag = null, mv = 0, tex = null, count = 0;
+    // จุดบนจอ → พิกัดบนดวงจันทร์ คำนวณครั้งเดียว ตอนหมุนแค่เลื่อนลองจิจูดจึงลื่นบนมือถือ
+    const lens = document.createElement('canvas'); lens.width = lens.height = N; const k2 = lens.getContext('2d'), out = k2.createImageData(N, N), I = [], ct = Math.cos(TILT), sn = Math.sin(TILT);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const X = (x + .5) / N * 2 - 1, Y = (y + .5) / N * 2 - 1, r = X * X + Y * Y; if (r > 1) continue; const Z = Math.sqrt(1 - r), y2 = Y * ct + Z * sn, z2 = -Y * sn + Z * ct; I.push([(y * N + x) * 4, Math.min(HH - 1, Math.floor((Math.asin(clamp(y2, -1, 1)) / Math.PI + .5) * HH)) * W, (Math.atan2(X, z2) / TAU + 1) * W, .50 + .66 * clamp(-.42 * X - .48 * Y + .72 * Z), Math.min(1, (1 - Math.sqrt(r)) * N / 3)]); }
+    const paint = () => { if (!tex) { if (!map.naturalWidth) return; const m = document.createElement('canvas'); m.width = W; m.height = HH; const c = m.getContext('2d', { willReadFrequently: true }); c.drawImage(map, 0, 0, W, HH); tex = c.getImageData(0, 0, W, HH).data; } const d = out.data, sh = ((yaw / TAU) % 1 + 1) * W; for (const [p, row, lon, l, a] of I) { const q = (row + (Math.floor(lon + sh) & (W - 1))) * 4; d[p] = tex[q] * l; d[p + 1] = tex[q + 1] * l; d[p + 2] = tex[q + 2] * l; d[p + 3] = a * 255; } k2.putImageData(out, 0, 0); };
+    const geo = (w, h) => [w / 2, h * .565, w * .315], pos = f => { const a = f.lon - yaw, X = Math.sin(a) * Math.cos(f.lat), z = Math.cos(a) * Math.cos(f.lat), y = Math.sin(f.lat); return [X, y * ct - z * sn, y * sn + z * ct]; };
+    const st = stage(cv, (c, w, h, q, t) => {
+      night_(c, w, h, t, S, '#7a4f97'); if (!drag) { v += ((v < 0 ? -.16 : .16) - v) * (1 - Math.exp(-q * 1.2)); yaw += v * q; } paint(); const [x, y, r] = geo(w, h); pic(c, earth, w * .06, h * .05, w * .15, w * .15); glow(c, x, y, r * 1.75, '255,226,200', .38);
+      const put = f => { const [X, Y, Z] = f.p, u = clamp((t - f.t) / 520), pop = calm ? 1 : u < 1 ? 1 - Math.pow(1 - u, 3) * Math.cos(u * 9) : 1, im = f.k ? rose : flag, L = r * (f.k ? .36 : .62) * pop, W_ = L * (im.naturalWidth || 1) / (im.naturalHeight || 1); if (!im.naturalWidth) return; c.save(); c.translate(x + X * r, y + Y * r); c.rotate(clamp(X, -1, 1) * .75 + Math.sin(t / 600 + f.lon) * .015); if (f.k) c.drawImage(im, -W_ / 2, -L * .60, W_, L); else { c.fillStyle = '#2a245a55'; c.beginPath(); c.ellipse(0, 0, L * .09, L * .035, 0, 0, TAU); c.fill(); c.drawImage(im, -W_ * .115, -L * .97, W_, L); } c.restore(); };
+      for (const f of F) f.p = pos(f); F.sort((a, b) => a.p[2] - b.p[2]); for (const f of F) if (f.p[2] < -.05 && Math.hypot(f.p[0], f.p[1]) > .8) put(f); if (tex) c.drawImage(lens, x - r, y - r, r * 2, r * 2); for (const f of F) if (f.p[2] >= -.05) put(f); H.draw(c, q);
+    });
+    const plant = (X, Y) => { const Z = Math.sqrt(Math.max(0, 1 - X * X - Y * Y)), y = Y * ct + Z * sn, z = -Y * sn + Z * ct; F.push({ lat: Math.asin(clamp(y, -1, 1)), lon: Math.atan2(X, z) + yaw, t: performance.now(), k: count % 3 === 2 }); if (F.length > 14) F.splice(F.indexOf(F.reduce((a, b) => a.t < b.t ? a : b)), 1); count++; const w = cv.clientWidth, h = cv.clientHeight, [x, y0, r] = geo(w, h); H.add(x + X * r, y0 + Y * r - 14, 4, w * .036); Music.ping([67 + (count * 5) % 12, 74 + (count * 5) % 12]); st.go(); };
+    const some = () => [[-.42, -.30], [.38, -.05], [-.05, .34]].forEach(([a, b], i) => setTimeout(() => plant(a + R() * .1, b + R() * .1), i * 420));
+    box.onpointerdown = e => { drag = { x: e.clientX, t: performance.now() }; mv = 0; }; box.onpointermove = e => { if (!drag) return; const d = e.clientX - drag.x, now = performance.now(); mv += Math.abs(d); if (mv > 6) try { box.setPointerCapture(e.pointerId); } catch { } const a = -d / (cv.clientWidth * .315); yaw += a; v = clamp(a / Math.max(.008, (now - drag.t) / 1000), -5, 5); drag = { x: e.clientX, t: now }; st.go(); }; box.onpointerup = box.onpointercancel = () => { drag = null; };
+    box.onclick = e => { if (mv >= 8) { mv = 0; return; } if (!e.clientX) return some(); const [px, py] = at(cv, e), [x, y, r] = geo(cv.clientWidth, cv.clientHeight), X = (px - x) / r, Y = (py - y) / r, d = Math.hypot(X, Y), k = d > .93 ? .93 / d : 1; plant(X * k, Y * k); }; greet(box, some, 500);
+  });
+
+  /* จรวดลากป้ายชื่อแขกบินผ่านดวงจันทร์ */
+  fin.space = () => {
+    const S = stars_(90), H = hearts(), M = Array.from({ length: 9 }, (_, i) => ({ t: 1 + i * 1.5 + R(), x: .1 + R() * .7, y: .05 + R() * .28 })); let tag = null;
+    return (c, w, h, s, t, q, { label, WD }) => {
+      c.fillStyle = '#fff'; for (const [x, y, p, r] of S) { c.globalAlpha = .4 + .4 * Math.sin(s * 1.7 + p); c.beginPath(); c.arc(x * w, y * h * .6, r, 0, TAU); c.fill(); } c.globalAlpha = 1;
+      for (const m of M) { const k = ((s - m.t) % 13.5) / .8; if (k < 0 || k > 1) continue; const x = (m.x + k * .22) * w, y = (m.y + k * .10) * h, g = c.createLinearGradient(x, y, x - 90, y - 60); g.addColorStop(0, `rgba(255,246,220,${Math.sin(k * Math.PI)})`); g.addColorStop(1, 'rgba(255,246,220,0)'); c.strokeStyle = g; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 90, y - 60); c.stroke(); }
+      const W = Math.min(w * .66, WD * .66), B = W * .27, z = W * .42, all = W + z * 1.12, k = ease(clamp(s / 2.8)), x0 = w / 2 - all / 2 - (1 - k) * (w / 2 + all), y = Math.min(h * .80, h * .875 - B * .6) + (1 - k) * h * .10 + Math.sin(s * 1.3) * 4;
+      if (!tag) { const v = document.createElement('canvas'), r = 3; v.width = W * r; v.height = B * r; const g = v.getContext('2d'); g.scale(r, r); const e = g.createLinearGradient(0, 0, 0, B); e.addColorStop(0, '#fffaf2'); e.addColorStop(1, '#ffe3d2'); g.fillStyle = e; g.beginPath(); g.moveTo(0, 0); g.lineTo(W, 0); g.lineTo(W, B); g.lineTo(0, B); g.lineTo(B * .30, B / 2); g.closePath(); g.fill(); g.fillStyle = '#ff6f4e'; g.fillRect(0, 0, W, B * .07); g.fillRect(0, B * .93, W, B * .07); write(g, label, W / 2 + B * .12, B * .52, B * .46, W - B * .85, '#262c63'); tag = v; }
+      // ป้ายผ้าพลิ้วเป็นคลื่น วาดทีละแถบ
+      const n = 46, wv = u => Math.sin(u * 7 - s * 4.2) * B * .09 * (1 - u * .75); c.save(); c.shadowColor = '#120d3a88'; c.shadowBlur = 0; for (let i = 0; i < n; i++) { const u = i / n, x = x0 + u * W, d = wv(u); c.drawImage(tag, u * tag.width, 0, tag.width / n, tag.height, x, y - B / 2 + d, W / n + .7, B); c.fillStyle = `rgba(38,28,90,${.10 + .10 * Math.sin(u * 7 - s * 4.2 + 1.4)})`; if (u > .10) c.fillRect(x, y - B / 2 + d, W / n + .7, B); } c.restore();
+      const X = x0 + W + z * .62; c.strokeStyle = '#ffe0a6'; c.lineWidth = 1.6; for (const g of [-1, 1]) { c.beginPath(); c.moveTo(x0 + W, y + g * B * .44 + wv(1)); c.lineTo(X - z * .44, y + g * z * .05); c.stroke(); }
+      fly(c, X, y, Math.sin(s * 1.1) * .05, z, k < 1 ? .9 : .30, t); if (s > 2.6 && R() < q * 1.6) H.add(X + (R() - .5) * z, y - z * .2, 1, WD * .035); H.draw(c, q);
     };
   };
 }

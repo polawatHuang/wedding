@@ -18,12 +18,12 @@ const STEPS = [
 ];
 
 export default async function Page() {
-  const { line } = await shop();
+  const { line, social, news } = await shop();
   return (<div className="lp">
     <Ld data={{ '@context': 'https://schema.org', '@type': 'AboutPage', url: `${SITE}/about`, mainEntity: { '@type': 'Organization', '@id': `${SITE}/#org`, name: NAME, url: `${SITE}/` } }} />
-    <Bar at="/about" />
+    <Bar at="/about" news={news} />
     <main><Walk steps={STEPS} />
       <section className="vows"><img src={`${A}cheers-roses.webp`} width="860" height="365" alt="" loading="lazy" /><h2>คำสัญญาของเรา</h2><ul>{VOWS.map(([h, p]) => <li key={h}><h3>{h}</h3><p>{p}</p></li>)}</ul><p className="sign">{OWNER.name}</p><p>JQ Wedding สมุทรปราการ</p></section>
       <section className="dusk"><h2>มาทำการ์ดของคุณกัน</h2><p>เลือกธีม ใส่ชื่อสองคน แล้วเปิดซองดูได้เลย</p><div className="acts"><a className="go big" href="/create#themes">เลือกธีมการ์ด</a><a className="go big ghost" href="/contact">คุยกับเรา</a></div></section></main>
-    <Foot line={line} /><Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" /><Script src="/studio/chat.js" strategy="lazyOnload" /></div>);
+    <Foot line={line} social={social} news={news} /><Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" /><Script src="/studio/chat.js" strategy="lazyOnload" /></div>);
 }

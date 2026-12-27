@@ -3,7 +3,12 @@ import * as a from '../controllers/accounts.js';
 import { json, limit } from './common.js';
 
 export const accounts = express.Router();
+// ภาษาไทยหนึ่งตัวใช้ 3 ไบต์ บทความยาวเต็มที่จึงใหญ่กว่าคำขอทั่วไป
+const article = express.json({ limit: '300kb' });
 accounts.get('/config', a.config);
+// เนื้อหาสาธารณะ เซิร์ฟเวอร์ของหน้าเว็บดึงแทนผู้อ่าน
+accounts.get('/articles', a.news);
+accounts.get('/articles/:slug', a.newsOne);
 accounts.get('/codes/:code', limit(60, 10), a.codeCheck);
 accounts.post('/hit', limit(120, 10), json, a.hit);
 // มือถือหลายคนใช้ IP เดียวกัน เพดานต่อ IP จึงไม่ต่ำเกินไป ค่าใช้จ่ายรวมคุมด้วยโควตาต่อวันในหน้า /admin
@@ -23,6 +28,13 @@ accounts.post('/admin/payments/:pid/refund', a.refund);
 accounts.get('/admin/payments/:pid/slip', a.slip);
 accounts.post('/admin/payments/:pid', json, a.decide);
 accounts.get('/admin/stats', a.report);
+accounts.get('/admin/articles', a.newsList);
+accounts.post('/admin/articles', limit(60, 15), article, a.newsAdd);
+accounts.post('/admin/articles/images', limit(120, 15), express.raw({ type: ['image/jpeg', 'image/png'], limit: '3mb' }), a.newsImage);
+accounts.get('/admin/articles/:nid', a.newsGet);
+accounts.put('/admin/articles/:nid', limit(240, 15), article, a.newsSave);
+accounts.post('/admin/articles/:nid/live', limit(60, 15), json, a.newsLive);
+accounts.delete('/admin/articles/:nid', a.newsRemove);
 accounts.get('/admin/codes', a.codeList);
 accounts.post('/admin/codes', json, a.codeAdd);
 accounts.put('/admin/codes/:code', json, a.codeSet);

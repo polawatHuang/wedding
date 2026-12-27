@@ -50,7 +50,7 @@ test('บันทึกตุ๊กตาที่แต่งแล้วไ�
 test('บันทึกได้ทุกธีม แต่ไม่รับธีมที่ไม่มีอยู่', async () => {
   const c = await make();
   const { skins } = await (await fetch(`${base}/api/config`)).json(); assert.ok(skins.includes('fair'), 'หน้าเว็บต้องรู้ว่าหลังบ้านรับธีมไหน');
-  for (const skin of ['lotus', 'night', 'sky', 'villa', 'palace', 'vine', 'coast', 'forest', 'fair', 'blue']) { const r = await put(c, { v: 1, skin, text }); assert.equal(r.status, 200, skin); c.rev = r.body.rev; }
+  for (const skin of ['lotus', 'night', 'sky', 'villa', 'palace', 'vine', 'coast', 'forest', 'fair', 'space', 'blue']) { const r = await put(c, { v: 1, skin, text }); assert.equal(r.status, 200, skin); c.rev = r.body.rev; }
   assert.equal((await put(c, { v: 1, skin: 'nope', text })).status, 400);
 });
 
@@ -265,6 +265,10 @@ const ask = (content, page = 'home', more = []) => call('/api/chat', { method: '
 test('แชต: ปิดอยู่จนกว่าจะใส่ key ตอบจากข้อเท็จจริง และปุ่มพาไปได้เฉพาะหน้าที่อนุญาต', async () => {
   const t = await adminOn(); assert.equal((await call('/api/config')).body.chat, false); assert.equal((await ask('ราคา')).body.error.code, 'chat_off');
   assert.equal((await as(t, '/settings', 'PUT', { line_oa: 'https://evil.test' })).status, 400);
+  const set = await import('../src/services/settings.js'); // เรียกตรง ไม่ให้กินเพดานจำนวนครั้งของข้ออื่น
+  for (const bad of ['http://facebook.com/a', 'https://facebook.com.evil.test/a', 'https://evil.test/facebook.com/a', 'javascript:alert(1)', 'https://facebook.com/"><script>']) await assert.rejects(set.save({ facebook: bad }), { status: 400 }, bad);
+  await set.save({ facebook: 'https://www.facebook.com/jqwedding', tiktok: 'https://www.tiktok.com/@jqwedding' });
+  assert.deepEqual((await call('/api/config')).body.social, { facebook: 'https://www.facebook.com/jqwedding', tiktok: 'https://www.tiktok.com/@jqwedding' });
   await as(t, '/settings', 'PUT', { price: 999, minimax_key: 'mm-secret', line_oa: '@JQWedding' });
   const web = (await call('/api/config')).body; assert.equal(web.chat, true); assert.equal(web.line_oa, '@jqwedding'); assert.ok(!JSON.stringify(web).includes('mm-secret'));
   const o = (await as(t, '/overview')).body; assert.equal(o.settings.minimax_key, true); assert.ok(!JSON.stringify(o).includes('mm-secret'));
@@ -392,4 +396,23 @@ test('คนเยอะเกินที่เครื่องไหว: ต
   const { MAX_NOW, shed } = await import('../src/routes/common.js'); const { EventEmitter } = await import('node:events'); const open = []; let passed = 0;
   const res = () => Object.assign(new EventEmitter(), { status(s) { this.code = s; return this; }, set() { return this; }, json() { return this; } }); for (let i = 0; i < MAX_NOW; i += 1) { const r = res(); open.push(r); shed({}, r, () => { passed += 1; }); }
   const last = res(); shed({}, last, () => { passed += 1; }); assert.equal(passed, MAX_NOW); assert.equal(last.code, 503); open.forEach((r) => r.emit('close')); shed({}, res(), () => { passed += 1; }); assert.equal(passed, MAX_NOW + 1);
+});
+
+test('บทความ: ร่างไม่หลุดออกหน้าเว็บ เผยแพร่ แก้ เอาลง และลบได้เฉพาะผู้ดูแล', async () => {
+  const t = await boss('boss', MY); const first = (await call('/api/articles')).body.list; assert.equal(first[0].slug, 'why-beautiful-wedding-ecard'); assert.equal(first[0].body, undefined);
+  assert.match((await call('/api/articles/why-beautiful-wedding-ecard')).body.body, /เช็กลิสต์/); assert.equal((await call('/api/config')).body.articles, true);
+  const a = { title: 'ทดสอบ', slug: '', summary: '', cover: '', body: 'สั้น' };
+  assert.equal((await call('/api/admin/articles', { method: 'POST', body: a })).status, 401); assert.equal((await call('/api/admin/articles')).status, 401);
+  const n = (await as(t, '/articles', 'POST', a)).body; assert.match(n.slug, /^article-/); assert.equal(n.status, 'draft');
+  assert.equal((await call(`/api/articles/${n.slug}`)).status, 404); assert.equal((await as(t, `/articles/${n.id}/live`, 'POST', { live: true })).status, 400, 'ไม่มีคำโปรยและเนื้อหาสั้น');
+  const full = { ...a, slug: 'my-news', summary: 'คำโปรย', body: 'เนื้อหา '.repeat(20) };
+  assert.equal((await as(t, `/articles/${n.id}`, 'PUT', full)).status, 200); const up = (await as(t, `/articles/${n.id}/live`, 'POST', { live: true })).body; assert.equal(up.status, 'live'); assert.equal((await call('/api/articles/my-news')).status, 200);
+  assert.equal((await as(t, `/articles/${n.id}`, 'PUT', { ...full, slug: 'other' })).status, 409, 'ลิงก์ที่ส่งไปแล้วต้องไม่เสีย');
+  assert.equal((await as(t, '/articles', 'POST', { ...full })).status, 409); assert.equal((await as(t, '/articles', 'POST', { ...full, slug: 'x y' })).status, 400); assert.equal((await as(t, '/articles', 'POST', { ...full, slug: 'c', cover: '//evil.test/a.jpg' })).status, 400);
+  await as(t, `/articles/${n.id}/live`, 'POST', { live: false }); assert.equal((await call('/api/articles/my-news')).status, 404);
+  const again = (await as(t, `/articles/${n.id}/live`, 'POST', { live: true })).body; assert.equal(again.published_at, up.published_at, 'ขึ้นใหม่ใช้วันเดิม');
+  assert.equal((await as(t, '/articles', 'POST', { ...full, slug: 'long', body: 'ก'.repeat(40000) })).status, 201, 'บทความยาวเต็มที่ต้องบันทึกได้'); assert.equal((await as(t, '/articles', 'POST', { ...full, slug: 'long2', body: 'ก'.repeat(40001) })).status, 400);
+  const up2 = (b, type) => call('/api/admin/articles/images', { method: 'POST', type, body: b, headers: { authorization: `Bearer ${t}` } });
+  const im = await up2(PNG, 'image/png'); assert.equal(im.status, 201); assert.match(im.body.path, /^\/files\/articles\/[0-9a-f]{32}\.png$/); assert.equal((await fetch(base + im.body.path)).status, 200); assert.equal((await up2(Buffer.from('<svg onload=alert(1)>'), 'image/png')).status, 400);
+  assert.equal((await as(t, `/articles/${n.id}`, 'DELETE')).status, 200); assert.equal((await as(t, `/articles/${n.id}`)).status, 404);
 });

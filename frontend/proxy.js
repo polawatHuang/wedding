@@ -5,7 +5,7 @@ export function proxy(req) {
   const nonce = Buffer.from(crypto.randomUUID()).toString('base64'); const dev = process.env.NODE_ENV !== 'production';
   let to = ''; try { to = new URL(process.env.API_URL).origin; } catch { /* ยังไม่ได้ตั้ง API_URL */ }
   const csp = [
-    "default-src 'none'", `script-src 'self' 'nonce-${nonce}'${dev ? " 'unsafe-eval'" : ''}`, "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", 'font-src https://fonts.gstatic.com', "img-src 'self' data: blob:",
+    "default-src 'none'", `script-src 'self' 'nonce-${nonce}'${dev ? " 'unsafe-eval'" : ''}`, "style-src 'self' 'unsafe-inline'", "font-src 'self'", `img-src 'self' data: blob: ${to}`,
     `connect-src 'self' ${to}${dev ? ' ws:' : ''}`, "manifest-src 'self'", "base-uri 'none'", "form-action 'self'", "frame-ancestors 'none'",
   ].join('; ');
   const headers = new Headers(req.headers); headers.set('Content-Security-Policy', csp); const res = NextResponse.next({ request: { headers } });

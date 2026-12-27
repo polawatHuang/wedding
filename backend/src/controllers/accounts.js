@@ -6,6 +6,7 @@ import * as admins from '../services/admins.js';
 import * as auth from '../services/auth.js';
 import * as chat from '../services/chat.js';
 import * as cards from '../services/cards.js';
+import * as articles from '../services/articles.js';
 import * as codes from '../services/codes.js';
 import * as stats from '../services/stats.js';
 import * as pay from '../services/payments.js';
@@ -49,6 +50,16 @@ export const slip = async (req, res) => { const s = await pay.slip(req.params.pi
 export const refund = async (req, res) => { await pay.refund(req.params.pid); await audit(req.admin, 'payment.refund', req.params.pid); res.json({ ok: true }); };
 export const decide = async (req, res) => { const ok = req.body?.ok === true; await pay.decide(req.params.pid, ok); await audit(req.admin, ok ? 'payment.approve' : 'payment.reject', req.params.pid); res.json({ ok: true }); };
 export const report = async (req, res) => res.json(await stats.report(req.query.days));
+export const news = async (req, res) => res.set('Cache-Control', 'public, max-age=30').json(await articles.live());
+export const newsOne = async (req, res) => res.set('Cache-Control', 'public, max-age=30').json(await articles.read(req.params.slug));
+export const newsList = async (req, res) => res.json(await articles.list());
+export const newsGet = async (req, res) => res.json(await articles.get(req.params.nid));
+export const newsAdd = async (req, res) => { const a = await articles.add(req.body); await audit(req.admin, 'news.add', a.slug); res.status(201).json(a); };
+export const newsSave = async (req, res) => { const a = await articles.save(req.params.nid, req.body); await audit(req.admin, 'news.save', a.slug); res.json(a); };
+export const newsLive = async (req, res) => { const on = req.body?.live === true; const a = await articles.publish(req.params.nid, on); await audit(req.admin, on ? 'news.on' : 'news.off', a.slug); res.json(a); };
+export const newsRemove = async (req, res) => { const a = await articles.remove(req.params.nid); await audit(req.admin, 'news.delete', a.slug); res.json({ ok: true }); };
+export const newsImage = async (req, res) => res.status(201).json(await articles.image(req.body));
+
 export const codeList = async (req, res) => res.json({ list: await codes.list() });
 export const codeAdd = async (req, res) => { const k = await codes.add(req.body); await audit(req.admin, 'code.add', k.code); res.status(201).json(k); };
 export const codeSet = async (req, res) => { const on = req.body?.active === true; await audit(req.admin, on ? 'code.on' : 'code.off', await codes.toggle(req.params.code, on)); res.json({ ok: true }); };

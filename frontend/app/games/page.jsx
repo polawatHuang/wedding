@@ -12,7 +12,7 @@ export const revalidate = 300;
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#f6d3c7' };
 export const metadata = meta(SITE, '/games', 'เกมในงานแต่ง ตอบคำถาม สุ่มผู้โชคดี บิงโก | JQ Wedding', 'เปิดห้องเกมงานแต่งได้ในนาทีเดียว แขกสแกนคิวอาร์แล้วเล่นด้วยมือถือ ไม่ต้องโหลดแอป มีเกมตอบคำถามแบ่งทีม สุ่มชื่อแขก และบิงโกบนจอใหญ่');
 export default async function Page() {
-  const { price, free, line } = await shop();
+  const { price, free, line, social, news } = await shop();
   return (<div className="lp"><Ld data={{ '@context': 'https://schema.org', '@type': 'Service', serviceType: 'เกมในงานแต่งงาน', url: `${SITE}/games`, provider: { '@type': 'Organization', '@id': `${SITE}/#org`, name: NAME }, areaServed: 'TH' }} />
-    <OwnerScripts api={api()} /><Bar at="/games" /><main><Party price={price} free={free} host={SITE.replace(/^https?:\/\//, '')} /></main><Foot line={line} /><Script src="/studio/chat.js" strategy="lazyOnload" /></div>);
+    <OwnerScripts api={api()} /><Bar at="/games" news={news} /><main><Party price={price} free={free} host={SITE.replace(/^https?:\/\//, '')} /></main><Foot line={line} social={social} news={news} /><Script src="/studio/chat.js" strategy="lazyOnload" /></div>);
 }

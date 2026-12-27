@@ -4,6 +4,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { env } from '../env.js';
 import { AppError } from '../errors.js';
+import { keep } from '../integrations/images.js';
 import * as repo from '../repositories/cards.js';
 import { dropSlips, names, slipFiles } from './payments.js';
 import { isFree } from './settings.js';
@@ -39,11 +40,7 @@ export async function save(c, { rev, draft }) {
 }
 
 export async function addImage(c, buf) {
-  const type = Buffer.isBuffer(buf) && (buf.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff])) ? 'jpg' : buf.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])) ? 'png' : null);
-  if (!type) throw new AppError(400, 'bad_image', 'ใช้ได้เฉพาะรูป JPG หรือ PNG');
-  const dir = path.join(env.uploads, c.id); const name = `${hash(buf).slice(0, 32)}.${type}`; // ชื่อจากเนื้อไฟล์ รูปเดิมจึงไม่ถูกเก็บซ้ำ
-  await fs.mkdir(dir, { recursive: true }); const have = await fs.readdir(dir);
-  if (!have.includes(name)) { if (have.length >= MAX_IMAGES) throw new AppError(409, 'too_many_images', 'อัปโหลดรูปครบจำนวนแล้ว ใช้รูปที่มีอยู่แทน'); await fs.writeFile(path.join(dir, name), buf); }
+  const name = await keep(c.id, buf, MAX_IMAGES);
   return { file: `file:${name}` };
 }
 

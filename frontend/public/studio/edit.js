@@ -28,7 +28,8 @@
     vine: { name: 'ไร่องุ่นสีทอง', dots: ['#2a2320', '#d9a85c', '#6b2f45'], dress: [['#d9a77f', 'แอปริคอต', 'Apricot'], ['#8a9a68', 'เขียวมะกอก', 'Olive'], ['#6b2f45', 'ม่วงองุ่น', 'Grape']] },
     coast: { name: 'ชายฝั่งสีคราม', dots: ['#2f63b2', '#f2c94c', '#ffffff'], dress: [['#8fb2e2', 'ฟ้าทะเล', 'Sea blue'], ['#f3dc92', 'เหลืองเลมอน', 'Lemon'], ['#2a5596', 'น้ำเงินคราม', 'Cobalt']] },
     forest: { name: 'สวนในม่านหมอก', dots: ['#3f6a4c', '#eab6cf', '#f7f8ea'], dress: [['#a9bf9c', 'เขียวมอส', 'Moss'], ['#e6b8cb', 'ชมพูกล้วยไม้', 'Orchid pink'], ['#3f5f49', 'เขียวป่า', 'Forest']] },
-    fair: { name: 'คืนงานวัด', dots: ['#2b2768', '#d8473f', '#f2ab35'], dress: [['#e08a80', 'แดงลูกกวาด', 'Candy red'], ['#efc070', 'เหลืองหลอดไฟ', 'Bulb gold'], ['#2f7f80', 'เขียวหัวเป็ด', 'Teal']] }
+    fair: { name: 'คืนงานวัด', dots: ['#2b2768', '#d8473f', '#f2ab35'], dress: [['#e08a80', 'แดงลูกกวาด', 'Candy red'], ['#efc070', 'เหลืองหลอดไฟ', 'Bulb gold'], ['#2f7f80', 'เขียวหัวเป็ด', 'Teal']] },
+    space: { name: 'ทะยานสู่ดวงจันทร์', dots: ['#262c63', '#ff6f4e', '#c6b4ee'], dress: [['#5663bd', 'น้ำเงินอวกาศ', 'Space blue'], ['#f0917a', 'ส้มคอรัล', 'Coral'], ['#c3b2ea', 'ม่วงดาวเหนือ', 'Starlight lilac']] }
   };
   const FONTS = { hand: 'ลายมืออ่อนหวาน', classic: 'หรูคลาสสิก', modern: 'เรียบโมเดิร์น' };
   const NAMES = { gallery: 'รูปของเรา', count: 'นับถอยหลัง', place: 'สถานที่', plan: 'กำหนดการ', dress: 'การแต่งกาย', menu: 'เมนูอาหาร', gift: 'ซองของขวัญ', rsvp: 'ตอบรับคำเชิญ' };

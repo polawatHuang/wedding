@@ -11,6 +11,7 @@ case $T in
  vine) p p/glass.png glass 560x860 82;;
  coast) p p/boat.png boat 420x500 82 & p p/dolph.png dolph 420x340 82 & p p/bottle.png bottle 320x610 82 & wait;;
  forest) p p/bell.png bell 240x512 82 & p p/wing.png wing 150x210 82 "-modulate 96,150" & p p/wing.png wing2 150x210 82 "-modulate 104,120,8" & wait;;
+ space) p p/rocket.png rocket 210x430 84 & p p/moon.png moon 420x420 80 & p p/earth.png earth 420x420 80 & p p/flag.png flag 144x252 84 & p p/bloom.png bloom 180x180 82 & p p/moonmap.png moonmap 1024x512 74 & wait;;
  fair) for i in 0 1 2 3; do p p/gond$i.png gond$i 180x240 82; done; for i in 0 1 2 3 4; do p p/ball$i.png ball$i 200x250 82; done;;
 esac
 [ "$2" = nofilm ] || for k in 0 1 2 3 4 5 6 7; do (f=$(for i in 0 1 2 3 4 5 6 7; do printf '%03d.png ' $((k*8+i)); done); montage $f -tile 4x -geometry 640x1387!+0+0 miff:- | convert - -quality 72 -define webp:method=6 $A/open-$k.webp) & [ $((k%3)) = 2 ] && wait; done; wait

@@ -2,7 +2,7 @@ import './landing.css';
 import Script from 'next/script';
 import Landing from '../components/Landing.jsx';
 import { api } from '../lib/page.js';
-import { NAME, OWNER, SITE, faq, shop } from '../lib/site.js';
+import { NAME, SITE, faq, org, shop } from '../lib/site.js';
 import { THEMES } from '../lib/themes.js';
 
 export const revalidate = 300;
@@ -25,7 +25,7 @@ export default async function Page() {
     { '@type': 'WebSite', name: NAME, alternateName: 'JQ Wedding', url: `${SITE}/`, inLanguage: 'th' },
     { '@type': 'Product', name: 'การ์ดแต่งงานออนไลน์ 1 งาน', brand: { '@type': 'Brand', name: NAME }, description, image: [`${SITE}/home.jpg`, ...THEMES.slice(0, 6).map((t) => `${SITE}/studio/og/${t.id}.jpg`)], offers: { '@type': 'Offer', price: s.free ? 0 : s.price, priceCurrency: 'THB', availability: 'https://schema.org/InStock', url: `${SITE}/#price`, seller: { '@id': `${SITE}/#org` } } },
     { '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-    { '@type': 'Organization', '@id': `${SITE}/#org`, name: NAME, url: `${SITE}/`, logo: `${SITE}/brand/avatar.png`, email: OWNER.email, contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: `+66${OWNER.phone.slice(1)}`, email: OWNER.email, availableLanguage: 'th' } },
+    org(s),
   ] };
   return (<>
     {/* ลิงก์แก้ไขและขากลับจาก LINE Login รุ่นเดิมชี้มาหน้าแรก ต้องส่งต่อก่อนหน้านี้วาด */}

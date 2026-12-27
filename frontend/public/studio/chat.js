@@ -90,5 +90,8 @@
   const css = el('link', { rel: 'stylesheet', href: '/studio/chat.css' }); css.onload = () => { document.body.append(fab, box); setTimeout(() => act([...TURN, ...WAI]), 600); }; document.head.append(css);
   // ทักครั้งเดียวต่อการเข้าชม ตอนลูกค้าดูราคา ซึ่งเป็นจุดที่ลังเลที่สุด
   const price = !create && document.getElementById('price');
-  if (price && !store.get('ww-hint')) { const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting || !box.hidden) return; io.disconnect(); store.set('ww-hint', 1); hint.textContent = 'สงสัยเรื่องราคา ถามได้นะคะ'; hint.hidden = false; act([...TURN, ...WAI]); setTimeout(() => { hint.hidden = true; }, 9000); }, { rootMargin: '-40% 0px' }); io.observe(price); }
+  if (price && !store.get('ww-hint')) { const io = new IntersectionObserver(([e]) => { if (!e.isIntersecting || !box.hidden) return; io.disconnect(); store.set('ww-hint', 1); hint.textContent = 'สงสัยเรื่องราคา ถามได้นะคะ'; hint.hidden = false; act([...TURN, ...WAI]); setTimeout(() => { hint.hidden = true; }, 9000); new IntersectionObserver(([p], o) => { if (!p.isIntersecting) { hint.hidden = true; o.disconnect(); } }).observe(price); }, { rootMargin: '-40% 0px' }); io.observe(price); }
+  // จอเล็กปุ่มมักลอยทับช่องกรอกชื่อ หลบไปจนกว่าฟอร์มจะเลื่อนพ้น ลูกค้าจึงพิมพ์ได้ทันที
+  const hero = !create && document.querySelector('.hero form');
+  if (hero) { const away = () => { const f = hero.getBoundingClientRect(), b = 100; fab.classList.toggle('yield', innerWidth < 600 && f.top < innerHeight && f.bottom > innerHeight - b); }; away(); addEventListener('scroll', away, { passive: true }); addEventListener('resize', away); }
 })();
