@@ -20,7 +20,7 @@ export async function generateMetadata({ params }) {
 
 /** หน้ารายละเอียดธีม: ภาพจากการ์ดจริงทุกภาพ คนที่ค้นหาธีมเจอสิ่งที่จะได้จริง */
 export default async function Page({ params }) {
-  const t = await pick(params); const { price } = await shop(); const shot = (n) => `/shots/${t.id}-${n}.webp`;
+  const t = await pick(params); const { price, free } = await shop(); const shot = (n) => `/shots/${t.id}-${n}.webp`;
   const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'การ์ดแต่งงานออนไลน์', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: `ธีม${t.name}`, item: `${SITE}/themes/${t.id}` }] };
   return (<div className="lp">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
@@ -31,7 +31,7 @@ export default async function Page({ params }) {
         <article><img src={shot('count')} width="640" height="900" alt={`นับถอยหลังวันแต่งงาน ธีม${t.name}`} loading="lazy" /><h3>นับถอยหลังถึงวันงาน</h3><p>{t.count}</p></article>
         <article><img src={shot('place')} width="640" height="900" alt={`สถานที่จัดงานในการ์ด ธีม${t.name}`} loading="lazy" /><h3>สถานที่และแผนที่</h3><p>แขกกดนำทางด้วย Google Maps ได้จากในการ์ด</p></article>
         <article><img src={shot('rsvp')} width="640" height="900" alt={`ตอบรับคำเชิญในการ์ด ธีม${t.name}`} loading="lazy" /><h3>ตอบรับคำเชิญ</h3><p>{t.reply} ระบบนับจำนวนคนให้</p></article></div>
-        <dl><dt>โทนสี</dt><dd>{t.tone}</dd><dt>เหมาะกับ</dt><dd>{t.fit}</dd><dt>มีครบในใบเดียว</dt><dd>แกลเลอรีรูป กำหนดการ สีชุดแขก เมนูอาหาร คิวอาร์ของขวัญ และเกมวันงาน สลับไทยและอังกฤษได้</dd><dt>ราคา</dt><dd>{price.toLocaleString('en-US')} บาทต่องาน จ่ายครั้งเดียว เปลี่ยนเป็นธีมอื่นได้ <a href="/#price">ดูสิ่งที่ได้ทั้งหมด</a></dd></dl></section>
+        <dl><dt>โทนสี</dt><dd>{t.tone}</dd><dt>เหมาะกับ</dt><dd>{t.fit}</dd><dt>มีครบในใบเดียว</dt><dd>แกลเลอรีรูป กำหนดการ สีชุดแขก เมนูอาหาร คิวอาร์ของขวัญ และเกมวันงาน สลับไทยและอังกฤษได้</dd><dt>ราคา</dt><dd>{free ? `ใช้ฟรีช่วงทดลอง ปกติ ${price.toLocaleString('en-US')} บาทต่องาน` : `${price.toLocaleString('en-US')} บาทต่องาน จ่ายครั้งเดียว`} เปลี่ยนเป็นธีมอื่นได้ <a href="/#price">ดูสิ่งที่ได้ทั้งหมด</a></dd></dl></section>
       <section className="more"><h2>ดูธีมอื่น</h2><ul>{THEMES.filter((x) => x.id !== t.id).map((x) => <li key={x.id}><a href={`/themes/${x.id}`}><img src={`/shots/${x.id}-hero.webp`} width="585" height="1266" alt="" loading="lazy" /><span>ธีม{x.name}</span></a></li>)}</ul></section>
     </main>
     <footer><p className="brand"><img src="/brand/header-white.svg" width="165" height="52" alt={NAME} loading="lazy" />การ์ดแต่งงานออนไลน์</p><nav aria-label="ท้ายหน้า"><a href="/">หน้าแรก</a><a href="/terms">ข้อตกลง</a><a href="/refund">เงื่อนไขคืนเงิน</a><a href="/privacy">ข้อมูลส่วนตัว</a></nav></footer>

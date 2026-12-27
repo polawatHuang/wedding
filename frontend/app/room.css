@@ -106,3 +106,7 @@ button{cursor:pointer;touch-action:manipulation}
 .scroll{overflow-x:auto}.stats table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.stats :is(th,td){text-align:right;padding:9px 6px;border-bottom:1px solid #eeddd5;font-weight:400}.stats thead th{color:#6f4c50;font-size:15px}.stats :is(th:first-child){text-align:left}
 @media (max-width:560px){.admin nav{display:grid;grid-template-columns:repeat(4,auto)}}
 @media (max-width:420px){.funnel li{grid-template-columns:7.5em 1fr 2.6em;gap:8px}}
+
+.admin .betabox{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 16px;padding:14px 18px;border-radius:16px;background:#fff;border:2px solid #cbb0a7}.admin .betabox.on{background:#e9f6ea;border-color:#2c7a43}.betabox h2{font-size:20px}
+.betabox [role=switch]{width:68px;height:44px;min-height:44px;padding:4px 0;border:0;background:none;cursor:pointer}.betabox [role=switch] i{display:block;height:36px;border-radius:18px;background:#8a7b7e;position:relative;transition:background .2s}.betabox [role=switch] i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:translate .2s}.betabox [aria-checked=true] i{background:#2c7a43}.betabox [aria-checked=true] i:after{translate:32px 0}
+.betabox .ask{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:10px;border-top:1px solid #0002}.betabox .ask p{flex:1 0 100%}.betabox .err{grid-column:1/-1}

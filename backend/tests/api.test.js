@@ -22,6 +22,8 @@ before(async () => {
   Object.assign(process.env, { DB_HOST: '127.0.0.1', DB_PORT: String(db.port), DB_NAME: 'wedding', DB_USER: db.username, DB_PASSWORD: '', WEB_ORIGINS: 'https://web.test', DATA_KEY: crypto.randomBytes(32).toString('base64'), SLIP_DIR: await fs.mkdtemp(path.join(os.tmpdir(), 'ws-')), API_URL: 'https://api.test', FREE_PUBLISH: 'true', UPLOAD_DIR: await fs.mkdtemp(path.join(os.tmpdir(), 'wd-')) });
   const m = await import('../src/migrate.js'); await m.migrate(); await m.migrate(); // รันซ้ำต้องไม่พัง
   ({ env } = await import('../src/env.js')); ({ pool } = await import('../src/db.js'));
+  // migrate 007 เปิด Open Beta ให้ แล้วลบออก เพื่อให้แต่ละข้อสลับฟรี/เก็บเงินเองได้
+  const [beta] = await pool.query("SELECT value FROM settings WHERE name = 'free'"); assert.equal(beta[0].value, 'true'); await pool.query("DELETE FROM settings WHERE name = 'free'");
   server = (await import('../src/app.js')).app.listen(0); await new Promise((r) => { server.once('listening', r); }); base = `http://127.0.0.1:${server.address().port}`;
 }, { timeout: 180000 });
 after(async () => { server?.close(); await pool?.end(); await db?.stop(); });
@@ -223,6 +225,10 @@ test('เปิด/ปิดใช้ฟรีจากหน้าผู้ด�
   assert.equal((await as(t, '/settings', 'PUT', { free: false })).body.free, false); assert.equal((await call('/api/config')).body.free, false);
   const c = await make(); assert.equal((await publish(c, 'free-switch')).status, 402);
   await as(t, '/settings', 'PUT', { free: true }); assert.equal((await publish(c, 'free-switch')).status, 200);
+  // ปิด Open Beta แล้ว: ใบที่สร้างลิงก์ไว้ยังเปิดและแก้ต่อได้ฟรี ใบใหม่ต้องจ่าย
+  await as(t, '/settings', 'PUT', { free: false }); assert.equal((await call('/api/public/free-switch')).status, 200);
+  const own = (await call(`/api/cards/${c.id}`, { key: c.key })).body; assert.equal(own.published, true);
+  assert.equal((await put(c, own.draft, own.rev)).status, 200); assert.equal((await publish(await make(), 'after-beta')).status, 402);
   await pool.query("DELETE FROM settings WHERE name = 'free'");
 });
 

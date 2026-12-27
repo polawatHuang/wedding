@@ -233,7 +233,7 @@
     if (!live) {
       const err = el('p', { className: 'bad', role: 'alert' }), i = el('input', { id: 'ed-slug', value: slugText ?? slugGuess(), maxLength: 40, autocapitalize: 'none', spellcheck: false, placeholder: 'phum-mali', oninput: e => slugText = e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') });
       const b = el('button', { type: 'button', className: 'main', onclick: async () => { b.disabled = true; err.textContent = ''; try { await publish(i.value); } catch (e) { if (e.code === 'unpaid') { slugText = i.value; return sheets.pay(); } err.textContent = e.message; } finally { b.disabled = false; } } }, 'สร้างลิงก์ให้แขก');
-      const price = el('p', { className: 'tip' }); const show = () => { const c = Cloud.config, deal = Track.deal; price.textContent = c.price && !c.free && !Cloud.me?.paid ? `${deal ? `โค้ด ${deal.code} ลดเหลือ ${deal.price.toLocaleString()}` : c.price.toLocaleString()} บาทต่องาน จ่ายครั้งเดียว ใช้ได้ถึง 1 ปีหลังวันงาน รวมเกมวันงาน คืนเงินเต็มจำนวนใน 7 วันถ้ายังไม่สร้างลิงก์` : Cloud.me?.paid && !c.free ? 'จ่ายแล้ว ตรวจการ์ดให้พร้อมก่อนกด สร้างลิงก์แล้วขอคืนเงินไม่ได้' : ''; }; show(); Cloud.listen(show); Track.ready.then(show);
+      const price = el('p', { className: 'tip' }); const show = () => { const c = Cloud.config, deal = Track.deal; price.classList.toggle('trial', !!c.free && !Cloud.me?.paid); price.textContent = c.free && !Cloud.me?.paid ? 'ช่วงทดลอง ฟรี สร้างลิงก์ได้เลย ไม่ต้องจ่ายเงิน การ์ดใบนี้ใช้ต่อได้แม้จบช่วงทดลอง' : c.price && !c.free && !Cloud.me?.paid ? `${deal ? `โค้ด ${deal.code} ลดเหลือ ${deal.price.toLocaleString()}` : c.price.toLocaleString()} บาทต่องาน จ่ายครั้งเดียว ใช้ได้ถึง 1 ปีหลังวันงาน รวมเกมวันงาน คืนเงินเต็มจำนวนใน 7 วันถ้ายังไม่สร้างลิงก์` : Cloud.me?.paid && !c.free ? 'จ่ายแล้ว ตรวจการ์ดให้พร้อมก่อนกด สร้างลิงก์แล้วขอคืนเงินไม่ได้' : ''; }; show(); Cloud.listen(show); Track.ready.then(show);
       return open('ส่งการ์ด', { kind: 'share' }, field('ชื่อลิงก์ (a-z 0-9 และขีดกลาง)', i), el('p', { className: 'tip' }, `แขกจะเปิดที่ ${location.host}/w/ชื่อลิงก์ สร้างแล้วเปลี่ยนชื่อไม่ได้`), price, b, err, account(), stateLine, ...(Cloud.me ? own() : []));
     }
     const to = el('input', { id: 'ed-to', maxLength: 40, placeholder: 'เช่น คุณสมชาย', oninput: e => { link.querySelector('input').value = Cloud.guestLink(e.target.value.trim()); } }), link = copyRow('ลิงก์ของแขก', () => Cloud.guestLink(''), 'ed-link'), list = el('div', {}, el('p', { className: 'tip' }, 'กำลังโหลดคำตอบ'));
@@ -419,12 +419,14 @@
     /* หน้าเริ่ม: เลือกธีมก่อน แล้วค่อยใส่ชื่อ ข้อไหนรู้จากหน้าขายแล้วไม่ถามซ้ำ */
     const wish = { a: '', b: '', skin: '', ...Draft.wish }; if (!SKINS[wish.skin]) wish.skin = '';
     const a = el('input', { id: 'st-a', maxLength: 40, autocomplete: 'off', required: true, value: wish.a }), b = el('input', { id: 'st-b', maxLength: 40, autocomplete: 'off', required: true, value: wish.b });
+    // ค่าจากเซิร์ฟเวอร์มาหลังวาดหน้า จึงซ่อนไว้ก่อนแล้วค่อยเปิดเมื่อรู้ว่าฟรีจริง
+    const trials = [], trial = () => { const t = el('p', { className: 'trial', hidden: !Cloud.config.free }, 'ช่วงทดลอง ฟรีทุกธีม ไม่ต้องจ่ายเงิน'); trials.push(t); return t; };
     const home = () => el('a', { className: 'back', href: '/' }, icon(I.left), 'หน้าแรก');
-    const pick = el('div', { className: 'pick' }, home(), el('h1', {}, 'เลือกธีมการ์ดของคุณ'), el('p', { className: 'sub' }, 'ทุกธีมราคาเดียวกัน เปลี่ยนทีหลังได้ ข้อความกับรูปไม่หาย'), el('div', { className: 'themes6' }, ...Object.keys(THEMES).map(id => { const n = id === 'rose' ? 'สวนกุหลาบ' : SKINS[id].name; return el('div', {},
+    const pick = el('div', { className: 'pick' }, home(), el('h1', {}, 'เลือกธีมการ์ดของคุณ'), el('p', { className: 'sub' }, 'เปลี่ยนทีหลังได้ ข้อความกับรูปไม่หาย'), trial(), el('div', { className: 'themes6' }, ...Object.keys(THEMES).map(id => { const n = id === 'rose' ? 'สวนกุหลาบ' : SKINS[id].name; return el('div', {},
       el('button', { type: 'button', 'data-pick': id, onclick: () => { wish.skin = id; wish.a && wish.b ? begin() : step2(); } }, el('img', { src: `/shots/${id}-hero.webp`, width: 585, height: 1266, alt: '' }), el('b', {}, n), el('span', {}, 'เลือกธีมนี้')),
       el('a', { href: `/demo/${id}?open${wish.a && wish.b ? '&' + new URLSearchParams({ a: wish.a, b: wish.b }) : ''}`, target: '_blank', rel: 'noopener', 'aria-label': `ดูตัวอย่างธีม${n}` }, 'ดูตัวอย่าง')); })));
     const chose = el('p', { className: 'chose' });
-    const form = el('form', {}, el('h1', {}, 'การ์ดแต่งงาน', el('br'), 'ของคุณสองคน'), chose, el('div', { className: 'names' }, field('ชื่อคนแรก', a), el('span', { className: 'script', 'aria-hidden': 'true' }, '&'), field('ชื่อคนที่สอง', b)), el('button', { className: 'main' }, 'เปิดซองดูการ์ดของเรา'), el('small', {}, 'ลองทำได้เลย ไม่ต้องสมัครสมาชิก'), el('p', { className: 'more' }, el('a', { href: '/#price' }, 'ราคาและสิ่งที่ได้')));
+    const form = el('form', {}, el('h1', {}, 'การ์ดแต่งงาน', el('br'), 'ของคุณสองคน'), chose, el('div', { className: 'names' }, field('ชื่อคนแรก', a), el('span', { className: 'script', 'aria-hidden': 'true' }, '&'), field('ชื่อคนที่สอง', b)), el('button', { className: 'main' }, 'เปิดซองดูการ์ดของเรา'), el('small', {}, 'ลองทำได้เลย ไม่ต้องสมัครสมาชิก'), trial(), el('p', { className: 'more' }, el('a', { href: '/#price' }, 'ราคาและสิ่งที่ได้')));
     // ลูกค้าเก่าที่เปิดจากเครื่องใหม่ ไม่ต้องหาลิงก์แก้ไข
     const acct = el('div', { className: 'acct' }); let shown, page = pick;
     // มีบัญชีแล้ว การ์ดเดิมอยู่บนสุด ยังไม่มีอยู่ท้ายหน้า
@@ -441,6 +443,6 @@
       catch { Draft.data = Draft.named(wish.a, wish.b); if (wish.skin !== 'rose') Draft.data.skin = wish.skin; applyDraft(); env.inert = false; start.remove(); } // เบราว์เซอร์ปิดที่เก็บข้อมูล ทำต่อได้ในหน้านี้
     }
     form.onsubmit = e => { e.preventDefault(); wish.a = a.value.trim(); wish.b = b.value.trim(); if (!wish.a || !wish.b) return (wish.a ? b : a).focus(); begin(); };
-    document.body.append(start); env.inert = true; wish.skin ? step2() : turn(pick); door(); Cloud.listen(() => start.isConnected && door());
+    document.body.append(start); env.inert = true; wish.skin ? step2() : turn(pick); door(); Cloud.listen(() => { if (!start.isConnected) return; door(); trials.forEach(t => { t.hidden = !Cloud.config.free; }); });
   }
 }

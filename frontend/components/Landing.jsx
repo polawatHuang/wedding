@@ -56,10 +56,10 @@ export default function Landing({ price, free, contact, line, signin, qa }) {
     <main>
       <section className="hero">
         <i className="vine l" aria-hidden="true" /><i className="vine r" aria-hidden="true" />
-        <div className="say"><h1><span>การ์ดแต่งงานออนไลน์</span> <span>ที่แขกเปิดแล้วอยากเปิดอีก</span></h1><p>การ์ดเชิญงานแต่งแบบ 3D ใส่ชื่อสองคน แล้วดูซองของคุณคลี่ออกเป็นสวนทั้งใบ</p>
+        <div className="say">{free && <p className="beta">ช่วงทดลอง ฟรีทุกอย่าง</p>}<h1><span>การ์ดแต่งงานออนไลน์</span> <span>ที่แขกเปิดแล้วอยากเปิดอีก</span></h1><p>การ์ดเชิญงานแต่งแบบ 3D ใส่ชื่อสองคน แล้วดูซองของคุณคลี่ออกเป็นสวนทั้งใบ</p>
           <form onSubmit={(e) => { e.preventDefault(); document.activeElement?.blur(); openCard(); }}><div className="duo wear"><label htmlFor="lp-a">ชื่อคุณ</label><input id="lp-a" value={a} onChange={rename(setA)} maxLength={40} placeholder="ภูมิ" autoComplete="off" /><b className="amp" aria-hidden="true">&amp;</b><label htmlFor="lp-b">ชื่อแฟน</label><input id="lp-b" value={b} onChange={rename(setB)} maxLength={40} placeholder="มะลิ" autoComplete="off" /></div>
             <button className="go big">เปิดซองดูการ์ดของเรา</button></form>
-          <p className="small">{baht(deal?.price ?? price)} บาท ได้ทั้งการ์ดและ 3 เกมวันงาน ลองทำฟรีก่อนจ่าย</p>
+          <p className="small">{free ? `ได้ทั้งการ์ดและ 3 เกมวันงาน ไม่ต้องจ่ายเงิน จากปกติ ${baht(price)} บาท` : `${baht(deal?.price ?? price)} บาท ได้ทั้งการ์ดและ 3 เกมวันงาน ลองทำฟรีก่อนจ่าย`}</p>
           {signin && <p className="small again">{member ? <a href="/create#line">เปิดการ์ดของฉัน</a> : <>เคยทำการ์ดไว้แล้ว <a href="/create#line">เข้าด้วย LINE</a></>}</p>}
           {deal && !free && <p className="deal" role="status">โค้ด <b>{deal.code}</b> ลด {deal.discount.toLocaleString('en-US')} บาท ใส่ให้แล้วตอนจ่าย</p>}</div>
         <div className="stage"><div className="holder"><div className={live && ready ? 'phone on' : 'phone'} ref={phone}>
@@ -75,7 +75,7 @@ export default function Landing({ price, free, contact, line, signin, qa }) {
       </section>
 
       <Editor n1={n1} n2={n2} setA={rename(setA)} setB={rename(setB)} a={a} b={b} go={go} dolls={dolls} setDolls={setDolls} />
-      <Game n1={n1} n2={n2} pay={free ? price : deal?.price ?? price} go={go} cta={cta} />
+      <Game n1={n1} n2={n2} free={free} pay={deal?.price ?? price} go={go} cta={cta} />
       <Trip n1={n1} n2={n2} />
       <Price price={price} deal={free ? null : deal} free={free} go={go} cta={cta} />
 
@@ -123,13 +123,13 @@ const PLAY = [
   ['draw', 'สุ่มชื่อแขก', 'ใครได้ของรางวัล', 'รวมชื่อแขกที่เข้าห้องและคนที่ตอบรับในการ์ดให้เอง ไม่ต้องเขียนฉลาก มือถือของคนที่ได้สว่างเป็นสีทอง'],
   ['bingo', 'บิงโก', 'กระดานรูปคู่ของคุณ', 'ใส่คำที่เป็นเรื่องของคุณสองคน กระดานของแขกแต่ละคนสลับช่องกัน ใครบิงโก กระดานกลายเป็นรูปคู่'],
 ];
-function Game({ n1, n2, pay, go, cta }) {
+function Game({ n1, n2, free, pay, go, cta }) {
   const [on, setOn] = useState('quiz'); const now = PLAY.find(([id]) => id === on); const Demo = { quiz: Quiz, draw: Draw, bingo: Bingo }[on]; const box = useRef(null);
   useEffect(() => { const io = new IntersectionObserver(([e]) => document.documentElement.classList.toggle('playing', e.isIntersecting), { rootMargin: '-45% 0px' }); io.observe(box.current); return () => io.disconnect(); }, []);
   return (<section className="party" id="games" ref={box}><div className="head"><h2>เกมงานแต่ง 3 เกม อยู่ในการ์ดใบเดียวกัน</h2><p>จอในงานกลายเป็นเวที แขกเล่นด้วยมือถือตัวเอง ลองได้เลยตรงนี้</p></div>
     <div className="pick" role="group" aria-label="เลือกเกมที่จะลอง">{PLAY.map(([id, n, sub]) => <button type="button" key={id} aria-pressed={on === id} onClick={() => setOn(id)}><b>{n}</b><span>{sub}</span></button>)}</div>
     <Demo n1={n1} n2={n2} /><p className="how">{now[3]}</p>
-    <div className="allin"><p><b>ทั้งสามเกมรวมใน {baht(pay)} บาทแล้ว</b>ไม่มีค่าเกมเพิ่ม เล่นซ้ำกี่รอบก็ได้ และไม่คิดเงินตามจำนวนคนเล่น</p><button type="button" className="go big" onClick={() => go()}>{cta}</button></div></section>);
+    <div className="allin"><p><b>{free ? 'ช่วงทดลอง เล่นครบทั้งสามเกมฟรี' : `ทั้งสามเกมรวมใน ${baht(pay)} บาทแล้ว`}</b>ไม่มีค่าเกมเพิ่ม เล่นซ้ำกี่รอบก็ได้ และไม่คิดเงินตามจำนวนคนเล่น</p><button type="button" className="go big" onClick={() => go()}>{cta}</button></div></section>);
 }
 
 function Quiz({ n1, n2 }) {
@@ -182,9 +182,9 @@ const GETS = [
 ];
 function Price({ price, deal, free, go, cta }) {
   const [n, setN] = useState(200); const pay = deal?.price ?? price; const per = pay / n;
-  return (<section className="price" id="price"><div className="ticket"><div className="cost"><h2>จ่ายครั้งเดียว ได้ตั้งแต่การ์ดจนถึงเกมวันงาน</h2><p className="num">{deal && <s>{price.toLocaleString('en-US')}</s>}<b>{pay.toLocaleString('en-US')}</b> บาทต่องาน</p>{deal && <p className="deal">โค้ด <b>{deal.code}</b> ลด {deal.discount.toLocaleString('en-US')} บาท</p>}<p>ไม่มีรายเดือน ไม่มีค่าเกมเพิ่ม ไม่คิดตามจำนวนแขก</p>
-    <label htmlFor="lp-n">เชิญแขก <b>{n}</b> คน ตกคนละ <b>{per < 10 ? per.toFixed(2).replace(/\.?0+$/, '') : Math.round(per)}</b> บาท</label><input id="lp-n" type="range" min="50" max="600" step="10" value={n} onChange={(e) => setN(Number(e.target.value))} />
-    <button type="button" className="go big" onClick={() => go()}>{cta}</button><p className="small">{free ? 'ช่วงนี้เปิดให้ส่งการ์ดได้ฟรี' : 'ยังไม่ต้องจ่ายตอนนี้ ทำจนพอใจก่อน'}</p>{!free && <p className="refund"><a href="/refund">คืนเงินเต็มจำนวนใน 7 วัน</a> ถ้ายังไม่ได้สร้างลิงก์ให้แขก</p>}</div>
+  return (<section className="price" id="price"><div className="ticket"><div className="cost"><h2>{free ? 'ช่วงทดลอง ใช้ฟรีตั้งแต่การ์ดจนถึงเกมวันงาน' : 'จ่ายครั้งเดียว ได้ตั้งแต่การ์ดจนถึงเกมวันงาน'}</h2>{free ? <p className="num"><s>{baht(price)} บาท</s><b className="zero">ฟรี</b></p> : <p className="num">{deal && <s>{price.toLocaleString('en-US')}</s>}<b>{pay.toLocaleString('en-US')}</b> บาทต่องาน</p>}{deal && <p className="deal">โค้ด <b>{deal.code}</b> ลด {deal.discount.toLocaleString('en-US')} บาท</p>}<p>{free ? 'สร้างลิงก์ส่งแขกได้เลย ไม่ต้องจ่ายเงิน การ์ดที่สร้างลิงก์ช่วงนี้ใช้ต่อได้ฟรีจนครบอายุ' : 'ไม่มีรายเดือน ไม่มีค่าเกมเพิ่ม ไม่คิดตามจำนวนแขก'}</p>
+    {!free && <><label htmlFor="lp-n">เชิญแขก <b>{n}</b> คน ตกคนละ <b>{per < 10 ? per.toFixed(2).replace(/\.?0+$/, '') : Math.round(per)}</b> บาท</label><input id="lp-n" type="range" min="50" max="600" step="10" value={n} onChange={(e) => setN(Number(e.target.value))} /></>}
+    <button type="button" className="go big" onClick={() => go()}>{cta}</button>{!free && <p className="small">ยังไม่ต้องจ่ายตอนนี้ ทำจนพอใจก่อน</p>}{!free && <p className="refund"><a href="/refund">คืนเงินเต็มจำนวนใน 7 วัน</a> ถ้ายังไม่ได้สร้างลิงก์ให้แขก</p>}</div>
     <div className="gets">{GETS.map(([h, list]) => <div key={h}><h3>{h}</h3><ul>{list.map((x) => <li key={x}>{x}</li>)}</ul></div>)}</div></div>
-    <ol><li><b>ทำการ์ดฟรี</b>ใส่ชื่อ รูป และรายละเอียดงาน</li><li><b>สแกนจ่ายพร้อมเพย์</b>ส่งรูปสลิปในหน้าเดียวกัน</li><li><b>ส่งลิงก์ให้แขก</b>ยืนยันยอดแล้ว กดสร้างลิงก์เมื่อพร้อม ส่งใน LINE ได้เลย</li></ol></section>);
+    <ol><li><b>ทำการ์ดฟรี</b>ใส่ชื่อ รูป และรายละเอียดงาน</li>{free ? <><li><b>ดูแบบแขก</b>เปิดซองดูเหมือนแขก แล้วแก้จนพอใจ</li><li><b>ส่งลิงก์ให้แขก</b>กดสร้างลิงก์ แล้วส่งใน LINE ได้เลย ไม่ต้องจ่ายเงิน</li></> : <><li><b>สแกนจ่ายพร้อมเพย์</b>ส่งรูปสลิปในหน้าเดียวกัน</li><li><b>ส่งลิงก์ให้แขก</b>ยืนยันยอดแล้ว กดสร้างลิงก์เมื่อพร้อม ส่งใน LINE ได้เลย</li></>}</ol></section>);
 }

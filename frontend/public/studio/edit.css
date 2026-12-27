@@ -211,3 +211,5 @@ body.loading::after{content:"กำลังเปิดการ์ดของ
 #start .pick .acct{width:min(100%,420px);justify-self:center;margin-top:12px}#start .chose button{border:0;background:none;min-height:44px;padding:0 6px;color:var(--wine);font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 @media(max-width:1023px){.themes6{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:599px){.themes6{grid-template-columns:1fr 1fr;gap:14px}#start.choosing{padding:12px 14px 40px}}
 @media(prefers-reduced-motion:reduce){.themes6 button{transition:none}}
+#start .trial{justify-self:center;border-radius:99px;background:#ffd98a;color:#4b1420;font-weight:700;font-size:16px;line-height:1.4;padding:6px 18px}#start .trial[hidden]{display:none}
+#sheet .tip.trial{border-radius:12px;background:#ffe9b8;color:#4b1420;font-size:16px;font-weight:600;padding:10px 14px}

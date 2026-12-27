@@ -19,9 +19,9 @@ function Panel({ ask, api, token, out }) {
   return (
     <main className="host admin"><header><b>ผู้ดูแลระบบ</b><button type="button" className="soft" onClick={out}>ออกจากระบบ</button></header>
       {o && <dl><div><dt>รอตรวจสลิป</dt><dd>{o.totals.review}</dd></div><div><dt>ส่งแขกแล้ว</dt><dd>{o.totals.published}</dd></div><div><dt>การ์ดทั้งหมด</dt><dd>{o.totals.cards}</dd></div><div><dt>รายรับ (บาท)</dt><dd>{Number(o.totals.income).toLocaleString()}</dd></div></dl>}
-      {o?.settings.free && <p className="note">ตอนนี้ลูกค้าส่งการ์ดได้ฟรี ปิดได้ที่แท็บ “ตั้งค่า” เมื่อพร้อมขาย</p>}
+      {o && <Beta ask={ask} on={o.settings.free} ready={Boolean(o.settings.promptpay)} changed={load} />}
       <nav>{[['pay', 'การชำระเงิน'], ['stats', 'สถิติ'], ['codes', 'โค้ด'], ['cards', 'การ์ด'], ['set', 'ตั้งค่า'], ['team', 'ผู้ดูแล'], ['log', 'ประวัติ']].map(([k, n]) => <button type="button" key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</nav><p className="err" role="alert">{err}</p>
-      {tab === 'pay' && <Pay ask={ask} api={api} token={token} changed={load} />}{tab === 'stats' && <Stats ask={ask} />}{tab === 'codes' && <Codes ask={ask} />}{tab === 'cards' && <Cards ask={ask} changed={load} />}{tab === 'set' && o && <><Free ask={ask} on={o.settings.free} ready={Boolean(o.settings.promptpay)} changed={load} /><Settings ask={ask} o={o} changed={load} /></>}{tab === 'team' && <Team ask={ask} />}{tab === 'log' && <Log ask={ask} />}
+      {tab === 'pay' && <Pay ask={ask} api={api} token={token} changed={load} />}{tab === 'stats' && <Stats ask={ask} />}{tab === 'codes' && <Codes ask={ask} />}{tab === 'cards' && <Cards ask={ask} changed={load} />}{tab === 'set' && o && <Settings ask={ask} o={o} changed={load} />}{tab === 'team' && <Team ask={ask} />}{tab === 'log' && <Log ask={ask} />}
     </main>);
 }
 const SAY = { review: 'รอตรวจ', checking: 'รอตรวจ', paid: 'จ่ายแล้ว', rejected: 'ไม่ผ่าน', refunded: 'คืนเงินแล้ว' };
@@ -92,13 +92,14 @@ function Settings({ ask, o, changed }) {
     <fieldset><legend>ผู้ช่วย AI มุมขวาล่าง (MiniMax)</legend><p className="tip">ไม่ใส่ key ผู้ช่วยยังตอบคำถามที่พบบ่อยได้ แต่พิมพ์ถามเองไม่ได้ หน้าเว็บเปลี่ยนตามใน 5 นาที</p>{S({ n: 'minimax_key', label: 'API key' })}{F({ n: 'chat_model', label: 'ชื่อโมเดล', required: true, autoCapitalize: 'none', spellCheck: false })}{F({ n: 'chat_daily', label: 'ตอบได้สูงสุดต่อวัน (ข้อความ)', type: 'number', min: 0, max: 100000, required: true, tip: `วันนี้ใช้ไป ${o.chatToday} ข้อความ ใส่ 0 เพื่อปิด AI` })}<button type="button" className="soft" disabled={trying} onClick={tryChat}>ทดสอบค่าที่บันทึกไว้</button><p className="tip" role="status">{said}</p></fieldset>
     <button className="main">บันทึก</button><p className={bad ? 'err' : 'tip'} role="status">{msg}</p></form>);
 }
-function Free({ ask, on, ready, changed }) {
+/** สวิตช์ Open Beta อยู่บนสุดทุกแท็บ เพราะกระทบรายได้ทั้งร้าน ต้องเห็นตลอดว่าเปิดหรือปิดอยู่ */
+function Beta({ ask, on, ready, changed }) {
   const [sure, setSure] = useState(false); const [busy, setBusy] = useState(false); const [err, setErr] = useState('');
-  const go = async () => { if (!sure) { setSure(true); return; } setSure(false); setBusy(true); setErr(''); try { await ask('/settings', { method: 'PUT', body: { free: !on } }); await changed(); } catch (e) { setErr(e.message); } setBusy(false); };
-  return (<section><article><h2>{on ? 'เปิดให้ใช้ฟรีอยู่' : 'เก็บเงินก่อนส่งการ์ด'}</h2><p>{on ? 'ลูกค้าส่งการ์ดให้แขกได้โดยไม่ต้องจ่าย' : 'ลูกค้าต้องจ่ายก่อนจึงส่งการ์ดให้แขกได้'}</p>
-    {on && !ready && <p className="note">ยังไม่ได้ใส่พร้อมเพย์ ถ้าปิดตอนนี้ลูกค้าจะจ่ายเงินและส่งการ์ดไม่ได้</p>}
-    <button type="button" className={sure ? 'soft warn' : 'soft'} disabled={busy} onClick={go}>{sure ? (on ? 'แตะอีกครั้ง เริ่มเก็บเงิน' : 'แตะอีกครั้ง เปิดให้ทุกคนใช้ฟรี') : (on ? 'ปิดใช้ฟรี' : 'เปิดใช้ฟรี')}</button>
-    <p className="tip">การ์ดที่ส่งแขกไปแล้วเปิดดูได้เหมือนเดิม</p><p className="err" role="alert">{err}</p></article></section>);
+  const go = async () => { setSure(false); setBusy(true); setErr(''); try { await ask('/settings', { method: 'PUT', body: { free: !on } }); await changed(); } catch (e) { setErr(e.message); } setBusy(false); };
+  return (<section className={on ? 'betabox on' : 'betabox'}><div><h2 id="beta-t">Open Beta {on ? 'เปิดอยู่' : 'ปิดอยู่'}</h2><p>{on ? 'ลูกค้าสร้างลิงก์ส่งแขกได้ฟรี ไม่ต้องจ่ายเงิน' : 'ลูกค้าต้องจ่ายเงินก่อนสร้างลิงก์ส่งแขก'}</p></div>
+    <button type="button" role="switch" aria-checked={on} aria-labelledby="beta-t" disabled={busy} onClick={() => setSure(!sure)}><i /></button>
+    {sure && <div className="ask"><p>{on ? 'ปิดแล้วเริ่มเก็บเงินทันที การ์ดที่สร้างลิงก์ไปแล้วใช้ต่อได้ฟรี' : 'เปิดแล้วทุกคนสร้างลิงก์ส่งแขกได้ฟรีทันที'} หน้าขายเปลี่ยนตามใน 5 นาที</p>{on && !ready && <p className="note">ยังไม่ได้ใส่พร้อมเพย์ในแท็บ “ตั้งค่า” ถ้าปิดตอนนี้ลูกค้าจะจ่ายเงินและส่งการ์ดไม่ได้</p>}<button type="button" className="main" onClick={go}>{on ? 'ปิด Open Beta' : 'เปิด Open Beta'}</button><button type="button" className="soft" onClick={() => setSure(false)}>ยกเลิก</button></div>}
+    <p className="err" role="alert">{err}</p></section>);
 }
 /* ทุกอย่างในแท็บนี้ให้กรอกรหัสของตัวเองก่อน กันคนอื่นใช้เครื่องที่เปิดค้างไว้ */
 function Confirm({ id, title, action, warn, run, close, children }) {
@@ -124,7 +125,7 @@ function Team({ ask }) {
           : <Confirm id="del" title={`ลบ ${a.username}`} action="ลบผู้ดูแล" warn close={close} run={async (f) => { await ask(`/admins/${a.id}`, { method: 'DELETE', body: f }); done(`ลบ ${a.username} แล้ว`); }} />)
         : <div className="links">{a.me ? <button type="button" className="soft" onClick={() => start({ k: 'mine', id: a.id })}>เปลี่ยนรหัสผ่าน</button> : <><button type="button" className="soft" onClick={() => start({ k: 'reset', id: a.id })}>ตั้งรหัสใหม่</button><button type="button" className="soft" onClick={() => start({ k: 'del', id: a.id })}>ลบ</button></>}</div>}</article>)}</section>);
 }
-const DID = { login: 'เข้าสู่ระบบ', 'free.on': 'เปิดให้ใช้ฟรี', 'free.off': 'ปิดใช้ฟรี เริ่มเก็บเงิน', 'settings.save': 'แก้ตั้งค่า', 'payment.approve': 'อนุมัติสลิป', 'payment.reject': 'ไม่อนุมัติสลิป', 'payment.refund': 'บันทึกคืนเงิน', 'code.add': 'สร้างโค้ด', 'code.on': 'เปิดโค้ด', 'code.off': 'ปิดโค้ด', 'code.payout': 'บันทึกจ่ายค่าคอม', 'card.grant': 'ให้ใช้การ์ดฟรี', 'card.delete': 'ลบการ์ด', 'admin.add': 'เพิ่มผู้ดูแล', 'admin.reset': 'ตั้งรหัสใหม่ให้', 'admin.delete': 'ลบผู้ดูแล', 'password.change': 'เปลี่ยนรหัสผ่านตัวเอง' };
+const DID = { login: 'เข้าสู่ระบบ', 'free.on': 'เปิด Open Beta', 'free.off': 'ปิด Open Beta เริ่มเก็บเงิน', 'settings.save': 'แก้ตั้งค่า', 'payment.approve': 'อนุมัติสลิป', 'payment.reject': 'ไม่อนุมัติสลิป', 'payment.refund': 'บันทึกคืนเงิน', 'code.add': 'สร้างโค้ด', 'code.on': 'เปิดโค้ด', 'code.off': 'ปิดโค้ด', 'code.payout': 'บันทึกจ่ายค่าคอม', 'card.grant': 'ให้ใช้การ์ดฟรี', 'card.delete': 'ลบการ์ด', 'admin.add': 'เพิ่มผู้ดูแล', 'admin.reset': 'ตั้งรหัสใหม่ให้', 'admin.delete': 'ลบผู้ดูแล', 'password.change': 'เปลี่ยนรหัสผ่านตัวเอง' };
 const FIELD = { price: 'ราคา', promptpay: 'พร้อมเพย์', account_name: 'ชื่อบัญชี', contact: 'ช่องทางติดต่อ', seller: 'ชื่อผู้ขาย', receiver_type: 'ประเภทบัญชี', receiver_number: 'เลขบัญชีในสลิป', slip2go_url: 'Slip2Go URL', slip2go_secret: 'Slip2Go Secret', line_channel: 'LINE Channel ID', line_secret: 'LINE Channel secret', line_oa: 'LINE OA', minimax_key: 'MiniMax API key', chat_model: 'โมเดลผู้ช่วย AI', chat_daily: 'โควตาผู้ช่วย AI' };
 const what = (r) => { if (r.action === 'settings.save') return r.target.split(',').map((k) => FIELD[k] || k).join(', '); if (r.names) return r.names; return r.action.startsWith('payment.') ? `รายการ ${r.target}` : r.action.startsWith('card.') ? `รหัส ${r.target}` : r.target; };
 function Log({ ask }) {
