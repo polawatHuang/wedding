@@ -253,6 +253,7 @@ async function open() {
   await wait(calm ? 0 : 4200); ready = true; hint();
 }
 $('#open').onclick = open;
+if (CARD.auto) isReady.then(() => wait(350)).then(open); // หน้าขาย: ผู้ชมแตะซองมาแล้วหนึ่งครั้ง ไม่ต้องแตะซ้ำ
 // คู่บ่าวสาวขยับ: ธีมทั่วไปเล่นจบครั้งเดียว ธีมคืนดาวแกว่งขาบนพระจันทร์วนไปเรื่อย ๆ
 let beat = 0; function live() {
   clearInterval(beat); const { n, fps, loop } = th().couple; if (!loop) return playOnce(couple, fps); if (calm) return couple.draw(0);
@@ -467,7 +468,7 @@ const Music = (() => {
   // รหัสประจำเครื่องของแขก ส่งซ้ำจึงเป็นการแก้คำตอบเดิม ไม่ใช่เพิ่มคน
   const direct = $('#send'), other = on => { $('#line').hidden = $('#copy').hidden = !on; };
   const mine = () => { const n = 'rsvp-' + CARD.id; let k; try { k = localStorage[n]; } catch { } if (!k) { const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128; k = [...b].map(x => x.toString(16).padStart(2, '0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-'); try { localStorage[n] = k; } catch { } } return k; };
-  if (CARD.api) { direct.hidden = false; other(false); }
+  if (CARD.api || CARD.mode === 'demo') { direct.hidden = false; other(false); }
   direct.onclick = async () => {
     if (!$('#f-name').value.trim()) $('#f-name').value = ''; if (!form.reportValidity()) return;
     if (CARD.mode !== 'guest') { reply('sentTry'); return; } // เจ้าของการ์ดกำลังดูตัวอย่าง

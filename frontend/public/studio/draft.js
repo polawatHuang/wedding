@@ -6,9 +6,17 @@ const CARD = window.CARD || {}; // { mode: 'guest' | 'edit', api, id, slug, draf
 const Draft = {
   key: 'wedding-draft', data: null, base: '',
   read() {
-    if (CARD.mode === 'guest') { this.files(CARD.id); return this.data = this.full(CARD.draft); }
-    try { const c = JSON.parse(localStorage['wedding-cloud'] || 'null'); if (c) this.files(c.id); const d = JSON.parse(localStorage[this.key]); if (d && d.v === 1 && d.text) this.data = this.full(d); } catch { } return this.data;
+    if (CARD.draft) { this.files(CARD.id); return this.data = this.full(CARD.draft); }
+    try { const c = JSON.parse(localStorage['wedding-cloud'] || 'null'); if (c) this.files(c.id); const d = JSON.parse(localStorage[this.key]); if (d && d.v === 1 && d.text) this.data = this.full(d); } catch { } return this.data || this.start();
   },
+  // มาจากหน้าขาย: ลูกค้าเปิดซองดูชื่อตัวเองไปแล้ว จึงเข้าหน้าแก้พร้อมชื่อและธีมที่เลือกได้เลย
+  start() {
+    try {
+      const s = JSON.parse(localStorage['wedding-start'] || 'null'); localStorage.removeItem('wedding-start'); const [a, b] = [s?.a, s?.b].map(x => typeof x === 'string' ? x.trim().slice(0, 40) : ''); if (!a || !b) return null;
+      this.fresh = true; this.data = this.named(a, b); if (s.skin && s.skin !== 'rose') this.data.skin = String(s.skin); this.write();
+    } catch { } return this.data;
+  },
+  named: (a, b) => ({ v: 1, text: { th: { name1: a, name2: b, giftAccount: `บัญชี ${b}` }, en: { name1: a, name2: b, giftAccount: `Account name: ${b}` } } }),
   files(id) { this.base = `${CARD.api}/files/${id}/`; },
   images(d, f) { const o = { ...d }; if (o.photos) o.photos = o.photos.map(f); for (const k of ['watchPhoto', 'giftQr']) if (o[k]) o[k] = f(o[k]); return o; },
   full(d) { return this.images(d, s => s.startsWith('file:') ? this.base + s.slice(5) : s); },

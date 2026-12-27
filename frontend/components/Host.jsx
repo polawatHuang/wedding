@@ -12,8 +12,8 @@ export default function Host({ api }) {
     call(`${api}/api/cards/${me.id}`, { headers: { 'X-Edit-Key': me.key } }).then((c) => setOwn({ ...me, slug: c.published ? c.slug : null, a: c.draft.text?.th?.name1 || 'บ่าว', b: c.draft.text?.th?.name2 || 'สาว' })).catch((e) => { setErr(e.message); setOwn(null); });
   }, [api]);
   if (own === undefined) return <main className="host"><p>กำลังเปิดห้องเกม</p></main>;
-  if (!own) return <main className="host"><h1>ยังไม่พบการ์ดของคุณ</h1><p>{err || 'เปิดลิงก์แก้ไขของคุณในเครื่องนี้ก่อน แล้วกดเกมวันงานอีกครั้ง'}</p><a className="main" href="/">ไปหน้าการ์ด</a></main>;
-  if (!own.slug) return <main className="host"><h1>สร้างลิงก์ให้แขกก่อน</h1><p>แขกจะเข้าห้องเกมจากการ์ดใบเดียวกัน</p><a className="main" href="/">ไปหน้าการ์ด</a></main>;
+  if (!own) return <main className="host"><h1>ยังไม่พบการ์ดของคุณ</h1><p>{err || 'เปิดลิงก์แก้ไขของคุณในเครื่องนี้ก่อน แล้วกดเกมวันงานอีกครั้ง'}</p><a className="main" href="/create">ไปหน้าการ์ด</a></main>;
+  if (!own.slug) return <main className="host"><h1>สร้างลิงก์ให้แขกก่อน</h1><p>แขกจะเข้าห้องเกมจากการ์ดใบเดียวกัน</p><a className="main" href="/create">ไปหน้าการ์ด</a></main>;
   return <Panel api={api} own={own} />;
 }
 const GAMES = [['quiz', 'ตอบคำถาม', 'ทีมบ่าวแข่งทีมสาว'], ['draw', 'สุ่มผู้โชคดี', 'ชื่อแขกในพายุกลีบกุหลาบ'], ['bingo', 'บิงโก', 'กระดานรูปของคุณสองคน']];
@@ -31,7 +31,7 @@ function Panel({ api, own }) {
   const Btn = ({ a, more, children, ...p }) => <button type="button" className="main" disabled={busy} onClick={() => act(a, more)} {...p}>{children}</button>;
   return (
     <main className="host">
-      <header><a href="/">กลับหน้าการ์ด</a><b>เกมวันงาน</b></header>
+      <header><a href="/create">กลับหน้าการ์ด</a><b>เกมวันงาน</b></header>
       <nav>{[['live', 'คุมเกม'], ['quiz', 'คำถาม'], ['bingo', 'คำบิงโก']].map(([k, n]) => <button type="button" key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</nav>
       {tab === 'live' && s && <>
         <p className="stat"><b>{s.players}</b> คนในห้อง <span>ทีม{own.a} {s.teams.a} · ทีม{own.b} {s.teams.b}</span></p>

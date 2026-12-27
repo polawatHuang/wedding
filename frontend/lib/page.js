@@ -12,18 +12,18 @@ export const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt
 // ข้อความของลูกค้าอยู่ในแท็ก script จึงต้องกันการปิดแท็กก่อนเวลา
 const safeJson = (v) => JSON.stringify(v).replace(/[<>&\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
 
-export async function cardPage({ card, title, description, image, url, guest }) {
+export async function cardPage({ card, title, description, image, url, guest, demo }) {
   let h = await template();
   const head = [
     '<base href="/studio/">', `<title>${esc(title)}</title>`, `<meta name="description" content="${esc(description)}">`,
-    guest ? '<meta name="robots" content="noindex">' : '',
+    '<meta name="robots" content="noindex">', // การ์ดของลูกค้าและหน้าแก้ไม่ควรขึ้นในผลค้นหา ให้หน้าขายขึ้นแทน
     '<meta property="og:type" content="website">', `<meta property="og:title" content="${esc(title)}">`, `<meta property="og:description" content="${esc(description)}">`,
     `<meta property="og:image" content="${esc(image)}">`, '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">', `<meta property="og:url" content="${esc(url)}">`,
     '<meta name="twitter:card" content="summary_large_image">', `<script>window.CARD=${safeJson(card)}</script>`,
   ].join('\n');
   h = h.replace(/<title>.*?<\/title>\s*<meta name="claude:search"[^>]*>/s, () => head);
   if (guest) h = h.replace(/<link rel="stylesheet" href="edit\.css">\s*/, '').replace(/<script src="(cloud|edit)\.js"><\/script>\s*/g, '');
-  if (guest) {
+  if (guest && !demo) {
     // วันแต่ง (เวลาไทย) การ์ดใบเดิมกลายเป็นทางเข้าห้องเกม
     const day = (x) => new Date(x + 7 * 36e5).toISOString().slice(0, 10); const at = Date.parse(card.draft.date ?? '');
     const today = !Number.isNaN(at) && day(at) === day(Date.now());

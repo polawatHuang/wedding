@@ -246,10 +246,13 @@
   async function paintSkin(id) {
     const own = d().ownDress, n = SKINS[id].dress;
     const done = change('skin', dr => {
-      dr.skin = id; if (own) return; dr.dress = n ? n.map(x => x[0]) : DRESS0;
-      [0, 1, 2].forEach(i => { dr.text.th['color' + (i + 1)] = n ? n[i][1] : BASE.text.th['color' + (i + 1)]; dr.text.en['color' + (i + 1)] = n ? n[i][2] : BASE.text.en['color' + (i + 1)]; });
+      dr.skin = id; if (!own) dressUp(dr, n);
     });
     sheets.skin(); await done; root.classList.remove('busy');
+  }
+  function dressUp(dr, n) {
+    dr.dress = n ? n.map(x => x[0]) : DRESS0;
+    [0, 1, 2].forEach(i => { dr.text.th['color' + (i + 1)] = n ? n[i][1] : BASE.text.th['color' + (i + 1)]; dr.text.en['color' + (i + 1)] = n ? n[i][2] : BASE.text.en['color' + (i + 1)]; });
   }
   const DRESS0 = $$('#swatch button').map((b, i) => ['#b9a59d', '#8d93c4', '#2742b8'][i]);
 
@@ -299,16 +302,19 @@
     open('เริ่มทำการ์ดใหม่', { kind: 'restart' }, el('p', {}, Cloud.me ? 'การ์ดใบเดิมยังอยู่ แต่ต้องใช้ลิงก์แก้ไขนี้กลับมาเปิด คัดลอกเก็บไว้ก่อน' : 'ข้อความและรูปที่แก้ไว้จะหายทั้งหมด'), ...(Cloud.me?.key ? [copyRow('ลิงก์แก้ไขของใบเดิม', Cloud.editLink, 'ed-own')] : []), el('div', { className: 'row' }, el('button', { type: 'button', className: 'main', onclick: () => { Draft.clear(); location.reload(); } }, 'เริ่มใหม่'), el('button', { type: 'button', className: 'quiet', onclick: () => sheets.info() }, 'ทำใบเดิมต่อ')));
   }
   document.body.append(ui); bar();
-  Cloud.boot().then(m => m && toast(m));
+  // ใส่ชื่อใหม่จากหน้าขายทั้งที่มีการ์ดค้างอยู่: เปิดใบเดิมไว้ก่อน ชื่อใหม่รอใช้ตอนกดเริ่มใบใหม่
+  const other = () => { try { const s = JSON.parse(localStorage['wedding-start'] || 'null'); return s && d() && s.a !== d().text.th.name1 ? 'นี่คือการ์ดใบเดิมของคุณ เริ่มใบใหม่ได้ที่ “ข้อมูลงาน”' : ''; } catch { return ''; } };
+  Cloud.boot().then(m => { m = m || other(); if (m) toast(m); });
 
+  if (Draft.fresh) { const n = SKINS[d().skin || 'rose']?.dress; if (n) { dressUp(d(), n); Draft.write(); applyDraft(); } }
   if (d()) { document.body.classList.add('loading'); hello = true; skip().then(() => { edit(); document.body.classList.remove('loading'); }); }
   else {
     const a = el('input', { id: 'st-a', maxLength: 40, autocomplete: 'off', required: true }), b = el('input', { id: 'st-b', maxLength: 40, autocomplete: 'off', required: true });
-    const form = el('form', {}, el('h1', {}, 'การ์ดแต่งงาน', el('br'), 'ของคุณสองคน'), el('p', {}, 'ใส่ชื่อ แล้วเปิดซองดูได้เลย'), el('div', { className: 'names' }, field('ชื่อคนแรก', a), el('span', { className: 'script', 'aria-hidden': 'true' }, '&'), field('ชื่อคนที่สอง', b)), el('button', { className: 'main' }, 'ดูการ์ดของเรา'), el('small', {}, 'ลองทำได้เลย ไม่ต้องสมัครสมาชิก'), el('p', { className: 'more' }, el('a', { href: '/about' }, 'ราคาและสิ่งที่ได้')));
+    const form = el('form', {}, el('h1', {}, 'การ์ดแต่งงาน', el('br'), 'ของคุณสองคน'), el('p', {}, 'ใส่ชื่อ แล้วเปิดซองดูได้เลย'), el('div', { className: 'names' }, field('ชื่อคนแรก', a), el('span', { className: 'script', 'aria-hidden': 'true' }, '&'), field('ชื่อคนที่สอง', b)), el('button', { className: 'main' }, 'ดูการ์ดของเรา'), el('small', {}, 'ลองทำได้เลย ไม่ต้องสมัครสมาชิก'), el('p', { className: 'more' }, el('a', { href: '/#price' }, 'ราคาและสิ่งที่ได้')));
     const start = el('div', { id: 'start' }, form); document.body.append(start); env.inert = true;
     form.onsubmit = e => {
       e.preventDefault(); const x = a.value.trim(), y = b.value.trim(); if (!x || !y) return (x ? b : a).focus();
-      Draft.data = { v: 1, text: { th: { name1: x, name2: y, giftAccount: `บัญชี ${y}` }, en: { name1: x, name2: y, giftAccount: `Account name: ${y}` } } }; Draft.write(); applyDraft();
+      Draft.data = Draft.named(x, y); Draft.write(); applyDraft();
       env.inert = false; document.activeElement?.blur(); start.classList.add('bye'); setTimeout(() => start.remove(), calm ? 0 : 900);
     };
   }

@@ -21,6 +21,6 @@ npm test
 ติดตั้งจริง: [docs/deploy.md](docs/deploy.md) · แผนฟีเจอร์ให้ว้าว: [docs/wow.md](docs/wow.md) · หน้าแก้การ์ด: [frontend/README.md](frontend/README.md)
 
 ## หน้าในระบบ
-`/` ทำการ์ด · `/about` ราคา · `/w/<ชื่อ>` การ์ดแขก · `/w/<ชื่อ>/play` มือถือแขกในเกม · `/w/<ชื่อ>/screen` จอใหญ่ · `/live` รีโมตของบ่าวสาว · `/admin` ผู้ดูแล (ในเครื่อง: admin / local-only-password)
+`/` หน้าขาย · `/create` ทำการ์ด · `/demo/<ธีม>` การ์ดตัวอย่าง · `/privacy` ข้อมูลส่วนตัว · `/w/<ชื่อ>` การ์ดแขก · `/w/<ชื่อ>/play` มือถือแขกในเกม · `/w/<ชื่อ>/screen` จอใหญ่ · `/live` รีโมตของบ่าวสาว · `/admin` ผู้ดูแล (ในเครื่อง: admin / local-only-password)
 
 ทดสอบโหลดเกมในเครื่อง: `node backend/scripts/load-test.js 300`

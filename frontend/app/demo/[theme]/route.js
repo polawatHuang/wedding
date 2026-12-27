@@ -1,0 +1,16 @@
+import { cardPage, html, notice, origin } from '../../../lib/page.js';
+
+export const dynamic = 'force-dynamic';
+const clean = (s, d) => (s || '').trim().slice(0, 40) || d;
+
+/** การ์ดตัวอย่างในหน้าขาย เป็นการ์ดจริงทั้งใบ แต่ไม่ส่งคำตอบขึ้นเซิร์ฟเวอร์ */
+export async function GET(req, { params }) {
+  const { theme } = await params; if (!['rose', 'lotus', 'night', 'lavender', 'blue', 'sage'].includes(theme)) return notice('ไม่พบธีมนี้', 'กลับไปเลือกธีมที่หน้าแรก', 404);
+  const q = new URL(req.url).searchParams; const [name1, name2] = [clean(q.get('a'), 'ภูมิ'), clean(q.get('b'), 'มะลิ')];
+  // วันงานตัวอย่างเป็นวันเสาร์อีกราวสี่เดือนเสมอ นับถอยหลังจึงไม่หมดอายุ
+  const at = new Date(Date.now() + 120 * 864e5); at.setUTCDate(at.getUTCDate() + (6 - at.getUTCDay())); at.setUTCHours(9, 0, 0, 0);
+  const day = (l) => at.toLocaleDateString(l, { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'long', year: 'numeric' });
+  const draft = { v: 1, skin: theme, date: at.toISOString(), text: { th: { name1, name2, date: day('th-TH'), giftAccount: `บัญชี ${name2}` }, en: { name1, name2, date: day('en-GB'), giftAccount: `Account name: ${name2}` } } };
+  const o = origin(req);
+  return html(await cardPage({ card: { mode: 'demo', api: '', id: 'demo', draft, auto: q.has('open') && theme !== 'night' }, guest: true, demo: true, title: 'ตัวอย่างการ์ดแต่งงานออนไลน์', description: 'การ์ดตัวอย่าง', image: `${o}/studio/og/${theme}.jpg`, url: `${o}/demo/${theme}` }));
+}
