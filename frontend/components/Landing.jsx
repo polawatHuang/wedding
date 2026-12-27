@@ -1,35 +1,14 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { doll } from '../lib/doll-client.js';
-import { NAME, lineUrl } from '../lib/site.js';
+import { NAME } from '../lib/site.js';
 import { A, THEMES, art } from '../lib/themes.js';
 import CardFrame from './CardFrame.jsx';
+import Couple from './Couple.jsx';
+import { Foot, Menu, PAGES } from './Site.jsx';
 import { Storm } from './fx.jsx';
 
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
-
-/** คู่บ่าวสาว 3D จากแผ่นภาพ โหลดและเล่นเฉพาะตอนอยู่ในจอ มือถือจะได้ไม่ร้อน
-    to = เลขภาพปลายทาง (เดินไปหาแล้วหยุด) ไม่ใส่ = เล่นไปกลับวนเรื่อย ๆ */
-function Couple({ t, to, className, dolls }) {
-  const ref = useRef(null); const goal = useRef(to); goal.current = to; const wear = useRef(null); const paint = useRef(null);
-  useEffect(() => {
-    const cv = ref.current; const c = cv.getContext('2d'); let im = null; let timer = 0; let i = 0; let dir = 1;
-    const draw = paint.current = () => { if (wear.current && wear.current.D.draw(t.id, wear.current.o, i, cv)) return; if (im?.naturalWidth) c.clearRect(0, 0, t.w, t.h); if (im?.naturalWidth) c.drawImage(im, (i % t.cols) * t.w, Math.floor(i / t.cols) * t.h, t.w, t.h, 0, 0, t.w, t.h); };
-    const tick = () => { if (document.hidden) return; if (goal.current !== undefined) { if (i === goal.current) return; i += Math.sign(goal.current - i); } else { if (i + dir < 0 || i + dir >= t.n) dir = -dir; i += dir; } draw(); };
-    const ob = new IntersectionObserver(([e]) => {
-      clearInterval(timer); if (!e.isIntersecting) return;
-      const run = () => { if (calm()) { i = goal.current ?? (t.n === 12 ? 0 : t.n - 1); draw(); timer = setInterval(() => { if (goal.current !== undefined && i !== goal.current) { i = goal.current; draw(); } }, 300); return; } draw(); timer = setInterval(tick, 1000 / t.fps); };
-      if (im) { if (im.naturalWidth) run(); return; } im = new Image(); im.onload = run; im.src = art(t.id, 'couple');
-    }, { rootMargin: '200px' });
-    ob.observe(cv); return () => { ob.disconnect(); clearInterval(timer); };
-  }, [t]);
-  // ลุคใหม่ขึ้นเมื่อภาพครบแล้วเท่านั้น ระหว่างรอยังเห็นลุคเดิม
-  useEffect(() => {
-    if (!dolls) return undefined; let on = true;
-    doll().then(async (D) => { await D.load(t.id, dolls); if (on) { wear.current = { D, o: dolls }; paint.current?.(); } }).catch(() => {}); return () => { on = false; };
-  }, [t, dolls]);
-  return <canvas ref={ref} width={t.w} height={t.h} className={className} role="img" aria-label={`ตุ๊กตาคู่บ่าวสาว 3D ธีม${t.name}`} />;
-}
 
 export default function Landing({ price, free, contact, line, signin, qa }) {
   const [a, setA] = useState(''); const [b, setB] = useState(''); const [live, setLive] = useState(''); const [ready, setReady] = useState(false);
@@ -52,7 +31,7 @@ export default function Landing({ price, free, contact, line, signin, qa }) {
   const cta = back ? 'ทำการ์ดต่อ' : 'ทำการ์ดฟรี';
 
   return (<div className="lp">
-    <header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ"><a href="#themes">ธีม</a><a href="#edit">แก้การ์ด</a><a href="#games">เกมวันงาน</a><a href="#price">ราคา</a></nav>{signin && <a className="login" href="/create#line">{member ? 'การ์ดของฉัน' : 'เข้าด้วย LINE'}</a>}<button type="button" className="go" onClick={() => go()}>{cta}</button></header>
+    <header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ"><a href="#themes">ธีม</a><a href="#games">เกม</a><a href="#price">ราคา</a>{PAGES.map(([u, n]) => <a key={u} href={u}>{n}</a>)}</nav>{signin && <a className="login" href="/create#line">{member ? 'การ์ดของฉัน' : 'เข้าด้วย LINE'}</a>}<button type="button" className="go" onClick={() => go()}>{cta}</button><Menu signin={signin} /></header>
     <main>
       <section className="hero">
         <i className="vine l" aria-hidden="true" /><i className="vine r" aria-hidden="true" />
@@ -83,7 +62,7 @@ export default function Landing({ price, free, contact, line, signin, qa }) {
       <section className="end"><i className="moonlit" aria-hidden="true" />{[n1, n2].map((n, i) => <span key={i} className={`lamp l${i}`} aria-hidden="true"><img src={`${A}night/lantern.webp`} alt="" loading="lazy" /><em>{n}</em></span>)}
         <h2>การ์ดของ {n1} กับ {n2} รออยู่ในซอง</h2><p>เริ่มฟรี เก็บงานไว้แก้ต่อวันหลังได้</p><button type="button" className="go big" onClick={() => go()}>{cta}</button></section>
     </main>
-    <footer><p className="brand"><img src="/brand/header-white.svg" width="165" height="52" alt={NAME} loading="lazy" />การ์ดแต่งงานออนไลน์</p><nav aria-label="ธีมการ์ดแต่งงาน">{THEMES.slice(0, 6).map((t) => <a key={t.id} href={`/themes/${t.id}`}>ธีม{t.name}</a>)}</nav><nav aria-label="ท้ายหน้า"><a href="#faq">คำถามที่พบบ่อย</a><a href="/terms">ข้อตกลง</a><a href="/refund">เงื่อนไขคืนเงิน</a><a href="/privacy">ข้อมูลส่วนตัว</a></nav>{line ? <p><a href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a></p> : contact && <p>ติดต่อ {contact}</p>}</footer>
+    <Foot line={line} contact={contact} />
     <dialog ref={dlg} className="full" onClose={() => setShow(null)} aria-label="ตัวอย่างการ์ด">{show && <><div className="view"><CardFrame src={show.url} title="ตัวอย่างการ์ด" /></div><div className="bar"><button type="button" className="shut" onClick={() => dlg.current.close()}>ปิด</button><button type="button" className="go" onClick={() => go(show.skin)}>ใช้ธีมนี้ ทำฟรี</button></div></>}</dialog>
   </div>);
 }

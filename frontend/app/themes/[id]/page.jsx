@@ -1,6 +1,7 @@
 import '../../landing.css';
 import Script from 'next/script';
 import { notFound } from 'next/navigation';
+import { Bar, Foot } from '../../../components/Site.jsx';
 import ThemeTry from '../../../components/ThemeTry.jsx';
 import { api } from '../../../lib/page.js';
 import { NAME, SITE, shop } from '../../../lib/site.js';
@@ -21,11 +22,11 @@ export async function generateMetadata({ params }) {
 
 /** หน้ารายละเอียดธีม: ภาพจากการ์ดจริงทุกภาพ คนที่ค้นหาธีมเจอสิ่งที่จะได้จริง */
 export default async function Page({ params }) {
-  const t = await pick(params); const { price, free } = await shop(); const shot = (n) => `/shots/${t.id}-${n}.webp`;
+  const t = await pick(params); const { price, free, line, contact } = await shop(); const shot = (n) => `/shots/${t.id}-${n}.webp`;
   const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'การ์ดแต่งงานออนไลน์', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: `ธีม${t.name}`, item: `${SITE}/themes/${t.id}` }] };
   return (<div className="lp">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
-    <header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ"><a href="/#themes">ทุกธีม</a><a href="/#price">ราคา</a></nav></header>
+    <Bar />
     <main>
       <ThemeTry id={t.id} name={t.name} shot={shot('hero')}><h1><span>การ์ดแต่งงานออนไลน์</span> <span>ธีม{t.name}</span></h1><p>{t.scene}</p></ThemeTry>
       <section className="tell"><h2>สิ่งที่แขกจะเจอในธีมนี้</h2><div>
@@ -35,7 +36,7 @@ export default async function Page({ params }) {
         <dl><dt>โทนสี</dt><dd>{t.tone}</dd><dt>เหมาะกับ</dt><dd>{t.fit}</dd><dt>มีครบในใบเดียว</dt><dd>แกลเลอรีรูป กำหนดการ สีชุดแขก เมนูอาหาร คิวอาร์ของขวัญ และเกมวันงาน สลับไทยและอังกฤษได้</dd><dt>ราคา</dt><dd>{free ? `ใช้ฟรีช่วงทดลอง ปกติ ${price.toLocaleString('en-US')} บาทต่องาน` : `${price.toLocaleString('en-US')} บาทต่องาน จ่ายครั้งเดียว`} เปลี่ยนเป็นธีมอื่นได้ <a href="/#price">ดูสิ่งที่ได้ทั้งหมด</a></dd></dl></section>
       <section className="more"><h2>ดูธีมอื่น</h2><ul>{related(t).map((x) => <li key={x.id}><a href={`/themes/${x.id}`}><img src={`/shots/${x.id}-hero.webp`} width="585" height="1266" alt="" loading="lazy" /><span>ธีม{x.name}</span></a></li>)}</ul></section>
     </main>
-    <footer><p className="brand"><img src="/brand/header-white.svg" width="165" height="52" alt={NAME} loading="lazy" />การ์ดแต่งงานออนไลน์</p><nav aria-label="ท้ายหน้า"><a href="/">หน้าแรก</a><a href="/terms">ข้อตกลง</a><a href="/refund">เงื่อนไขคืนเงิน</a><a href="/privacy">ข้อมูลส่วนตัว</a></nav></footer>
+    <Foot line={line} contact={contact} />
     <Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" />
   </div>);
 }

@@ -18,7 +18,7 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}body{height:auto;background:
 .stage{position:relative;display:grid;justify-items:center;padding-right:clamp(0px,4vw,70px)}
 .phone{position:relative;width:min(100%,360px);aspect-ratio:390/844;border-radius:46px;background:#fbe4da;border:9px solid #38151c;box-shadow:inset 0 0 0 2px #0003,0 40px 70px -20px #5c142080,0 8px 20px #5c142033;overflow:hidden;isolation:isolate}
 .phone .cover{position:absolute;inset:0;border:0;padding:0;background:none;width:100%;color:#7a3b3f}.phone .cover img{width:100%;height:100%;object-fit:cover}.phone .fit{position:absolute;opacity:0;transition:opacity .5s;background:#fbe4da}.phone.on .fit{opacity:1}
-.flap{position:absolute;inset:12% 14% auto;text-align:center;text-shadow:0 1px #fff9}.flap em{display:block;font:700 clamp(24px,2.1vw,30px)/1.5 Charmonman,cursive;overflow-wrap:anywhere}.flap small{font-size:14px}
+.flap{position:absolute;inset:12% 14% auto;text-align:center;text-shadow:0 1px #fff9}.flap em{display:block;font:700 clamp(24px,2.1vw,30px)/1.5 Charmonman,cursive;overflow-wrap:anywhere}.flap small{font-size:14px;display:block;text-wrap:balance}
 .seal{position:absolute;left:52.6%;top:47%;width:96px;aspect-ratio:1;margin:-48px;border-radius:50%;border:2px solid #fff;animation:lp-ring 2.2s ease-out infinite}@keyframes lp-ring{0%{transform:scale(.7);opacity:0}30%{opacity:.95}100%{transform:scale(1.35);opacity:0}}
 .phone .tap{position:absolute;inset:auto 0 9%;text-align:center;font-weight:600;font-size:17px}
 .lp .go.float{position:absolute;left:50%;bottom:-30px;translate:-50% 0;min-height:54px;padding:0 26px;box-shadow:0 8px 26px #0006;z-index:3;animation:lp-up .5s 5s both}@keyframes lp-up{from{transform:translateY(30px);opacity:0}}
@@ -121,3 +121,9 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}body{height:auto;background:
 
 /* Open Beta */
 .lp .beta{justify-self:start;align-self:start;width:max-content;max-width:100%;border-radius:99px;background:#ffd98a;color:#4b1420;font-weight:700;font-size:17px;line-height:1.4;padding:6px 18px;margin:0 0 12px}.num s{font-size:26px;display:block}.num .zero{letter-spacing:0;line-height:1.25}
+
+/* เมนูของจอแคบ */
+.lp .topbar [aria-current]{font-weight:700;text-decoration:underline;text-underline-offset:7px;text-decoration-thickness:2px}.lp .topbar a.go{color:#fff;padding:0 20px}.menu{display:none;position:relative}.menu summary{list-style:none;width:44px;height:44px;display:grid;place-items:center;cursor:pointer;border-radius:50%}.menu summary::-webkit-details-marker{display:none}.menu svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.menu[open] summary{background:#5c14201f}.lp .topbar .menu nav{position:absolute;right:0;top:52px;display:grid;gap:0;width:220px;margin:0;padding:10px 0;border-radius:20px;background:#fffaf6;box-shadow:0 20px 44px -10px #5c142080}.lp .topbar .menu nav a{min-height:48px;padding:0 22px}
+.lp .topbar{gap:22px}.lp .topbar nav{gap:20px}@media(max-width:1099px){.lp .topbar>nav{display:none}.menu{display:block}.lp .topbar{gap:10px}.lp .topbar .go,.lp .topbar .login{margin-left:0}.lp .topbar .brand{margin-right:auto}}
+.lp footer .copyright{flex:1 0 100%;margin-top:6px;padding-top:18px;border-top:1px solid #ffffff2e;text-align:center;font-size:15px}

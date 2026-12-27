@@ -1,3 +1,4 @@
+import { Copyright } from '../../components/Site.jsx';
 import { NAME, SITE, lineUrl, shop } from '../../lib/site.js';
 
 export const revalidate = 300;
@@ -10,5 +11,5 @@ export default async function Page() {
       <p>จ่ายเงินแล้วลิงก์จะยังไม่ถูกสร้างจนกว่าคุณกดเอง จึงมีเวลาตรวจการ์ดให้พอใจก่อน</p>
       <h2>วิธีขอคืนเงิน</h2><p>ทักแอดมินทาง LINE ของร้าน แจ้งชื่อคู่บ่าวสาวบนการ์ด พร้อมสลิปที่จ่าย แอดมินจะตรวจและโอนคืนให้</p>
       {line ? <p><a className="main" href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a></p> : contact && <p>ติดต่อ {contact}</p>}
-      <p><a href="/">กลับหน้าแรก</a></p></main>);
+      <p><a href="/">กลับหน้าแรก</a></p><Copyright /></main>);
 }

@@ -3,7 +3,6 @@ export default {
   poweredByHeader: false,
   // หน้า HTML ของการ์ดอยู่ใน public ต้องบอก Vercel ให้ส่งไปกับฟังก์ชันด้วย
   outputFileTracingIncludes: { '/create': ['./public/studio/index.html'], '/demo/[theme]': ['./public/studio/index.html'], '/w/[slug]': ['./public/studio/index.html'] },
-  async redirects() { return [{ source: '/about', destination: '/#price', permanent: true }]; },
   async headers() {
     return [
       { source: '/:path*', headers: [{ key: 'X-Content-Type-Options', value: 'nosniff' }, { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }] },

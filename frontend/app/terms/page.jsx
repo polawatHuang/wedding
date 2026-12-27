@@ -1,3 +1,4 @@
+import { Copyright } from '../../components/Site.jsx';
 import { NAME, SITE, lineUrl, shop } from '../../lib/site.js';
 
 export const revalidate = 300;
@@ -18,5 +19,5 @@ export default async function Page() {
       <h2>ลิงก์ของเราท้ายการ์ด</h2><p>ท้ายการ์ดมีลิงก์เล็ก ๆ ให้คนที่อยากทำการ์ดแบบเดียวกัน คุณปิดได้ฟรีที่ปุ่ม “จัดส่วน” ในหน้าแก้การ์ด</p>
       <h2>ถ้าระบบมีปัญหา</h2><p>แจ้งเราทันทีที่การ์ดเปิดไม่ได้หรือแสดงผิด เราจะแก้ให้เร็วที่สุด ข้อตกลงนี้ไม่ตัดสิทธิ์ที่กฎหมายคุ้มครองผู้บริโภคให้คุณไว้</p>
       <h2>ผู้ให้บริการ</h2>{seller && <p>{seller}</p>}{line ? <p><a className="main" href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a></p> : contact && <p>ติดต่อ {contact}</p>}
-      <p><a href="/privacy">ข้อมูลส่วนตัว</a> · <a href="/">กลับหน้าแรก</a></p></main>);
+      <p><a href="/privacy">ข้อมูลส่วนตัว</a> · <a href="/">กลับหน้าแรก</a></p><Copyright /></main>);
 }

@@ -13,7 +13,7 @@ const schema = z.strictObject({
   slip2go_url: opt(z.url({ protocol: /^https$/ })), slip2go_secret: z.string().trim().max(500), line_channel: opt(z.string().regex(/^\d{5,20}$/)), line_secret: z.string().trim().max(100),
   line_oa: opt(z.string().trim().toLowerCase().regex(/^@[a-z0-9._-]{2,40}$/)), minimax_key: z.string().trim().max(500), chat_model: z.string().trim().regex(/^[\w./-]{1,80}$/), chat_daily: z.coerce.number().int().min(0).max(100000),
 }).partial();
-const BASE = { free: '', price: 999, promptpay: '', account_name: '', receiver_type: '', receiver_number: '', contact: '', seller: '', slip2go_url: '', slip2go_secret: '', line_channel: '', line_secret: '', line_oa: '', minimax_key: '', chat_model: 'MiniMax-M3.1-Flash', chat_daily: 1000 };
+const BASE = { free: '', price: 999, promptpay: '', account_name: '', receiver_type: '', receiver_number: '', contact: '', seller: '', slip2go_url: '', slip2go_secret: '', line_channel: '', line_secret: '', line_oa: '@jqwedding', minimax_key: '', chat_model: 'MiniMax-M3.1-Flash', chat_daily: 1000 };
 let cache; let at = 0;
 export async function all() {
   if (cache && Date.now() - at < 10e3) return cache;
