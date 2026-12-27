@@ -7,7 +7,7 @@ import { THEMES } from '../lib/themes.js';
 
 export const revalidate = 300;
 const title = 'การ์ดแต่งงานออนไลน์ การ์ดเชิญงานแต่ง 3D ลองฟรี | JQ Wedding';
-const about = ({ price, free }) => `ทำการ์ดเชิญงานแต่งออนไลน์เอง 6 ธีม 3D ใส่ชื่อแล้วเปิดซองดูได้ทันที ส่งทาง LINE แขกตอบรับในการ์ด พร้อมเกมคำถาม สุ่มชื่อแขก และบิงโก ${free ? 'ใช้ฟรีช่วงทดลอง' : `รวม ${price.toLocaleString('en-US')} บาท`}`;
+const about = ({ price, free }) => `ทำการ์ดเชิญงานแต่งออนไลน์ 3D เอง เลือกได้หลายธีม ใส่ชื่อแล้วเปิดซองดูได้ทันที ส่งทาง LINE แขกตอบรับในการ์ด พร้อมเกมคำถาม สุ่มชื่อแขก และบิงโก ${free ? 'ใช้ฟรีช่วงทดลอง' : `รวม ${price.toLocaleString('en-US')} บาท`}`;
 export async function generateMetadata() {
   const description = about(await shop()); const images = [{ url: '/home.jpg', width: 1200, height: 630, alt: 'การ์ดแต่งงานออนไลน์ 3D บนมือถือสามธีม ของ JQ Wedding สมุทรปราการ' }];
   return {

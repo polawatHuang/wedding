@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { THEMES } from '../lib/themes.js';
 
-/** การ์ดหกธีมคลี่เป็นพัด เอียงตามเมาส์เหมือนถืออยู่ในมือ */
+/** การ์ดหกใบแรกคลี่เป็นพัด เอียงตามเมาส์เหมือนถืออยู่ในมือ */
 export default function Fan() {
   const ref = useRef(null);
   useEffect(() => {
