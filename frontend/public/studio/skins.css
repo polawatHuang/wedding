@@ -8,3 +8,4 @@
 [data-font=modern]{--script:'Italiana','Noto Serif Thai',serif;--formal:'Cormorant Garamond','Noto Serif Thai',serif;--serif:'Cormorant Garamond','Noto Serif Thai',serif}
 [data-font=modern] :is(#plan time,.clock b){font-family:var(--formal);font-variant-numeric:lining-nums}
 [data-font=modern]:lang(th) h1,[data-font=modern]:lang(th) h2,[data-font=modern]:lang(th) h3,[data-font=modern]:lang(th) .script{font-weight:300;font-size-adjust:none;scale:.86}
+[data-font=modern]:lang(th) .hero-text h1{font-weight:600;scale:none}

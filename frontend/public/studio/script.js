@@ -154,7 +154,6 @@ const planList = cls => {
   $$('#plan li').forEach((e, i) => { $('path', e).setAttribute('d', CONFIG.plan[i][1]); $('time', e).textContent = CONFIG.plan[i][0]; });
 };
 planList('rv');
-$$('.ln').forEach((e, i) => e.style.setProperty('--i', i));
 
 function photoCards(attr) {
   $$('#reel figure').forEach(e => e.remove());
@@ -270,12 +269,52 @@ let beat = 0; function live() {
 // เปิดซองซ้ำ (ดูในมุมแขก) และข้ามซอง (กลับมาแก้ต่อ)
 function replay() {
   scrollTo(0, 0); env.getAnimations().forEach(a => a.cancel()); env.classList.remove('opening'); $('#open', env).disabled = false; const cv = $('#film', env); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
-  card.classList.remove('go'); card.inert = true; couple.draw(0); document.body.classList.add('locked'); document.body.prepend(env); tell(); Theme.words(); if (!th().film) Theme.stars();
+  card.classList.remove('go'); card.inert = true; Acts.reset(); couple.draw(0); document.body.classList.add('locked'); document.body.prepend(env); tell(); Theme.words(); if (!th().film) Theme.stars();
 }
 async function skip() {
   env.classList.add('opening'); await core; document.body.classList.remove('locked'); card.inert = false; card.classList.add('go'); couple.draw(couple.n - 1); if (th().couple.loop) live(); env.remove(); $('#sound').classList.add('show');
   if (!calm && !started) { petals(); all.then(breeze); } started = true; dispatchEvent(new Event('card-open'));
 }
+
+/* ---------- ข้อความหน้าแรก: ขึ้นทีละช่วง ตัวใหญ่สุดเท่าที่ที่ว่างของภาพรับได้ ---------- */
+const Acts = (() => {
+  const box = $('.hero-text'), acts = $$('.act', box), dots = $$('.acts button', box), root = document.documentElement, STAY = [4200, 5200, 5200];
+  let at = 0, timer = 0, q = 0;
+  acts.forEach(a => $$('.ln', a).forEach((e, i) => e.style.setProperty('--j', i))); acts[0].classList.add('first');
+  // ชื่อยาวหรือข้อความหลายบรรทัดต้องไม่ล้นกล่อง จึงย่อจากใหญ่สุดลงมาจนพอดี (วัดด้วย offset เพราะไม่ถูกแอนิเมชันรบกวน)
+  function fits(a, px) {
+    a.style.fontSize = px + 'px'; const L = $$('.ln', a).filter(e => e.offsetHeight); if (!L.length) return true;
+    const y = e => { let t = 0; for (; e && e !== a; e = e.offsetParent) t += e.offsetTop; return t; }, top = Math.min(...L.map(y)), end = Math.max(...L.map(e => y(e) + e.offsetHeight));
+    return end - top <= a.clientHeight && (a.classList.contains('row') ? L.reduce((n, e) => n + e.offsetWidth, px * .4) <= a.clientWidth : L.every(e => e.scrollWidth <= e.clientWidth + 1 && e.offsetWidth <= a.clientWidth));
+  }
+  const size = (a, max, min = 13) => { let px = max; while (px > min && !fits(a, px)) px -= px > 40 ? 2 : 1; return px; };
+  // บรรทัดที่ตั้งใจแบ่งไว้ไม่ควรขาดกลาง (1 พฤษภาคม / 2570) ยอมเล็กลงนิดก่อน ยาวเกินจริงค่อยตัดบรรทัด
+  const lines = (a, max, min) => { a.classList.add('flat'); size(a, max, min); if (!fits(a, parseFloat(a.style.fontSize))) { a.classList.remove('flat'); size(a, max); } };
+  function fit() {
+    const w = Math.min(innerWidth, 500), [names, req, when] = acts; if (!box.clientHeight) return;
+    names.classList.remove('row'); const tall = size(names, w * .2); names.classList.add('row');
+    if (tall >= size(names, w * .2) * .92) { names.classList.remove('row'); size(names, w * .2); }
+    lines(req, w * .088, w * .062); lines(when, w * .108, w * .068);
+  }
+  const editing = () => !!document.querySelector('.editing:not(.preview)');
+  // ช่วงที่ลูกค้าลบข้อความจนว่าง ข้ามไป แขกจะได้ไม่เห็นหน้าว่าง
+  const has = i => i === 0 || editing() || $$('[data-t]', acts[i]).some(e => e.textContent.trim()), next = () => [1, 2, 0].map(n => (at + n) % 3).find(has) ?? 0;
+  function go(i) {
+    if (!has(i)) i = 0; dots.forEach((e, n) => e.hidden = !has(n));
+    at = i; acts.forEach((a, n) => { a.classList.toggle('off', a.classList.contains('on') && n !== i); a.classList.toggle('on', n === i); });
+    if (i) acts[0].classList.remove('first'); dots.forEach((e, n) => { e.classList.toggle('on', n === i); e.setAttribute('aria-pressed', n === i); }); later();
+  }
+  // หยุดตอนเลื่อนพ้นหน้าแรก สลับแท็บ หรือกำลังแก้การ์ด ข้อความจะได้ไม่หนีมือ
+  const busy = () => editing() || document.hidden || scrollY > innerHeight * .5 || !card.classList.contains('go');
+  function later(ms = STAY[at]) { clearTimeout(timer); timer = setTimeout(() => busy() ? later(1200) : go(next()), ms); }
+  dots.forEach((e, i) => e.onclick = ev => { ev.stopPropagation(); go(i); });
+  box.addEventListener('click', () => editing() || go(next()));
+  const soon = () => { cancelAnimationFrame(q); q = requestAnimationFrame(fit); };
+  new MutationObserver(soon).observe(box, { childList: true, characterData: true, subtree: true }); new MutationObserver(soon).observe(root, { attributeFilter: ['data-theme', 'data-font', 'lang'] });
+  new ResizeObserver(soon).observe(box); document.fonts?.ready.then(soon); document.fonts?.addEventListener('loadingdone', soon);
+  addEventListener('card-open', () => go(at));
+  return { go, show(key) { const i = acts.findIndex(a => $(`[data-t="${key}"]`, a)); if (i >= 0 && i !== at) go(i); }, reset() { acts[0].classList.add('first'); go(0); clearTimeout(timer); } };
+})();
 
 /* ---------- เลื่อนหน้า ---------- */
 let ready = false;

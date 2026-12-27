@@ -97,7 +97,14 @@
 .editing #card [data-t]:empty::before{content:"แตะเพื่อเพิ่มข้อความ";font:500 15px 'Anuphan',sans-serif;opacity:.6}
 .preview #lang{z-index:60}
 /* กลับเข้าหน้าแก้แล้วต้องเห็นข้อความทันที ไม่ต้องรอไล่ขึ้นทีละบรรทัดเหมือนแขก */
-.editing .go .ln{animation-delay:0s!important;animation-duration:.01s!important}
+.editing .go .act .ln{transition-delay:0s!important}
+/* ตอนแก้ ข้อความไม่เลื่อนเอง จุดจึงกลายเป็นปุ่มมีชื่อ ลูกค้าจะรู้ว่ามีข้อความอีกสองช่วงให้แก้ */
+.editing:not(.preview) .hero-text{--bar:76px}
+.editing .hero-text .acts{gap:6px;left:-20%;right:-20%}
+.editing .acts button{width:auto;height:32px;padding:0 13px;border-radius:16px;background:#fffdfae6;color:#5c1420;box-shadow:0 2px 8px #0003;font:600 14px/1 'Anuphan',sans-serif;text-shadow:none}
+.editing .acts button::before{content:'ชื่อ';display:inline;width:auto;height:auto;background:none;opacity:1}
+.editing .acts button:nth-child(2)::before{content:'คำเชิญ'}.editing .acts button:nth-child(3)::before{content:'วันงาน'}
+.editing .acts button.on{background:#5c1420;color:#fff}.editing .acts button.on::before{width:auto;opacity:1}
 /* ข้อความชั้นหน้าแรกต้องรับการแตะได้ แม้มีกลีบกุหลาบบินทับ */
 .editing #petals{pointer-events:none}.editing #couple{cursor:pointer}
 

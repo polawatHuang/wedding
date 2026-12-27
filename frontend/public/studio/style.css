@@ -46,15 +46,32 @@ button,a{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .scene::after{content:'';position:absolute;left:29%;top:81.6%;width:46%;height:3.6%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--wine) 55%,transparent),color-mix(in srgb,var(--wine) 25%,transparent) 55%,transparent)}
 #couple{z-index:1;position:absolute;left:50%;top:57.6%;height:28%;transform:translateX(-50%)}
 #petals{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.hero-text{position:absolute;inset:9% 0 auto;color:var(--hero);text-shadow:0 0 10px var(--glow),0 0 3px var(--glow)}
-.ln{display:block;opacity:0}
-.go .ln{animation:ink 1.1s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i)*.22s + 1.1s)}
-@keyframes ink{from{opacity:0;transform:translateY(10px);clip-path:inset(-20% 100% -20% -10%)}to{opacity:1;transform:none;clip-path:inset(-20% -10% -20% -10%)}}
-h1{font:400 clamp(38px,7.2svh,58px)/1.02 var(--script)}
-.amp{font-size:.62em;line-height:1.25}
-.req{font-size:clamp(14px,2.1svh,18px);line-height:1.5;margin-top:1svh}
-.date{margin-top:1.4svh;font-size:clamp(15px,2.1svh,19px)}
-.quote{margin-top:1.6svh}
+/* ข้อความหน้าแรกผลัดกันขึ้นทีละช่วงในที่ว่างของภาพ กล่องนี้ยึดกับภาพฉาก จอสูงหรือเตี้ยจึงอยู่ที่เดิม */
+.hero-text{--ih:max(100%,calc(var(--w)*2.1667));position:absolute;z-index:2;left:50%;width:var(--w);max-width:var(--zw);transform:translateX(-50%);min-height:calc(var(--w)*.62);top:max(var(--bar,32px),calc(var(--ih)*var(--zt) - (var(--ih) - 100%)*var(--hc)));bottom:calc(100% - var(--ih)*var(--zb) + (var(--ih) - 100%)*var(--hc));color:var(--hero);cursor:pointer;font-synthesis:none;-webkit-tap-highlight-color:transparent}
+/* แสงรองหลังข้อความ ขอบฟุ้งจนไม่เห็นเป็นกล่อง ตัวหนังสือจึงไม่กลืนกับใบไม้ เมฆ หรือดาว */
+.hero-text::before{content:'';position:absolute;z-index:-1;inset:-9% -10% -5%;background:var(--glow);opacity:0;-webkit-mask:radial-gradient(closest-side,#000 48%,#0009 70%,#0000);mask:radial-gradient(closest-side,#000 48%,#0009 70%,#0000);transition:opacity 1.6s .6s}
+.go .hero-text::before{opacity:var(--veil)}
+.act{position:absolute;inset:0 0 36px;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0;pointer-events:none;text-shadow:0 0 .35em var(--glow),0 0 .12em var(--glow)}
+.act.on{pointer-events:auto}
+.acts button[hidden]{display:none}
+.act .ln{display:block;max-width:100%;opacity:0;transform:translateY(-14px);transition:opacity .55s,transform .55s ease-in;text-wrap:balance}
+html:not(.editing) .act .ln:empty{display:none}.act.flat .ln{white-space:nowrap;max-width:none}
+.act:not(.on,.off) .ln{transform:translateY(26px);transition:none}
+.go .act.on .ln{opacity:1;transform:none;transition:opacity 1s,transform 1.1s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--j,0)*.16s + .5s)}
+.go .act.first.on .ln{transition-delay:calc(var(--j,0)*.24s + 1.1s)}
+h1{font:400 58px/1.3 var(--script)}
+h1.act{bottom:46px;padding-top:.1em;line-height:1.3}
+h1.act.row{flex-flow:row;align-items:center;column-gap:.2em}h1.act.row .ln{flex:none;max-width:none}
+.amp{font-size:.62em;line-height:1.1}
+.act.req{font:italic 600 1em/1.4 var(--serif)}
+.when .date{font-size:1em;line-height:1.35}
+.when .quote{font-size:.7em;line-height:1.5;margin-top:.55em}
+.acts{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;opacity:0;transition:opacity 1s 1.6s}
+.go .acts{opacity:1}
+.acts button{width:30px;height:30px;padding:0;border:0;background:none;cursor:pointer}
+.acts button::before{content:'';display:block;width:7px;height:7px;margin:auto;border-radius:4px;background:var(--hero);opacity:.42;transition:width .5s,opacity .5s}
+.acts button.on::before{width:20px;opacity:.95}
+.acts button:focus-visible{outline:2px solid var(--hero);outline-offset:-3px;border-radius:8px}
 
 /* ---------- เนื้อหา ---------- */
 .hero::after{content:'';position:absolute;z-index:1;inset:auto 0 0;height:7%;background:linear-gradient(transparent,var(--paper2));pointer-events:none}
@@ -204,13 +221,14 @@ form .btn{margin-top:16px}
 :lang(th) body{font-variant-numeric:lining-nums;line-height:1.6;font-size:17px;font-weight:400}
 :lang(th) .caps{font-variant-numeric:lining-nums;letter-spacing:.01em;font-weight:600;font-size:14px;line-height:1.6}
 :lang(th) .formal,:lang(th) h2.small{font-style:italic}
-:lang(th) h1{font-size:clamp(34px,6.3svh,52px);line-height:1.32}
+:lang(th) .act.req{font-style:normal;line-height:1.62}
+:lang(th) .when .caps{font-size:1em}
+:lang(th) .when .quote{font-size:.7em}
+:lang(th) h1{font-weight:700;line-height:1.32}
 :lang(th) .amp{line-height:1}
 :lang(th) h2{font-size:clamp(35px,calc(var(--w)*.098),48px);line-height:1.5}
 :lang(th) h2.small{font-size:clamp(20px,calc(var(--w)*.054),26px);line-height:1.6}
 :lang(th) h3{font-size:29px;line-height:1.55}
-:lang(th) .req{line-height:1.6}
-:lang(th) .date{font-size:clamp(16px,2.2svh,20px)}
 :lang(th) .rsvp h2{font-size:clamp(33px,calc(var(--w)*.09),45px)}
 :lang(th) .rsvp .sign{font-size:clamp(27px,calc(var(--w)*.08),38px)}
 :lang(th) .flap-text .script{font-size:clamp(26px,calc(var(--w)*.075),36px);line-height:1.5;font-weight:700}

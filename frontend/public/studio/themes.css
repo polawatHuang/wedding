@@ -44,7 +44,6 @@
 [data-theme=night] :is(#film,.ring){display:none}
 [data-theme=night] .flap-text{inset:9% 12% auto;text-shadow:0 0 12px #0a1238,0 0 4px #0a1238}
 [data-theme=night] .tap{position:absolute;left:0;right:0;top:calc(var(--ch)*.60)}
-[data-theme=night] .hero-text{text-shadow:0 0 12px #0a1238,0 0 5px #0a1238,0 2px 3px #0008}
 [data-theme=night] .hero::after{height:12%}
 /* พระจันทร์แกว่งเบา ๆ เหมือนชิงช้า แขวนจากฟ้า */
 [data-theme=night] #couple{height:auto;width:84%;top:auto;bottom:10.5%;margin-left:-42%;transform:none;transform-origin:50% -60%;animation:swing 7s ease-in-out infinite alternate}
@@ -84,7 +83,6 @@
 /* ดาวต้องพุ่งผ่านหน้าคู่บ่าวสาว แล้วล้อมชื่อแขกอยู่เหนือทั้งคู่ */
 [data-theme=night] #sky{z-index:1}
 /* จอเตี้ยข้อความอาจแตะยอดศาลา ปูหมอกจาง ๆ ให้อ่านออก */
-[data-theme=lotus] .quote{background:radial-gradient(closest-side,#fbeae4c0,#fbeae480 55%,#fbeae400);padding:2.2em 4em;margin:-2.2em -4em}
 
 /* ================= เจ็ดธีมใน worlds.js และ worlds2.js ================= */
 .play{position:relative;display:block;padding:0;border:0;background:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
@@ -103,7 +101,6 @@
 [data-theme=sky] body{background:linear-gradient(#cfe0f6,#fbe6d6)}
 [data-theme=sky] #envelope{background:#eef0f3}[data-theme=sky] .hero{background:#a9c8ec;box-shadow:0 6px 24px #35588a44}
 [data-theme=sky] .ring{top:51.8%;width:34%}[data-theme=sky] .flap-text{inset:18% 22% auto}
-[data-theme=sky] .hero-text{inset:12% 0 auto}
 [data-theme=sky] .mist{bottom:3%;height:17%;z-index:2;background:radial-gradient(closest-side,#ffffffd8,#fff6ee90 45%,#ffffff00) 0 0/46% 100% repeat-x;filter:blur(6px)}
 [data-theme=sky] #couple{top:59.5%}[data-theme=sky] .scene::after{display:none}
 .sky-1{width:calc(var(--w)*.88);aspect-ratio:1/1.02;margin:8px calc(var(--w)*-.11) 4px;cursor:grab}
@@ -125,7 +122,6 @@
 [data-theme=villa] #envelope{background:#8f8e6c}[data-theme=villa] .hero{background:#f2d5cc;box-shadow:0 6px 24px #6b4a5a3d}
 [data-theme=villa] .flap-text{inset:11% 12% auto;color:#fffaf0;text-shadow:0 1px 3px #3d3d26cc,0 0 12px #55563a}
 [data-theme=villa] .ring{top:47.6%;width:36%}
-[data-theme=villa] .hero-text{inset:9.5% 0 auto}[data-theme=villa] .hero-text h1{font-size:clamp(36px,calc(var(--w)*.112),54px)}
 [data-theme=villa] #couple{height:auto;width:47%;top:auto;bottom:4.2%}[data-theme=villa] .scene::after{top:94.6%;left:27%;width:46%;height:2.2%}[data-theme=villa] .hero::after{height:3%}
 .villa-1{width:calc(var(--w)*.84);aspect-ratio:1/1.06;margin:14px calc(var(--w)*-.09) 6px}
 .villa-2{width:calc(var(--w)*.98);aspect-ratio:1/.66;margin:0 calc(var(--w)*-.16) 14px}
@@ -143,7 +139,6 @@
 [data-theme=palace] body{background:linear-gradient(#f3d3ac,#f0b893)}
 [data-theme=palace] #envelope{background:#e8cdb7}[data-theme=palace] .hero{background:#e2a679;box-shadow:0 6px 24px #6b3a2055}
 [data-theme=palace] .ring{top:58.8%;width:26%}[data-theme=palace] .flap-text{inset:15% 20% auto}
-[data-theme=palace] .hero-text{inset:22.5% 12% auto;transform:scale(.88);transform-origin:50% 0}[data-theme=palace] .hero-text h1{font-size:clamp(34px,calc(var(--w)*.105),50px)}
 [data-theme=palace] #couple{height:auto;width:62%;top:auto;bottom:7.5%}[data-theme=palace] .scene::after{top:91.4%;left:22%;width:56%;height:2.2%;opacity:.8}
 .palace-1{width:calc(var(--w)*.86);aspect-ratio:800/860;margin:0 calc(var(--w)*-.10) 4px}
 .palace-2{--shape:polygon(5.6% 46.0%,2.5% 43.7%,0.7% 41.6%,0.0% 39.6%,0.4% 37.8%,1.8% 36.1%,4.2% 34.5%,8.0% 33.1%,6.1% 30.3%,5.4% 27.9%,5.5% 26.0%,6.5% 24.4%,8.5% 23.2%,11.3% 22.4%,15.2% 22.1%,14.5% 18.9%,14.7% 16.5%,15.5% 14.6%,17.2% 13.3%,19.5% 12.7%,22.5% 12.6%,26.5% 13.3%,26.9% 9.8%,27.9% 7.4%,29.5% 5.7%,31.6% 4.8%,34.2% 4.6%,37.3% 5.2%,41.1% 6.8%,43.7% 5.2%,46.2% 3.2%,48.7% 0.0%,51.3% 0.0%,53.8% 3.2%,56.3% 5.2%,58.9% 6.8%,62.7% 5.2%,65.8% 4.6%,68.4% 4.8%,70.5% 5.7%,72.1% 7.4%,73.1% 9.8%,73.5% 13.3%,77.5% 12.6%,80.5% 12.7%,82.8% 13.3%,84.5% 14.6%,85.3% 16.5%,85.5% 18.9%,84.8% 22.1%,88.7% 22.4%,91.5% 23.2%,93.5% 24.4%,94.5% 26.0%,94.6% 27.9%,93.9% 30.3%,92.0% 33.1%,95.8% 34.5%,98.2% 36.1%,99.6% 37.8%,100.0% 39.6%,99.3% 41.6%,97.5% 43.7%,94.4% 46.0%,93.0% 48.0%,93.0% 100.0%,7.0% 100.0%,7.0% 48.0%);width:calc(var(--w)*.66);aspect-ratio:1/1.12;margin:0 auto 24px;padding:calc(var(--w)*.014);background:linear-gradient(160deg,#fff0c4,#d39a48 40%,#f4d08a 60%,#b67a30);clip-path:var(--shape)}
@@ -159,9 +154,6 @@
 [data-theme=vine] body{background:linear-gradient(#f3e2c4,#eac6a4)}
 [data-theme=vine] #envelope{background:#231f1d}[data-theme=vine] .hero{background:#dba07c;box-shadow:0 6px 24px #4a2c2055}
 [data-theme=vine] .ring{top:51.6%;width:26%}[data-theme=vine] .flap-text{inset:23% 14% auto;color:#f3cf8c;text-shadow:0 1px 2px #000c}
-[data-theme=vine] .hero-text{inset:10% 12% auto;transform:scale(.88);transform-origin:50% 0}
-/* ข้อความทับวิว ปูแสงจาง ๆ ให้อ่านออกทุกบรรทัด */
-:is([data-theme=vine],[data-theme=coast],[data-theme=forest]) .hero-text::before{content:'';position:absolute;z-index:-1;inset:-6% -14% -9%;background:radial-gradient(closest-side,var(--glow) 0,color-mix(in srgb,var(--glow) 62%,#0000) 48%,#0000);opacity:.72}
 [data-theme=vine] #couple{height:auto;width:72%;top:auto;bottom:5%}[data-theme=vine] .scene::after{top:93.6%;left:24%;width:52%;height:2.4%}
 .vine-1{width:calc(var(--w)*.70);aspect-ratio:1/1.32;margin:6px auto 4px}
 .vine-2{width:calc(var(--w)*.90);aspect-ratio:1/1;margin:0 calc(var(--w)*-.12) 6px}
@@ -178,7 +170,6 @@
 [data-theme=coast] body{background:linear-gradient(#d8e7f7,#fdf0cf)}
 [data-theme=coast] #envelope{background:#dfe6ee}[data-theme=coast] .hero{background:#8fc0e8;box-shadow:0 6px 24px #24508f44}
 [data-theme=coast] .ring{top:69%;width:20%}[data-theme=coast] .flap-text{inset:29% 18% auto;color:#1f4f96;text-shadow:none}
-[data-theme=coast] .hero-text{inset:12% 12% auto;transform:scale(.88);transform-origin:50% 0}
 [data-theme=coast] #couple{height:auto;width:68%;top:auto;bottom:4%}[data-theme=coast] .scene::after{top:94.6%;left:22%;width:54%;height:2.4%}
 .coast-1{width:calc(var(--w)*.86);aspect-ratio:1/.94;margin:10px calc(var(--w)*-.10) 6px}
 .coast-1 canvas{border-radius:50% 50% 26px 26px/38% 38% 26px 26px;box-shadow:0 0 0 7px #fff,0 0 0 9px #2f63b2,0 0 0 12px #fff,0 14px 26px #1f3a5f55}
@@ -198,7 +189,6 @@
 [data-theme=forest] body{background:linear-gradient(#dfeadb,#f3e3ea)}
 [data-theme=forest] #envelope{background:#557a58}[data-theme=forest] .hero{background:#cfddcb;box-shadow:0 6px 24px #2b403355}
 [data-theme=forest] .ring{top:72%;width:20%}[data-theme=forest] .flap-text{inset:29% 22% auto;color:#2f5a3e;text-shadow:none}
-[data-theme=forest] .hero-text{inset:13% 12% auto;transform:scale(.90);transform-origin:50% 0}
 [data-theme=forest] #couple{height:auto;width:68%;top:auto;bottom:4%}[data-theme=forest] .scene::after{top:94.4%;left:24%;width:52%;height:2.4%}
 .forest-1{width:calc(var(--w)*.98);aspect-ratio:1/.78;margin:6px calc(var(--w)*-.16) 6px}
 .forest-2{width:calc(var(--w)*.94);aspect-ratio:1/.92;margin:0 calc(var(--w)*-.14) 10px}
@@ -217,11 +207,6 @@
 [data-theme=fair] body{background:linear-gradient(#f9dfc0,#e9c4d4)}
 [data-theme=fair] #envelope{background:#15123a}[data-theme=fair] .hero{background:#241a52;box-shadow:0 6px 24px #15123a66}
 [data-theme=fair] .ring{top:73.5%;width:34%}[data-theme=fair] .flap-text{inset:24% 18% auto;color:#ffe6b0;text-shadow:0 0 14px #ff9a30aa,0 1px 3px #0009}
-/* ยึดกลางวงชิงช้าในภาพ (30.5% ของความสูงภาพ) จอสูงหรือเตี้ยข้อความก็อยู่ในวง */
-[data-theme=fair] .hero-text{--ih:max(100%,calc(var(--w)*2.167));inset:calc(var(--ih)*.328 - (var(--ih) - 100%)*.67) 10% auto;transform:translateY(-50%) scale(.76);text-shadow:0 0 10px #2a1650,0 1px 3px #0009}
-/* ข้อความอยู่ในวงชิงช้า: สองชื่อเรียงแถวเดียว ชื่อยาวค่อยตกบรรทัด */
-[data-theme=fair] .hero-text h1{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:.18em;font-size:clamp(30px,calc(var(--w)*.10),46px);line-height:1.25;padding:0 8%}
-[data-theme=fair] .hero-text h1 .ln{margin:0;padding-inline:0;min-width:0;width:auto}[data-theme=fair] .hero-text p{line-height:1.42;margin-top:.4em}[data-theme=fair] .hero-text p.req{margin-top:.75em}
 [data-theme=fair] #couple{height:auto;width:76%;top:auto;bottom:4.5%}[data-theme=fair] .scene::after{top:94%;left:24%;width:50%;height:2.4%}
 .fair-1{width:calc(var(--w)*.86);aspect-ratio:1/1.06;margin:10px calc(var(--w)*-.10) 6px;cursor:grab;touch-action:pan-y}
 .fair-1 canvas{border-radius:28px;box-shadow:0 0 0 6px #d8473f,0 0 0 9px #ffe0a6,0 16px 28px #15123a66}
@@ -240,10 +225,6 @@
 [data-theme=space] body{background:linear-gradient(#d9d6f6,#f3d3cb)}
 [data-theme=space] #envelope{background:#1d1c5a}[data-theme=space] .hero{background:#1c1b58;box-shadow:0 6px 24px #12124566}
 [data-theme=space] .ring{top:84.5%;width:32%}[data-theme=space] .flap-text{inset:11% 14% auto;color:#fff1dc;text-shadow:0 0 14px #1c1b58,0 1px 4px #000a}
-/* ชื่ออยู่บรรทัดเดียว ข้อความจึงจบบนฟ้าเข้ม ไม่ทับลายทวีปบนโลก */
-[data-theme=space] .hero-text{inset:7.5% 10% auto;transform:scale(.88);transform-origin:50% 0;text-shadow:0 0 12px #14133f,0 0 5px #14133f,0 1px 4px #0009}
-[data-theme=space] .hero-text::before{content:'';position:absolute;z-index:-1;inset:-4% -8% -10%;background:radial-gradient(closest-side,#1a1957d9,#1a195799 55%,#0000)}
-[data-theme=space] .hero-text h1{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;column-gap:.2em;font-size:clamp(32px,calc(var(--w)*.115),52px);line-height:1.25}[data-theme=space] .hero-text h1 .ln{margin:0;padding-inline:0;min-width:0;width:auto}[data-theme=space] .hero-text p{line-height:1.42;margin-top:.35em}[data-theme=space] .hero-text p.req{margin-top:.7em}
 @media(min-aspect-ratio:1/2){[data-theme=space] .flap-text{top:18.4%;transform:scale(.8);transform-origin:50% 0}[data-theme=space] .flap-text .tap{margin-top:6px}}
 [data-theme=space] #couple{height:auto;width:86%;top:auto;bottom:3.5%}[data-theme=space] .scene::after{top:94.5%;left:24%;width:54%;height:2.2%}
 .space-1{width:calc(var(--w)*.86);aspect-ratio:1/1.08;margin:10px calc(var(--w)*-.10) 6px}
@@ -261,6 +242,19 @@
 @media(prefers-reduced-motion:reduce){[data-theme=sky] .mist{animation:none}}
 /* จอเตี้ยหรือจอคอม: ตัดด้านบนของฉากแทนด้านล่าง เท้าบ่าวสาวจะได้ไม่หาย */
 [data-theme=villa] :is(#envelope,.scene,.go .scene){--cut:.9}[data-theme=palace] :is(#envelope,.scene,.go .scene){--cut:.7}:is([data-theme=vine],[data-theme=coast],[data-theme=forest]) :is(#envelope,.scene,.go .scene){--cut:.85}[data-theme=fair] :is(#envelope,.scene,.go .scene){--cut:.7}[data-theme=space] :is(#envelope,.scene,.go .scene){--cut:.9}
-@media(min-aspect-ratio:1/2){[data-theme=villa] .hero-text{inset:7% 0 auto;transform:scale(.86);transform-origin:50% 0}[data-theme=villa] .flap-text{top:20%}[data-theme=palace] .flap-text{top:18%}}
-/* จอผอมสูง: ฉากแคบลง เลื่อนชื่อลงให้พ้นโคมคู่บน */
-@media(max-aspect-ratio:1/2){[data-theme=palace] .hero-text{top:26%;transform:scale(.8)}}
+@media(min-aspect-ratio:1/2){[data-theme=villa] .flap-text{top:20%}[data-theme=palace] .flap-text{top:18%}}
+
+/* ---------- ที่ว่างของข้อความหน้าแรก ----------
+   --zt/--zb คือขอบบนล่างเทียบกับความสูงภาพฉาก --zw ความกว้าง เลือกจากที่ว่างจริงในภาพ ไม่ทับหน้าคนหรือของเด่น
+   --veil ความเข้มของแสงรองหลังข้อความ ภาพยิ่งลายเยอะยิ่งต้องมาก */
+.hero-text{--zt:.08;--zb:.55;--zw:84%;--hc:.55;--veil:.62}
+[data-theme=lotus] .hero-text{--zt:.15;--zb:.43;--veil:.8}
+[data-theme=night] .hero-text{--zb:.49;--veil:.6}
+[data-theme=sky] .hero-text{--zt:.12;--veil:.55}
+[data-theme=villa] .hero-text{--zt:.15;--zb:.53;--zw:74%;--hc:.9;--veil:.7}
+[data-theme=palace] .hero-text{--zt:.24;--zb:.58;--zw:62%;--hc:.7;--veil:.74}
+[data-theme=vine] .hero-text{--zt:.15;--zb:.52;--hc:.85;--veil:.84}
+[data-theme=coast] .hero-text{--zt:.15;--zb:.50;--hc:.85;--veil:.84}
+[data-theme=forest] .hero-text{--zt:.10;--zb:.54;--zw:78%;--hc:.85;--veil:.72}
+[data-theme=fair] .hero-text{--zt:.215;--zb:.45;--zw:60%;--hc:.7;--veil:.7}
+[data-theme=space] .hero-text{--zt:.07;--zb:.37;--zw:74%;--hc:.9;--veil:.86}

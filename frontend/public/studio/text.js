@@ -51,7 +51,7 @@ const TEXT = {
     // คำอธิบายสำหรับโปรแกรมอ่านหน้าจอ
     saidYes: 'คุณตอบไว้แล้วว่าจะมา {n} คน\nแตะปุ่มเพื่อแก้คำตอบ', saidNo: 'คุณตอบไว้แล้วว่ามาไม่ได้\nแตะปุ่มเพื่อแก้คำตอบ',
     close: 'ปิด', mute: 'ปิดเพลง', play: 'เปิดเพลง',
-    altCouple: 'คู่บ่าวสาวเดินเคียงกัน หันหากัน แล้วจูบ', altBarn: 'โรงนาไม้สีขาวประดับกุหลาบ ผ้าม่าน และไฟดวงเล็ก', altQr: 'คิวอาร์โค้ดสำหรับโอนเงินของขวัญ', altTable: 'โต๊ะอาหารจัดด้วยช้อนส้อมสีทอง เทียน และกุหลาบ'
+    act1: 'ดูชื่อบ่าวสาว', act2: 'ดูคำเชิญ', act3: 'ดูวันงาน', altCouple: 'คู่บ่าวสาวเดินเคียงกัน หันหากัน แล้วจูบ', altBarn: 'โรงนาไม้สีขาวประดับกุหลาบ ผ้าม่าน และไฟดวงเล็ก', altQr: 'คิวอาร์โค้ดสำหรับโอนเงินของขวัญ', altTable: 'โต๊ะอาหารจัดด้วยช้อนส้อมสีทอง เทียน และกุหลาบ'
   },
   en: {
     dear: 'Dear', guest: 'Guest',
@@ -89,6 +89,6 @@ const TEXT = {
     sentLine: 'Remember to press send in LINE.', sentCopy: 'Reply copied. Paste it in a chat to the couple.',
     saidYes: 'You replied: coming, party of {n}\nTap the button to change it', saidNo: 'You replied: can’t make it\nTap the button to change it',
     close: 'Close', mute: 'Mute music', play: 'Play music',
-    altCouple: 'The couple walk together, turn to each other and kiss', altBarn: 'A white wooden barn dressed with roses, drapes and fairy lights', altQr: 'QR code for sending a wedding gift', altTable: 'A place setting with gold cutlery, candles and roses'
+    act1: 'Show names', act2: 'Show invitation', act3: 'Show date', altCouple: 'The couple walk together, turn to each other and kiss', altBarn: 'A white wooden barn dressed with roses, drapes and fairy lights', altQr: 'QR code for sending a wedding gift', altTable: 'A place setting with gold cutlery, candles and roses'
   }
 };

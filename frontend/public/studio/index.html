@@ -41,11 +41,12 @@
       <canvas id="couple" width="400" height="480" role="img" data-aria="altCouple"></canvas>
     </div>
     <canvas id="petals" aria-hidden="true"></canvas>
+    <!-- สามช่วงผลัดกันขึ้น: ชื่อ / คำเชิญ / วันงาน ตัวหนังสือจึงใหญ่ได้เต็มที่ (script.js: Acts) -->
     <div class="hero-text">
-      <h1><span class="ln" data-t="name1"></span><span class="ln amp">&amp;</span><span class="ln" data-t="name2"></span></h1>
-      <p class="formal req"><span class="ln" data-t="req1"></span><span class="ln" data-t="req2"></span><span class="ln" data-t="req3"></span><span class="ln" data-t="req4"></span></p>
-      <p class="caps date ln" data-t="date"></p>
-      <p class="caps quote"><span class="ln" data-t="quote1"></span><span class="ln" data-t="quote2"></span></p>
+      <h1 class="act on"><span class="ln" data-t="name1"></span><span class="ln amp">&amp;</span><span class="ln" data-t="name2"></span></h1>
+      <p class="act formal req"><span class="ln" data-t="req1"></span><span class="ln" data-t="req2"></span><span class="ln" data-t="req3"></span><span class="ln" data-t="req4"></span></p>
+      <div class="act when"><p class="caps date ln" data-t="date"></p><p class="caps quote"><span class="ln" data-t="quote1"></span><span class="ln" data-t="quote2"></span></p></div>
+      <div class="acts"><button class="on" data-aria="act1"></button><button data-aria="act2"></button><button data-aria="act3"></button></div>
     </div>
   </section>
 

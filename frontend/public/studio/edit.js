@@ -165,7 +165,7 @@
         CONFIG.dolls ? el('button', { type: 'button', className: 'quiet', onclick: () => { change('doll-reset', dr => delete dr.dolls); sheets.doll(); } }, 'กลับเป็นตุ๊กตาแบบเดิม') : el('p', { className: 'tip' }, 'ปัดที่ตุ๊กตาเพื่อหมุนดูรอบตัว เปลี่ยนธีมแล้วลุคนี้ตามไปด้วย'));
       stage.set(CONFIG.dolls); thumbs.forEach(([cv, id]) => hairThumb(cv, theme, w, id));
     },
-    text(key) { open('แก้ข้อความ', { kind: 'text', arg: key }, ...two(key), el('p', { className: 'tip' }, 'กด Enter เพื่อขึ้นบรรทัดใหม่ ลบจนว่างเพื่อซ่อน')); },
+    text(key) { Acts.show(key); open('แก้ข้อความ', { kind: 'text', arg: key }, ...two(key), el('p', { className: 'tip' }, 'กด Enter เพื่อขึ้นบรรทัดใหม่ ลบจนว่างเพื่อซ่อน')); },
     info() {
       const [day, time] = parts(), name = (l, k, label) => field(label, el('input', { id: `ed-${k}-${l}`, value: words(l, k), maxLength: 40, lang: l, oninput: e => change(`${l}.${k}`, dr => put(dr, l, k, e.target.value), liveText(l, k)) }));
       open('ข้อมูลงาน', { kind: 'info' },
@@ -394,7 +394,7 @@
   document.addEventListener('click', e => {
     if (!editing() || !e.target.closest('#card')) return;
     const t = e.target, hit = s => t.closest(s); let m, fn;
-    if (hit('.nav')) return; // ลูกศรแกลเลอรียังเลื่อนรูปได้ตามปกติ
+    if (hit('.nav,.acts')) return; // ลูกศรแกลเลอรียังเลื่อนรูปได้ตามปกติ
     if (hit('.reel')) return;
     if (m = hit('#cap')) fn = () => sheets.photos(gallery.cur);
     else if (m = hit('#swatch button')) { const i = $$('#swatch button').indexOf(m); mark(m); sheets.dress(i); reveal(m); return; }
