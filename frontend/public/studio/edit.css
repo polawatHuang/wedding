@@ -233,3 +233,8 @@ body.loading::after{content:"กำลังเปิดการ์ดของ
 @media(max-width:899px){:root.editing{--toast-top:76px}}
 
 :is(#sheet,#start) .bin{flex:none;min-width:48px;min-height:48px;padding:0 10px;border:0;background:none;color:#a3182c;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}#start .onhand p{flex:1}#start .onhand{gap:6px}
+#sheet .later{border-radius:16px;background:#fff6e2;padding:14px 14px 6px;display:grid}#sheet .later h3{margin:0;font-size:17px;color:#4b1420}#sheet .later .tip{margin:0 0 4px}#sheet .later .item:last-child{border:0}#sheet .later .item{gap:8px}#sheet .later .item button{flex:none;min-height:44px;padding:0 16px}
+#sheet a.line{display:grid;place-content:center;min-height:48px;border-radius:24px;background:#06793a;color:#fff;text-decoration:none;font-weight:600}
+#thx-copy{display:none}#thanks.mine #thx-copy{display:inline-flex}#thanks.mine #thx{display:block;margin:4px auto 0;min-height:44px;padding:4px 24px;background:none;box-shadow:none;border:0;text-decoration:underline;text-underline-offset:5px;color:#fff}
+#sheet .later .fix{background:#fff;color:#5c1420;border-color:#5c1420;font-weight:600}
+#thanks.mine #th3{display:none}

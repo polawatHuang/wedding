@@ -471,7 +471,10 @@ const Music = (() => {
   const text = () => [`${T('msgTitle')}: ${T('name1')} & ${T('name2')}`, `${T('msgName')}: ${$('#f-name').value.trim()}`, T(form.go.value), $('#f-yes').checked && `${T('msgGuests')}: ${$('#f-n').value}`, $('#f-note').value.trim() && `${T('msgNote')}: ${$('#f-note').value.trim()}`].filter(Boolean).join('\n');
   const sync = () => { $('#line').href = 'https://line.me/R/msg/text/?' + encodeURIComponent(text()); $('#f-n').disabled = $('#f-no').checked; };
   const ids = ['f-name', 'f-yes', 'f-no', 'f-n', 'f-note'], val = e => e.type === 'radio' ? 'checked' : 'value';
-  try { const d = JSON.parse(sessionStorage.rsvp || '{}'); ids.forEach(i => i in d && ($('#' + i)[val($('#' + i))] = d[i])); } catch { }
+  // จำคำตอบที่ส่งสำเร็จไว้ในเครื่อง แขกกลับมาเปิดอีกครั้งจะได้รู้ว่าตอบแล้ว ไม่ต้องลังเลว่าส่งถึงหรือยัง
+  const doneKey = 'rsvp-done-' + CARD.id, said = document.createElement('p'); said.id = 'said'; $('#rsvp').after(said); let done = null; try { if (CARD.mode === 'guest') done = JSON.parse(localStorage[doneKey] || 'null'); } catch { }
+  const tell = () => { said.hidden = !done; if (done) said.textContent = T(done['f-yes'] ? 'saidYes' : 'saidNo').replace('{n}', done['f-n'] || 1); }; tell(); onLang.push(tell);
+  try { const d = JSON.parse(sessionStorage.rsvp || 'null') || done || {}; ids.forEach(i => i in d && ($('#' + i)[val($('#' + i))] = d[i])); } catch { }
   form.oninput = () => { sync(); try { sessionStorage.rsvp = JSON.stringify(Object.fromEntries(ids.map(i => [i, $('#' + i)[val($('#' + i))]]))); } catch { } };
   form.onsubmit = e => e.preventDefault(); sync(); onLang.push(sync);
   // รหัสประจำเครื่องของแขก ส่งซ้ำจึงเป็นการแก้คำตอบเดิม ไม่ใช่เพิ่มคน
@@ -484,7 +487,7 @@ const Music = (() => {
     direct.disabled = true; const t = toast.wait(T('sending'));
     try {
       const go = $('#f-yes').checked, r = await fetch(`${CARD.api}/api/public/${CARD.slug}/rsvp`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: mine(), name: $('#f-name').value.trim(), going: go, guests: go ? +$('#f-n').value : 1, note: $('#f-note').value.trim() }) });
-      if (!r.ok) throw 0; t.close(); reply('sentApi');
+      if (!r.ok) throw 0; done = Object.fromEntries(ids.map(i => [i, $('#' + i)[val($('#' + i))]])); try { localStorage[doneKey] = JSON.stringify(done); } catch { } tell(); t.close(); reply('sentApi');
     } catch { t.bad(T('sendFail')); other(true); } finally { direct.disabled = false; }
   };
   $('#rsvp').onclick = () => { if (CONFIG.rsvpUrl) location.href = CONFIG.rsvpUrl; else dlg.showModal(); };

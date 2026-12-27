@@ -34,7 +34,7 @@ export default function My() {
 function Invite({ card }) {
   const copy = async () => { const u = window.Cloud.guestLink(''); try { await navigator.clipboard.writeText(u); toast.ok('คัดลอกลิงก์แล้ว ส่งให้แขกได้เลย'); } catch { toast.bad(`คัดลอกไม่ได้ ลิงก์คือ ${u}`); } };
   return (<article className="do paper"><h2>การ์ดเชิญ</h2><p>{card.slug ? 'แก้ได้ตลอด แขกเห็นฉบับล่าสุดเสมอ' : 'แต่งให้พอใจ แล้วสร้างลิงก์ส่งแขก'}</p>
-    <div className="btns">{card.slug ? <><button type="button" className="go big" onClick={copy}>คัดลอกลิงก์ให้แขก</button><a className="go big ghost" href="/create">แก้การ์ด</a><a className="see" href={`/w/${card.slug}`} target="_blank" rel="noopener">ดูการ์ดแบบแขก</a></> : <><a className="go big" href="/create">แต่งการ์ดต่อ</a><a className="go big ghost" href="/create#share">สร้างลิงก์ส่งแขก</a></>}</div></article>);
+    <div className="btns">{card.slug ? <><button type="button" className="go big" onClick={copy}>คัดลอกลิงก์ให้แขก</button><a className="go big ghost" target="_blank" rel="noopener" href={`https://line.me/R/msg/text/?${encodeURIComponent(`ขอเชิญร่วมงานแต่งงานของเรา\n${card.a} & ${card.b}\n${window.Cloud.guestLink('')}`)}`}>ส่งทาง LINE</a><a className="see" href="/create">แก้การ์ด</a><a className="see" href={`/w/${card.slug}`} target="_blank" rel="noopener">ดูการ์ดแบบแขก</a></> : <><a className="go big" href="/create">แต่งการ์ดต่อ</a><a className="go big ghost" href="/create#share">สร้างลิงก์ส่งแขก</a></>}</div></article>);
 }
 function Guests({ card }) {
   const [r, setR] = useState(null); const [err, setErr] = useState(false);

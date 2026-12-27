@@ -49,6 +49,7 @@ const TEXT = {
     sentApi: 'บ่าวสาวได้รับคำตอบของคุณแล้ว', sentTry: 'นี่คือตัวอย่าง ยังไม่ได้ส่งคำตอบ',
     sentLine: 'อย่าลืมกดส่งข้อความใน LINE ด้วยนะ', sentCopy: 'คัดลอกคำตอบแล้ว นำไปวางในแชตของบ่าวสาวได้เลย',
     // คำอธิบายสำหรับโปรแกรมอ่านหน้าจอ
+    saidYes: 'คุณตอบไว้แล้วว่าจะมา {n} คน\nแตะปุ่มเพื่อแก้คำตอบ', saidNo: 'คุณตอบไว้แล้วว่ามาไม่ได้\nแตะปุ่มเพื่อแก้คำตอบ',
     close: 'ปิด', mute: 'ปิดเพลง', play: 'เปิดเพลง',
     altCouple: 'คู่บ่าวสาวเดินเคียงกัน หันหากัน แล้วจูบ', altBarn: 'โรงนาไม้สีขาวประดับกุหลาบ ผ้าม่าน และไฟดวงเล็ก', altQr: 'คิวอาร์โค้ดสำหรับโอนเงินของขวัญ', altTable: 'โต๊ะอาหารจัดด้วยช้อนส้อมสีทอง เทียน และกุหลาบ'
   },
@@ -86,6 +87,7 @@ const TEXT = {
     cheers: 'Clink the glasses', thanks: 'Thank you', dearYou: '', seeYou: 'See you on\n25 December 2027', missYou: 'Thank you for letting us know.\nYou will be missed',
     sentApi: 'The couple has received your reply.', sentTry: 'This is a preview. No reply was sent.',
     sentLine: 'Remember to press send in LINE.', sentCopy: 'Reply copied. Paste it in a chat to the couple.',
+    saidYes: 'You replied: coming, party of {n}\nTap the button to change it', saidNo: 'You replied: can’t make it\nTap the button to change it',
     close: 'Close', mute: 'Mute music', play: 'Play music',
     altCouple: 'The couple walk together, turn to each other and kiss', altBarn: 'A white wooden barn dressed with roses, drapes and fairy lights', altQr: 'QR code for sending a wedding gift', altTable: 'A place setting with gold cutlery, candles and roses'
   }
