@@ -6,6 +6,7 @@
   const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k in props) if (/^(aria-|data-)/.test(k)) e.setAttribute(k, props[k]); e.append(...kids.filter(k => k != null)); return e; };
   const icon = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
   const I = {
+    find: 'M10.500 17a6.500 6.500 0 100-13 6.500 6.500 0 000 13zM15.500 15.500L20 20', out: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
     home: 'M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-6h4v6', check: 'M5 12.500l4.500 4.500L19 7.500', disk: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6', warn: 'M12 4l9 16H3zM12 10v4M12 17h.01',
     info: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4', color: 'M12 3s6.500 7 6.500 11.500a6.500 6.500 0 01-13 0C5.500 10 12 3 12 3zM9 15a3 3 0 003 3', font: 'M5 19l6-14h2l6 14M7.500 14h9', photo: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9.500h.01', list: 'M4 6h16M4 12h16M4 18h16', doll: 'M8.500 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM2.500 20c0-4 2.500-6 6-6s6 2 6 6M16.500 11.500a3 3 0 10-1-5.800M17 14.200c2.800.3 4.500 2.300 4.500 5.800',
     undo: 'M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-2', redo: 'M15 6l5 5-5 5M20 11H10a5 5 0 000 10h2', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6', x: 'M6 6l12 12M18 6L6 18', up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6', send: 'M21 3L3 10.500l7.500 3L13.500 21z', left: 'M15 6l-6 6 6 6', right: 'M9 6l6 6-6 6', plus: 'M12 5v14M5 12h14', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13'
@@ -422,9 +423,41 @@
     // ค่าจากเซิร์ฟเวอร์มาหลังวาดหน้า จึงซ่อนไว้ก่อนแล้วค่อยเปิดเมื่อรู้ว่าฟรีจริง
     const trials = [], trial = () => { const t = el('p', { className: 'trial', hidden: !Cloud.config.free }, 'ช่วงทดลอง ฟรีทุกธีม ไม่ต้องจ่ายเงิน'); trials.push(t); return t; };
     const home = () => el('a', { className: 'back', href: '/' }, icon(I.left), 'หน้าแรก');
-    const pick = el('div', { className: 'pick' }, home(), el('h1', {}, 'เลือกธีมการ์ดของคุณ'), el('p', { className: 'sub' }, 'เปลี่ยนทีหลังได้ ข้อความกับรูปไม่หาย'), trial(), el('div', { className: 'themes6' }, ...Object.keys(THEMES).map(id => { const n = id === 'rose' ? 'สวนกุหลาบ' : SKINS[id].name; return el('div', {},
-      el('button', { type: 'button', 'data-pick': id, onclick: () => { wish.skin = id; wish.a && wish.b ? begin() : step2(); } }, el('img', { src: `/shots/${id}-hero.webp`, width: 585, height: 1266, alt: '' }), el('b', {}, n), el('span', {}, 'เลือกธีมนี้')),
-      el('a', { href: `/demo/${id}?open${wish.a && wish.b ? '&' + new URLSearchParams({ a: wish.a, b: wish.b }) : ''}`, target: '_blank', rel: 'noopener', 'aria-label': `ดูตัวอย่างธีม${n}` }, 'ดูตัวอย่าง')); })));
+    const choose = id => { wish.skin = id; if (page === form) { wish.a = a.value.trim(); wish.b = b.value.trim(); } wish.a && wish.b ? begin() : step2(); };
+    const pick = el('div', { className: 'pick' }, home(), el('h1', {}, 'เลือกธีมการ์ดของคุณ'), el('p', { className: 'sub' }, 'เปลี่ยนทีหลังได้ ข้อความกับรูปไม่หาย'), trial(), shelf());
+    // แท็บตัวอย่างเรียกกลับมาเมื่อลูกค้ากด "เลือกธีมนี้"
+    window.pickTheme = id => { if (SKINS[id] && start.isConnected) choose(id); };
+
+    /* ชั้นธีม: ค้น เลือกหมวด เปลี่ยนหน้า เก็บไว้ใน URL กดย้อนกลับหรือโหลดใหม่แล้วอยู่ที่เดิม */
+    function shelf() {
+      const old = new URLSearchParams(location.search), at = { q: old.get('q') || '', cat: old.get('cat') || '', page: +old.get('page') || 1 }, kept = new Map(); let turnNo = 0, wait;
+      const box = el('input', { type: 'search', id: 'th-q', maxLength: 60, autocomplete: 'off', enterKeyHint: 'search', placeholder: 'ชื่อธีม สี หรือสถานที่', value: at.q, 'aria-label': 'ค้นหาธีม' });
+      const kinds = el('div', { className: 'kinds', role: 'group', 'aria-label': 'หมวด' }), said = el('p', { className: 'found', role: 'status', tabIndex: -1 }), grid = el('div', { className: 'themes6' }), pages = el('nav', { className: 'pages', 'aria-label': 'หน้าของธีม' });
+      const root = el('div', { className: 'shelf' }, el('form', { className: 'find', role: 'search', onsubmit: e => { e.preventDefault(); clearTimeout(wait); box.blur(); go({ q: box.value.trim(), page: 1 }); } }, icon(I.find), box), kinds, said, grid, pages);
+      box.oninput = () => { clearTimeout(wait); wait = setTimeout(() => go({ q: box.value.trim(), page: 1 }), 300); };
+      const go = (to, top) => { Object.assign(at, to); const u = new URLSearchParams(location.search); for (const k of ['q', 'cat', 'page']) at[k] && !(k === 'page' && at.page < 2) ? u.set(k, at[k]) : u.delete(k); history.replaceState(history.state, '', location.pathname + (u.size ? '?' + u : '') + location.hash); load(top); };
+      async function load(top) {
+        const n = ++turnNo, key = new URLSearchParams(at).toString(); root.classList.add('wait');
+        try {
+          let r = kept.get(key); if (!r) { const f = await fetch('/themes.json?' + key, { signal: AbortSignal.timeout?.(15000) }); if (!f.ok) throw 0; r = await f.json(); kept.set(key, r); }
+          if (n !== turnNo) return; at.page = r.page; draw(r); if (top) { said.focus({ preventScroll: true }); root.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); }
+        } catch { if (n !== turnNo) return; grid.replaceChildren(); pages.replaceChildren(); said.textContent = ''; grid.append(empty('โหลดธีมไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วลองใหม่', 'ลองใหม่', () => load())); }
+        root.classList.remove('wait');
+      }
+      const empty = (t, label, fn) => el('div', { className: 'none' }, el('p', {}, t), el('button', { type: 'button', onclick: fn }, label));
+      const card = t => { const href = `/preview/${t.id}${wish.a && wish.b ? '?' + new URLSearchParams({ a: wish.a, b: wish.b }) : ''}`, see = (p, ...k) => el('a', { href, target: '_blank', rel: 'opener', ...p }, ...k);
+        return el('article', {}, see({ className: 'shot', tabIndex: -1, 'aria-hidden': 'true' }, el('img', { src: `/shots/${t.id}-hero.webp`, width: 585, height: 1266, alt: '', loading: 'lazy' })), el('h2', {}, t.name), el('p', {}, t.kind),
+          see({ className: 'see', 'aria-label': `ดูตัวอย่างธีม${t.name} เปิดแท็บใหม่` }, 'ดูตัวอย่าง', icon(I.out)), el('button', { type: 'button', 'data-pick': t.id, 'aria-label': `เลือกธีม${t.name}`, onclick: () => choose(t.id) }, 'เลือกธีมนี้')); };
+      function draw(r) {
+        kinds.replaceChildren(...[{ id: '', name: 'ทั้งหมด' }, ...r.cats].map(c => el('button', { type: 'button', 'data-cat': c.id, 'aria-pressed': String(r.cat === c.id), onclick: () => go({ cat: c.id, page: 1 }) }, c.name)));
+        const on = kinds.querySelector('[aria-pressed=true]'); if (on) kinds.scrollLeft = on.offsetLeft - kinds.offsetLeft - (kinds.clientWidth - on.offsetWidth) / 2;
+        said.textContent = !r.total ? '' : r.near ? `ไม่พบ “${r.q}” ตรงตัว ลองดูธีมใกล้เคียง` : `${r.total.toLocaleString()} ธีม${r.pages > 1 ? ` หน้า ${r.page} จาก ${r.pages}` : ''}`;
+        grid.replaceChildren(...(r.total ? r.list.filter(t => SKINS[t.id]).map(card) : [r.cat && r.q ? empty(`ไม่พบ “${r.q}” ในหมวดนี้`, 'ค้นในทุกหมวด', () => go({ cat: '', page: 1 })) : empty(`ไม่พบ “${r.q}” ลองชื่อดอกไม้ สี หรือสถานที่`, 'ดูธีมทั้งหมด', () => { box.value = ''; go({ q: '', cat: '', page: 1 }); })]));
+        const to = (n, label, more) => el('button', { type: 'button', onclick: () => go({ page: n }, true), ...more }, label), near = [...new Set([1, r.page - 1, r.page, r.page + 1, r.pages])].filter(n => n > 0 && n <= r.pages);
+        pages.replaceChildren(...(r.pages < 2 ? [] : [to(r.page - 1, 'ก่อนหน้า', { disabled: r.page < 2, className: 'step' }), ...near.flatMap((n, i) => [i && n - near[i - 1] > 1 ? el('i', {}, '…') : null, to(n, String(n), { 'aria-label': `หน้า ${n}`, ...(n === r.page && { 'aria-current': 'page' }) })]).filter(Boolean), to(r.page + 1, 'ถัดไป', { disabled: r.page >= r.pages, className: 'step' })]));
+      }
+      load(); return root;
+    }
     const chose = el('p', { className: 'chose' });
     const form = el('form', {}, el('h1', {}, 'การ์ดแต่งงาน', el('br'), 'ของคุณสองคน'), chose, el('div', { className: 'names' }, field('ชื่อคนแรก', a), el('span', { className: 'script', 'aria-hidden': 'true' }, '&'), field('ชื่อคนที่สอง', b)), el('button', { className: 'main' }, 'เปิดซองดูการ์ดของเรา'), el('small', {}, 'ลองทำได้เลย ไม่ต้องสมัครสมาชิก'), trial(), el('p', { className: 'more' }, el('a', { href: '/#price' }, 'ราคาและสิ่งที่ได้')));
     // ลูกค้าเก่าที่เปิดจากเครื่องใหม่ ไม่ต้องหาลิงก์แก้ไข
@@ -439,7 +472,7 @@
     const step2 = () => { chose.replaceChildren(`ธีม${wish.skin === 'rose' ? 'สวนกุหลาบ' : SKINS[wish.skin].name} `, el('button', { type: 'button', onclick: () => { wish.a = a.value.trim(); wish.b = b.value.trim(); turn(pick); } }, 'เปลี่ยนธีม')); turn(form); if (matchMedia('(pointer:fine)').matches) (a.value ? b : a).focus(); };
     // โหลดหน้าใหม่ด้วยธีมที่เลือก ซองของธีมนั้นจึงมาครบตั้งแต่ภาพแรก
     function begin() {
-      try { localStorage['wedding-start'] = JSON.stringify(wish); sessionStorage['wedding-env'] = '1'; location.reload(); }
+      try { localStorage['wedding-start'] = JSON.stringify(wish); sessionStorage['wedding-env'] = '1'; const u = new URLSearchParams(location.search); ['q', 'cat', 'page'].forEach(k => u.delete(k)); history.replaceState(null, '', location.pathname + (u.size ? '?' + u : '') + location.hash); location.reload(); }
       catch { Draft.data = Draft.named(wish.a, wish.b); if (wish.skin !== 'rose') Draft.data.skin = wish.skin; applyDraft(); env.inert = false; start.remove(); } // เบราว์เซอร์ปิดที่เก็บข้อมูล ทำต่อได้ในหน้านี้
     }
     form.onsubmit = e => { e.preventDefault(); wish.a = a.value.trim(); wish.b = b.value.trim(); if (!wish.a || !wish.b) return (wish.a ? b : a).focus(); begin(); };

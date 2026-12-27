@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import ThemeTry from '../../../components/ThemeTry.jsx';
 import { api } from '../../../lib/page.js';
 import { NAME, SITE, shop } from '../../../lib/site.js';
+import { related } from '../../../lib/catalog.js';
 import { STORY, THEMES } from '../../../lib/themes.js';
 
 export const revalidate = 300;
@@ -32,7 +33,7 @@ export default async function Page({ params }) {
         <article><img src={shot('place')} width="640" height="900" alt={`สถานที่จัดงานในการ์ด ธีม${t.name}`} loading="lazy" /><h3>สถานที่และแผนที่</h3><p>แขกกดนำทางด้วย Google Maps ได้จากในการ์ด</p></article>
         <article><img src={shot('rsvp')} width="640" height="900" alt={`ตอบรับคำเชิญในการ์ด ธีม${t.name}`} loading="lazy" /><h3>ตอบรับคำเชิญ</h3><p>{t.reply} ระบบนับจำนวนคนให้</p></article></div>
         <dl><dt>โทนสี</dt><dd>{t.tone}</dd><dt>เหมาะกับ</dt><dd>{t.fit}</dd><dt>มีครบในใบเดียว</dt><dd>แกลเลอรีรูป กำหนดการ สีชุดแขก เมนูอาหาร คิวอาร์ของขวัญ และเกมวันงาน สลับไทยและอังกฤษได้</dd><dt>ราคา</dt><dd>{free ? `ใช้ฟรีช่วงทดลอง ปกติ ${price.toLocaleString('en-US')} บาทต่องาน` : `${price.toLocaleString('en-US')} บาทต่องาน จ่ายครั้งเดียว`} เปลี่ยนเป็นธีมอื่นได้ <a href="/#price">ดูสิ่งที่ได้ทั้งหมด</a></dd></dl></section>
-      <section className="more"><h2>ดูธีมอื่น</h2><ul>{THEMES.filter((x) => x.id !== t.id).map((x) => <li key={x.id}><a href={`/themes/${x.id}`}><img src={`/shots/${x.id}-hero.webp`} width="585" height="1266" alt="" loading="lazy" /><span>ธีม{x.name}</span></a></li>)}</ul></section>
+      <section className="more"><h2>ดูธีมอื่น</h2><ul>{related(t).map((x) => <li key={x.id}><a href={`/themes/${x.id}`}><img src={`/shots/${x.id}-hero.webp`} width="585" height="1266" alt="" loading="lazy" /><span>ธีม{x.name}</span></a></li>)}</ul></section>
     </main>
     <footer><p className="brand"><img src="/brand/header-white.svg" width="165" height="52" alt={NAME} loading="lazy" />การ์ดแต่งงานออนไลน์</p><nav aria-label="ท้ายหน้า"><a href="/">หน้าแรก</a><a href="/terms">ข้อตกลง</a><a href="/refund">เงื่อนไขคืนเงิน</a><a href="/privacy">ข้อมูลส่วนตัว</a></nav></footer>
     <Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" />

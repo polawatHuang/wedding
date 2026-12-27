@@ -11,6 +11,7 @@ export default {
       { source: '/create', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
       { source: '/', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
       { source: '/demo/:path*', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
+      { source: '/preview/:path*', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
       { source: '/admin', headers: [{ key: 'X-Frame-Options', value: 'DENY' }] },
       { source: '/live', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
       { source: '/studio/assets/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }] },

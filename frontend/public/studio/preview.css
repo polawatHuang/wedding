@@ -1,0 +1,9 @@
+/* หน้าตัวอย่างธีมในแท็บใหม่ */
+*{box-sizing:border-box}body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#5c1420;color:#fff;font:500 16px/1.4 'Anuphan',system-ui,sans-serif}
+#view{flex:1;min-height:0;position:relative;overflow:hidden;background:#f4cfc0}iframe{display:block;height:100%;min-height:0;width:100%;border:0;background:#f4cfc0}#view.phone iframe{position:absolute;left:50%;top:0;transform-origin:0 0;box-shadow:0 0 40px #4a1a1c66}
+footer{display:flex;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+h1{flex:1;min-width:0;margin:0;font-size:18px;line-height:1.35}h1 small{display:block;font-size:14px;font-weight:400;color:#f4cfc0}
+button{min-height:48px;padding:0 20px;border-radius:99px;border:1px solid #ffffff80;background:none;color:#fff;font:600 16px/1.2 inherit;font-family:inherit;white-space:nowrap;cursor:pointer}#use{background:#ffd98a;border-color:#ffd98a;color:#4b1420}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#said{position:fixed;inset:auto 16px 90px;margin:auto;width:fit-content;max-width:calc(100% - 32px);padding:12px 20px;border-radius:14px;background:#fffdfa;color:#4b1420;box-shadow:0 10px 30px #0005}#said[hidden]{display:none}
+@media(max-width:420px){button{padding:0 14px}h1{font-size:16px}}
