@@ -110,3 +110,5 @@ button{cursor:pointer;touch-action:manipulation}
 .betabox .ask{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:10px;border-top:1px solid #0002}.betabox .ask p{flex:1 0 100%}
 .about .copyright{margin-top:24px;padding-top:16px;border-top:1px solid #5c142026;font-size:15px;color:#6f4c50}
 .admin .err{color:#a11d33;font-weight:600}
+
+.admin .qr2{display:block;width:220px;max-width:100%;height:auto;margin:auto}

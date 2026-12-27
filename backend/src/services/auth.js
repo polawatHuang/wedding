@@ -2,10 +2,11 @@ import crypto from 'node:crypto';
 import { z } from 'zod';
 import { env } from '../env.js';
 import { AppError } from '../errors.js';
-import { checkPassword, hashPassword, sha256, token } from '../crypto.js';
+import { checkPassword, hashPassword, sha256, token, unseal } from '../crypto.js';
 import * as line from '../integrations/line.js';
 import * as repo from '../repositories/accounts.js';
 import { all } from './settings.js';
+import { match } from './totp.js';
 
 const DAY = 1440;
 async function open(kind, owner, minutes, challenge) { const t = token(); await repo.addSession({ hash: sha256(t), kind, owner, minutes, challenge }); return t; }
@@ -42,9 +43,18 @@ export async function createAdmin(name, password) {
   await repo.putAdmin(name, await hashPassword(password)); await repo.dropAdminSessions((await repo.admin(name)).id);
 }
 let decoy;
+export const totpOf = (a) => unseal(Buffer.from(a.totp, 'base64'), `totp:${a.id}`).toString();
 export async function adminLogin(body) {
-  const b = z.object({ username: z.string().max(40), password: z.string().max(200) }).safeParse(body); const a = b.success ? await repo.admin(b.data.username) : null;
+  const b = z.object({ username: z.string().trim().toLowerCase().max(40), password: z.string().max(200), code: z.string().max(10).optional() }).safeParse(body); const a = b.success ? await repo.admin(b.data.username) : null; const name = b.data?.username ?? '';
+  const g = b.success ? await repo.guard(name) : null; const wait = Number(g?.wait) || 0;
   // ตรวจรหัสเสมอแม้ไม่พบชื่อ เวลาตอบจึงไม่บอกว่ามีชื่อนี้หรือไม่
   decoy ??= await hashPassword(token()); const ok = await checkPassword(b.data?.password ?? '', a?.password_hash ?? decoy);
-  if (!a || !ok) throw new AppError(401, 'bad_login', 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง'); return { id: a.id, token: await open('admin', a.id, 12 * 60) };
+  const locked = new AppError(429, 'locked', `ลองผิดหลายครั้ง รออีก ${Math.max(1, Math.ceil(wait / 60))} นาทีแล้วเข้าใหม่`); const miss = async (e) => { await repo.missed(name); if ((g?.fails ?? 0) + 1 === 5) await repo.audit(0, 'login.block', name); throw e; };
+  if (!b.success || !a || !ok) { if (wait) throw locked; await miss(new AppError(401, 'bad_login', 'ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง')); }
+  if (a.totp) {
+    // รหัส 6 หลักถูกคือเจ้าของตัวจริง เข้าได้แม้มีคนกำลังเดารหัสจนชื่อนี้ถูกพัก
+    if (!b.data.code) throw wait ? locked : new AppError(401, 'need_code', 'กรอกรหัส 6 หลักจากแอปยืนยันตัวตน');
+    const step = match(totpOf(a), b.data.code, Number(a.totp_step)); if (!step || !await repo.useStep(a.id, step)) { if (wait) throw locked; await miss(new AppError(401, 'bad_code', 'รหัส 6 หลักไม่ถูกต้อง รอรหัสใหม่ในแอปแล้วกรอกอีกครั้ง')); }
+  } else if (wait) throw locked;
+  await repo.cleared(name); return { id: a.id, token: await open('admin', a.id, 12 * 60) };
 }

@@ -14,5 +14,5 @@ export async function GET(req, { params }) {
   return html(await cardPage({
     card: { mode: 'guest', api: api(), id, slug, draft }, guest: true, title: `${names} ขอเชิญร่วมงานแต่งงาน`,
     description: [t.date, 'แตะเพื่อเปิดการ์ดเชิญ'].filter(Boolean).join(' · '), image: `${o}/studio/og/${draft.skin || 'rose'}.jpg`, url: `${o}/w/${slug}`,
-  }));
+  }), 200, 5);
 }

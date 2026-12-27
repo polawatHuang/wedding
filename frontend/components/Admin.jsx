@@ -1,5 +1,6 @@
 'use client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import QRCode from 'qrcode';
 import { oops, toast } from '../lib/toast.js';
 import { call } from './useRoom.js';
 
@@ -8,17 +9,26 @@ export default function Admin({ api }) {
   const [token, setToken] = useState(undefined);
   useEffect(() => { try { setToken(sessionStorage.admin || ''); } catch { setToken(''); } }, []);
   const ask = useCallback(async (p, o = {}) => { try { return await call(`${api}/api/admin${p}`, { ...o, headers: { Authorization: `Bearer ${token}` } }); } catch (e) { if (e.code === 'sign_in') { sessionStorage.removeItem('admin'); setToken(''); } throw e; } }, [api, token]);
+  const [code, setCode] = useState(false); const [note, setNote] = useState('');
   if (token === undefined) return null;
   if (!token) return (
-    <main className="host"><h1>ผู้ดูแลระบบ</h1><form className="setup" onSubmit={async (e) => { e.preventDefault(); const f = new FormData(e.currentTarget); try { const r = await call(`${api}/api/admin/login`, { method: 'POST', body: Object.fromEntries(f) }); sessionStorage.admin = r.token; try { localStorage['ww-staff'] = '1'; } catch { /* ไม่เป็นไร */ } setToken(r.token); } catch (x) { oops(x); } }}>
-      <label htmlFor="u">ชื่อผู้ใช้</label><input id="u" name="username" autoComplete="username" required /><label htmlFor="p">รหัสผ่าน</label><input id="p" name="password" type="password" autoComplete="current-password" required /><button className="main">เข้าสู่ระบบ</button></form></main>);
-  return <Panel ask={ask} api={api} token={token} out={async () => { try { await call(`${api}/api/auth/sign-out`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } }); } catch { /* ออกจากเครื่องนี้ต่อ */ } sessionStorage.removeItem('admin'); setToken(''); }} />;
+    <main className="host"><h1>ผู้ดูแลระบบ</h1><form className="setup" onSubmit={async (e) => { e.preventDefault(); const f = new FormData(e.currentTarget); try { const r = await call(`${api}/api/admin/login`, { method: 'POST', body: Object.fromEntries(f) }); sessionStorage.admin = r.token; try { localStorage['ww-staff'] = '1'; } catch { /* ไม่เป็นไร */ } setCode(false); setNote(''); setToken(r.token); } catch (x) { if (x.code === 'need_code') setCode(true); else oops(x); } }}>
+      {note && <p className="note" role="status">{note}</p>}
+      <label htmlFor="u">ชื่อผู้ใช้</label><input id="u" name="username" autoComplete="username" required /><label htmlFor="p">รหัสผ่าน</label><input id="p" name="password" type="password" autoComplete="current-password" required />{code && <><label htmlFor="c">รหัส 6 หลักจากแอปยืนยันตัวตน</label><input id="c" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} autoFocus required /></>}<button className="main">เข้าสู่ระบบ</button></form></main>);
+  return <Panel ask={ask} api={api} token={token} out={async (why) => { setNote(typeof why === 'string' ? why : ''); try { await call(`${api}/api/auth/sign-out`, { method: 'POST', headers: { Authorization: `Bearer ${token}` } }); } catch { /* ออกจากเครื่องนี้ต่อ */ } sessionStorage.removeItem('admin'); setToken(''); }} />;
 }
 function Panel({ ask, api, token, out }) {
   const [tab, setTab] = useState('pay'); const [o, setO] = useState(null);
   const load = useCallback(() => ask('/overview').then(setO).catch(oops), [ask]); useEffect(() => { load(); }, [load, tab]);
+  // เปิดค้างไว้โดยไม่มีใครแตะ 30 นาที ออกให้เอง กันคนอื่นมาใช้ต่อ
+  const leave = useRef(out); leave.current = out;
+  useEffect(() => {
+    let at = Date.now(); const touch = () => { if (Date.now() - at < 18e5) at = Date.now(); }; const look = () => { if (Date.now() - at >= 18e5) { clearInterval(t); leave.current('ออกจากระบบให้แล้ว เพราะไม่มีการใช้งาน 30 นาที'); } };
+    const t = setInterval(look, 15e3); const on = ['pointerdown', 'keydown', 'scroll']; on.forEach((k) => addEventListener(k, touch, { passive: true, capture: true })); document.addEventListener('visibilitychange', look);
+    return () => { clearInterval(t); on.forEach((k) => removeEventListener(k, touch, { capture: true })); document.removeEventListener('visibilitychange', look); };
+  }, []);
   return (
-    <main className="host admin"><header><b>ผู้ดูแลระบบ</b><button type="button" className="soft" onClick={out}>ออกจากระบบ</button></header>
+    <main className="host admin"><header><b>ผู้ดูแลระบบ</b><button type="button" className="soft" onClick={() => out()}>ออกจากระบบ</button></header>
       {o && <dl><div><dt>รอตรวจสลิป</dt><dd>{o.totals.review}</dd></div><div><dt>ส่งแขกแล้ว</dt><dd>{o.totals.published}</dd></div><div><dt>การ์ดทั้งหมด</dt><dd>{o.totals.cards}</dd></div><div><dt>รายรับ (บาท)</dt><dd>{Number(o.totals.income).toLocaleString()}</dd></div></dl>}
       {o && <Beta ask={ask} on={o.settings.free} ready={Boolean(o.settings.promptpay)} changed={load} />}
       <nav>{[['pay', 'การชำระเงิน'], ['stats', 'สถิติ'], ['codes', 'โค้ด'], ['cards', 'การ์ด'], ['set', 'ตั้งค่า'], ['team', 'ผู้ดูแล'], ['log', 'ประวัติ']].map(([k, n]) => <button type="button" key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</nav>
@@ -82,16 +92,17 @@ function Cards({ ask, changed }) {
 }
 const TYPES = [['', 'ยังไม่ตั้ง'], ['02001', 'พร้อมเพย์ เบอร์โทร'], ['02003', 'พร้อมเพย์ เลขบัตร/เลขภาษี'], ['01004', 'กสิกรไทย'], ['01014', 'ไทยพาณิชย์'], ['01002', 'กรุงเทพ'], ['01006', 'กรุงไทย'], ['01025', 'กรุงศรี'], ['01011', 'ทีเอ็มบีธนชาต'], ['01030', 'ออมสิน'], ['03000', 'บัญชีร้านค้า (K SHOP, แม่มณี)']];
 function Settings({ ask, api, o, changed }) {
-  const s = o.settings; const [trying, setTrying] = useState(false);
+  const s = o.settings; const [trying, setTrying] = useState(false); const [ask2, setAsk2] = useState(false);
   const tryChat = async () => { setTrying(true); const t = toast.wait('กำลังถามผู้ช่วยว่า ราคาเท่าไร'); try { const r = await ask('/chat-test', { method: 'POST' }); if (r.web === false) t.bad('ผู้ช่วยตอบได้ แต่ยังอ่านข้อมูลจากหน้าเว็บไม่ได้ ตรวจ WEB_ORIGINS บน Plesk ให้เป็นที่อยู่เว็บ'); else t.ok(`ผู้ช่วยตอบว่า: ${r.text}`); } catch (e) { t.bad(e.message); } setTrying(false); };
   const F = ({ n, label, tip, ...p }) => <><label htmlFor={n}>{label}</label><input id={n} name={n} defaultValue={s[n]} aria-describedby={tip ? `${n}-t` : undefined} {...p} />{tip && <p className="tip" id={`${n}-t`}>{tip}</p>}</>;
   const S = ({ n, label }) => <><label htmlFor={n}>{label}</label><input id={n} name={n} type="password" autoComplete="off" placeholder={s[n] ? 'ตั้งไว้แล้ว เว้นว่างเพื่อใช้ค่าเดิม' : 'ยังไม่ตั้ง'} /></>;
-  return (<form className="setup" onSubmit={async (e) => { e.preventDefault(); const t = toast.wait('กำลังบันทึก'); try { await ask('/settings', { method: 'PUT', body: Object.fromEntries(new FormData(e.currentTarget)) }); t.ok('บันทึกแล้ว'); changed(); } catch (x) { t.bad(x.message); } }}>
+  return (<form className="setup" onSubmit={async (e) => { e.preventDefault(); const t = toast.wait('กำลังบันทึก'); try { await ask('/settings', { method: 'PUT', body: Object.fromEntries(new FormData(e.currentTarget)) }); t.ok('บันทึกแล้ว'); setAsk2(false); changed(); } catch (x) { if (x.code === 'need_confirm') setAsk2(true); t.bad(x.message); } }}>
     <fieldset><legend>ราคาและการรับเงิน</legend>{F({ n: 'price', label: 'ราคาต่องาน (บาท)', type: 'number', min: 1, required: true })}{F({ n: 'promptpay', label: 'พร้อมเพย์รับเงิน', inputMode: 'numeric', tip: 'เบอร์โทร 10 หลัก เลขบัตรหรือเลขภาษี 13 หลัก ไม่มีขีด เว้นว่างเพื่อปิดรับเงิน' })}{F({ n: 'account_name', label: 'ชื่อบัญชีภาษาไทย ไม่ใส่คำนำหน้า' })}{F({ n: 'contact', label: 'ช่องทางติดต่อที่ลูกค้าเห็น', placeholder: 'โทร 08x-xxx-xxxx' })}{F({ n: 'seller', label: 'ชื่อผู้ขายและที่อยู่', tip: 'แสดงในหน้าข้อตกลงการใช้บริการ' })}{F({ n: 'line_oa', label: 'LINE OA ของร้าน', placeholder: '@yourshop', tip: 'ขึ้นต้นด้วย @ ลูกค้าใช้ทักถามและขอคืนเงิน' })}</fieldset>
     <fieldset><legend>ตรวจสลิปอัตโนมัติ (Slip2Go)</legend><p className="tip">ตั้งไม่ครบก็รับเงินได้ แต่ต้องกดอนุมัติเองทุกรายการ</p>{F({ n: 'slip2go_url', label: 'API URL จากหน้า Slip2Go', type: 'url' })}{S({ n: 'slip2go_secret', label: 'Secret Key' })}<label htmlFor="receiver_type">ประเภทบัญชีที่รับเงิน</label><select id="receiver_type" name="receiver_type" defaultValue={s.receiver_type}>{TYPES.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select>{F({ n: 'receiver_number', label: 'เลขบัญชีที่ปรากฏในสลิป', tip: 'ตัวเลขล้วน หลักที่ถูกปิดใช้ x เช่น xxxxxx1234' })}</fieldset>
     <fieldset><legend>LINE Login</legend><p className="tip">ใส่ครบสองช่องแล้ว ปุ่มเข้าด้วย LINE จะขึ้นที่หน้าทำการ์ดทันที และที่หน้าแรกใน 5 นาที เว้น Channel ID ว่างเพื่อปิด</p>{F({ n: 'line_channel', label: 'Channel ID', inputMode: 'numeric' })}{S({ n: 'line_secret', label: 'Channel secret' })}<p className="tip">ใส่ Callback URL นี้ใน LINE Developers<br /><code>{o.callback}</code></p>{!o.callback.startsWith(`${api}/`) && <p className="err" role="alert">เข้าด้วย LINE จะไม่สำเร็จ เพราะที่อยู่นี้ไม่ตรงกับ API ที่เว็บใช้อยู่ แก้ API_URL บน Plesk เป็น {api} แล้ว Restart App</p>}</fieldset>
     <fieldset><legend>ผู้ช่วย AI มุมขวาล่าง (MiniMax)</legend><p className="tip">ไม่ใส่ key ผู้ช่วยยังตอบคำถามที่พบบ่อยได้ แต่พิมพ์ถามเองไม่ได้ หน้าเว็บเปลี่ยนตามใน 5 นาที</p>{S({ n: 'minimax_key', label: 'API key' })}{F({ n: 'chat_model', label: 'ชื่อโมเดล', required: true, autoCapitalize: 'none', spellCheck: false })}{F({ n: 'chat_daily', label: 'ตอบได้สูงสุดต่อวัน (ข้อความ)', type: 'number', min: 0, max: 100000, required: true, tip: `วันนี้ใช้ไป ${o.chatToday} ข้อความ ใส่ 0 เพื่อปิด AI` })}<button type="button" className="soft" disabled={trying} onClick={tryChat}>ทดสอบค่าที่บันทึกไว้</button></fieldset>
-    <button className="main">บันทึก</button></form>);
+    {ask2 && <fieldset><legend>ยืนยันว่าเป็นคุณ</legend><label htmlFor="set-c">รหัสผ่านปัจจุบันของคุณ</label><input id="set-c" name="confirm" type="password" autoComplete="current-password" autoFocus required aria-describedby="set-ct" /><p className="tip" id="set-ct">ใช้ตอนเปลี่ยนบัญชีรับเงิน Slip2Go หรือ LINE กันคนอื่นย้ายเงินไปที่อื่น</p></fieldset>}
+    <button className="main">{ask2 ? 'ยืนยันและบันทึก' : 'บันทึก'}</button></form>);
 }
 /** สวิตช์ Open Beta อยู่บนสุดทุกแท็บ เพราะกระทบรายได้ทั้งร้าน ต้องเห็นตลอดว่าเปิดหรือปิดอยู่ */
 function Beta({ ask, on, ready, changed }) {
@@ -109,6 +120,17 @@ function Confirm({ id, title, action, warn, run, close, children }) {
     <fieldset><legend>{title}</legend>{children}<label htmlFor={`${id}-c`}>รหัสผ่านปัจจุบันของคุณ</label><input id={`${id}-c`} name="confirm" type="password" autoComplete="current-password" required />
       <div className="links"><button className={warn ? 'soft warn' : 'main'} disabled={busy}>{action}</button><button type="button" className="soft" onClick={close}>ยกเลิก</button></div></fieldset></form>);
 }
+/* รหัส 2 ชั้น: สแกน QR ด้วยแอปแล้วกรอกรหัสกลับมา จึงรู้แน่ว่าแอปใช้ได้ก่อนเปิด QR วาดในเครื่องนี้ ไม่ส่งความลับไปเว็บอื่น */
+function TwoFa({ ask, on, done, close }) {
+  const [s, setS] = useState(null); const [qr, setQr] = useState('');
+  useEffect(() => { if (s) QRCode.toDataURL(s.url, { margin: 1, width: 440 }).then(setQr).catch(oops); }, [s]);
+  const code = <><label htmlFor="tc">รหัส 6 หลักจากแอป</label><input id="tc" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{6,7}" maxLength={7} required /></>;
+  if (on) return <Confirm id="off" title="ปิดรหัส 2 ชั้น" action="ปิดรหัส 2 ชั้น" warn close={close} run={async (f) => { await ask('/2fa/off', { method: 'POST', body: f }); done('ปิดรหัส 2 ชั้นแล้ว'); }}>{code}</Confirm>;
+  if (!s) return <Confirm key="a" id="two" title="เปิดรหัส 2 ชั้น" action="ต่อไป" close={close} run={async (f) => setS(await ask('/2fa/start', { method: 'POST', body: f }))}><p className="tip">ลงแอป Google Authenticator ในมือถือก่อน แล้วกรอกรหัสผ่านของคุณ</p></Confirm>;
+  return (<form className="setup" onSubmit={async (e) => { e.preventDefault(); try { await ask('/2fa/on', { method: 'POST', body: { ticket: s.ticket, code: new FormData(e.currentTarget).get('code') } }); done('เปิดรหัส 2 ชั้นแล้ว ครั้งหน้าใช้รหัสผ่านคู่กับรหัสจากแอป'); } catch (x) { oops(x); } }}>
+    <fieldset><legend>สแกนด้วยแอป Google Authenticator</legend>{qr && <img className="qr2" src={qr} width="220" height="220" alt="QR สำหรับเพิ่มบัญชีในแอปยืนยันตัวตน" />}<p className="tip">ใช้มือถือเครื่องนี้อยู่ สแกนไม่ได้ ให้เพิ่มเองในแอปด้วยคีย์นี้</p><code className="secret">{s.secret.replace(/(.{4})(?=.)/g, '$1 ')}</code>{code}
+      <div className="links"><button className="main">เปิดใช้</button><button type="button" className="soft" onClick={close}>ยกเลิก</button></div></fieldset></form>);
+}
 function Team({ ask }) {
   const [list, setList] = useState([]); const [act, setAct] = useState(null); const [made, setMade] = useState(null);
   const load = useCallback(() => ask('/admins').then((r) => setList(r.list)).catch(oops), [ask]); useEffect(() => { load(); }, [load]);
@@ -118,21 +140,21 @@ function Team({ ask }) {
   return (<section>
     {made && <article className="note"><h2>รหัสผ่านของ {made.username}</h2><code className="secret">{made.password}</code><p>แสดงครั้งเดียว ส่งให้เจ้าตัวตอนนี้ แล้วให้เปลี่ยนรหัสเองในแท็บนี้</p><button type="button" className="soft" onClick={copy}>คัดลอกรหัสผ่าน</button></article>}
     {act?.k === 'add' ? <Confirm id="add" title="เพิ่มผู้ดูแล" action="เพิ่ม" close={close} run={async (f) => { const r = await ask('/admins', { method: 'POST', body: f }); done('เพิ่มผู้ดูแลแล้ว', r); }}><label htmlFor="nu">ชื่อผู้ใช้</label><input id="nu" name="username" required minLength={3} maxLength={40} autoComplete="off" autoCapitalize="none" aria-describedby="nu-t" /><p className="tip" id="nu-t">a-z 0-9 อย่างน้อย 3 ตัว ระบบจะสุ่มรหัสผ่านให้</p></Confirm> : <button type="button" className="main" onClick={() => start({ k: 'add' })}>เพิ่มผู้ดูแล</button>}
-    {list.map((a) => <article key={a.id}><h2>{a.username}{a.me && ' (คุณ)'}</h2><p className="tip">เพิ่มเมื่อ {day(a.created_at)}</p>
-      {act?.id === a.id ? (act.k === 'mine'
+    {list.map((a) => <article key={a.id}><h2>{a.username}{a.me && ' (คุณ)'}</h2><p className="tip">เพิ่มเมื่อ {day(a.created_at)}{a.twofa && ' · เปิดรหัส 2 ชั้นแล้ว'}</p>
+      {act?.id === a.id ? (act.k === 'two' ? <TwoFa ask={ask} on={a.twofa} done={done} close={close} /> : act.k === 'mine'
         ? <Confirm id="mine" title="เปลี่ยนรหัสผ่าน" action="เปลี่ยนรหัส" close={close} run={async (f) => { await ask('/password', { method: 'PUT', body: f }); done('เปลี่ยนรหัสผ่านแล้ว เครื่องอื่นต้องเข้าสู่ระบบใหม่'); }}><label htmlFor="np">รหัสผ่านใหม่ (12 ตัวขึ้นไป)</label><input id="np" name="password" type="password" autoComplete="new-password" minLength={12} maxLength={200} required /></Confirm>
         : act.k === 'reset'
           ? <Confirm id="reset" title={`ตั้งรหัสใหม่ให้ ${a.username}`} action="ตั้งรหัสใหม่" close={close} run={async (f) => { const r = await ask(`/admins/${a.id}/reset`, { method: 'POST', body: f }); done('ตั้งรหัสใหม่แล้ว รหัสเดิมใช้ไม่ได้', r); }} />
           : <Confirm id="del" title={`ลบ ${a.username}`} action="ลบผู้ดูแล" warn close={close} run={async (f) => { await ask(`/admins/${a.id}`, { method: 'DELETE', body: f }); done(`ลบ ${a.username} แล้ว`); }} />)
-        : <div className="links">{a.me ? <button type="button" className="soft" onClick={() => start({ k: 'mine', id: a.id })}>เปลี่ยนรหัสผ่าน</button> : <><button type="button" className="soft" onClick={() => start({ k: 'reset', id: a.id })}>ตั้งรหัสใหม่</button><button type="button" className="soft" onClick={() => start({ k: 'del', id: a.id })}>ลบ</button></>}</div>}</article>)}</section>);
+        : <div className="links">{a.me ? <><button type="button" className="soft" onClick={() => start({ k: 'mine', id: a.id })}>เปลี่ยนรหัสผ่าน</button>{a.twofa !== undefined && <button type="button" className={a.twofa ? 'soft' : 'main'} onClick={() => start({ k: 'two', id: a.id })}>{a.twofa ? 'ปิดรหัส 2 ชั้น' : 'เปิดรหัส 2 ชั้น'}</button>}</> : <><button type="button" className="soft" onClick={() => start({ k: 'reset', id: a.id })}>ตั้งรหัสใหม่</button><button type="button" className="soft" onClick={() => start({ k: 'del', id: a.id })}>ลบ</button></>}</div>}</article>)}</section>);
 }
-const DID = { login: 'เข้าสู่ระบบ', 'free.on': 'เปิด Open Beta', 'free.off': 'ปิด Open Beta เริ่มเก็บเงิน', 'settings.save': 'แก้ตั้งค่า', 'payment.approve': 'อนุมัติสลิป', 'payment.reject': 'ไม่อนุมัติสลิป', 'payment.refund': 'บันทึกคืนเงิน', 'code.add': 'สร้างโค้ด', 'code.on': 'เปิดโค้ด', 'code.off': 'ปิดโค้ด', 'code.payout': 'บันทึกจ่ายค่าคอม', 'card.grant': 'ให้ใช้การ์ดฟรี', 'card.delete': 'ลบการ์ด', 'admin.add': 'เพิ่มผู้ดูแล', 'admin.reset': 'ตั้งรหัสใหม่ให้', 'admin.delete': 'ลบผู้ดูแล', 'password.change': 'เปลี่ยนรหัสผ่านตัวเอง' };
+const DID = { login: 'เข้าสู่ระบบ', 'free.on': 'เปิด Open Beta', 'free.off': 'ปิด Open Beta เริ่มเก็บเงิน', 'settings.save': 'แก้ตั้งค่า', 'payment.approve': 'อนุมัติสลิป', 'payment.reject': 'ไม่อนุมัติสลิป', 'payment.refund': 'บันทึกคืนเงิน', 'code.add': 'สร้างโค้ด', 'code.on': 'เปิดโค้ด', 'code.off': 'ปิดโค้ด', 'code.payout': 'บันทึกจ่ายค่าคอม', 'card.grant': 'ให้ใช้การ์ดฟรี', 'card.delete': 'ลบการ์ด', 'admin.add': 'เพิ่มผู้ดูแล', 'admin.reset': 'ตั้งรหัสใหม่ให้', 'admin.delete': 'ลบผู้ดูแล', 'password.change': 'เปลี่ยนรหัสผ่านตัวเอง', 'twofa.on': 'เปิดรหัส 2 ชั้น', 'twofa.off': 'ปิดรหัส 2 ชั้น', 'login.block': 'มีคนเดารหัสผิดหลายครั้ง พักการเข้าของชื่อ' };
 const FIELD = { price: 'ราคา', promptpay: 'พร้อมเพย์', account_name: 'ชื่อบัญชี', contact: 'ช่องทางติดต่อ', seller: 'ชื่อผู้ขาย', receiver_type: 'ประเภทบัญชี', receiver_number: 'เลขบัญชีในสลิป', slip2go_url: 'Slip2Go URL', slip2go_secret: 'Slip2Go Secret', line_channel: 'LINE Channel ID', line_secret: 'LINE Channel secret', line_oa: 'LINE OA', minimax_key: 'MiniMax API key', chat_model: 'โมเดลผู้ช่วย AI', chat_daily: 'โควตาผู้ช่วย AI' };
 const what = (r) => { if (r.action === 'settings.save') return r.target.split(',').map((k) => FIELD[k] || k).join(', '); if (r.names) return r.names; return r.action.startsWith('payment.') ? `รายการ ${r.target}` : r.action.startsWith('card.') ? `รหัส ${r.target}` : r.target; };
 function Log({ ask }) {
   const [list, setList] = useState(null); const [more, setMore] = useState(false);
   const load = useCallback(async (before) => { try { const r = await ask(`/history${before ? `?before=${before}` : ''}`); setList((o) => (before ? [...o, ...r.list] : r.list)); setMore(r.more); } catch (e) { oops(e); } }, [ask]); useEffect(() => { load(); }, [load]);
   return (<section>{list?.length === 0 && <p className="tip">ยังไม่มีประวัติ</p>}
-    {list?.length > 0 && <ol className="log">{list.map((r) => <li key={r.id}><p><b>{DID[r.action] || r.action}</b> {what(r)}</p><p className="tip">{r.actor || 'ผู้ดูแลที่ถูกลบ'} · {day(r.created_at)}</p></li>)}</ol>}
+    {list?.length > 0 && <ol className="log">{list.map((r) => <li key={r.id}><p><b>{DID[r.action] || r.action}</b> {what(r)}</p><p className="tip">{r.actor || (r.action === 'login.block' ? 'ระบบ' : 'ผู้ดูแลที่ถูกลบ')} · {day(r.created_at)}</p></li>)}</ol>}
     {more && <button type="button" className="soft" onClick={() => load(list.at(-1).id)}>ดูเก่ากว่านี้</button>}</section>);
 }

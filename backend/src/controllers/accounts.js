@@ -35,11 +35,11 @@ export const payStatus = async (req, res) => res.json(await pay.status(req.card)
 export const payCode = async (req, res) => res.json(await pay.status(await codes.apply(req.card, req.body?.code)));
 export const paySlip = async (req, res) => res.status(201).json(await pay.submit(req.card, req.body));
 /* ---------- ผู้ดูแล ---------- */
-export const adminLogin = async (req, res) => { const { id, token } = await auth.adminLogin(req.body); await audit(id, 'login'); res.json({ token }); };
+export const adminLogin = async (req, res) => { const { id, token } = await auth.adminLogin(req.body); await audit(id, 'login', req.ip); res.json({ token }); };
 export const requireAdmin = async (req, res, next) => { req.admin = await auth.whoAdmin(req.get('authorization')); if (!req.admin) throw new AppError(401, 'sign_in', 'เข้าสู่ระบบอีกครั้ง'); next(); };
 export const overview = async (req, res) => res.json({ totals: await pay.totals(), settings: await settings.forAdmin(), chatToday: await chat.used(), callback: `${env.apiUrl}/api/auth/line/callback` });
 export const saveSettings = async (req, res) => {
-  const changed = await settings.save(req.body); const rest = changed.filter((k) => k !== 'free');
+  const changed = await settings.save(req.body, async () => { if (req.body.confirm === undefined) throw new AppError(403, 'need_confirm', 'กรอกรหัสผ่านของคุณเพื่อยืนยันการเปลี่ยนบัญชีรับเงินหรือ LINE'); await admins.confirm(req.admin, req.body.confirm); }); const rest = changed.filter((k) => k !== 'free');
   if (changed.includes('free')) await audit(req.admin, req.body.free ? 'free.on' : 'free.off');
   if (rest.length) await audit(req.admin, 'settings.save', rest.join(','));
   res.json(await settings.forAdmin());
@@ -61,4 +61,7 @@ export const adminAdd = async (req, res) => { const a = await admins.add(req.adm
 export const adminReset = async (req, res) => { const a = await admins.reset(req.admin, req.params.aid, req.body); await audit(req.admin, 'admin.reset', a.username); res.json(a); };
 export const adminRemove = async (req, res) => { const a = await admins.remove(req.admin, req.params.aid, req.body); await audit(req.admin, 'admin.delete', a.username); res.json({ ok: true }); };
 export const myPassword = async (req, res) => { await admins.changePassword(req.admin, auth.sessionHash(req.get('authorization')), req.body); await audit(req.admin, 'password.change'); res.json({ ok: true }); };
+export const twofaStart = async (req, res) => res.json(await admins.twofaStart(req.admin, req.body));
+export const twofaOn = async (req, res) => { await admins.twofaOn(req.admin, auth.sessionHash(req.get('authorization')), req.body); await audit(req.admin, 'twofa.on'); res.json({ ok: true }); };
+export const twofaOff = async (req, res) => { await admins.twofaOff(req.admin, req.body); await audit(req.admin, 'twofa.off'); res.json({ ok: true }); };
 export const history = async (req, res) => res.json(await admins.history(req.query.before));

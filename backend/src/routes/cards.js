@@ -11,13 +11,14 @@ cards.use('/cards/:id', limit(600, 10), c.requireOwner);
 cards.get('/cards/:id', c.read);
 cards.put('/cards/:id', json, c.save);
 cards.delete('/cards/:id', c.remove);
-cards.post('/cards/:id/images', express.raw({ type: ['image/jpeg', 'image/png'], limit: '3mb' }), c.addImage);
+// ไฟล์ใหญ่ กินดิสก์จริง จึงมีเพดานแยก
+cards.post('/cards/:id/images', limit(240, 60), express.raw({ type: ['image/jpeg', 'image/png'], limit: '3mb' }), c.addImage);
 cards.post('/cards/:id/publish', json, c.publish);
 cards.post('/cards/:id/claim', a.claim);
 cards.post('/cards/:id/key', a.newKey);
 cards.get('/cards/:id/pay', a.payStatus);
 cards.put('/cards/:id/code', json, a.payCode);
-cards.post('/cards/:id/pay', express.raw({ type: ['image/jpeg', 'image/png'], limit: '5mb' }), a.paySlip);
+cards.post('/cards/:id/pay', limit(30, 60), express.raw({ type: ['image/jpeg', 'image/png'], limit: '5mb' }), a.paySlip);
 cards.get('/cards/:id/rsvps', c.replies);
 cards.get('/cards/:id/game', g.owner);
 cards.put('/cards/:id/game', json, g.saveSetup);

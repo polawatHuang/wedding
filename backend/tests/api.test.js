@@ -161,7 +161,7 @@ globalThis.fetch = async (u, o) => {
 };
 const auth = (t) => ({ authorization: `Bearer ${t}` });
 const adminOn = async () => { const { createAdmin } = await import('../src/services/auth.js'); await createAdmin('boss', 'a-long-test-password'); return (await call('/api/admin/login', { method: 'POST', body: { username: 'boss', password: 'a-long-test-password' } })).body.token; };
-const setup = async (body) => { const t = await adminOn(); const r = await call('/api/admin/settings', { method: 'PUT', headers: auth(t), body }); assert.equal(r.status, 200, JSON.stringify(r.body)); return t; };
+const setup = async (body) => { const t = await adminOn(); const r = await call('/api/admin/settings', { method: 'PUT', headers: auth(t), body: { ...body, confirm: 'a-long-test-password' } }); assert.equal(r.status, 200, JSON.stringify(r.body)); return t; };
 const jpg = () => Buffer.concat([Buffer.from([0xff, 0xd8, 0xff]), crypto.randomBytes(200)]);
 const sendSlip = async (c, buf = jpg()) => { const r = await real(`${base}/api/cards/${c.id}/pay`, { method: 'POST', headers: { 'content-type': 'image/jpeg', 'x-edit-key': c.key }, body: buf }); return { status: r.status, body: await r.json() }; };
 const PAY = { price: 999, promptpay: '0812345678', account_name: 'ทดสอบ ระบบ', receiver_type: '02001', receiver_number: '0812345678', slip2go_url: 'https://slip.test', slip2go_secret: 'slip-secret' };
@@ -250,7 +250,7 @@ test('จัดการผู้ดูแล: ต้องยืนยันร
 
 test('ประวัติ: บอกว่าใครทำอะไร ชื่อยังอยู่หลังลบผู้ดูแล ไม่มีรหัสหรือค่าลับ และเปิดดูย้อนหลังได้', async () => {
   const t = await boss('boss', MY); assert.equal((await call('/api/admin/history')).status, 401); const c = await make(); await as(t, `/cards/${c.id}/grant`, 'POST');
-  await as(t, '/settings', 'PUT', { price: 1200, contact: '', slip2go_secret: 'hidden-value' }); await as(t, '/settings', 'PUT', { price: 1200, slip2go_secret: '' });
+  await as(t, '/settings', 'PUT', { price: 1200, contact: '', slip2go_secret: 'hidden-value', confirm: MY }); await as(t, '/settings', 'PUT', { price: 1200, slip2go_secret: '' });
   let { list } = (await as(t, '/history')).body; assert.equal(list[0].action, 'settings.save'); assert.ok(list[0].target.includes('price') && list[0].target.includes('slip2go_secret')); assert.equal(list[1].action, 'card.grant', 'บันทึกโดยไม่เปลี่ยนอะไรต้องไม่ขึ้นประวัติ'); assert.equal(list[1].names, 'ภูมิ & มะลิ'); assert.equal(list[1].actor, 'boss');
   assert.ok(list.some((x) => x.actor === 'nid' && x.action === 'password.change')); assert.ok(list.some((x) => x.action === 'payment.approve' && x.names)); const all = JSON.stringify(list); for (const s of ['hidden-value', 'new-long-password', MY]) assert.ok(!all.includes(s));
   await as(t, `/cards/${c.id}`, 'DELETE'); ({ list } = (await as(t, '/history')).body); assert.equal(list[0].action, 'card.delete'); assert.equal(list[0].names, '');
@@ -351,4 +351,44 @@ test('สถิติ: นับยอดรวมตามที่มาแล
   const p = s.sources.find((x) => x.source === 'partner'); assert.deepEqual([p.paid, p.published, p.baht], [1, 1, 899]); assert.equal(s.daily.length, 7); assert.equal(s.daily.at(-1).baht, s.total.baht, 'ทุกยอดในการทดสอบนี้จ่ายวันนี้');
   assert.equal((await as(t, '/stats?days=1;x')).body.days, 30);
   const c = await make(); await put(c, { v: 1, credit: false, text }); assert.equal((await call(`/api/cards/${c.id}`, { key: c.key })).body.draft.credit, false);
+});
+
+test('เดารหัสผู้ดูแล: ผิดครบ 5 ครั้งถูกพัก แม้รหัสถูกก็ต้องรอ และชื่อที่ไม่มีจริงตอบเหมือนกัน', async () => {
+  const { createAdmin } = await import('../src/services/auth.js'); await createAdmin('guarded', MY); const { adminLogin } = await import('../src/services/auth.js'); const go = (username, password, code) => adminLogin({ username, password, code }).then((r) => r, (e) => ({ status: e.status, code: e.code }));
+  for (const u of ['guarded', 'ghost']) { for (let i = 0; i < 5; i += 1) assert.equal((await go(u, 'wrong')).status, 401); assert.deepEqual(await go(u, MY), { status: 429, code: 'locked' }); }
+  assert.equal((await go('GUARDED ', MY)).status, 429, 'เปลี่ยนตัวพิมพ์หรือเติมช่องว่างต้องไม่หลุดการพัก');
+  const [a] = await pool.query("SELECT target FROM audits WHERE action = 'login.block' AND target = 'guarded'"); assert.equal(a.length, 1);
+  await pool.query('UPDATE login_guard SET until_at = DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 SECOND)'); assert.ok((await go('guarded', MY)).token); assert.equal((await go('guarded', 'wrong')).status, 401, 'เข้าได้แล้วเริ่มนับใหม่');
+});
+
+test('รหัส 2 ชั้น: เปิดแล้วรหัสผ่านอย่างเดียวเข้าไม่ได้ รหัสเดิมใช้ซ้ำไม่ได้ และเจ้าของเข้าได้แม้ถูกแกล้งให้พัก', async () => {
+  const { codeAt, stepNow } = await import('../src/services/totp.js'); assert.equal(codeAt('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', 1), '287082', 'ตรงกับตัวอย่างใน RFC 6238');
+  const { createAdmin, adminLogin } = await import('../src/services/auth.js'); await createAdmin('two', MY); const go = (password, code) => adminLogin({ username: 'two', password, code }).then((r) => r, (e) => ({ status: e.status, code: e.code }));
+  const t = (await go(MY)).token; assert.equal((await as(t, '/2fa/start', 'POST', { confirm: 'no' })).status, 403); const s = (await as(t, '/2fa/start', 'POST', { confirm: MY })).body; assert.match(s.url, /^otpauth:\/\/totp\//);
+  assert.ok((await go(MY)).token, 'ยังไม่ยืนยันรหัสต้องยังไม่เปิด'); assert.equal((await as(t, '/2fa/on', 'POST', { ticket: s.ticket, code: '12' })).status, 400);
+  const other = (await go(MY)).token; assert.equal((await as(t, '/2fa/on', 'POST', { ticket: s.ticket, code: codeAt(s.secret, stepNow() - 1) })).status, 200); assert.equal((await as(other, '/overview')).status, 401); assert.equal((await as(t, '/overview')).status, 200);
+  const [row] = await pool.query("SELECT totp FROM admins WHERE username = 'two'"); assert.ok(row[0].totp && !row[0].totp.includes(s.secret)); assert.ok(!JSON.stringify((await as(t, '/admins')).body).includes(row[0].totp));
+  assert.equal((await go(MY)).code, 'need_code'); for (let i = 0; i < 6; i += 1) await go('wrong');
+  assert.equal((await go(MY)).code, 'locked'); const now = codeAt(s.secret, stepNow()); const both = await Promise.all([go(MY, now), go(MY, now)]); assert.equal(both.filter((r) => r.token).length, 1); assert.ok(!(await go(MY, now)).token);
+  assert.equal((await as(t, '/2fa/off', 'POST', { confirm: MY, code: '000000' })).status, 403);
+  await createAdmin('two', MY); assert.ok((await go(MY)).token, 'ตั้งรหัสใหม่จากเครื่องแม่ข่ายต้องล้างรหัส 2 ชั้นด้วย');
+});
+
+test('เปลี่ยนบัญชีรับเงินต้องยืนยันรหัสผ่าน ขโมยเครื่องที่เปิดค้างไว้ก็ย้ายเงินไม่ได้', async () => {
+  const { createAdmin } = await import('../src/services/auth.js'); await createAdmin('boss', MY); const t = await boss('boss', MY); await as(t, '/settings', 'PUT', { ...PAY, confirm: MY }); const put_ = (b) => as(t, '/settings', 'PUT', b); const r = await put_({ promptpay: '0899999999' }); assert.equal(r.status, 403); assert.equal(r.body.error.code, 'need_confirm');
+  assert.equal((await put_({ promptpay: '0899999999', confirm: 'wrong' })).body.error.code !== 'need_confirm', true); assert.equal((await as(t, '/overview')).body.settings.promptpay, PAY.promptpay); assert.equal((await put_({ price: 999 })).status, 200);
+  assert.equal((await put_({ promptpay: '0899999999', confirm: MY })).status, 200); assert.equal((await put_({ promptpay: PAY.promptpay, confirm: MY })).status, 200);
+});
+
+test('กดรีเฟรชรัว ๆ: ถามฐานข้อมูลครั้งเดียว แต่เจ้าของบันทึกแล้วแขกเห็นทันที', async () => {
+  await pool.query("INSERT INTO settings (name, value) VALUES ('free', 'true') ON DUPLICATE KEY UPDATE value = 'true'"); await new Promise((r) => { setTimeout(r, 10100); });
+  const c = await make(); assert.equal((await publish(c, 'f5-card')).status, 200); const real_ = pool.query.bind(pool); let n = 0; pool.query = (...a) => { if (String(a[0]).includes('slug = :slug')) n += 1; return real_(...a); };
+  try { const all = await Promise.all(Array.from({ length: 60 }, () => call('/api/public/f5-card'))); assert.ok(all.every((r) => r.status === 200)); assert.equal(n, 1); } finally { pool.query = real_; }
+  assert.equal((await put(c, { v: 1, text: { ...text, th: { ...text.th, name1: 'ใหม่' } } })).status, 200); assert.equal((await call('/api/public/f5-card')).body.draft.text.th.name1, 'ใหม่');
+});
+
+test('คนเยอะเกินที่เครื่องไหว: ตอบให้ลองใหม่ทันที ไม่ปล่อยให้ค้างทั้งระบบ', async () => {
+  const { MAX_NOW, shed } = await import('../src/routes/common.js'); const { EventEmitter } = await import('node:events'); const open = []; let passed = 0;
+  const res = () => Object.assign(new EventEmitter(), { status(s) { this.code = s; return this; }, set() { return this; }, json() { return this; } }); for (let i = 0; i < MAX_NOW; i += 1) { const r = res(); open.push(r); shed({}, r, () => { passed += 1; }); }
+  const last = res(); shed({}, last, () => { passed += 1; }); assert.equal(passed, MAX_NOW); assert.equal(last.code, 503); open.forEach((r) => r.emit('close')); shed({}, res(), () => { passed += 1; }); assert.equal(passed, MAX_NOW + 1);
 });

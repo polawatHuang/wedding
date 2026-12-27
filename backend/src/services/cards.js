@@ -35,7 +35,7 @@ export const read = (c) => view(c);
 
 export async function save(c, { rev, draft }) {
   if (!Number.isInteger(rev) || !await repo.save(c.id, rev, asDraft(draft))) throw new AppError(409, 'conflict', 'การ์ดถูกแก้จากเครื่องอื่นแล้ว โหลดหน้าใหม่เพื่อดูฉบับล่าสุด');
-  return { rev: rev + 1 };
+  fresh(c.slug); return { rev: rev + 1 };
 }
 
 export async function addImage(c, buf) {
@@ -55,7 +55,7 @@ export async function publish(c, body) {
   // เผยแพร่แล้วห้ามเปลี่ยนลิงก์ เพราะแขกถือลิงก์เดิมอยู่
   if (c.published_at && c.slug !== slug) throw new AppError(409, 'slug_locked', 'ส่งลิงก์ให้แขกไปแล้ว จึงเปลี่ยนชื่อลิงก์ไม่ได้');
   try { if (!await repo.publish(c.id, slug, free)) throw unpaid; } catch (err) { if (err.code === 'ER_DUP_ENTRY') throw new AppError(409, 'slug_taken', 'ชื่อลิงก์นี้มีคนใช้แล้ว ลองชื่ออื่น'); throw err; }
-  return { slug, published: true };
+  fresh(slug); return { slug, published: true };
 }
 
 export async function claim(c, user) { if (!await repo.claim(c.id, user)) throw new AppError(409, 'claimed', 'การ์ดใบนี้ผูกกับบัญชี LINE อื่นอยู่แล้ว'); return { ok: true }; }
@@ -66,14 +66,14 @@ export const mine = async (user) => (await repo.byUser(user)).map(line);
 export const search = async (q) => (await repo.search(q)).map(line);
 const need = async (id) => { const c = /^[a-f0-9]{16}$/.test(id) ? await repo.byId(id) : null; if (!c) throw new AppError(404, 'not_found', 'ไม่พบการ์ดใบนี้'); return c; };
 export const grant = async (id) => { await need(id); await repo.markPaid(id); };
-export async function remove(id) { const c = await need(id); await dropSlips(id); await repo.remove(id); await fs.rm(path.join(env.uploads, id), { recursive: true, force: true }); hot.delete(c.slug); }
+export async function remove(id) { const c = await need(id); await dropSlips(id); await repo.remove(id); await fs.rm(path.join(env.uploads, id), { recursive: true, force: true }); fresh(c.slug); }
 
 // ประวัติการจ่ายเงินต้องอยู่ให้ร้านตรวจและคืนเงินได้ ใบที่มีเงินเกี่ยวข้องจึงให้ร้านเป็นคนลบ
 export async function removeOwn(c) {
   const slips = await slipFiles(c.id);
   if (!await repo.removeFree(c.id)) throw new AppError(409, 'has_payment', 'การ์ดใบนี้มีรายการจ่ายเงิน ทักร้านทาง LINE ให้ช่วยลบ');
   for (const f of slips) await fs.rm(f, { force: true });
-  await fs.rm(path.join(env.uploads, c.id), { recursive: true, force: true }); hot.delete(c.slug); return { ok: true };
+  await fs.rm(path.join(env.uploads, c.id), { recursive: true, force: true }); fresh(c.slug); return { ok: true };
 }
 
 async function live(slug) {
@@ -82,7 +82,14 @@ async function live(slug) {
   if (expired(JSON.parse(c.draft))) throw new AppError(410, 'expired', 'การ์ดใบนี้หมดอายุแล้ว');
   return c;
 }
-export const open = async (slug) => { const c = await live(slug); return { id: c.id, draft: JSON.parse(c.draft) }; };
+/* กด F5 รัว ๆ หรือแขกเปิดพร้อมกันทั้งงาน ถามฐานข้อมูลครั้งเดียวต่อ 5 วินาที เจ้าของกดบันทึกแล้วล้างทันที แขกจึงเห็นของใหม่เลย */
+const shown = new Map();
+const fresh = (slug) => { hot.delete(slug); shown.delete(slug); };
+export function open(slug) {
+  const h = shown.get(slug); if (h && Date.now() - h.at < 5e3) return h.value;
+  const value = live(slug).then((c) => ({ id: c.id, draft: JSON.parse(c.draft) })); const row = { at: Date.now(), value };
+  if (shown.size > 200) shown.clear(); shown.set(slug, row); value.catch(() => { if (shown.get(slug) === row) shown.delete(slug); }); return value;
+}
 
 // ห้องเกมเรียกถี่มาก จึงจำการ์ดที่เพิ่งเปิดไว้ครู่หนึ่ง
 const hot = new Map();

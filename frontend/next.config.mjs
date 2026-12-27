@@ -5,14 +5,10 @@ export default {
   outputFileTracingIncludes: { '/create': ['./public/studio/index.html'], '/demo/[theme]': ['./public/studio/index.html'], '/w/[slug]': ['./public/studio/index.html'] },
   async headers() {
     return [
-      { source: '/:path*', headers: [{ key: 'X-Content-Type-Options', value: 'nosniff' }, { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }] },
-      // ห้ามเว็บอื่นเอาหน้าแก้การ์ดไปซ้อนในกรอบ
-      { source: '/create', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
-      { source: '/', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
-      { source: '/demo/:path*', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
-      { source: '/preview/:path*', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
-      { source: '/admin', headers: [{ key: 'X-Frame-Options', value: 'DENY' }] },
-      { source: '/live', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }] },
+      // ห้ามเว็บอื่นเอาหน้าเราไปซ้อนในกรอบหลอกให้กด ห้ามเปลี่ยนที่อยู่ฐานของลิงก์ และปิดกล้อง ไมค์ ตำแหน่งที่เราไม่ได้ใช้
+      { source: '/:path*', headers: [{ key: 'X-Content-Type-Options', value: 'nosniff' }, { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' }, { key: 'X-Frame-Options', value: 'SAMEORIGIN' }, { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=(), usb=()' }] },
+      { source: '/((?!admin).*)', headers: [{ key: 'Content-Security-Policy', value: "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'" }] },
+      { source: '/admin', headers: [{ key: 'X-Frame-Options', value: 'DENY' }, { key: 'Referrer-Policy', value: 'no-referrer' }] },
       { source: '/studio/assets/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }] },
     ];
   },

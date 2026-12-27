@@ -6,6 +6,8 @@ import * as repo from '../repositories/accounts.js';
 
 /* ค่าที่ผู้ดูแลแก้ได้จากหน้า /admin ค่าลับเข้ารหัสและไม่ถูกส่งกลับไปหน้าเว็บ */
 const SECRET = new Set(['slip2go_secret', 'line_secret', 'minimax_key']);
+// ช่องที่ทำให้เงินหรือบัญชีลูกค้าไหลไปที่อื่นได้ ต้องยืนยันรหัสผ่านทุกครั้งที่เปลี่ยน
+const GUARDED = new Set(['promptpay', 'receiver_type', 'receiver_number', 'slip2go_url', 'slip2go_secret', 'line_channel', 'line_secret', 'line_oa']);
 const opt = (s) => z.union([z.literal(''), s]);
 const schema = z.strictObject({
   free: z.boolean(), price: z.coerce.number().int().min(1).max(100000), promptpay: opt(z.string().regex(/^(0\d{9}|\d{13}|\d{15})$/)), account_name: z.string().trim().max(100),
@@ -24,10 +26,11 @@ export async function all() {
 const freeOf = (s) => (s.free === '' ? env.freePublish : s.free === 'true');
 export const isFree = async () => freeOf(await all());
 /** คืนชื่อช่องที่เปลี่ยนจริง ให้ประวัติบอกได้ว่าใครแก้อะไร */
-export async function save(body) {
+export async function save({ confirm: _, ...body } = {}, prove = async () => {}) {
   const r = schema.safeParse(body); if (!r.success) throw new AppError(400, 'invalid', `ช่อง ${r.error.issues[0].path[0] ?? ''} ไม่ถูกต้อง ตรวจแล้วบันทึกใหม่`);
   // ช่องลับที่เว้นว่าง = ใช้ค่าเดิม
   cache = null; const old = await all(); const changed = Object.entries(r.data).filter(([k, v]) => (!SECRET.has(k) || v) && String(v) !== String(old[k]));
+  if (changed.some(([k]) => GUARDED.has(k))) await prove();
   for (const [k, v] of changed) await repo.setSetting(k, SECRET.has(k) ? seal(Buffer.from(v), `setting:${k}`).toString('base64') : String(v));
   cache = null; return changed.map(([k]) => k);
 }
