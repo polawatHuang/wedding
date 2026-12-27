@@ -7,16 +7,20 @@ export const NAME = 'วันวิวาห์ WanWiwa';
 export async function shop() {
   try {
     const r = await fetch(`${(process.env.API_URL || '').replace(/\/$/, '')}/api/config`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) });
-    if (!r.ok) throw new Error(`config ${r.status}`); const c = await r.json(); return { price: c.price, free: c.free, contact: c.contact || '' };
+    if (!r.ok) throw new Error(`config ${r.status}`); const c = await r.json(); return { price: c.price, free: c.free, contact: c.contact || '', line: c.line_oa || '', chat: Boolean(c.chat) };
   } catch (e) {
     // ตอน build หลังบ้านอาจยังไม่พร้อม แต่ตอนใช้งานจริงให้ล้มไปเลย Next จะเสิร์ฟหน้าเดิมที่ราคาถูกต้องต่อ
-    if (process.env.NEXT_PHASE === 'phase-production-build' || process.env.NODE_ENV !== 'production') return { price: 999, free: false, contact: '' }; throw e;
+    if (process.env.NEXT_PHASE === 'phase-production-build' || process.env.NODE_ENV !== 'production') return { price: 999, free: false, contact: '', line: '', chat: false }; throw e;
   }
 }
 
-export const faq = (price) => [
-  ['ต้องจ่ายก่อนไหม ถึงจะลองทำได้', 'ไม่ต้อง ใส่ชื่อแล้วแก้การ์ดได้ทุกจุดโดยไม่ต้องสมัครสมาชิก จ่ายตอนพร้อมสร้างลิงก์ส่งให้แขกเท่านั้น'],
-  ['ราคาเท่าไร มีค่าใช้จ่ายเพิ่มไหม', `${price.toLocaleString('en-US')} บาทต่อหนึ่งงาน จ่ายครั้งเดียว ใช้ได้ทุกธีมและทุกเกม ไม่มีรายเดือน และไม่คิดเงินตามจำนวนแขก`],
+export const lineUrl = (id) => `https://line.me/R/ti/p/${encodeURIComponent(id)}`;
+
+/* [คำถาม, คำตอบ, ปุ่มในแชต] ใช้ทั้งหน้าขาย ข้อมูลให้ Google และผู้ช่วยมุมขวาล่าง */
+export const faq = ({ price, line }) => [
+  ['ต้องจ่ายก่อนไหม ถึงจะลองทำได้', 'ไม่ต้อง ใส่ชื่อแล้วแก้การ์ดได้ทุกจุดโดยไม่ต้องสมัครสมาชิก จ่ายตอนพร้อมสร้างลิงก์ส่งให้แขกเท่านั้น', ['create', 'เริ่มทำการ์ดฟรี']],
+  ['ราคาเท่าไร มีค่าใช้จ่ายเพิ่มไหม', `${price.toLocaleString('en-US')} บาทต่อหนึ่งงาน จ่ายครั้งเดียว ใช้ได้ทุกธีมและทุกเกม ไม่มีรายเดือน และไม่คิดเงินตามจำนวนแขก`, ['price', 'ดูสิ่งที่ได้ทั้งหมด']],
+  ['ขอคืนเงินได้ไหม', `ได้เต็มจำนวน ถ้าแจ้งภายใน 7 วันหลังจ่ายและยังไม่ได้สร้างลิงก์ให้แขก ทักแอดมินทาง LINE${line ? ` ${line}` : ' ของร้าน'} แอดมินจะตรวจและโอนคืนให้`, ['refund', 'เงื่อนไขคืนเงิน']],
   ['ส่งการ์ดไปแล้ว ยังแก้ได้ไหม', 'แก้ได้ ทั้งข้อความ รูป เวลา และสถานที่ แขกที่เปิดลิงก์เดิมจะเห็นฉบับล่าสุด สิ่งเดียวที่เปลี่ยนไม่ได้คือชื่อลิงก์'],
   ['ทำไม่เป็น แต่งภาพไม่เก่ง จะทำได้ไหม', 'ได้ แตะข้อความหรือรูปบนการ์ดแล้วแก้ตรงนั้นเลย ธีมจัดวางไว้ให้แล้ว'],
   ['แขกต้องโหลดแอปหรือสมัครสมาชิกไหม', 'ไม่ต้อง แขกแตะลิงก์แล้วเปิดในเบราว์เซอร์ของมือถือ เกมวันงานก็เข้าจากลิงก์เดียวกัน'],

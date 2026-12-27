@@ -228,8 +228,8 @@
     if (!live) {
       const err = el('p', { className: 'bad', role: 'alert' }), i = el('input', { id: 'ed-slug', value: slugText ?? slugGuess(), maxLength: 40, autocapitalize: 'none', spellcheck: false, placeholder: 'phum-mali', oninput: e => slugText = e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') });
       const b = el('button', { type: 'button', className: 'main', onclick: async () => { b.disabled = true; err.textContent = ''; try { await publish(i.value); } catch (e) { if (e.code === 'unpaid') { slugText = i.value; return sheets.pay(); } err.textContent = e.message; } finally { b.disabled = false; } } }, 'สร้างลิงก์ให้แขก');
-      const price = el('p', { className: 'tip' }); const show = () => { const c = Cloud.config; price.textContent = c.price && !c.free && !Cloud.me?.paid ? `${c.price.toLocaleString()} บาทต่องาน จ่ายครั้งเดียว ใช้ได้ถึง 1 ปีหลังวันงาน รวมเกมวันงาน` : ''; }; show(); Cloud.listen(show);
-      return open('ส่งการ์ด', { kind: 'share' }, field('ชื่อลิงก์ (a-z 0-9 และขีดกลาง)', i), el('p', { className: 'tip' }, `แขกจะเปิดที่ ${location.host}/w/ชื่อลิงก์ สร้างแล้วเปลี่ยนชื่อไม่ได้`), b, err, price, account(), stateLine, ...(Cloud.me ? own() : []));
+      const price = el('p', { className: 'tip' }); const show = () => { const c = Cloud.config; price.textContent = c.price && !c.free && !Cloud.me?.paid ? `${c.price.toLocaleString()} บาทต่องาน จ่ายครั้งเดียว ใช้ได้ถึง 1 ปีหลังวันงาน รวมเกมวันงาน คืนเงินเต็มจำนวนใน 7 วันถ้ายังไม่สร้างลิงก์` : Cloud.me?.paid && !c.free ? 'จ่ายแล้ว ตรวจการ์ดให้พร้อมก่อนกด สร้างลิงก์แล้วขอคืนเงินไม่ได้' : ''; }; show(); Cloud.listen(show);
+      return open('ส่งการ์ด', { kind: 'share' }, field('ชื่อลิงก์ (a-z 0-9 และขีดกลาง)', i), el('p', { className: 'tip' }, `แขกจะเปิดที่ ${location.host}/w/ชื่อลิงก์ สร้างแล้วเปลี่ยนชื่อไม่ได้`), price, b, err, account(), stateLine, ...(Cloud.me ? own() : []));
     }
     const to = el('input', { id: 'ed-to', maxLength: 40, placeholder: 'เช่น คุณสมชาย', oninput: e => { link.querySelector('input').value = Cloud.guestLink(e.target.value.trim()); } }), link = copyRow('ลิงก์ของแขก', () => Cloud.guestLink(''), 'ed-link'), list = el('div', {}, el('p', { className: 'tip' }, 'กำลังโหลดคำตอบ'));
     open('ส่งการ์ด', { kind: 'share' }, field('ชื่อแขกบนซอง (ไม่ใส่ก็ได้)', to), link, el('p', { className: 'tip' }, 'แก้การ์ดหลังส่งแล้วได้ แขกเห็นฉบับล่าสุดเสมอ'), el('a', { className: 'main', href: '/live' }, 'เกมวันงาน'), el('p', { className: 'tip' }, 'ตอบคำถาม สุ่มผู้โชคดี และบิงโก แขกใช้ลิงก์การ์ดใบเดิม'), el('h3', {}, 'สวนคำอวยพร'), list, account(), ...own(), stateLine);
@@ -248,20 +248,21 @@
     return [el('p', { className: 'sum' }, el('b', {}, String(r.going)), ' คนจะมา  ', el('b', {}, String(r.declined)), ' คำตอบมาไม่ได้'), bed, read, el('details', {}, el('summary', {}, 'ดูเป็นรายชื่อ'), el('div', { className: 'list' }, ...r.list.map(x => el('div', { className: 'item reply' }, el('span', { className: 'name' }, x.name, x.note ? el('small', {}, x.note) : null), el('span', {}, x.going ? `${x.guests} คน` : 'มาไม่ได้')))))];
   }
 
-  /* ---------- จ่ายเงิน: สแกน แล้วส่งสลิป ผ่านแล้วตราครั่งประทับและลิงก์ถูกสร้างต่อทันที ---------- */
+  /* ---------- จ่ายเงิน: สแกน แล้วส่งสลิป ผ่านแล้วตราครั่งประทับ แล้วลูกค้ากดสร้างลิงก์เอง ---------- */
+  const help = (p, pre = '') => p.line_oa ? el('p', { className: 'tip' }, pre + 'ทัก ', el('a', { href: 'https://line.me/R/ti/p/' + encodeURIComponent(p.line_oa), target: '_blank', rel: 'noopener' }, 'LINE ' + p.line_oa)) : p.contact ? el('p', { className: 'tip' }, pre + 'ติดต่อ ' + p.contact) : '';
   let payT = 0;
   sheets.pay = async () => {
     clearTimeout(payT); const box = el('div', { className: 'pay' }, el('p', { className: 'tip' }, 'กำลังเตรียม QR')); open('ชำระเงิน', { kind: 'pay' }, box);
     const here = () => view?.kind === 'pay';
     const draw = p => {
       if (!here()) return; if (p.paid) return done();
-      if (!p.qr) return box.replaceChildren(el('p', {}, 'ยังไม่เปิดรับชำระเงิน การ์ดของคุณถูกเก็บไว้แล้ว'), p.contact ? el('p', { className: 'tip' }, 'ติดต่อ ' + p.contact) : '', ...own());
+      if (!p.qr) return box.replaceChildren(el('p', {}, 'ยังไม่เปิดรับชำระเงิน การ์ดของคุณถูกเก็บไว้แล้ว'), help(p), ...own());
       const msg = el('p', { className: p.message ? 'bad' : 'tip', role: 'status' }, p.message);
       const send = el('button', { type: 'button', className: 'main', onclick: async () => { const f = await pickFile(); if (!f) return; send.disabled = true; msg.className = 'tip'; msg.textContent = 'กำลังตรวจสลิปกับธนาคาร'; try { draw(await Cloud.slip(await slipFile(f))); } catch (e) { msg.className = 'bad'; msg.textContent = e.message; } send.disabled = false; } }, 'ส่งรูปสลิป');
-      if (p.status === 'review') { box.replaceChildren(el('h3', {}, 'ได้รับสลิปแล้ว'), el('p', {}, 'กำลังให้เจ้าหน้าที่ตรวจ เปิดหน้านี้ทิ้งไว้หรือกลับมาใหม่ได้ การ์ดถูกเก็บไว้แล้ว'), p.contact ? el('p', { className: 'tip' }, 'ติดต่อ ' + p.contact) : '', ...own()); payT = setTimeout(() => here() && Cloud.payment().then(draw).catch(() => draw(p)), 15000); return; }
-      box.replaceChildren(el('p', { className: 'price' }, el('b', {}, p.price.toLocaleString()), ' บาท จ่ายครั้งเดียวต่องาน'), el('img', { src: p.qr, alt: `คิวอาร์พร้อมเพย์ ${p.price} บาท` }), el('p', {}, 'บัญชี ' + (p.account || 'พร้อมเพย์')), el('div', { className: 'row' }, el('a', { className: 'quiet', href: p.qr, download: 'promptpay.png' }, 'บันทึก QR'), send), msg, el('p', { className: 'tip' }, 'สแกนด้วยแอปธนาคาร แล้วส่งรูปสลิปเต็มใบกลับมาที่นี่'), p.contact ? el('p', { className: 'tip' }, 'มีปัญหาติดต่อ ' + p.contact) : '');
+      if (p.status === 'review') { box.replaceChildren(el('h3', {}, 'ได้รับสลิปแล้ว'), el('p', {}, 'กำลังให้เจ้าหน้าที่ตรวจ เปิดหน้านี้ทิ้งไว้หรือกลับมาใหม่ได้ การ์ดถูกเก็บไว้แล้ว'), help(p), ...own()); payT = setTimeout(() => here() && Cloud.payment().then(draw).catch(() => draw(p)), 15000); return; }
+      box.replaceChildren(el('p', { className: 'price' }, el('b', {}, p.price.toLocaleString()), ' บาท จ่ายครั้งเดียวต่องาน'), el('img', { src: p.qr, alt: `คิวอาร์พร้อมเพย์ ${p.price} บาท` }), el('p', {}, 'บัญชี ' + (p.account || 'พร้อมเพย์')), el('div', { className: 'row' }, el('a', { className: 'quiet', href: p.qr, download: 'promptpay.png' }, 'บันทึก QR'), send), msg, el('p', { className: 'tip' }, 'สแกนด้วยแอปธนาคาร แล้วส่งรูปสลิปเต็มใบกลับมาที่นี่'), el('p', { className: 'tip' }, 'จ่ายแล้วยังไม่สร้างลิงก์ทันที คืนเงินได้ใน 7 วันถ้ายังไม่สร้างลิงก์ ', el('a', { href: '/refund', target: '_blank' }, 'ดูเงื่อนไข')), help(p, 'มีปัญหา'));
     };
-    const done = async () => { Cloud.me.paid = true; await stamp(); if (slugText) { try { return await publish(slugText); } catch (e) { toast(e.message); } } sheets.share(); };
+    const done = async () => { Cloud.me.paid = true; await stamp(); sheets.share(); toast('จ่ายเรียบร้อย กดสร้างลิงก์เมื่อการ์ดพร้อม'); }; // ไม่สร้างลิงก์ให้เอง เพราะสร้างแล้วลูกค้าหมดสิทธิ์ขอคืนเงิน
     try { draw(await Cloud.payment()); } catch (e) { box.replaceChildren(el('p', { className: 'bad', role: 'alert' }, e.message)); }
   };
   // รูปจาก iPhone อาจเป็น HEIC หรือใหญ่เกิน แปลงเป็น JPG ก่อนส่ง

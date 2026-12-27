@@ -17,7 +17,7 @@ export function promptpay(id, amount) {
 }
 
 const SAY = { 200401: 'บัญชีผู้รับในสลิปไม่ตรง ตรวจว่าโอนเข้าบัญชีในหน้านี้', 200402: 'ยอดเงินในสลิปไม่ตรงกับราคา', 200403: 'สลิปนี้เก่าเกินไป ใช้สลิปของการโอนครั้งนี้', 200404: 'ยังไม่พบรายการนี้ในธนาคาร รอ 2 นาทีแล้วส่งสลิปอีกครั้ง', 200406: 'อ่าน QR ในสลิปไม่ได้ ใช้รูปสลิปต้นฉบับจากแอปธนาคาร', 200500: 'ธนาคารไม่ยืนยันสลิปนี้', 400001: 'ไม่พบ QR ในรูป ใช้รูปสลิปเต็มใบจากแอปธนาคาร', 400002: 'เปิดรูปนี้ไม่ได้ ใช้รูปสลิป JPG หรือ PNG', used: 'สลิปนี้ถูกใช้ไปแล้ว', admin: 'ผู้ดูแลตรวจแล้วไม่พบยอดโอน ติดต่อเราได้ถ้าคุณโอนแล้ว' };
-const view = (c, p, s) => ({ paid: Boolean(c.paid_at) || p?.status === 'paid', status: p?.status === 'checking' ? 'review' : p?.status ?? null, message: p?.status === 'rejected' ? SAY[p.result_code] || 'สลิปนี้ใช้ไม่ได้ ลองส่งรูปสลิปอีกครั้ง' : '', price: s.price, contact: s.contact });
+const view = (c, p, s) => ({ paid: Boolean(c.paid_at) || p?.status === 'paid', status: p?.status === 'checking' ? 'review' : p?.status ?? null, message: p?.status === 'rejected' ? SAY[p.result_code] || 'สลิปนี้ใช้ไม่ได้ ลองส่งรูปสลิปอีกครั้ง' : '', price: s.price, contact: s.contact, line_oa: s.line_oa });
 export async function status(c) {
   const s = await all(); const v = view(c, await repo.latest(c.id), s); if (v.paid || !s.promptpay) return v;
   return { ...v, account: s.account_name, qr: await QRCode.toDataURL(promptpay(s.promptpay, s.price), { margin: 1, width: 480 }) };
@@ -48,9 +48,11 @@ async function check(id, c, s, buf, type) {
 
 /* ---------- ผู้ดูแล ---------- */
 const names = (draft) => { const t = JSON.parse(draft).text.th; return `${t.name1 || '?'} & ${t.name2 || '?'}`; };
-export const list = async (st) => (await repo.list(['review', 'paid', 'rejected', 'checking'].includes(st) ? st : '')).map(({ draft, ...p }) => ({ ...p, names: names(draft), message: SAY[p.result_code] || '' }));
+export const list = async (st) => (await repo.list(['review', 'paid', 'rejected', 'checking', 'refunded'].includes(st) ? st : '')).map(({ draft, ...p }) => ({ ...p, names: names(draft), message: ['paid', 'refunded'].includes(p.status) ? '' : SAY[p.result_code] || '' }));
 export async function slip(id) { try { const b = unseal(await fs.readFile(file(Number(id))), `slip:${Number(id)}`); return { b, type: b[0] === 0xff ? 'image/jpeg' : 'image/png' }; } catch { throw new AppError(404, 'not_found', 'ไม่พบรูปสลิปนี้'); } }
 export async function decide(id, ok) { const p = await repo.get(Number(id)); if (!p || !(ok ? await repo.pay(p.id, p.card_id, 'admin', null) : await repo.decide(p.id, 'rejected', 'admin'))) throw new AppError(409, 'decided', 'รายการนี้ตัดสินไปแล้ว โหลดหน้าใหม่'); return p; }
+/** บันทึกว่าแอดมินโอนคืนแล้ว การ์ดกลับเป็นยังไม่จ่าย ใช้ได้เฉพาะการ์ดที่ยังไม่สร้างลิงก์ หรือรายการที่ลูกค้าจ่ายซ้ำ */
+export async function refund(id) { const r = await repo.refund(Number(id)); if (r === 'live') throw new AppError(409, 'published', 'การ์ดนี้สร้างลิงก์ให้แขกแล้ว จึงไม่เข้าเงื่อนไขคืนเงิน'); if (!r) throw new AppError(409, 'decided', 'รายการนี้คืนเงินไม่ได้ โหลดหน้าใหม่'); }
 export const totals = repo.totals;
 export const dropSlips = async (card) => { for (const p of await repo.ofCard(card)) await fs.rm(file(p.id), { force: true }); };
 export { names };

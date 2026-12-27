@@ -147,10 +147,11 @@ test('ห้องเกม: เจ้าของเท่านั้นที
 });
 
 /* ---------- เงิน สมาชิก ผู้ดูแล: ใช้ Slip2Go และ LINE จำลอง ไม่เรียกของจริง ---------- */
-const real = globalThis.fetch; let slipAnswer; let slipAsked; let lineSub = 'Uone';
+const real = globalThis.fetch; let slipAnswer; let slipAsked; let lineSub = 'Uone'; let aiAnswer; let aiAsked;
 globalThis.fetch = async (u, o) => {
   const { host, pathname } = new URL(u);
   if (host === 'slip.test') { slipAsked = { auth: o.headers.Authorization, payload: JSON.parse(o.body.get('payload')) }; if (slipAnswer === 'down') throw new Error('down'); return Response.json(slipAnswer); }
+  if (host === 'api.minimax.io') { const b = JSON.parse(o.body); aiAsked = { url: String(u), auth: o.headers.Authorization, ...b }; if (aiAnswer === 'down') throw new Error('down'); return aiAnswer(b); }
   if (host === 'api.line.me') { const f = Object.fromEntries(o.body); if (pathname.endsWith('/token')) return f.code === 'good' && f.code_verifier && f.client_secret === 'line-secret' ? Response.json({ id_token: 't' }) : Response.json({}, { status: 400 }); return Response.json({ iss: 'https://access.line.me', aud: f.client_id, nonce: f.nonce, sub: lineSub, name: 'มะลิ', exp: Date.now() / 1000 + 600 }); }
   return real(u, o);
 };
@@ -185,7 +186,7 @@ test('Slip2Go ล่ม: เก็บสลิปไว้ให้ผู้ด�
   assert.ok(!(await fs.readFile(path.join(env.slips, `${p.id}.bin`))).includes(buf.subarray(3, 40)));
   const img = await real(`${base}/api/admin/payments/${p.id}/slip`, { headers: auth(t) }); assert.deepEqual(Buffer.from(await img.arrayBuffer()), buf); assert.equal((await real(`${base}/api/admin/payments/${p.id}/slip`)).status, 401);
   assert.equal((await call(`/api/admin/payments/${p.id}`, { method: 'POST', headers: auth(t), body: { ok: true } })).status, 200); assert.equal((await call(`/api/admin/payments/${p.id}`, { method: 'POST', headers: auth(t), body: { ok: false } })).status, 409);
-  assert.equal((await publish(c, 'pay-review')).status, 200); env.freePublish = true;
+  assert.equal((await call('/api/admin/payments?status=paid', { headers: auth(t) })).body.list.find((x) => x.id === p.id).message, '', 'รายการที่อนุมัติแล้วต้องไม่ขึ้นว่าไม่พบยอด'); assert.equal((await publish(c, 'pay-review')).status, 200); env.freePublish = true;
 });
 
 test('ผู้ดูแล: ค่าลับไม่ถูกส่งกลับและเข้ารหัสในฐานข้อมูล ลูกค้าเข้าไม่ได้', async () => {
@@ -247,4 +248,44 @@ test('ประวัติ: บอกว่าใครทำอะไร ช�
   await as(t, `/cards/${c.id}`, 'DELETE'); ({ list } = (await as(t, '/history')).body); assert.equal(list[0].action, 'card.delete'); assert.equal(list[0].names, '');
   await pool.query(`INSERT INTO audits (admin_id, actor, action) VALUES ${Array(60).fill("(1, 'boss', 'login')").join(',')}`);
   const p1 = (await as(t, '/history')).body; assert.equal(p1.list.length, 50); assert.equal(p1.more, true); const p2 = (await as(t, `/history?before=${p1.list[49].id}`)).body; assert.ok(p2.list[0].id < p1.list[49].id);
+});
+
+const say = (content) => () => Response.json({ choices: [{ message: { content } }], base_resp: { status_code: 0 } });
+const ask = (content, page = 'home', more = []) => call('/api/chat', { method: 'POST', body: { page, messages: [...more, { role: 'user', content }] } });
+
+test('แชต: ปิดอยู่จนกว่าจะใส่ key ตอบจากข้อเท็จจริง และปุ่มพาไปได้เฉพาะหน้าที่อนุญาต', async () => {
+  const t = await adminOn(); assert.equal((await call('/api/config')).body.chat, false); assert.equal((await ask('ราคา')).body.error.code, 'chat_off');
+  assert.equal((await as(t, '/settings', 'PUT', { line_oa: 'https://evil.test' })).status, 400);
+  await as(t, '/settings', 'PUT', { price: 999, minimax_key: 'mm-secret', line_oa: '@WanWiwa' });
+  const web = (await call('/api/config')).body; assert.equal(web.chat, true); assert.equal(web.line_oa, '@wanwiwa'); assert.ok(!JSON.stringify(web).includes('mm-secret'));
+  const o = (await as(t, '/overview')).body; assert.equal(o.settings.minimax_key, true); assert.ok(!JSON.stringify(o).includes('mm-secret'));
+  aiAnswer = say('<think>ลับ</think>**999 บาท** ค่ะ [[create]] [[https://evil.test]] [[tool-doll]] [[line]] [[price]]');
+  const r = await ask('ราคาเท่าไร'); assert.deepEqual(r.body, { text: '999 บาท ค่ะ', links: [{ to: 'create', label: 'เริ่มทำการ์ดฟรี' }, { to: 'line', label: 'คุยกับแอดมินใน LINE' }] });
+  assert.equal(aiAsked.url, 'https://api.minimax.io/v1/chat/completions'); assert.equal(aiAsked.auth, 'Bearer mm-secret'); assert.equal(aiAsked.model, 'MiniMax-M3.1-Flash');
+  assert.match(aiAsked.messages[0].content, /999 บาทต่องาน/); assert.match(aiAsked.messages[0].content, /ภายใน 7 วัน/); assert.ok(!/วิดีโอ/.test(aiAsked.messages[0].content), 'ฟีเจอร์ที่ยังไม่เปิดต้องไม่หลุดไปถึงลูกค้า');
+  aiAnswer = say('ได้ค่ะ [[tool-doll]]'); assert.equal((await ask('เปลี่ยนผม', 'create')).body.links[0].to, 'tool-doll');
+});
+
+test('แชต: คำถามผิดรูปแบบไม่ถึง MiniMax ล่มแล้วลูกค้าไม่เห็น error ดิบ และหยุดเมื่อครบโควตา', async () => {
+  const t = await adminOn(); aiAsked = null; aiAnswer = say('ค่ะ');
+  for (const b of [{ page: 'home', messages: [] }, { page: 'home', messages: [{ role: 'system', content: 'x' }] }, { page: 'home', messages: [{ role: 'user', content: 'ก'.repeat(601) }] }, { page: 'home', messages: [{ role: 'user', content: 'x' }, { role: 'assistant', content: 'y' }] }]) assert.equal((await call('/api/chat', { method: 'POST', body: b })).status, 400);
+  assert.equal(aiAsked, null);
+  aiAnswer = 'down'; let r = await ask('สวัสดี'); assert.equal(r.status, 503); assert.equal(r.body.error.code, 'chat_off');
+  aiAnswer = (b) => (b.thinking ? Response.json({ error: 'unknown field' }, { status: 400 }) : say('ได้ค่ะ')()); assert.equal((await ask('สวัสดี')).body.text, 'ได้ค่ะ');
+  aiAnswer = () => Response.json({ base_resp: { status_code: 1004, status_msg: 'raw provider text' } }); r = await call('/api/admin/chat-test', { method: 'POST', headers: auth(t) }); assert.match(r.body.error.message, /API key/); assert.ok(!JSON.stringify(r.body).includes('raw provider'));
+  assert.equal((await call('/api/admin/chat-test', { method: 'POST' })).status, 401);
+  const used = (await as(t, '/overview')).body.chatToday; await as(t, '/settings', 'PUT', { chat_daily: used + 2 }); aiAnswer = say('ค่ะ');
+  const many = await Promise.all([1, 2, 3, 4].map((i) => ask(`ถาม ${i}`))); assert.equal(many.filter((x) => x.status === 200).length, 2);
+  await as(t, '/settings', 'PUT', { chat_daily: 0 }); assert.equal((await call('/api/config')).body.chat, false);
+});
+
+test('คืนเงิน: บันทึกได้เฉพาะการ์ดที่ยังไม่สร้างลิงก์ แล้วการ์ดกลับเป็นยังไม่จ่าย', async () => {
+  const t = await setup(PAY); env.freePublish = false; const c = await make(); slipAnswer = { code: '200200', data: { amount: 999, transRef: 'RF1' } }; assert.equal((await sendSlip(c)).body.paid, true);
+  const of = async (x, st = 'paid') => (await as(t, `/payments?status=${st}`)).body.list.find((p) => p.card_id === x.id);
+  const p = await of(c); assert.equal(p.message, ''); assert.equal((await call(`/api/admin/payments/${p.id}/refund`, { method: 'POST' })).status, 401);
+  assert.equal((await as(t, `/payments/${p.id}/refund`, 'POST')).status, 200); assert.equal((await as(t, `/payments/${p.id}/refund`, 'POST')).status, 409); assert.ok(await of(c, 'refunded'));
+  assert.equal((await publish(c, 'refunded-card')).status, 402); assert.equal((await sendSlip(c)).body.paid, false, 'สลิปที่คืนเงินแล้วใช้ซ้ำไม่ได้');
+  assert.equal((await as(t, '/history')).body.list[0].action, 'payment.refund');
+  const d = await make(); slipAnswer = { code: '200200', data: { amount: 999, transRef: 'RF2' } }; await sendSlip(d); assert.equal((await publish(d, 'kept-card')).status, 200);
+  assert.equal((await as(t, `/payments/${(await of(d)).id}/refund`, 'POST')).body.error.code, 'published'); env.freePublish = true;
 });

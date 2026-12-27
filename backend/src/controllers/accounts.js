@@ -4,11 +4,14 @@ import { env } from '../env.js';
 import { audit } from '../repositories/accounts.js';
 import * as admins from '../services/admins.js';
 import * as auth from '../services/auth.js';
+import * as chat from '../services/chat.js';
 import * as cards from '../services/cards.js';
 import * as pay from '../services/payments.js';
 import * as settings from '../services/settings.js';
 
 export const config = async (req, res) => res.json(await settings.forWeb());
+export const chatReply = async (req, res) => res.json(await chat.reply(req.body));
+export const chatTest = async (req, res) => res.json(await chat.check());
 /* ---------- LINE ---------- */
 const COOKIE = 'line_flow'; const cookie = { httpOnly: true, sameSite: 'lax', secure: env.apiUrl.startsWith('https'), path: '/api/auth/line', maxAge: 10 * 6e4 };
 export const lineStart = async (req, res) => { const { flow, url } = await auth.start({ web: String(req.query.web || ''), challenge: String(req.query.c || '') }); res.cookie(COOKIE, seal(Buffer.from(JSON.stringify(flow)), COOKIE).toString('base64url'), cookie).redirect(url); };
@@ -29,7 +32,7 @@ export const paySlip = async (req, res) => res.status(201).json(await pay.submit
 /* ---------- ผู้ดูแล ---------- */
 export const adminLogin = async (req, res) => { const { id, token } = await auth.adminLogin(req.body); await audit(id, 'login'); res.json({ token }); };
 export const requireAdmin = async (req, res, next) => { req.admin = await auth.whoAdmin(req.get('authorization')); if (!req.admin) throw new AppError(401, 'sign_in', 'เข้าสู่ระบบอีกครั้ง'); next(); };
-export const overview = async (req, res) => res.json({ totals: await pay.totals(), settings: await settings.forAdmin(), callback: `${env.apiUrl}/api/auth/line/callback` });
+export const overview = async (req, res) => res.json({ totals: await pay.totals(), settings: await settings.forAdmin(), chatToday: await chat.used(), callback: `${env.apiUrl}/api/auth/line/callback` });
 export const saveSettings = async (req, res) => {
   const changed = await settings.save(req.body); const rest = changed.filter((k) => k !== 'free');
   if (changed.includes('free')) await audit(req.admin, req.body.free ? 'free.on' : 'free.off');
@@ -38,6 +41,7 @@ export const saveSettings = async (req, res) => {
 };
 export const payments = async (req, res) => res.json({ list: await pay.list(String(req.query.status || '')) });
 export const slip = async (req, res) => { const s = await pay.slip(req.params.pid); res.type(s.type).send(s.b); };
+export const refund = async (req, res) => { await pay.refund(req.params.pid); await audit(req.admin, 'payment.refund', req.params.pid); res.json({ ok: true }); };
 export const decide = async (req, res) => { const ok = req.body?.ok === true; await pay.decide(req.params.pid, ok); await audit(req.admin, ok ? 'payment.approve' : 'payment.reject', req.params.pid); res.json({ ok: true }); };
 export const search = async (req, res) => res.json({ list: await cards.search(String(req.query.q || '').trim().slice(0, 60)) });
 export const grant = async (req, res) => { await cards.grant(req.params.cid); await audit(req.admin, 'card.grant', req.params.cid); res.json({ ok: true }); };

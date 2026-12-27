@@ -1,0 +1,47 @@
+/* ผู้ช่วยมุมขวาล่าง ใช้ทั้งหน้าขายและหน้าทำการ์ด */
+#ww-fab,#ww-chat,#ww-chat *{box-sizing:border-box}
+#ww-fab,#ww-chat{--red:#8c2338;--ink:#3b1a20;font:500 16px/1.55 'Anuphan',system-ui,sans-serif;color:var(--ink);position:fixed;z-index:64;right:max(14px,env(safe-area-inset-right,0px));text-align:start}
+#ww-fab{bottom:calc(16px + env(safe-area-inset-bottom,0px));transition:translate .35s,opacity .35s,visibility .35s}
+#ww-fab.tuck{translate:calc(100% + 30px) 0}
+#ww-fab[data-open]{opacity:0;visibility:hidden}
+#ww-fab .open{width:68px;height:68px;padding:0;border:3px solid #fff;border-radius:50%;background:#f3bfb0;box-shadow:0 8px 24px #5c142059;cursor:pointer;overflow:hidden;display:block}
+#ww-fab .hint{position:absolute;right:78px;top:50%;translate:0 -50%;width:max-content;max-width:min(250px,calc(100vw - 120px));margin:0;padding:10px 14px;border:0;border-radius:18px 18px 4px 18px;background:#fff;color:inherit;font:inherit;font-weight:600;text-align:start;box-shadow:0 8px 24px #5c142040;cursor:pointer;animation:ww-in .4s}
+#ww-fab .hint[hidden]{display:none}
+/* แผ่นภาพ 11 ท่า: หันข้าง → หันหน้า → ไหว้ */
+.ww-face{display:block;width:100%;height:100%;background:url(assets/chat.webp) calc(var(--f,5)*10%) 0/1100% 100% no-repeat}
+#ww-chat{bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(384px,calc(100vw - 28px));height:min(600px,calc(100dvh - 32px));display:flex;flex-direction:column;background:#fff8f4;border-radius:24px;box-shadow:0 24px 70px #3b0d1666;overflow:hidden;animation:ww-in .35s cubic-bezier(.2,.9,.3,1.1)}
+#ww-chat[hidden]{display:none}
+#ww-chat header{display:flex;align-items:center;gap:12px;padding:10px 10px 0 16px;background:#f3bfb0}
+#ww-chat header .ww-face{width:76px;height:76px;flex:none}
+#ww-chat h2{font:700 18px/1.35 'Anuphan',sans-serif;margin:0;color:#5c1420}
+#ww-chat header p{margin:0;font-size:14px;line-height:1.4}
+#ww-chat header div{flex:1;min-width:0}
+#ww-chat button,#ww-chat .to{font:inherit;color:inherit;cursor:pointer;min-height:44px}
+#ww-chat .shut{align-self:start;width:44px;height:44px;border:0;background:none;padding:12px;border-radius:50%}
+#ww-chat .shut svg,#ww-chat .send svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block}
+#ww-log{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:16px;display:flex;flex-direction:column;gap:10px}
+#ww-log p{margin:0;max-width:88%;padding:10px 14px;border-radius:18px 18px 18px 5px;background:#fff;box-shadow:0 1px 3px #5c142024;white-space:pre-line;overflow-wrap:anywhere;align-self:start;animation:ww-in .3s}
+#ww-log p.me{align-self:end;background:var(--red);color:#fff;border-radius:18px 18px 5px 18px}
+#ww-log .row{display:flex;flex-wrap:wrap;gap:8px}
+#ww-chat .to{display:inline-flex;align-items:center;padding:6px 16px;border:0;border-radius:22px;background:var(--red);color:#fff;font-weight:600;text-decoration:none}
+#ww-chat .to.line{background:#06793a}
+#ww-chat .q{padding:6px 14px;border:1.5px solid #d9a99d;border-radius:22px;background:none;text-align:start;line-height:1.35}
+#ww-chat form{display:flex;gap:8px;padding:10px 12px 4px;border-top:1px solid #f0d5cb}
+#ww-chat form[hidden]{display:none}
+#ww-chat input{flex:1;min-width:0;height:46px;padding:0 16px;border:1.5px solid #c9968a;border-radius:23px;background:#fff;color:inherit;font:inherit}
+#ww-chat .send{width:46px;height:46px;flex:none;padding:12px;border:0;border-radius:50%;background:var(--red);color:#fff}
+#ww-chat .send:disabled{opacity:.5}
+#ww-chat small{display:block;padding:4px 16px 12px;font-size:13px;line-height:1.4;color:#6d4a4a}
+#ww-chat small a{color:inherit}
+#ww-chat :focus-visible,#ww-fab :focus-visible{outline:3px solid #5c1420;outline-offset:2px}
+@media(hover:hover){#ww-chat .q:hover{background:#f6d3c7}#ww-chat .to:hover{filter:brightness(.88)}}
+/* หน้าทำการ์ด: อยู่เหนือแถบเครื่องมือ และหลบเมื่อเปิดแผ่นแก้หรือดูแบบแขก */
+.ww-create #ww-fab{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.ww-create #ww-fab .open{width:56px;height:56px}
+.ww-create:not(.editing) #ww-fab,.ww-create.sheet-open #ww-fab,.ww-create:has(#edtoast.show) #ww-fab{opacity:0;visibility:hidden}
+@media(min-width:1000px){.ww-create #ww-fab{bottom:16px}}
+@media(max-width:560px){#ww-chat{right:0;left:0;width:100%;bottom:var(--ww-kb,0px);height:min(78dvh,calc(100dvh - var(--ww-kb,0px) - 12px));border-radius:24px 24px 0 0}#ww-chat small{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}}
+.ww-glow{animation:ww-glow 1.6s}
+@keyframes ww-in{from{opacity:0;transform:translateY(12px)}}
+@keyframes ww-glow{30%{box-shadow:inset 0 0 0 5px #d9a441}}
+@media(prefers-reduced-motion:reduce){#ww-fab,#ww-chat,#ww-chat *,#ww-fab *,.ww-glow{animation:none;transition:none}}
+@media print{#ww-fab,#ww-chat{display:none}}

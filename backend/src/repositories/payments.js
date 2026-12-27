@@ -18,6 +18,17 @@ export async function pay(id, card, code, ref) {
     await c.commit(); return r.affectedRows === 1;
   } catch (e) { await c.rollback(); throw e; } finally { c.release(); }
 }
-export const list = (status) => query(`SELECT p.id, p.card_id, p.amount, p.status, p.result_code, p.trans_ref, p.created_at, c.slug, c.draft FROM payments p JOIN cards c ON c.id = p.card_id WHERE (:status = '' OR p.status = :status OR (:status = 'review' AND p.status = 'checking')) ORDER BY p.id DESC LIMIT 100`, { status });
+/** คืน true / 'live' (สร้างลิงก์แล้ว) / false  ล็อกแถวการ์ดก่อน กันลูกค้ากดสร้างลิงก์ตอนกำลังคืนเงิน */
+export async function refund(id) {
+  const c = await pool.getConnection();
+  try {
+    await c.beginTransaction(); const done = async (r) => { await (r === true ? c.commit() : c.rollback()); return r; };
+    const [[k]] = await c.query('SELECT c.id, c.published_at FROM cards c JOIN payments p ON p.card_id = c.id WHERE p.id = ? FOR UPDATE', [id]); if (!k) return await done(false);
+    const [[o]] = await c.query("SELECT COUNT(*) n FROM payments WHERE card_id = ? AND status = 'paid' AND id <> ?", [k.id, id]); if (k.published_at && !o.n) return await done('live');
+    const [r] = await c.query("UPDATE payments SET status = 'refunded', decided_at = UTC_TIMESTAMP() WHERE id = ? AND status = 'paid'", [id]); if (r.affectedRows !== 1) return await done(false);
+    if (!o.n) await c.query('UPDATE cards SET paid_at = NULL WHERE id = ?', [k.id]); return await done(true);
+  } catch (e) { await c.rollback(); throw e; } finally { c.release(); }
+}
+export const list = (status) => query(`SELECT p.id, p.card_id, p.amount, p.status, p.result_code, p.trans_ref, p.created_at, p.decided_at, c.slug, c.published_at, c.draft FROM payments p JOIN cards c ON c.id = p.card_id WHERE (:status = '' OR p.status = :status OR (:status = 'review' AND p.status = 'checking')) ORDER BY p.id DESC LIMIT 100`, { status });
 export const totals = () => one("SELECT (SELECT COUNT(*) FROM cards) cards, (SELECT COUNT(*) FROM cards WHERE published_at IS NOT NULL) published, (SELECT COUNT(*) FROM payments WHERE status IN ('review', 'checking')) review, (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE status = 'paid') income");
 export const ofCard = (card) => query('SELECT id FROM payments WHERE card_id = :card', { card });

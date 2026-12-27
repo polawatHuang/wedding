@@ -1,10 +1,12 @@
-import { SITE, shop } from '../../lib/site.js';
+import { SITE, lineUrl, shop } from '../../lib/site.js';
 
 export const revalidate = 300;
 export const metadata = { metadataBase: new URL(SITE), title: 'ข้อมูลส่วนตัว | วันวิวาห์ WanWiwa', description: 'เราเก็บข้อมูลอะไร ใช้ทำอะไร และขอลบได้อย่างไร', robots: { index: true }, alternates: { canonical: '/privacy' } };
 export default async function Page() {
-  const { contact } = await shop();
+  const { contact, line } = await shop();
   return (
     <main className="host about"><h1>ข้อมูลส่วนตัว</h1><p>เราเก็บข้อความ รูป คำตอบของแขก และชื่อบัญชี LINE ของผู้ที่เข้าสู่ระบบ เพื่อแสดงการ์ดและให้คู่บ่าวสาวจัดงานเท่านั้น สลิปถูกเข้ารหัสและใช้ตรวจการชำระเงินผ่านผู้ให้บริการตรวจสลิป คำตอบของแขกเห็นได้เฉพาะเจ้าของการ์ด</p>
-      <p>ใครมีลิงก์การ์ดเปิดดูการ์ดได้ จึงไม่ควรใส่ข้อมูลที่ไม่อยากให้คนอื่นเห็น{contact ? ` ต้องการลบการ์ดหรือข้อมูล ติดต่อ ${contact}` : ''}</p><p><a href="/">กลับหน้าแรก</a></p></main>);
+      <h2>ผู้ช่วย AI มุมขวาล่าง</h2><p>ข้อความที่คุณพิมพ์ถามถูกส่งให้ MiniMax ซึ่งเป็นผู้ให้บริการ AI ในต่างประเทศเพื่อสร้างคำตอบ เราไม่เก็บบทสนทนาไว้ในระบบ บทสนทนาอยู่ในเบราว์เซอร์ของคุณจนกว่าจะปิดแท็บ อย่าพิมพ์รหัสผ่าน เลขบัตร หรือข้อมูลส่วนตัวของแขก</p>
+      <h2>การเปิดดูและขอลบ</h2>
+      <p>ใครมีลิงก์การ์ดเปิดดูการ์ดได้ จึงไม่ควรใส่ข้อมูลที่ไม่อยากให้คนอื่นเห็น{!line && contact ? ` ต้องการลบการ์ดหรือข้อมูล ติดต่อ ${contact}` : ''}</p>{line && <p>ต้องการลบการ์ดหรือข้อมูล ทัก <a href={lineUrl(line)} target="_blank" rel="noopener">LINE {line}</a></p>}<p><a href="/">กลับหน้าแรก</a></p></main>);
 }

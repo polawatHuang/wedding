@@ -1,4 +1,5 @@
 import './landing.css';
+import Script from 'next/script';
 import Landing from '../components/Landing.jsx';
 import { NAME, SITE, faq, shop } from '../lib/site.js';
 
@@ -13,7 +14,7 @@ export const metadata = {
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#f6d3c7' };
 
 export default async function Page() {
-  const s = await shop(); const qa = faq(s.price);
+  const s = await shop(); const qa = faq(s);
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebSite', name: NAME, alternateName: ['วันวิวาห์', 'WanWiwa'], url: `${SITE}/`, inLanguage: 'th' },
     { '@type': 'Product', name: 'การ์ดแต่งงานออนไลน์ 1 งาน', brand: { '@type': 'Brand', name: NAME }, description, image: `${SITE}/home.jpg`, offers: { '@type': 'Offer', price: s.price, priceCurrency: 'THB', availability: 'https://schema.org/InStock', url: `${SITE}/#price` } },
@@ -24,5 +25,6 @@ export default async function Page() {
     <script dangerouslySetInnerHTML={{ __html: "if(/^#(edit|login)=/.test(location.hash))location.replace('/create'+location.hash)" }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
     <Landing {...s} qa={qa} />
+    <Script src="/studio/chat.js" strategy="lazyOnload" />
   </>);
 }

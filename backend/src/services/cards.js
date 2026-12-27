@@ -48,10 +48,11 @@ export async function addImage(c, buf) {
 export async function publish(c, body) {
   const { slug } = parse(z.object({ slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]([a-z0-9-]{1,38})[a-z0-9]$/) }), body, 'ชื่อลิงก์ใช้ได้เฉพาะ a-z 0-9 และขีดกลาง 3–40 ตัว');
   if (RESERVED.has(slug)) throw new AppError(409, 'slug_taken', 'ชื่อลิงก์นี้มีคนใช้แล้ว ลองชื่ออื่น');
-  if (!c.paid_at && !await isFree()) throw new AppError(402, 'unpaid', 'ชำระเงินก่อน แล้วลิงก์จะพร้อมส่งให้แขกทันที');
+  const free = await isFree(); const unpaid = new AppError(402, 'unpaid', 'ชำระเงินก่อน แล้วลิงก์จะพร้อมส่งให้แขกทันที');
+  if (!c.paid_at && !free) throw unpaid;
   // เผยแพร่แล้วห้ามเปลี่ยนลิงก์ เพราะแขกถือลิงก์เดิมอยู่
   if (c.published_at && c.slug !== slug) throw new AppError(409, 'slug_locked', 'ส่งลิงก์ให้แขกไปแล้ว จึงเปลี่ยนชื่อลิงก์ไม่ได้');
-  try { await repo.publish(c.id, slug); } catch (err) { if (err.code === 'ER_DUP_ENTRY') throw new AppError(409, 'slug_taken', 'ชื่อลิงก์นี้มีคนใช้แล้ว ลองชื่ออื่น'); throw err; }
+  try { if (!await repo.publish(c.id, slug, free)) throw unpaid; } catch (err) { if (err.code === 'ER_DUP_ENTRY') throw new AppError(409, 'slug_taken', 'ชื่อลิงก์นี้มีคนใช้แล้ว ลองชื่ออื่น'); throw err; }
   return { slug, published: true };
 }
 

@@ -19,5 +19,6 @@ export const env = {
   apiUrl: (e.API_URL || `http://localhost:${e.PORT || 4000}`).replace(/\/$/, ''),
   dataKey,
   trustProxy: Number(e.TRUST_PROXY || 1),
+  minimaxUrl: (e.MINIMAX_URL || 'https://api.minimax.io/v1').replace(/\/$/, ''),
   freePublish: e.FREE_PUBLISH === 'true',
 };

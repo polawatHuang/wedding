@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { doll } from '../lib/doll-client.js';
+import { lineUrl } from '../lib/site.js';
 
 const NAME = 'วันวิวาห์ WanWiwa';
 
@@ -36,7 +37,7 @@ function Couple({ t, to, className, dolls }) {
   return <canvas ref={ref} width={t.w} height={t.h} className={className} role="img" aria-label={`ตุ๊กตาคู่บ่าวสาว 3D ธีม${t.name}`} />;
 }
 
-export default function Landing({ price, free, contact, qa }) {
+export default function Landing({ price, free, contact, line, qa }) {
   const [a, setA] = useState(''); const [b, setB] = useState(''); const [live, setLive] = useState(''); const [ready, setReady] = useState(false);
   const [show, setShow] = useState(null); const [back, setBack] = useState(false); const dlg = useRef(null); const phone = useRef(null);
   const [n1, n2] = [a.trim() || 'ภูมิ', b.trim() || 'มะลิ']; const both = Boolean(a.trim() && b.trim());
@@ -47,6 +48,8 @@ export default function Landing({ price, free, contact, qa }) {
   const see = (skin) => { setShow({ skin, url: demo(skin) }); dlg.current.showModal(); };
   const [dolls, setDolls] = useState(null);
   const go = useCallback((skin) => { try { if (both) localStorage['wedding-start'] = JSON.stringify({ a: a.trim(), b: b.trim(), skin, ...(dolls && { dolls }) }); } catch { /* ไปต่อได้ แค่ต้องใส่ชื่ออีกครั้ง */ } location.href = '/create'; }, [a, b, both, dolls]);
+  // ผู้ช่วยมุมขวาล่างพามา ใช้ปุ่มเดียวกับหน้านี้ ชื่อและตุ๊กตาที่เลือกไว้จึงไม่หาย
+  useEffect(() => { const on = (e) => { e.preventDefault(); if (e.detail === 'create') go('rose'); else see(e.detail.slice(5)); }; addEventListener('ww-go', on); return () => removeEventListener('ww-go', on); });
   const rename = (f) => (e) => { f(e.target.value); setLive(''); };
   const cta = back ? 'ทำการ์ดต่อ' : 'ทำการ์ดฟรี';
 
@@ -80,7 +83,7 @@ export default function Landing({ price, free, contact, qa }) {
       <section className="end"><i className="moonlit" aria-hidden="true" />{[n1, n2].map((n, i) => <span key={i} className={`lamp l${i}`} aria-hidden="true"><img src={`${A}night/lantern.webp`} alt="" loading="lazy" /><em>{n}</em></span>)}
         <h2>การ์ดของ {n1} กับ {n2} รออยู่ในซอง</h2><p>เริ่มฟรี เก็บงานไว้แก้ต่อวันหลังได้</p><button type="button" className="go big" onClick={() => go('rose')}>{cta}</button></section>
     </main>
-    <footer><p>{NAME} การ์ดแต่งงานออนไลน์</p><nav aria-label="ท้ายหน้า"><a href="#faq">คำถามที่พบบ่อย</a><a href="/privacy">ข้อมูลส่วนตัว</a></nav>{contact && <p>ติดต่อ {contact}</p>}</footer>
+    <footer><p>{NAME} การ์ดแต่งงานออนไลน์</p><nav aria-label="ท้ายหน้า"><a href="#faq">คำถามที่พบบ่อย</a><a href="/refund">เงื่อนไขคืนเงิน</a><a href="/privacy">ข้อมูลส่วนตัว</a></nav>{line ? <p><a href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a></p> : contact && <p>ติดต่อ {contact}</p>}</footer>
     <dialog ref={dlg} className="full" onClose={() => setShow(null)} aria-label="ตัวอย่างการ์ด">{show && <><iframe src={show.url} title="ตัวอย่างการ์ด" allow="autoplay" /><div className="bar"><button type="button" className="shut" onClick={() => dlg.current.close()}>ปิด</button><button type="button" className="go" onClick={() => go(show.skin)}>ใช้ธีมนี้ ทำฟรี</button></div></>}</dialog>
   </div>);
 }
@@ -138,7 +141,7 @@ function Price({ price, free, go, cta }) {
   const [n, setN] = useState(200); const per = price / n;
   return (<section className="price" id="price"><div className="ticket"><div className="cost"><h2>แพ็กเกจเดียว ได้ครบทุกอย่าง</h2><p className="num"><b>{price.toLocaleString('en-US')}</b> บาทต่องาน</p><p>จ่ายครั้งเดียว ไม่มีรายเดือน ไม่คิดตามจำนวนแขก</p>
     <label htmlFor="lp-n">เชิญแขก <b>{n}</b> คน ตกคนละ <b>{per < 10 ? per.toFixed(2).replace(/\.?0+$/, '') : Math.round(per)}</b> บาท</label><input id="lp-n" type="range" min="50" max="600" step="10" value={n} onChange={(e) => setN(Number(e.target.value))} />
-    <button type="button" className="go big" onClick={() => go('rose')}>{cta}</button><p className="small">{free ? 'ช่วงนี้เปิดให้ส่งการ์ดได้ฟรี' : 'ยังไม่ต้องจ่ายตอนนี้ ทำจนพอใจก่อน'}</p></div>
+    <button type="button" className="go big" onClick={() => go('rose')}>{cta}</button><p className="small">{free ? 'ช่วงนี้เปิดให้ส่งการ์ดได้ฟรี' : 'ยังไม่ต้องจ่ายตอนนี้ ทำจนพอใจก่อน'}</p>{!free && <p className="refund"><a href="/refund">คืนเงินเต็มจำนวนใน 7 วัน</a> ถ้ายังไม่ได้สร้างลิงก์ให้แขก</p>}</div>
     <ul>{['ทั้ง 3 ธีม และ 4 ชุดสีของสวนกุหลาบ', 'แก้ได้ทุกจุด ทั้งก่อนและหลังส่งแขก', 'ตุ๊กตา 3D แต่งผม สีผิว และชุดให้เหมือนคุณ', 'รูปของคุณเองในแกลเลอรี', 'ภาษาไทยและอังกฤษในใบเดียว', 'ลิงก์ชื่อของคุณ และชื่อแขกบนซอง', 'ระบบตอบรับและนับจำนวนแขก', 'แผนที่ กำหนดการ สีชุด คิวอาร์ของขวัญ', 'เกมวันงานครบ 3 เกม', 'เปิดดูได้ถึง 1 ปีหลังวันงาน'].map((x) => <li key={x}>{x}</li>)}</ul></div>
-    <ol><li><b>ทำการ์ดฟรี</b>ใส่ชื่อ รูป และรายละเอียดงาน</li><li><b>สแกนจ่ายพร้อมเพย์</b>ส่งรูปสลิปในหน้าเดียวกัน</li><li><b>ส่งลิงก์ให้แขก</b>เมื่อยืนยันยอดแล้ว ส่งใน LINE ได้เลย</li></ol></section>);
+    <ol><li><b>ทำการ์ดฟรี</b>ใส่ชื่อ รูป และรายละเอียดงาน</li><li><b>สแกนจ่ายพร้อมเพย์</b>ส่งรูปสลิปในหน้าเดียวกัน</li><li><b>ส่งลิงก์ให้แขก</b>ยืนยันยอดแล้ว กดสร้างลิงก์เมื่อพร้อม ส่งใน LINE ได้เลย</li></ol></section>);
 }

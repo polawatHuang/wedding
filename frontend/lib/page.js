@@ -22,6 +22,8 @@ export async function cardPage({ card, title, description, image, url, guest, de
     '<meta name="twitter:card" content="summary_large_image">', `<script>window.CARD=${safeJson(card)}</script>`,
   ].join('\n');
   h = h.replace(/<title>.*?<\/title>\s*<meta name="claude:search"[^>]*>/s, () => head);
+  // ผู้ช่วยอยู่เฉพาะหน้าทำการ์ด ไม่ขึ้นบนการ์ดของแขก
+  if (!guest) h = h.replace('</body>', () => '<script src="chat.js" defer></script></body>');
   if (guest) h = h.replace(/<link rel="stylesheet" href="edit\.css">\s*/, '').replace(/<script src="(cloud|edit)\.js"><\/script>\s*/g, '');
   if (guest && !demo) {
     // วันแต่ง (เวลาไทย) การ์ดใบเดิมกลายเป็นทางเข้าห้องเกม
