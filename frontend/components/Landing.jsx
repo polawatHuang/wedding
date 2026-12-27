@@ -40,11 +40,11 @@ function Couple({ t, to, className, dolls }) {
   return <canvas ref={ref} width={t.w} height={t.h} className={className} role="img" aria-label={`ตุ๊กตาคู่บ่าวสาว 3D ธีม${t.name}`} />;
 }
 
-export default function Landing({ price, free, contact, line, qa }) {
+export default function Landing({ price, free, contact, line, signin, qa }) {
   const [a, setA] = useState(''); const [b, setB] = useState(''); const [live, setLive] = useState(''); const [ready, setReady] = useState(false);
-  const [show, setShow] = useState(null); const [back, setBack] = useState(false); const dlg = useRef(null); const phone = useRef(null);
+  const [show, setShow] = useState(null); const [back, setBack] = useState(false); const [member, setMember] = useState(false); const dlg = useRef(null); const phone = useRef(null);
   const [n1, n2] = [a.trim() || 'ภูมิ', b.trim() || 'มะลิ']; const both = Boolean(a.trim() && b.trim());
-  useEffect(() => { try { setBack(Boolean(localStorage['wedding-draft'])); } catch { /* เบราว์เซอร์ปิดที่เก็บข้อมูล */ } }, []);
+  useEffect(() => { try { setBack(Boolean(localStorage['wedding-draft'])); setMember(Boolean(localStorage['wedding-user'])); } catch { /* เบราว์เซอร์ปิดที่เก็บข้อมูล */ } }, []);
   const demo = (skin) => `/demo/${skin}?open&${new URLSearchParams({ a: n1, b: n2 })}`;
   // จอใหญ่เล่นในโทรศัพท์บนหน้าเลย จอเล็กเปิดเต็มจอเหมือนที่แขกจะเห็น
   const openCard = () => { if (matchMedia('(min-width:900px)').matches) { setReady(false); setLive(demo('rose')); } else see('rose'); };
@@ -60,7 +60,7 @@ export default function Landing({ price, free, contact, line, qa }) {
   const cta = back ? 'ทำการ์ดต่อ' : 'ทำการ์ดฟรี';
 
   return (<div className="lp">
-    <header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ"><a href="#themes">ธีม</a><a href="#edit">แก้การ์ด</a><a href="#games">เกมวันงาน</a><a href="#price">ราคา</a></nav><button type="button" className="go" onClick={() => go('rose')}>{cta}</button></header>
+    <header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ"><a href="#themes">ธีม</a><a href="#edit">แก้การ์ด</a><a href="#games">เกมวันงาน</a><a href="#price">ราคา</a></nav>{signin && <a className="login" href="/create#line">{member ? 'การ์ดของฉัน' : 'เข้าด้วย LINE'}</a>}<button type="button" className="go" onClick={() => go('rose')}>{cta}</button></header>
     <main>
       <section className="hero">
         <i className="vine l" aria-hidden="true" /><i className="vine r" aria-hidden="true" />
@@ -68,6 +68,7 @@ export default function Landing({ price, free, contact, line, qa }) {
           <form onSubmit={(e) => { e.preventDefault(); document.activeElement?.blur(); openCard(); }}><div className="duo wear"><label htmlFor="lp-a">ชื่อคุณ</label><input id="lp-a" value={a} onChange={rename(setA)} maxLength={40} placeholder="ภูมิ" autoComplete="off" /><b className="amp" aria-hidden="true">&amp;</b><label htmlFor="lp-b">ชื่อแฟน</label><input id="lp-b" value={b} onChange={rename(setB)} maxLength={40} placeholder="มะลิ" autoComplete="off" /></div>
             <button className="go big">เปิดซองดูการ์ดของเรา</button></form>
           <p className="small">ลองและแก้ได้ฟรี ไม่ต้องสมัคร จ่าย {(deal?.price ?? price).toLocaleString('en-US')} บาทเมื่อพร้อมส่งให้แขก</p>
+          {signin && <p className="small again">{member ? <a href="/create#line">เปิดการ์ดของฉัน</a> : <>เคยทำการ์ดไว้แล้ว <a href="/create#line">เข้าด้วย LINE</a></>}</p>}
           {deal && !free && <p className="deal" role="status">โค้ด <b>{deal.code}</b> ลด {deal.discount.toLocaleString('en-US')} บาท ใส่ให้แล้วตอนจ่าย</p>}</div>
         <div className="stage"><div className={live && ready ? 'phone on' : 'phone'} ref={phone}>
           <button type="button" className="cover" onClick={openCard} aria-label={`เปิดซองการ์ดของ ${n1} และ ${n2}`}><img src={`${A}envelope.webp`} width="1080" height="2340" alt="" fetchPriority="high" /><span className="flap"><em>{n1} &amp; {n2}</em><small>ขอเชิญร่วมงานแต่งงานของเรา</small></span><i className="seal" /><span className="tap">{live ? 'กำลังเปิดซอง' : 'แตะตราครั่ง'}</span></button>

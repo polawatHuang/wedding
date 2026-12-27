@@ -1,7 +1,7 @@
 /* ส่งร่างขึ้นเซิร์ฟเวอร์ ใช้เฉพาะเมื่อหน้าเว็บตั้ง CARD.api ไว้
-   เจ้าของการ์ดยืนยันตัวด้วยกุญแจในลิงก์แก้ไข จนกว่าจะมีระบบสมาชิก */
+   เจ้าของการ์ดยืนยันตัวด้วยกุญแจในลิงก์แก้ไข หรือบัญชี LINE ที่ผูกการ์ดไว้ */
 const Cloud = (() => {
-  const KEY = 'wedding-cloud'; let me = null, who = null, cfg = {}, busy = null, timer = 0, state = ''; const hear = [];
+  const KEY = 'wedding-cloud'; let me = null, who = null, cfg = {}, busy = null, timer = 0, state = ''; const hear = []; let ready = Promise.resolve();
   try { me = JSON.parse(localStorage[KEY] || 'null'); } catch { }
   try { who = JSON.parse(localStorage['wedding-user'] || 'null'); } catch { }
   const keep = () => { try { localStorage[KEY] = JSON.stringify(me); } catch { } };
@@ -19,12 +19,12 @@ const Cloud = (() => {
   }
   // ผูกการ์ดกับบัญชี LINE เปิดแก้จากเครื่องอื่นได้โดยไม่ต้องเก็บลิงก์
   async function claim() { if (!who || !me?.key || me.mine) return; try { await call('/cards/' + me.id + '/claim', { method: 'POST', head: { 'X-Session': who.token } }); me.mine = true; keep(); } catch (e) { if (e.code === 'sign_in') out(); else if (e.code === 'claimed') return e.message; } }
-  function out() { who = null; try { localStorage.removeItem('wedding-user'); } catch { } }
+  function out() { who = null; try { localStorage.removeItem('wedding-user'); } catch { } hear.forEach(f => f(state)); }
   const hex = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(b => b.toString(16).padStart(2, '0')).join('');
   async function login(code) {
     if (code === 'cancel') return; let v = ''; try { v = localStorage['wedding-login'] || ''; localStorage.removeItem('wedding-login'); } catch { }
     if (code === 'fail' || !v) return 'เข้าสู่ระบบไม่สำเร็จ กดเข้าด้วย LINE อีกครั้ง';
-    try { who = await call('/auth/line/exchange', { method: 'POST', body: { code, verifier: v } }); localStorage['wedding-user'] = JSON.stringify(who); return await claim() || `เข้าสู่ระบบแล้ว สวัสดี ${who.name}`; } catch (e) { return e.message; }
+    try { who = await call('/auth/line/exchange', { method: 'POST', body: { code, verifier: v } }); localStorage['wedding-user'] = JSON.stringify(who); hear.forEach(f => f(state)); return await claim() || `เข้าสู่ระบบแล้ว สวัสดี ${who.name}`; } catch (e) { return e.message; }
   }
   async function push() {
     tell('saving');
@@ -41,10 +41,12 @@ const Cloud = (() => {
     get on() { return !!CARD.api; }, get me() { return me; }, get state() { return state; }, listen: f => hear.push(f), save,
     later() { if (me && this.on && state !== 'conflict') { tell('saving'); clearTimeout(timer); timer = setTimeout(() => save().catch(() => {}), 1800); } },
     async publish(slug) { await save(); const r = await call(`/cards/${me.id}/publish`, { method: 'POST', body: { slug } }); me.slug = r.slug; keep(); return r; },
-    get user() { return who; }, get config() { return cfg; },
-    async signIn() { const v = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join(''); if (Draft.data) await save(); localStorage['wedding-login'] = v; location.href = `${CARD.api}/api/auth/line/start?web=${encodeURIComponent(location.origin)}&c=${await hex(v)}`; },
+    get user() { return who; }, get config() { return cfg; }, get ready() { return ready; },
+    async signIn() { const v = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join(''); if (Draft.data) await save().catch(e => { if (!me || me.key) throw e; }); // การ์ดที่เปิดผ่านบัญชีบันทึกไม่ได้เมื่อหมดเวลาเข้าสู่ระบบ ร่างอยู่ในเครื่อง บันทึกต่อหลังเข้าใหม่
+      localStorage['wedding-login'] = v; location.href = `${CARD.api}/api/auth/line/start?web=${encodeURIComponent(location.origin)}&c=${await hex(v)}`; },
     async signOut() { try { await fetch(CARD.api + '/api/auth/sign-out', { method: 'POST', headers: { Authorization: 'Bearer ' + who.token } }); } catch { } out(); },
-    myCards: () => call('/me/cards', { head: { Authorization: 'Bearer ' + who.token } }),
+    // หมดอายุแล้วลืมบัญชีไปเลย ปุ่มเข้าด้วย LINE จะกลับมาแทน
+    async myCards() { try { return await call('/me/cards', { head: { Authorization: 'Bearer ' + who.token } }); } catch (e) { if (e.code === 'sign_in') out(); throw e; } },
     openCard(id) { if (Draft.data) localStorage['wedding-draft-old'] = localStorage[Draft.key]; me = { id, key: me?.id === id ? me.key : null, rev: 0, mine: true }; keep(); return this.boot(); },
     payment: () => call(`/cards/${me.id}/pay`),
     code: c => call(`/cards/${me.id}/code`, { method: 'PUT', body: { code: c } }),
@@ -55,15 +57,16 @@ const Cloud = (() => {
     guestLink: to => `${location.origin}/w/${me.slug}${to ? '?to=' + encodeURIComponent(to) : ''}`,
     // เปิดจากลิงก์แก้ไข หรือเครื่องนี้ถือฉบับเก่ากว่าเซิร์ฟเวอร์: ดึงฉบับล่าสุดมาก่อน
     async boot() {
-      if (!this.on) return; call('/config').then(c => { cfg = c; hear.forEach(f => f(state)); }).catch(() => {});
+      if (!this.on) return; ready = call('/config').then(c => { cfg = c; hear.forEach(f => f(state)); }).catch(() => {});
       const L = /^#login=([\w-]+)$/.exec(location.hash); let say = ''; if (L) { history.replaceState(null, '', location.pathname); say = await login(L[1]); }
       const m = /^#edit=([a-f0-9]{16})\.([\w-]{20,})$/.exec(location.hash), was = me;
       if (m) { history.replaceState(null, '', location.pathname); if (me?.id !== m[1]) me = { id: m[1], key: m[2], rev: 0 }; }
       if (!me) return say;
       try {
-        const c = await fetchCard(); me.mine = c.mine; me.paid = c.paid; me.slug = c.published ? c.slug : null; if (c.rev <= me.rev) { keep(); return say; }
+        const c = await fetchCard(); me.mine = c.mine; me.paid = c.paid; me.slug = c.published ? c.slug : null; if (c.rev <= me.rev) { keep(); if (L && !me.key) this.later(); return say; }
         if (was?.id !== me.id && localStorage[Draft.key]) localStorage['wedding-draft-old'] = localStorage[Draft.key]; // กันร่างเดิมในเครื่องหาย
         me.rev = c.rev; keep(); Draft.data = Draft.full(c.draft); Draft.write(); location.reload(); // ต้องเปลี่ยนใน Draft ด้วย เพราะหน้านี้เขียนร่างอีกครั้งตอนปิด
+        await new Promise(() => {}); // หยุดรอหน้าใหม่ งานที่ต่อจากนี้จะได้ทำหลังโหลดเสร็จ
       } catch (e) { if (m && was?.id !== m[1]) { me = was; if (was) Draft.files(was.id); } return e.message; }
     }
   };

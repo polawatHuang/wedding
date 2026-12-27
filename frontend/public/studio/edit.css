@@ -62,10 +62,10 @@
 .grid img{width:100%;height:100%;object-fit:cover}
 #studio .grid [aria-pressed=true]{outline:3px solid var(--wine);outline-offset:1px}
 #studio .grid .add{border:1.5px dashed #2d242766}
-#sheet .list{display:grid;border-top:1px solid #2d24271a}
-#sheet .item{display:flex;align-items:center;min-height:50px;border-bottom:1px solid #2d24271a}
+:is(#sheet,#start) .list{display:grid;border-top:1px solid #2d24271a}
+:is(#sheet,#start) .item{display:flex;align-items:center;min-height:50px;border-bottom:1px solid #2d24271a}
 #sheet .item.on{background:color-mix(in srgb,var(--wine) 7%,#fff)}
-#sheet .item .name{flex:1;display:flex;align-items:center;justify-content:start;gap:10px;min-height:48px;padding-inline:6px;text-align:start;cursor:pointer}
+:is(#sheet,#start) .item .name{flex:1;display:flex;align-items:center;justify-content:start;gap:10px;min-height:48px;padding-inline:6px;text-align:start;cursor:pointer}
 #sheet .name input{width:22px;height:22px;accent-color:var(--wine);flex:none}
 #sheet .icons{display:flex;flex-wrap:wrap;gap:6px}
 #studio .icons svg{width:30px;height:30px;stroke-width:1.8}
@@ -126,7 +126,7 @@ body.loading::after{content:"กำลังเปิดการ์ดของ
 /* ---------- จ่ายเงิน บัญชี และสวนคำอวยพร ---------- */
 #studio a.main{display:grid;place-items:center;text-decoration:none}
 #studio .pay{display:grid;gap:10px;text-align:center}#studio .pay img{width:min(216px,60vw);margin:auto;border-radius:14px;background:#fff}#studio .price b{font-size:34px;line-height:1.2}#studio .pay .row{justify-content:center}#studio .pay a.quiet{display:grid;place-items:center;text-decoration:none}
-#studio .acct{display:grid;gap:8px}#studio .line{min-height:48px;border:0;border-radius:24px;background:#06793a;color:#fff;font-weight:600;cursor:pointer;width:100%}
+:is(#studio,#start) .acct{display:grid;gap:8px}#start .acct:empty{display:none}#start .acct{padding-top:16px;border-top:1px solid #2d24271a}:is(#studio,#start) .line{min-height:48px;border:0;border-radius:24px;background:#06793a;color:#fff;font-weight:600;cursor:pointer;width:100%}
 #studio .garden{display:flex;flex-wrap:wrap-reverse;justify-content:center;gap:0 2px;padding:20px 8px 26px;border-radius:16px;background:linear-gradient(#fff0 55%,color-mix(in srgb,#5f7a45 26%,transparent)),var(--paper2)}
 #studio .garden button{position:relative;width:46px;height:64px;padding:0;border:0;background:none;cursor:pointer;transform-origin:50% 100%;rotate:calc(var(--h)*.5);margin-bottom:calc(var(--y)*-1)}
 #studio .garden button:before{content:'';position:absolute;left:50%;top:26px;bottom:0;width:3px;border-radius:2px;background:#5f7a45}
@@ -182,3 +182,8 @@ body.loading::after{content:"กำลังเปิดการ์ดของ
 #studio .coupon .bad:empty{display:none}
 #studio .credit{display:flex;gap:12px;align-items:flex-start;padding:12px 0;cursor:pointer}#studio .credit input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:#5c1420}#studio .credit small{display:block}
 @media(prefers-reduced-motion:reduce){#studio .coupon.on{animation:none}}
+
+/* บัญชี LINE ในหน้าเริ่มทำการ์ด ใช้หน้าตาเดียวกับแผ่นเครื่องมือ */
+#start .acct.in{padding:0 0 8px;border-top:0}#start .item span{font-size:14px;color:#6d5f64}#start .item button{border:0;background:none}#start .quiet{min-height:44px;border:0;background:none;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+#start .tip{font-size:14px;color:#6d5f64}#start .bad{color:#a3182c;font-weight:600}#start .list .line{margin-top:10px}#start .list>p{padding:12px 0}#start .item b{color:var(--wine);text-decoration:underline;text-underline-offset:4px}#edtoast{z-index:71}
+.line:disabled{opacity:.6;cursor:progress}
