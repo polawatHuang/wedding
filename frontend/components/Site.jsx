@@ -1,4 +1,4 @@
-import { NAME, lineUrl } from '../lib/site.js';
+import { NAME, OWNER, lineUrl, tel } from '../lib/site.js';
 import { THEMES } from '../lib/themes.js';
 
 /* แถบบน เมนูมือถือ และท้ายเว็บ ใช้ร่วมกันทุกหน้าที่ขายของ */
@@ -15,8 +15,15 @@ export function Bar({ at }) {
 }
 /** ปีเปลี่ยนเองตามเวลาไทย */
 export const Copyright = () => <p className="copyright" suppressHydrationWarning>© {new Date(Date.now() + 7 * 36e5).getUTCFullYear()} {NAME} สงวนลิขสิทธิ์</p>;
-export function Foot({ line, contact }) {
-  return (<footer><p className="brand"><img src="/brand/header-white.svg" width="165" height="52" alt={NAME} loading="lazy" />การ์ดแต่งงานออนไลน์</p><nav aria-label="ธีมการ์ดแต่งงาน">{THEMES.slice(0, 6).map((t) => <a key={t.id} href={`/themes/${t.id}`}>ธีม{t.name}</a>)}</nav><nav aria-label="ท้ายหน้า">{PAGES.map(([u, n]) => <a key={u} href={u}>{n}</a>)}<a href="/#faq">คำถามที่พบบ่อย</a><a href="/terms">ข้อตกลง</a><a href="/refund">เงื่อนไขคืนเงิน</a><a href="/privacy">ข้อมูลส่วนตัว</a></nav>{line ? <p><a href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a></p> : contact && <p>{contact}</p>}<Copyright /></footer>);
+const Col = ({ name, items }) => <nav aria-label={name}><h2>{name}</h2><ul>{items.map(([u, n]) => <li key={u}><a href={u}>{n}</a></li>)}</ul></nav>;
+export function Foot({ line }) {
+  return (<footer><div className="cols">
+    <div className="who"><a href="/" className="brand"><img src="/brand/header-white.svg" width="165" height="52" alt={NAME} loading="lazy" /></a><p>การ์ดแต่งงานออนไลน์ 3D พร้อมเกมในงาน อยู่ในลิงก์เดียว</p><a className="line" href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a></div>
+    <Col name="ธีมการ์ด" items={THEMES.slice(0, 6).map((t) => [`/themes/${t.id}`, t.name])} />
+    <Col name="บริการ" items={[['/services', 'บริการทั้งหมด'], ['/#games', 'เกมในงาน'], ['/#price', 'ราคา'], ['/about', 'เกี่ยวกับเรา']]} />
+    <Col name="ช่วยเหลือ" items={[['/#faq', 'คำถามที่พบบ่อย'], ['/refund', 'เงื่อนไขคืนเงิน'], ['/terms', 'ข้อตกลง'], ['/privacy', 'ข้อมูลส่วนตัว']]} />
+    <Col name="ติดต่อ" items={[[`tel:${OWNER.phone}`, tel(OWNER.phone)], [`mailto:${OWNER.email}`, OWNER.email], ['/contact', 'ช่องทางทั้งหมด']]} />
+  </div><Copyright /></footer>);
 }
 export const meta = (site, path, title, description) => ({ metadataBase: new URL(site), title, description, robots: { index: true, follow: true, 'max-image-preview': 'large' }, alternates: { canonical: path }, openGraph: { type: 'website', locale: 'th_TH', siteName: NAME, title, description, url: path, images: [{ url: '/home.jpg', width: 1200, height: 630, alt: 'การ์ดแต่งงานออนไลน์ 3D ของ JQ Wedding สมุทรปราการ' }] }, twitter: { card: 'summary_large_image', title, description, images: ['/home.jpg'] } });
 export const Ld = ({ data }) => <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />;

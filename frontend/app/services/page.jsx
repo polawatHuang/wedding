@@ -14,7 +14,7 @@ export const metadata = meta(SITE, '/services', 'บริการของเ�
 const Shot = ({ id, alt }) => <img className="ph" src={`/shots/${id}.webp`} width="640" height="900" alt={alt} loading="lazy" />;
 
 export default async function Page() {
-  const { price, free, line, contact } = await shop(); const baht = price.toLocaleString('en-US');
+  const { price, free, line } = await shop(); const baht = price.toLocaleString('en-US');
   const List = ({ items }) => <ul>{items.map((x) => <li key={x}>{x}</li>)}</ul>;
   const names = ['การ์ดแต่งงานออนไลน์ 3D', 'ระบบตอบรับและดูแลแขก', 'เกมในงานแต่ง'];
   return (<div className="lp">
@@ -28,5 +28,5 @@ export default async function Page() {
           <div className="art tally"><Shot id="palace-rsvp" alt="แขกตอบรับคำเชิญ ธีมวังทองยามเย็น" /><ul aria-label="ตัวอย่างคำตอบของแขก"><li><b>แก๊งมัธยม</b> มา 4 คน</li><li><b>คุณป้าสมศรี</b> มา 2 คน</li><li><b>พี่บอล</b> มา 1 คน</li><li className="sum">รวมมา <b>7</b> คน</li></ul><small>ตัวอย่าง</small></div></section>
         <section className="act dark"><img className="bg" src={`${A}night/palms.webp`} alt="" loading="lazy" /><Names /><div className="tx"><p className="when">ในวันงาน</p><h2>เกมบนจอใหญ่ 3 เกม</h2><p>แขกสแกนแล้วเล่นด้วยมือถือตัวเอง คุณกดคุมจากมือถือ</p><List items={['เกมคำถาม ทีมบ่าวแข่งทีมสาว', 'สุ่มชื่อแขกแจกของรางวัล', 'บิงโกรูปคู่ของคุณ']} /><a className="go" href="/#games">ลองเล่นเกม</a></div><small className="eg">ชื่อแขกเป็นชื่อสมมติ</small></section></div>
       <section className="sum1"><h2>{free ? 'ช่วงทดลอง ใช้ได้ฟรีทั้งสามบริการ' : `ครบทั้งสามบริการ ${baht} บาทต่องาน`}</h2><p>{free ? `ไม่ต้องจ่ายเงิน จากปกติ ${baht} บาทต่องาน` : 'จ่ายครั้งเดียว ทำการ์ดให้เสร็จก่อนแล้วค่อยจ่ายตอนส่งแขก'}</p><div className="acts"><a className="go big" href="/create">ทำการ์ดฟรี</a><a className="go big ghost" href="/contact">ถามเราก่อน</a></div></section></main>
-    <Foot line={line} contact={contact} /><Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" /></div>);
+    <Foot line={line} /><Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" /></div>);
 }

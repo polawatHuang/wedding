@@ -18,12 +18,12 @@ const STEPS = [
 const VOWS = [['รูปของคุณเป็นของคุณ', 'ใช้เพื่อแสดงการ์ดของคุณเท่านั้น ไม่นำไปโฆษณาถ้าคุณไม่ได้อนุญาต'], ['ราคาเดียว ไม่บวกเพิ่ม', 'ได้ทุกธีมและทุกเกม ไม่มีรายเดือน และไม่คิดตามจำนวนแขก'], ['ลองจนพอใจก่อน', 'ทำและแก้การ์ดได้ฟรีโดยไม่ต้องสมัครสมาชิก แล้วค่อยตัดสินใจส่งให้แขก']];
 
 export default async function Page() {
-  const { line, contact } = await shop();
+  const { line } = await shop();
   return (<div className="lp">
     <Ld data={{ '@context': 'https://schema.org', '@type': 'AboutPage', url: `${SITE}/about`, mainEntity: { '@type': 'Organization', '@id': `${SITE}/#org`, name: NAME, url: `${SITE}/` } }} />
     <Bar at="/about" />
     <main><Walk steps={STEPS} />
       <section className="vows"><img src={`${A}cheers-roses.webp`} width="860" height="365" alt="" loading="lazy" /><h2>คำสัญญาของเรา</h2><ul>{VOWS.map(([h, p]) => <li key={h}><h3>{h}</h3><p>{p}</p></li>)}</ul><p className="sign">{OWNER.name}</p><p>JQ Wedding สมุทรปราการ</p></section>
       <section className="dusk"><h2>มาทำการ์ดของคุณกัน</h2><p>เลือกธีม ใส่ชื่อสองคน แล้วเปิดซองดูได้เลย</p><div className="acts"><a className="go big" href="/create">ทำการ์ดฟรี</a><a className="go big ghost" href="/contact">คุยกับเรา</a></div></section></main>
-    <Foot line={line} contact={contact} /><Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" /></div>);
+    <Foot line={line} /><Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" /></div>);
 }

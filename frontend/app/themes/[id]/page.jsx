@@ -22,7 +22,7 @@ export async function generateMetadata({ params }) {
 
 /** หน้ารายละเอียดธีม: ภาพจากการ์ดจริงทุกภาพ คนที่ค้นหาธีมเจอสิ่งที่จะได้จริง */
 export default async function Page({ params }) {
-  const t = await pick(params); const { price, free, line, contact } = await shop(); const shot = (n) => `/shots/${t.id}-${n}.webp`;
+  const t = await pick(params); const { price, free, line } = await shop(); const shot = (n) => `/shots/${t.id}-${n}.webp`;
   const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'การ์ดแต่งงานออนไลน์', item: `${SITE}/` }, { '@type': 'ListItem', position: 2, name: `ธีม${t.name}`, item: `${SITE}/themes/${t.id}` }] };
   return (<div className="lp">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
@@ -36,7 +36,7 @@ export default async function Page({ params }) {
         <dl><dt>โทนสี</dt><dd>{t.tone}</dd><dt>เหมาะกับ</dt><dd>{t.fit}</dd><dt>มีครบในใบเดียว</dt><dd>แกลเลอรีรูป กำหนดการ สีชุดแขก เมนูอาหาร คิวอาร์ของขวัญ และเกมวันงาน สลับไทยและอังกฤษได้</dd><dt>ราคา</dt><dd>{free ? `ใช้ฟรีช่วงทดลอง ปกติ ${price.toLocaleString('en-US')} บาทต่องาน` : `${price.toLocaleString('en-US')} บาทต่องาน จ่ายครั้งเดียว`} เปลี่ยนเป็นธีมอื่นได้ <a href="/#price">ดูสิ่งที่ได้ทั้งหมด</a></dd></dl></section>
       <section className="more"><h2>ดูธีมอื่น</h2><ul>{related(t).map((x) => <li key={x.id}><a href={`/themes/${x.id}`}><img src={`/shots/${x.id}-hero.webp`} width="585" height="1266" alt="" loading="lazy" /><span>ธีม{x.name}</span></a></li>)}</ul></section>
     </main>
-    <Foot line={line} contact={contact} />
+    <Foot line={line} />
     <Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" />
   </div>);
 }
