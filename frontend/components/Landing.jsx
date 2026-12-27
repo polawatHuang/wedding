@@ -7,7 +7,7 @@ import { A, THEMES, art } from '../lib/themes.js';
 import CardFrame from './CardFrame.jsx';
 import Couple from './Couple.jsx';
 import { Foot, Menu, PAGES } from './Site.jsx';
-import { Storm } from './fx.jsx';
+import { Sky, Storm } from './fx.jsx';
 
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -60,12 +60,24 @@ export default function Landing({ price, free, contact, line, signin, qa }) {
       <Price price={price} deal={free ? null : deal} free={free} go={go} cta={cta} />
 
       <section className="faq" id="faq"><h2>ก่อนตัดสินใจ</h2><div>{qa.map(([q, x]) => <details key={q}><summary>{q}</summary><p>{x}</p></details>)}</div></section>
-      <section className="end"><i className="moonlit" aria-hidden="true" />{[n1, n2].map((n, i) => <span key={i} className={`lamp l${i}`} aria-hidden="true"><img src={`${A}night/lantern.webp`} alt="" loading="lazy" /><em>{n}</em></span>)}
-        <h2>การ์ดของ {n1} กับ {n2} รออยู่ในซอง</h2><p>เริ่มฟรี เก็บงานไว้แก้ต่อวันหลังได้</p><button type="button" className="go big" onClick={() => go()}>{cta}</button></section>
+      <Ending n1={n1} n2={n2} go={() => go()} cta={cta} />
     </main>
     <Foot line={line} />
     <dialog ref={dlg} className="full" onClose={() => setShow(null)} aria-label="ตัวอย่างการ์ด">{show && <><div className="view"><CardFrame src={show.url} title="ตัวอย่างการ์ด" /></div><div className="bar"><button type="button" className="shut" onClick={() => dlg.current.close()}>ปิด</button><button type="button" className="go" onClick={() => go(show.skin)}>ใช้ธีมนี้ ทำฟรี</button></div></>}</dialog>
   </div>);
+}
+
+/** ปิดท้าย: การ์ดที่มีชื่อสองคนเลื่อนขึ้นจากซองเมื่อเลื่อนมาถึง แตะซองเพื่อเก็บแล้วเปิดใหม่ได้ */
+function Ending({ n1, n2, go, cta }) {
+  const box = useRef(null); const [up, setUp] = useState(false);
+  // ชื่อยาวต้องเล็กลงให้พอดีการ์ด นับเฉพาะตัวที่กินความกว้าง ไม่นับสระบนล่างกับวรรณยุกต์
+  const wide = Math.min(15, Math.max(4, ...[n1, n2].map((n) => n.replace(/\p{M}/gu, '').length)));
+  useEffect(() => { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setUp(true); o.disconnect(); } }, { threshold: 0.55 }); o.observe(box.current); return () => o.disconnect(); }, []);
+  return (<section className="end"><i className="garden" aria-hidden="true" /><Sky skin="rose" petals={22} />
+    <div className={up ? 'gift-env up' : 'gift-env'} ref={box}><img className="inner" src={`${A}gift-back.webp`} width="900" height="1071" alt="" loading="lazy" />
+      <div className="names" aria-hidden="true"><img src={`${A}gift-card.webp`} alt="" loading="lazy" /><p style={{ '--n': wide }}><b>{n1}</b><i>&amp;</i><b>{n2}</b></p></div>
+      <img className="front" src={`${A}gift-front.webp`} width="1040" height="750" alt="" loading="lazy" /><button type="button" onClick={() => setUp(!up)} aria-label={up ? 'เก็บการ์ดเข้าซอง' : 'เปิดซอง'} /></div>
+    <h2>การ์ดของ {n1} กับ {n2} รออยู่ในซอง</h2><p>เริ่มฟรี เก็บงานไว้แก้ต่อวันหลังได้</p><button type="button" className="go big" onClick={go}>{cta}</button></section>);
 }
 
 const SKINS = [['rose', 'กุหลาบ', '#d98b84'], ['lavender', 'ลาเวนเดอร์', '#a88bd0'], ['blue', 'ฟ้าคราม', '#7ba6d1'], ['sage', 'ใบเสจ', '#a9ab84']];
