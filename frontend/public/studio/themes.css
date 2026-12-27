@@ -159,4 +159,4 @@
 [data-theme=villa] :is(#envelope,.scene,.go .scene){--cut:.9}[data-theme=palace] :is(#envelope,.scene,.go .scene){--cut:.7}
 @media(min-aspect-ratio:1/2){[data-theme=villa] .hero-text{inset:7% 0 auto;transform:scale(.86);transform-origin:50% 0}[data-theme=villa] .flap-text{top:20%}[data-theme=palace] .flap-text{top:18%}}
 /* จอผอมสูง: ฉากแคบลง เลื่อนชื่อลงให้พ้นโคมคู่บน */
-@media(max-aspect-ratio:21/50){[data-theme=palace] .hero-text{top:25.5%}}
+@media(max-aspect-ratio:1/2){[data-theme=palace] .hero-text{top:26%;transform:scale(.8)}}
