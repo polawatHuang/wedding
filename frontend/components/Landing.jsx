@@ -32,7 +32,7 @@ export default function Landing({ price, free, contact, line, signin, qa }) {
   const cta = 'เลือกธีมการ์ด';
 
   return (<div className="lp">
-    <header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ"><a href="#themes">ธีม</a><a href="#games">เกม</a><a href="#price">ราคา</a>{PAGES.map(([u, n]) => <a key={u} href={u}>{n}</a>)}</nav>{signin && <a className="login" href="/create#line">{member ? 'การ์ดของฉัน' : 'เข้าด้วย LINE'}</a>}<button type="button" className="go" onClick={() => go()}>{cta}</button><Menu signin={signin} /></header>
+    <header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ"><a href="#themes">ธีม</a><a href="/games">เกม</a><a href="#price">ราคา</a>{PAGES.map(([u, n]) => <a key={u} href={u}>{n}</a>)}</nav><a className={signin && !member ? 'login' : 'login plain'} href={signin && !member ? '/my#line' : '/my'}>{signin && !member ? 'เข้าด้วย LINE' : 'งานของฉัน'}</a><button type="button" className="go" onClick={() => go()}>{cta}</button><Menu /></header>
     <main>
       <section className="hero">
         <i className="vine l" aria-hidden="true" /><i className="vine r" aria-hidden="true" />
@@ -40,7 +40,7 @@ export default function Landing({ price, free, contact, line, signin, qa }) {
           <form onSubmit={(e) => { e.preventDefault(); document.activeElement?.blur(); openCard(); }}><div className="duo wear"><label htmlFor="lp-a">ชื่อคุณ</label><input id="lp-a" value={a} onChange={rename(setA)} maxLength={40} placeholder="ภูมิ" autoComplete="off" /><b className="amp" aria-hidden="true">&amp;</b><label htmlFor="lp-b">ชื่อแฟน</label><input id="lp-b" value={b} onChange={rename(setB)} maxLength={40} placeholder="มะลิ" autoComplete="off" /></div>
             <button className="go big">เปิดซองดูการ์ดของเรา</button></form>
           <p className="small">{free ? `ได้ทั้งการ์ดและ 3 เกมวันงาน ไม่ต้องจ่ายเงิน จากปกติ ${baht(price)} บาท` : `${baht(deal?.price ?? price)} บาท ได้ทั้งการ์ดและ 3 เกมวันงาน ลองทำฟรีก่อนจ่าย`}</p>
-          {signin && <p className="small again">{member ? <a href="/create#line">เปิดการ์ดของฉัน</a> : <>เคยทำการ์ดไว้แล้ว <a href="/create#line">เข้าด้วย LINE</a></>}</p>}
+          {signin && <p className="small again">{member ? <a href="/my">เปิดงานของฉัน</a> : <>เคยทำการ์ดไว้แล้ว <a href="/my#line">เข้าด้วย LINE</a></>}</p>}
           {deal && !free && <p className="deal" role="status">โค้ด <b>{deal.code}</b> ลด {deal.discount.toLocaleString('en-US')} บาท ใส่ให้แล้วตอนจ่าย</p>}</div>
         <div className="stage"><div className="holder"><div className={live && ready ? 'phone on' : 'phone'} ref={phone}>
           <button type="button" className="cover" onClick={openCard} aria-label={`เปิดซองการ์ดของ ${n1} และ ${n2}`}><img src={`${A}envelope.webp`} width="1080" height="2340" alt="" fetchPriority="high" /><span className="flap"><em>{n1} &amp; {n2}</em><small>ขอเชิญร่วมงานแต่งงานของเรา</small></span><i className="seal" /><span className="tap">{live ? 'กำลังเปิดซอง' : 'แตะตราครั่ง'}</span></button>
@@ -55,7 +55,7 @@ export default function Landing({ price, free, contact, line, signin, qa }) {
       </section>
 
       <Editor n1={n1} n2={n2} setA={rename(setA)} setB={rename(setB)} a={a} b={b} go={go} dolls={dolls} setDolls={setDolls} />
-      <Game n1={n1} n2={n2} free={free} pay={deal?.price ?? price} go={go} cta={cta} />
+      <Game n1={n1} n2={n2} free={free} pay={deal?.price ?? price} go={() => { try { localStorage['wedding-start'] = JSON.stringify({ a: a.trim(), b: b.trim() }); } catch { /* ใส่ชื่ออีกครั้งในหน้าเกม */ } location.href = '/games'; }} cta="ใช้เกมในงานของเรา" />
       <Trip n1={n1} n2={n2} />
       <Price price={price} deal={free ? null : deal} free={free} go={go} cta={cta} />
 
@@ -103,7 +103,7 @@ const PLAY = [
   ['draw', 'สุ่มชื่อแขก', 'ใครได้ของรางวัล', 'รวมชื่อแขกที่เข้าห้องและคนที่ตอบรับในการ์ดให้เอง ไม่ต้องเขียนฉลาก มือถือของคนที่ได้สว่างเป็นสีทอง'],
   ['bingo', 'บิงโก', 'กระดานรูปคู่ของคุณ', 'ใส่คำที่เป็นเรื่องของคุณสองคน กระดานของแขกแต่ละคนสลับช่องกัน ใครบิงโก กระดานกลายเป็นรูปคู่'],
 ];
-function Game({ n1, n2, free, pay, go, cta }) {
+export function Game({ n1, n2, free, pay, go, cta }) {
   const [on, setOn] = useState('quiz'); const now = PLAY.find(([id]) => id === on); const Demo = { quiz: Quiz, draw: Draw, bingo: Bingo }[on]; const box = useRef(null);
   useEffect(() => { const io = new IntersectionObserver(([e]) => document.documentElement.classList.toggle('playing', e.isIntersecting), { rootMargin: '-45% 0px' }); io.observe(box.current); return () => io.disconnect(); }, []);
   return (<section className="party" id="games" ref={box}><div className="head"><h2>เกมงานแต่ง 3 เกม อยู่ในการ์ดใบเดียวกัน</h2><p>จอในงานกลายเป็นเวที แขกเล่นด้วยมือถือตัวเอง ลองได้เลยตรงนี้</p></div>

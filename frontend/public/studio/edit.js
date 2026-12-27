@@ -235,7 +235,7 @@
       const i = el('input', { id: 'ed-slug', value: slugText ?? slugGuess(), maxLength: 40, autocapitalize: 'none', spellcheck: false, placeholder: 'phum-mali', oninput: e => slugText = e.target.value = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') });
       const b = el('button', { type: 'button', className: 'main', onclick: async () => { b.disabled = true; const t = toast.wait('กำลังสร้างลิงก์'); try { await publish(i.value); t.close(); } catch (e) { if (e.code === 'unpaid') { t.close(); slugText = i.value; return sheets.pay(); } t.bad(e.message); i.focus(); } finally { b.disabled = false; } } }, 'สร้างลิงก์ให้แขก');
       const price = el('p', { className: 'tip' }); const show = () => { const c = Cloud.config, deal = Track.deal; price.classList.toggle('trial', !!c.free && !Cloud.me?.paid); price.textContent = c.free && !Cloud.me?.paid ? 'ช่วงทดลอง ฟรี สร้างลิงก์ได้เลย ไม่ต้องจ่ายเงิน การ์ดใบนี้ใช้ต่อได้แม้จบช่วงทดลอง' : c.price && !c.free && !Cloud.me?.paid ? `${deal ? `โค้ด ${deal.code} ลดเหลือ ${deal.price.toLocaleString()}` : c.price.toLocaleString()} บาทต่องาน จ่ายครั้งเดียว ใช้ได้ถึง 1 ปีหลังวันงาน รวมเกมวันงาน คืนเงินเต็มจำนวนใน 7 วันถ้ายังไม่สร้างลิงก์` : Cloud.me?.paid && !c.free ? 'จ่ายแล้ว ตรวจการ์ดให้พร้อมก่อนกด สร้างลิงก์แล้วขอคืนเงินไม่ได้' : ''; }; show(); Cloud.listen(show); Track.ready.then(show);
-      return open('ส่งการ์ด', { kind: 'share' }, field('ชื่อลิงก์ (a-z 0-9 และขีดกลาง)', i), el('p', { className: 'tip' }, `แขกจะเปิดที่ ${location.host}/w/ชื่อลิงก์ สร้างแล้วเปลี่ยนชื่อไม่ได้`), price, b, account(), stateLine, ...(Cloud.me ? own() : []));
+      return open('ส่งการ์ด', { kind: 'share' }, field('ชื่อลิงก์ (a-z 0-9 และขีดกลาง)', i), el('p', { className: 'tip' }, `แขกจะเปิดที่ ${location.host}/w/ชื่อลิงก์ สร้างแล้วเปลี่ยนชื่อไม่ได้`), price, b, el('p', { className: 'tip' }, 'สร้างลิงก์แล้วใช้เกมวันงานได้ทันที ', el('a', { href: '/games' }, 'ดูเกม 3 แบบ')), account(), stateLine, ...(Cloud.me ? own() : []));
     }
     const to = el('input', { id: 'ed-to', maxLength: 40, placeholder: 'เช่น คุณสมชาย', oninput: e => { link.querySelector('input').value = Cloud.guestLink(e.target.value.trim()); } }), link = copyRow('ลิงก์ของแขก', () => Cloud.guestLink(''), 'ed-link'), list = el('div', {}, el('p', { className: 'tip' }, 'กำลังโหลดคำตอบ'));
     open('ส่งการ์ด', { kind: 'share' }, field('ชื่อแขกบนซอง (ไม่ใส่ก็ได้)', to), link, el('p', { className: 'tip' }, 'แก้การ์ดหลังส่งแล้วได้ แขกเห็นฉบับล่าสุดเสมอ'), el('a', { className: 'main', href: '/live' }, 'เกมวันงาน'), el('p', { className: 'tip' }, 'ตอบคำถาม สุ่มผู้โชคดี และบิงโก แขกใช้ลิงก์การ์ดใบเดิม'), el('h3', {}, 'สวนคำอวยพร'), list, account(), ...own(), stateLine);
@@ -299,12 +299,14 @@
       else if (Cloud.config.line) box.replaceChildren(lineIn('เก็บการ์ดไว้กับ LINE'), el('p', { className: 'tip' }, 'เปิดแก้จากเครื่องไหนก็ได้ ไม่ต้องกลัวลิงก์หาย')); else box.replaceChildren();
     }; draw(); Cloud.listen(() => box.isConnected && draw()); return box;
   }
-  const lineIn = (t, back) => el('button', { type: 'button', className: 'line', onclick: async e => { const b = e.currentTarget; b.disabled = true; try { if (back) localStorage['wedding-after'] = '1'; await Cloud.signIn(); } catch (x) { b.disabled = false; toast.bad(x.message); } } }, t);
+  const lineIn = (t, back) => el('button', { type: 'button', className: 'line', onclick: async e => { const b = e.currentTarget; b.disabled = true; try { if (back && d()) localStorage['wedding-after'] = '1'; await Cloud.signIn(d() ? '/create' : '/my'); } catch (x) { b.disabled = false; toast.bad(x.message); } } }, t);
+  // ลบเสร็จแล้วเริ่มหน้าใหม่ ถ้าใบที่เปิดอยู่หายไปก็ไม่มีอะไรให้แก้ต่อ
+  const bin = (c, after) => el('button', { type: 'button', className: 'bin', 'aria-label': `ลบการ์ดของ ${c ? c.names : `${d().text.th.name1} & ${d().text.th.name2}`}`, onclick: async e => { const b = e.currentTarget; b.disabled = true; try { const here = !c || c.id === Cloud.me?.id, m = await Cloud.drop(c); if (m && here) { try { sessionStorage['wedding-say'] = m; } catch { } location.replace('/create'); if (location.pathname === '/create') location.reload(); return; } if (m) { toast.ok(m); after(); } } catch (x) { toast.bad(x.message); } b.disabled = false; } }, 'ลบ');
   // รายการการ์ดในบัญชี ใช้ทั้งในแผ่น "การ์ดของฉัน" และหน้าเริ่มทำการ์ด
-  function myList(none) {
+  function myList(none, skip) {
     const list = el('div', { className: 'list' }, el('p', { className: 'tip' }, 'กำลังโหลดการ์ดของคุณ'));
-    Cloud.myCards().then(r => list.replaceChildren(...(r.list.length ? r.list.map(c => el('div', { className: 'item' }, el('button', { type: 'button', className: 'name', onclick: async e => { if (c.id === Cloud.me?.id && d()) return sheets.share(); const b = e.currentTarget; b.disabled = true; const m = await Cloud.openCard(c.id); b.disabled = false; if (m) toast.bad(m); } }, el('b', {}, c.names)), el('span', {}, c.id === Cloud.me?.id && d() ? 'ใบที่เปิดอยู่' : c.published_at ? 'ส่งแล้ว' : 'ฉบับร่าง'))) : [el('p', { className: 'tip' }, none)]))).catch(e => list.replaceChildren(el('p', { className: 'bad' }, e.message), ...(Cloud.user ? [] : [lineIn('เข้าด้วย LINE', true)])));
-    return list;
+    const draw = () => Cloud.myCards().then(r => { const L = r.list.filter(c => c.id !== skip); list.replaceChildren(...(L.length ? L.map(c => el('div', { className: 'item' }, el('button', { type: 'button', className: 'name', onclick: async e => { if (c.id === Cloud.me?.id && d()) return sheets.share(); const b = e.currentTarget; b.disabled = true; const m = await Cloud.openCard(c.id); b.disabled = false; if (m) toast.bad(m); } }, el('b', {}, c.names)), el('span', {}, c.id === Cloud.me?.id && d() ? 'ใบที่เปิดอยู่' : c.published_at ? 'ส่งแล้ว' : 'ฉบับร่าง'), bin(c, draw))) : r.list.length ? [] : [el('p', { className: 'tip' }, none)])); }).catch(e => list.replaceChildren(el('p', { className: 'bad' }, e.message), ...(Cloud.user ? [] : [lineIn('เข้าด้วย LINE', true)])));
+    draw(); return list;
   }
   sheets.mine = () => { open('การ์ดของฉัน', { kind: 'mine' }, Cloud.user ? myList('ยังไม่มีการ์ดในบัญชีนี้') : lineIn('เข้าด้วย LINE', true)); };
   sheets.save = async () => {
@@ -313,7 +315,7 @@
     const say = el('p', { role: 'status' }, 'กำลังบันทึก'), more = el('div', { className: 'keep' }); open('บันทึกการ์ด', { kind: 'save' }, say, more);
     try { if (Cloud.state === 'conflict') throw new Error(STATE.conflict); await Cloud.save(); say.textContent = 'บันทึกแล้ว ปิดหน้านี้ได้เลย กลับมาแก้ต่อเมื่อไรก็ได้ หลังจากนี้ระบบบันทึกให้เองทุกครั้งที่แก้'; }
     catch (e) { say.className = 'bad'; say.textContent = `${e.message} ที่แก้ไว้ยังอยู่ในเครื่องนี้`; }
-    if (Cloud.me) more.replaceChildren(account(), ...own()); more.append(el('a', { className: 'main', href: '/', onclick: leave }, 'กลับหน้าแรก'));
+    if (Cloud.me) more.replaceChildren(account(), ...own()); more.append(el('a', { className: 'main', href: '/my', onclick: leave }, 'ไปที่งานของฉัน'));
   };
   const own = () => Cloud.me.key ? [copyRow('ลิงก์แก้ไข เก็บไว้เองคนเดียว', Cloud.editLink, 'ed-own'), el('p', { className: 'tip' }, 'ใครมีลิงก์นี้แก้การ์ดและเห็นคำตอบแขกได้ ใช้เปิดแก้จากเครื่องอื่น'), rekey('ลิงก์หลุดไปถึงคนอื่น ออกลิงก์ใหม่')] : [rekey('สร้างลิงก์แก้ไขให้อีกคน')];
   const rekey = t => { const b = el('button', { type: 'button', className: 'quiet', onclick: async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'แตะอีกครั้ง ลิงก์แก้ไขเดิมจะใช้ไม่ได้'; return; } try { await Cloud.newKey(); toast.ok('ได้ลิงก์แก้ไขใหม่แล้ว'); sheets[view.kind](); } catch (e) { toast.bad(e.message); } } }, t); return b; };
@@ -401,13 +403,12 @@
      รอ boot ก่อน เพราะต้องได้ฉบับล่าสุดก่อนบันทึก และหน้าอาจโหลดใหม่ระหว่างนั้น */
   async function viaLine() {
     let after = ''; try { after = localStorage['wedding-after'] || ''; localStorage.removeItem('wedding-after'); } catch { }
-    if (location.hash === '#line') {
-      history.replaceState(null, '', location.pathname); await Cloud.ready;
-      if (!Cloud.user) { if (!Cloud.config.line) return toast.bad('ตอนนี้เข้าด้วย LINE ไม่ได้ เปิดการ์ดด้วยลิงก์แก้ไขแทน'); try { localStorage['wedding-after'] = '1'; } catch { } return Cloud.signIn().catch(e => toast.bad(e.message)); }
-      after = '1';
-    }
+    if (location.hash === '#line') return location.replace('/my#line'); // ลิงก์เก่าของปุ่มเข้าด้วย LINE
+    // หน้างานของฉันพามา เปิดแผ่นส่งการ์ดให้เลย
+    if (location.hash === '#share' && d()) { history.replaceState(null, '', location.pathname); await booted; sheets.share(); }
     if (after && Cloud.user && d()) { await booted; sheets.mine(); }
   }
+  try { const m = sessionStorage['wedding-say']; if (m) { sessionStorage.removeItem('wedding-say'); toast.ok(m); } } catch { }
   let booted; Cloud.boot().then(m => { m = m || (browse ? '' : other()); if (m && !(/^เข้าสู่ระบบแล้ว/.test(m) && $('#start'))) toast(m); return viaLine(); }); // หน้าเริ่มทักชื่ออยู่แล้ว ไม่ต้องบอกซ้ำ
 
   if (Draft.fresh) { const n = SKINS[d().skin || 'rose']?.dress; if (n) { dressUp(d(), n); Draft.write(); applyDraft(); } }
@@ -434,7 +435,7 @@
     const swap = () => { const same = wish.skin === themeOf(d().skin || 'rose'), nm = wish.skin === 'rose' ? 'สวนกุหลาบ' : SKINS[wish.skin].name;
       const ok = el('button', { type: 'button', className: 'main', onclick: () => { if (same) return goOn(); d().skin = wish.skin; if (!d().ownDress) dressUp(d(), SKINS[wish.skin].dress); if (!Draft.write()) return toast.bad('เครื่องนี้เก็บเพิ่มไม่ได้ ลบรูปที่ไม่ใช้ออกก่อน'); Cloud.later(); try { sessionStorage['wedding-env'] = '1'; } catch { } goOn(); } }, same ? 'ทำการ์ดต่อ' : 'ใช้ธีมนี้ แล้วเปิดซองดู');
       turn(el('div', { className: 'swap' }, el('img', { src: `/shots/${wish.skin}-hero.webp`, width: 585, height: 1266, alt: '' }), el('h1', {}, ...(same ? [el('span', {}, `ธีม${nm}`), ' ', el('span', {}, 'ใช้อยู่แล้ว')] : [el('span', {}, 'เปลี่ยนเป็นธีม'), el('span', {}, nm)])), el('p', { className: 'sub' }, same ? named : `${named} ข้อความกับรูปอยู่ครบ${Cloud.me?.slug ? ' แขกที่มีลิงก์จะเห็นธีมใหม่ทันที' : ''}`), ok, el('button', { type: 'button', className: 'quiet', onclick: () => turn(pick) }, 'ดูธีมอื่น'))); };
-    const pick = el('div', { className: 'pick' }, home(), kept && el('div', { className: 'onhand' }, el('p', {}, named), el('button', { type: 'button', className: 'main', onclick: goOn }, 'ทำต่อ')), el('h1', {}, 'เลือกธีมการ์ดของคุณ'), el('p', { className: 'sub' }, 'เปลี่ยนทีหลังได้ ข้อความกับรูปไม่หาย'), trial(), shelf());
+    const pick = el('div', { className: 'pick' }, home(), ...(kept ? [el('div', { className: 'onhand' }, el('p', {}, named), bin(), el('button', { type: 'button', className: 'main', onclick: goOn }, 'ทำต่อ'))] : []), el('h1', {}, 'เลือกธีมการ์ดของคุณ'), el('p', { className: 'sub' }, 'เปลี่ยนทีหลังได้ ข้อความกับรูปไม่หาย'), trial(), shelf());
     // แท็บตัวอย่างเรียกกลับมาเมื่อลูกค้ากด "เลือกธีมนี้"
     window.pickTheme = id => { if (SKINS[id] && start.isConnected) choose(id); };
 
@@ -476,7 +477,7 @@
     const seat = () => Cloud.user ? page.querySelector('h1')?.before(acct) : page.append(acct);
     const door = () => { const now = Cloud.user ? Cloud.user.token : Cloud.config.line ? 'line' : ''; if (now === shown) return; shown = now;
       seat(); acct.classList.toggle('in', !!Cloud.user);
-      acct.replaceChildren(...(Cloud.user ? [el('p', {}, `สวัสดี ${Cloud.user.name || 'คุณ'}`), myList('ยังไม่มีการ์ด เลือกธีมเพื่อเริ่มใบแรก'), el('button', { type: 'button', className: 'quiet', onclick: () => Cloud.signOut() }, 'ออกจากระบบ')] : now ? [el('p', {}, 'เคยทำการ์ดไว้แล้ว'), lineIn('เข้าด้วย LINE')] : [])); };
+      acct.replaceChildren(...(Cloud.user ? [el('p', {}, `สวัสดี ${Cloud.user.name || 'คุณ'}`), myList('ยังไม่มีการ์ด เลือกธีมเพื่อเริ่มใบแรก', kept && Cloud.me?.id), el('button', { type: 'button', className: 'quiet', onclick: () => Cloud.signOut() }, 'ออกจากระบบ')] : now ? [el('p', {}, 'เคยทำการ์ดไว้แล้ว'), lineIn('เข้าด้วย LINE')] : [])); };
     const start = el('div', { id: 'start' });
     const turn = to => { page = to; start.replaceChildren(to); start.classList.toggle('choosing', to === pick); start.scrollTop = 0; seat(); };
     const step2 = () => { chose.replaceChildren(`ธีม${wish.skin === 'rose' ? 'สวนกุหลาบ' : SKINS[wish.skin].name} `, el('button', { type: 'button', onclick: () => { wish.a = a.value.trim(); wish.b = b.value.trim(); turn(pick); } }, 'เปลี่ยนธีม')); turn(form); if (matchMedia('(pointer:fine)').matches) (a.value ? b : a).focus(); };

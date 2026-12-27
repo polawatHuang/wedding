@@ -55,5 +55,6 @@ export async function decide(id, ok) { const p = await repo.get(Number(id)); if 
 /** บันทึกว่าแอดมินโอนคืนแล้ว การ์ดกลับเป็นยังไม่จ่าย ใช้ได้เฉพาะการ์ดที่ยังไม่สร้างลิงก์ หรือรายการที่ลูกค้าจ่ายซ้ำ */
 export async function refund(id) { const r = await repo.refund(Number(id)); if (r === 'live') throw new AppError(409, 'published', 'การ์ดนี้สร้างลิงก์ให้แขกแล้ว จึงไม่เข้าเงื่อนไขคืนเงิน'); if (!r) throw new AppError(409, 'decided', 'รายการนี้คืนเงินไม่ได้ โหลดหน้าใหม่'); }
 export const totals = repo.totals;
-export const dropSlips = async (card) => { for (const p of await repo.ofCard(card)) await fs.rm(file(p.id), { force: true }); };
+export const slipFiles = async (card) => (await repo.ofCard(card)).map((p) => file(p.id));
+export const dropSlips = async (card) => { for (const f of await slipFiles(card)) await fs.rm(f, { force: true }); };
 export { names };

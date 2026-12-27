@@ -312,6 +312,19 @@ test('คืนเงิน: บันทึกได้เฉพาะการ
   assert.equal((await as(t, `/payments/${(await of(d)).id}/refund`, 'POST')).body.error.code, 'published'); env.freePublish = true;
 });
 
+test('ลบการ์ดเอง: หายทั้งการ์ดและลิงก์แขก แต่ใบที่มีรายการจ่ายเงินต้องให้ร้านลบ', async () => {
+  env.freePublish = true; const c = await make(); const del = (x, key = x.key) => call(`/api/cards/${x.id}`, { method: 'DELETE', key }); const image = await call(`/api/cards/${c.id}/images`, { method: 'POST', key: c.key, type: 'image/png', body: PNG }); assert.equal(image.status, 201);
+  assert.equal((await publish(c, 'gone-card')).status, 200); assert.equal((await call('/api/public/gone-card')).status, 200);
+  assert.equal((await del(c, 'wrong')).status, 403); assert.equal((await call('/api/public/gone-card')).status, 200);
+  assert.equal((await del(c)).status, 200); assert.equal((await call('/api/public/gone-card')).status, 404); assert.equal((await call(`/api/cards/${c.id}`, { key: c.key })).status, 403);
+  await assert.rejects(fs.access(path.join(env.uploads, c.id))); assert.equal((await publish(await make(), 'gone-card')).status, 200, 'ชื่อลิงก์ว่างให้ใช้ใหม่');
+  await as(await boss('boss', MY), '/settings', 'PUT', PAY); env.freePublish = false; const p = await make(); slipAnswer = { code: '200200', data: { amount: 999, transRef: 'DEL1' } }; assert.equal((await sendSlip(p)).body.paid, true);
+  assert.equal((await del(p)).body.error.code, 'has_payment'); assert.equal((await call(`/api/cards/${p.id}`, { key: p.key })).status, 200);
+  await pool.query('UPDATE cards SET paid_at = NULL WHERE id = ?', [p.id]);
+  for (const st of ['refunded', 'review', 'checking']) { await pool.query('UPDATE payments SET status = ? WHERE card_id = ?', [st, p.id]); assert.equal((await del(p)).status, 409, st); }
+  await pool.query("UPDATE payments SET status = 'rejected' WHERE card_id = ?", [p.id]); assert.equal((await del(p)).status, 200); env.freePublish = true;
+});
+
 test('โค้ดส่วนลด: ยอดใน QR และสลิปลดตามโค้ด ปิดโค้ดแล้วคนที่ใส่ไว้ได้ราคาเดิม และเปลี่ยนโค้ดหลังส่งสลิปไม่ได้', async () => {
   const t = await setup(PAY); env.freePublish = false; const add = (b) => as(t, '/codes', 'POST', b); const NID = { code: 'nid100', partner: 'ร้านนิด', discount: 100, commission: 150 };
   assert.equal((await call('/api/admin/codes')).status, 401); assert.equal((await call('/api/admin/stats')).status, 401);

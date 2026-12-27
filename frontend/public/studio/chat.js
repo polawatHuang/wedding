@@ -22,7 +22,7 @@
   const box = el('div', { id: 'ww-chat', role: 'dialog', 'aria-labelledby': 'ww-title', hidden: true }, el('header', {}, faces[1], el('div', {}, title, el('p', {}, 'ถามเรื่องการ์ด ราคา หรือวันงาน')), el('button', { type: 'button', className: 'shut', 'aria-label': 'ปิด', onclick: () => shut() }, svg('M6 6l12 12M18 6L6 18'))), log, form, note);
 
   /* ---------- พาไป ---------- */
-  const PAGES = ['refund', 'privacy', 'terms', 'services', 'about', 'contact'], at = location.pathname.split('/')[1], here = create ? 'create' : at === 'themes' ? 'theme' : PAGES.includes(at) ? at : 'home';
+  const PAGES = ['refund', 'privacy', 'terms', 'services', 'about', 'contact', 'games', 'my'], at = location.pathname.split('/')[1], here = create ? 'create' : at === 'themes' ? 'theme' : ['services', 'about', 'contact', 'games', 'my'].includes(at) ? at : 'home';
   const theme = () => create ? document.documentElement.dataset.theme || '' : at === 'themes' ? location.pathname.split('/')[2] : '';
   const names = () => ['a', 'b'].map(k => document.getElementById('lp-' + k)?.value.trim()).every(Boolean) ? '&' + new URLSearchParams({ a: document.getElementById('lp-a').value.trim(), b: document.getElementById('lp-b').value.trim() }) : '';
   function visit(to) {

@@ -29,7 +29,7 @@ export default async function Page() {
   ] };
   return (<>
     {/* ลิงก์แก้ไขและขากลับจาก LINE Login รุ่นเดิมชี้มาหน้าแรก ต้องส่งต่อก่อนหน้านี้วาด */}
-    <script dangerouslySetInnerHTML={{ __html: "if(/^#(edit|login)=/.test(location.hash))location.replace('/create'+location.hash)" }} />
+    <script dangerouslySetInnerHTML={{ __html: "(function(h){if(/^#edit=/.test(h))location.replace('/create'+h);else if(/^#login=/.test(h)){var b='';try{b=localStorage['wedding-back']||''}catch(e){}location.replace((/^\\/(create|games|live|my)$/.test(b)?b:'/my')+h)}})(location.hash)" }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
     <Landing {...s} qa={qa} />
     <Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" />

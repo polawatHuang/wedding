@@ -1,5 +1,13 @@
 /* ส่งร่างขึ้นเซิร์ฟเวอร์ ใช้เฉพาะเมื่อหน้าเว็บตั้ง CARD.api ไว้
    เจ้าของการ์ดยืนยันตัวด้วยกุญแจในลิงก์แก้ไข หรือบัญชี LINE ที่ผูกการ์ดไว้ */
+// ถามก่อนลบ ปุ่มที่ปลอดภัยได้โฟกัสก่อน กดพลาดแล้วการ์ดไม่หาย
+const sure = (head, text) => new Promise(done => {
+  const mk = (tag, o, ...k) => { const e = Object.assign(document.createElement(tag), o); e.append(...k); return e; };
+  const no = mk('button', { type: 'button', textContent: 'เก็บไว้', autofocus: true }), yes = mk('button', { type: 'button', className: 'yes', textContent: 'ลบการ์ด' });
+  const box = mk('dialog', { className: 'sure' }, mk('h2', { id: 'sure-h', textContent: head }), mk('p', { textContent: text }), mk('div', {}, no, yes)); box.setAttribute('aria-labelledby', 'sure-h');
+  let ok = false; no.onclick = () => box.close(); yes.onclick = () => { ok = true; box.close(); }; box.onclick = e => { if (e.target === box) box.close(); }; box.onclose = () => { box.remove(); done(ok); };
+  document.body.append(box); box.showModal();
+});
 const Cloud = (() => {
   const KEY = 'wedding-cloud'; let me = null, who = null, cfg = {}, busy = null, timer = 0, edits = 0, state = ''; const hear = []; let ready = Promise.resolve();
   try { me = JSON.parse(localStorage[KEY] || 'null'); } catch { }
@@ -42,12 +50,25 @@ const Cloud = (() => {
     later() { if (me && this.on && state !== 'conflict') { edits += 1; if (!me.dirty) { me.dirty = true; keep(); } tell('saving'); clearTimeout(timer); timer = setTimeout(() => save().catch(() => {}), 1800); } },
     async publish(slug) { await save(); const r = await call(`/cards/${me.id}/publish`, { method: 'POST', body: { slug } }); me.slug = r.slug; keep(); return r; },
     get user() { return who; }, get config() { return cfg; }, get ready() { return ready; },
-    async signIn() { const v = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join(''); if (Draft.data) await save().catch(e => { if (!me || me.key) throw e; }); // การ์ดที่เปิดผ่านบัญชีบันทึกไม่ได้เมื่อหมดเวลาเข้าสู่ระบบ ร่างอยู่ในเครื่อง บันทึกต่อหลังเข้าใหม่
-      localStorage['wedding-login'] = v; location.href = `${CARD.api}/api/auth/line/start?web=${encodeURIComponent(location.origin)}&c=${await hex(v)}`; },
+    async signIn(back = '/my') { const v = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join(''); if (Draft.data) await save().catch(e => { if (!me || me.key) throw e; }); // การ์ดที่เปิดผ่านบัญชีบันทึกไม่ได้เมื่อหมดเวลาเข้าสู่ระบบ ร่างอยู่ในเครื่อง บันทึกต่อหลังเข้าใหม่
+      localStorage['wedding-login'] = v; localStorage['wedding-back'] = back; location.href = `${CARD.api}/api/auth/line/start?web=${encodeURIComponent(location.origin)}&c=${await hex(v)}`; },
     async signOut() { try { await fetch(CARD.api + '/api/auth/sign-out', { method: 'POST', headers: { Authorization: 'Bearer ' + who.token } }); } catch { } out(); },
     // หมดอายุแล้วลืมบัญชีไปเลย ปุ่มเข้าด้วย LINE จะกลับมาแทน
     async myCards() { try { return await call('/me/cards', { head: { Authorization: 'Bearer ' + who.token } }); } catch (e) { if (e.code === 'sign_in') out(); throw e; } },
     openCard(id) { if (Draft.data) localStorage['wedding-draft-old'] = localStorage[Draft.key]; me = { id, key: me?.id === id ? me.key : null, rev: 0, mine: true }; keep(); return this.boot(); },
+    // คืนคำบอกผลเมื่อลบแล้ว คืนค่าว่างเมื่อลูกค้าเปลี่ยนใจ ไม่ส่ง c มาคือใบที่เปิดอยู่
+    async drop(c) {
+      const here = !c || c.id === me?.id, id = c?.id || me?.id, sent = here ? me?.slug : c.published_at; await ready;
+      if (id && !cfg.can_delete) throw new Error('ตอนนี้ลบเองไม่ได้ ทักร้านจากหน้าติดต่อเรา');
+      const t = Draft.data?.text?.th || {}, names = c?.names || `${t.name1} & ${t.name2}`;
+      if (!await sure(`ลบการ์ดของ ${names}`, sent ? 'แขกที่มีลิงก์จะเปิดการ์ดไม่ได้ทันที รายชื่อแขก คำอวยพร และเกมจะหายไปด้วย กู้คืนไม่ได้' : 'ข้อความและรูปที่แต่งไว้จะหายไป กู้คืนไม่ได้')) return '';
+      let say = `ลบการ์ดของ ${names} แล้ว`;
+      if (here) { clearTimeout(timer); await busy?.catch(() => {}); clearTimeout(timer); }
+      if (here ? me : id) try { await call('/cards/' + (here ? me.id : id), { method: 'DELETE', head: who && (!here || !me.key) ? { Authorization: 'Bearer ' + who.token } : {} }); }
+      catch (e) { if (!here || e.code !== 'no_access') throw e; say = `เอาการ์ดของ ${names} ออกจากเครื่องนี้แล้ว`; } // ลบไปแล้วจากเครื่องอื่น เหลือแต่ฉบับในเครื่องนี้
+      if (here) { me = null; Draft.clear(); } return say;
+    },
+    game: (method = 'GET', body) => call(`/cards/${me.id}/game`, { method, body }),
     payment: () => call(`/cards/${me.id}/pay`),
     code: c => call(`/cards/${me.id}/code`, { method: 'PUT', body: { code: c } }),
     slip: f => call(`/cards/${me.id}/pay`, { method: 'POST', body: f, type: f.type }),

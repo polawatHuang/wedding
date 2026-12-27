@@ -20,3 +20,8 @@
 @keyframes toast-nudge{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
 @media(prefers-reduced-motion:reduce){#toasts .toast,#toasts .toast *{animation:none;transition:none}}
 @media print{#toasts{display:none}}
+
+/* หน้าต่างถามก่อนลบ อยู่ไฟล์นี้เพราะทุกหน้าที่ลบการ์ดได้โหลดไฟล์นี้อยู่แล้ว */
+dialog.sure{box-sizing:border-box;width:min(440px,calc(100vw - 32px));margin:auto;padding:28px;border:0;border-radius:28px;background:#fffaf5;color:#3b1a20;box-shadow:0 40px 90px -20px #3b0d16b3;font:400 17px/1.6 'Anuphan',system-ui,sans-serif;text-align:start}
+dialog.sure::backdrop{background:#2b0f17a6}dialog.sure h2{margin:0 0 8px;font:600 24px/1.4 'Anuphan',system-ui,sans-serif;color:#5c1420;overflow-wrap:anywhere}dialog.sure p{margin:0 0 22px}
+dialog.sure div{display:grid;grid-template-columns:1fr 1fr;gap:12px}dialog.sure button{min-height:54px;border:2px solid #8c2338;border-radius:27px;background:none;color:#8c2338;font:600 18px 'Anuphan',system-ui,sans-serif;cursor:pointer}dialog.sure .yes{background:#a3182c;border-color:#a3182c;color:#fff}dialog.sure button:focus-visible{outline:3px solid #5c1420;outline-offset:3px}

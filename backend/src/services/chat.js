@@ -9,10 +9,10 @@ import { all, forWeb } from './settings.js';
 /* ผู้ช่วยขายมุมขวาล่าง: ตอบเฉพาะข้อเท็จจริงด้านล่าง พาไปหน้าที่ต้องการ และส่งต่อแอดมินทาง LINE เมื่อไม่รู้
    AI เลือกปุ่มได้จากรายการนี้เท่านั้น จึงพาลูกค้าไปเว็บอื่นไม่ได้แม้ถูกหลอกถาม */
 const GO = {
-  create: 'เริ่มทำการ์ดฟรี', themes: 'ดูธีมทั้งหมด', edit: 'ลองแก้การ์ด', games: 'ลองเล่นเกม', price: 'ดูราคา', services: 'บริการทั้งหมด', faq: 'คำถามที่พบบ่อย', refund: 'เงื่อนไขคืนเงิน', terms: 'ข้อตกลง', privacy: 'ข้อมูลส่วนตัว', contact: 'ช่องทางติดต่อ', line: 'คุยกับแอดมินใน LINE',
+  create: 'เริ่มทำการ์ดฟรี', themes: 'ดูธีมทั้งหมด', edit: 'ลองแก้การ์ด', games: 'เปิดห้องเกม', my: 'งานของฉัน', price: 'ดูราคา', services: 'บริการทั้งหมด', faq: 'คำถามที่พบบ่อย', refund: 'เงื่อนไขคืนเงิน', terms: 'ข้อตกลง', privacy: 'ข้อมูลส่วนตัว', contact: 'ช่องทางติดต่อ', line: 'คุยกับแอดมินใน LINE',
 };
 const TOOL = { 'tool-info': 'แก้ชื่อและวันงาน', 'tool-skin': 'เปลี่ยนธีม', 'tool-doll': 'แต่งตุ๊กตา', 'tool-font': 'เปลี่ยนตัวอักษร', 'tool-photos': 'ใส่รูป', 'tool-parts': 'จัดส่วนของการ์ด', 'tool-share': 'ส่งการ์ดให้แขก' };
-const PAGE = { home: 'หน้าแรก', create: 'กำลังทำการ์ด', theme: 'หน้ารายละเอียดธีม', services: 'หน้าบริการ', about: 'หน้าเกี่ยวกับเรา', contact: 'หน้าติดต่อเรา' };
+const PAGE = { home: 'หน้าแรก', create: 'กำลังทำการ์ด', theme: 'หน้ารายละเอียดธีม', services: 'หน้าบริการ', about: 'หน้าเกี่ยวกับเรา', contact: 'หน้าติดต่อเรา', games: 'หน้าเกม', my: 'หน้างานของฉัน' };
 const body = z.strictObject({
   page: z.enum(Object.keys(PAGE)), theme: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
   messages: z.array(z.strictObject({ role: z.enum(['user', 'assistant']), content: z.string().trim().min(1).max(600) })).min(1).max(12).refine((m) => m.at(-1)?.role === 'user'),

@@ -5,7 +5,7 @@ import { z } from 'zod';
 import { env } from '../env.js';
 import { AppError } from '../errors.js';
 import * as repo from '../repositories/cards.js';
-import { dropSlips, names } from './payments.js';
+import { dropSlips, names, slipFiles } from './payments.js';
 import { isFree } from './settings.js';
 import { tryOpen } from './codes.js';
 import { sourceOf } from './stats.js';
@@ -67,6 +67,14 @@ export const search = async (q) => (await repo.search(q)).map(line);
 const need = async (id) => { const c = /^[a-f0-9]{16}$/.test(id) ? await repo.byId(id) : null; if (!c) throw new AppError(404, 'not_found', 'ไม่พบการ์ดใบนี้'); return c; };
 export const grant = async (id) => { await need(id); await repo.markPaid(id); };
 export async function remove(id) { const c = await need(id); await dropSlips(id); await repo.remove(id); await fs.rm(path.join(env.uploads, id), { recursive: true, force: true }); hot.delete(c.slug); }
+
+// ประวัติการจ่ายเงินต้องอยู่ให้ร้านตรวจและคืนเงินได้ ใบที่มีเงินเกี่ยวข้องจึงให้ร้านเป็นคนลบ
+export async function removeOwn(c) {
+  const slips = await slipFiles(c.id);
+  if (!await repo.removeFree(c.id)) throw new AppError(409, 'has_payment', 'การ์ดใบนี้มีรายการจ่ายเงิน ทักร้านทาง LINE ให้ช่วยลบ');
+  for (const f of slips) await fs.rm(f, { force: true });
+  await fs.rm(path.join(env.uploads, c.id), { recursive: true, force: true }); hot.delete(c.slug); return { ok: true };
+}
 
 async function live(slug) {
   const c = /^[a-z0-9-]{3,40}$/.test(slug) ? await repo.bySlug(slug) : null;

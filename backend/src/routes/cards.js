@@ -10,6 +10,7 @@ cards.post('/cards', limit(60, 60), json, c.create);
 cards.use('/cards/:id', limit(600, 10), c.requireOwner);
 cards.get('/cards/:id', c.read);
 cards.put('/cards/:id', json, c.save);
+cards.delete('/cards/:id', c.remove);
 cards.post('/cards/:id/images', express.raw({ type: ['image/jpeg', 'image/png'], limit: '3mb' }), c.addImage);
 cards.post('/cards/:id/publish', json, c.publish);
 cards.post('/cards/:id/claim', a.claim);

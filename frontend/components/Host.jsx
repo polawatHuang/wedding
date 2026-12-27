@@ -1,28 +1,22 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { oops, toast } from '../lib/toast.js';
-import { call, useRoom, useTick } from './useRoom.js';
+import { RoomForm, useOwner } from './Owner.jsx';
+import { useRoom, useTick } from './useRoom.js';
 
 /** รีโมตของเจ้าของงาน: ใช้มือเดียวกลางงานได้ จึงมีปุ่มหลักเพียงปุ่มเดียวต่อหนึ่งจังหวะ */
-export default function Host({ api }) {
-  const [own, setOwn] = useState(undefined); const [err, setErr] = useState('');
-  useEffect(() => {
-    let me = null; try { me = JSON.parse(localStorage['wedding-cloud'] || 'null'); } catch { /* ไม่มีการ์ดในเครื่องนี้ */ }
-    const m = /^#edit=([a-f0-9]{16})\.([\w-]{20,})$/.exec(location.hash); if (m) { me = { id: m[1], key: m[2] }; history.replaceState(null, '', location.pathname); }
-    if (!me) { setOwn(null); return; }
-    call(`${api}/api/cards/${me.id}`, { headers: { 'X-Edit-Key': me.key } }).then((c) => setOwn({ ...me, slug: c.published ? c.slug : null, a: c.draft.text?.th?.name1 || 'บ่าว', b: c.draft.text?.th?.name2 || 'สาว' })).catch((e) => { setErr(e.message); setOwn(null); });
-  }, [api]);
-  if (own === undefined) return <main className="host"><p>กำลังเปิดห้องเกม</p></main>;
-  if (!own) return <main className="host"><h1>ยังไม่พบการ์ดของคุณ</h1><p>{err || 'เปิดลิงก์แก้ไขของคุณในเครื่องนี้ก่อน แล้วกดเกมวันงานอีกครั้ง'}</p><a className="main" href="/create">ไปหน้าการ์ด</a></main>;
-  if (!own.slug) return <main className="host"><h1>สร้างลิงก์ให้แขกก่อน</h1><p>แขกจะเข้าห้องเกมจากการ์ดใบเดียวกัน</p><a className="main" href="/create">ไปหน้าการ์ด</a></main>;
-  return <Panel api={api} own={own} />;
+export default function Host({ api, host }) {
+  const o = useOwner();
+  if (!o) return <main className="host"><p>กำลังเปิดห้องเกม</p></main>;
+  if (!o.card?.slug) return <main className="host"><header><a href="/my">งานของฉัน</a><b>เกมวันงาน</b></header><h1>เปิดห้องเกม</h1><p>ทำครั้งเดียว แล้วใช้ได้ทั้งสามเกม</p><RoomForm o={o} host={host} /></main>;
+  return <Panel api={api} own={o.card} />;
 }
 const GAMES = [['quiz', 'ตอบคำถาม', 'ทีมบ่าวแข่งทีมสาว'], ['draw', 'สุ่มผู้โชคดี', 'ชื่อแขกในพายุกลีบกุหลาบ'], ['bingo', 'บิงโก', 'กระดานรูปของคุณสองคน']];
 
 function Panel({ api, own }) {
   const { state: s, lost, now, refresh } = useRoom(`${api}/api/public/${own.slug}/game`, 900); const [tab, setTab] = useState('live'); const [setup, setSetup] = useState(null); const [busy, setBusy] = useState(false); const [everyone, setEveryone] = useState(false); const [sure, setSure] = useState('');
   useTick(300, s?.phase === 'ask' || s?.phase === 'spin');
-  const own_ = useCallback((method, body) => call(`${api}/api/cards/${own.id}/game`, { method, body, headers: { 'X-Edit-Key': own.key } }), [api, own]);
+  const own_ = useCallback((method, body) => window.Cloud.game(method, body), []);
   useEffect(() => { own_('GET').then((r) => setSetup(r.setup)).catch(oops); }, [own_]);
   const lock = useRef(false);
   const act = useCallback(async (a, more) => { if (lock.current) return; lock.current = true; setBusy(true); setSure(''); try { await own_('POST', { a, ...more }); } catch (e) { oops(e); } lock.current = false; setBusy(false); refresh(); }, [own_, refresh]);
@@ -32,11 +26,11 @@ function Panel({ api, own }) {
   const Btn = ({ a, more, children, ...p }) => <button type="button" className="main" disabled={busy} onClick={() => act(a, more)} {...p}>{children}</button>;
   return (
     <main className="host">
-      <header><a href="/create">กลับหน้าการ์ด</a><b>เกมวันงาน</b></header>
+      <header><a href="/my">งานของฉัน</a><b>เกมของ {own.a} &amp; {own.b}</b></header>
       <nav>{[['live', 'คุมเกม'], ['quiz', 'คำถาม'], ['bingo', 'คำบิงโก']].map(([k, n]) => <button type="button" key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</nav>
       {tab === 'live' && s && <>
         <p className="stat"><b>{s.players}</b> คนในห้อง <span>ทีม{own.a} {s.teams.a} · ทีม{own.b} {s.teams.b}</span></p>
-        {!s.kind && <><div className="links"><a href={`/w/${own.slug}/screen`} target="_blank" rel="noopener">เปิดจอใหญ่</a><a href={`/w/${own.slug}/play`} target="_blank" rel="noopener">ลองเป็นแขก</a></div><p className="tip">เปิดจอใหญ่บนโน้ตบุ๊กที่ต่อโปรเจกเตอร์ แขกสแกนคิวอาร์บนจอเพื่อเข้าห้อง</p><div className="games">{GAMES.map(([k, n, d]) => <button type="button" key={k} disabled={busy} onClick={() => act(`${k}.open`)}><b>{n}</b><small>{d}</small></button>)}</div></>}
+        {!s.kind && <><Guide slug={own.slug} go={setTab} open={!s.players} /><h2>เลือกเกมที่จะเล่น</h2><div className="games">{GAMES.map(([k, n, d]) => <button type="button" key={k} disabled={busy} onClick={() => act(`${k}.open`)}><b>{n}</b><small>{d}</small></button>)}</div></>}
         {s.kind === 'quiz' && <div className="step">
           {s.phase === 'lobby' && <><h2>รอแขกเข้าห้อง</h2><p>พร้อมแล้วกดเริ่มข้อแรก มี {s.n} ข้อ</p><Btn a="quiz.next" more={{ i: s.i }}>เริ่มข้อแรก</Btn></>}
           {s.phase === 'ask' && <><h2>ข้อ {s.i + 1}: {s.q}</h2><p>ตอบแล้ว {s.answered} จาก {s.players} คน เหลือ {Math.max(0, Math.ceil((s.endsAt - now()) / 1000))} วินาที</p><Btn a="quiz.show">เปิดเฉลยเลย</Btn></>}
@@ -52,6 +46,15 @@ function Panel({ api, own }) {
       
     </main>
   );
+}
+
+/** ครั้งแรกไม่รู้จะเริ่มตรงไหน: เรียงตามวันจริง พอมีคนเข้าห้องแล้วพับเก็บ */
+function Guide({ slug, go, open }) {
+  const copy = async () => { const u = `${location.origin}/w/${slug}/screen`; try { await navigator.clipboard.writeText(u); toast.ok('คัดลอกแล้ว ส่งไปเปิดบนโน้ตบุ๊กที่ต่อจอ'); } catch { toast.bad(`คัดลอกไม่ได้ พิมพ์ ${u} บนโน้ตบุ๊กแทน`); } };
+  return (<details className="guide" open={open}><summary>วิธีใช้ 3 ขั้น</summary><ol>
+    <li><h3>ก่อนวันงาน ใส่เรื่องของคุณ</h3><p>มีคำถามและคำบิงโกตัวอย่างให้แล้ว แก้เป็นเรื่องของคุณสองคน</p><div className="links"><button type="button" onClick={() => go('quiz')}>แก้คำถาม</button><button type="button" onClick={() => go('bingo')}>แก้คำบิงโก</button></div></li>
+    <li><h3>ลองซ้อมหนึ่งรอบ</h3><p>เปิดจอใหญ่ แล้วใช้อีกเครื่องลองเป็นแขก</p><div className="links"><a href={`/w/${slug}/screen`} target="_blank" rel="noopener">เปิดจอใหญ่</a><a href={`/w/${slug}/play`} target="_blank" rel="noopener">ลองเป็นแขก</a></div></li>
+    <li><h3>วันงาน เปิดจอแล้วกดเลือกเกม</h3><p>เปิดลิงก์จอใหญ่บนโน้ตบุ๊กที่ต่อโปรเจกเตอร์ แขกสแกนคิวอาร์บนจอ คุณคุมจากหน้านี้</p><button type="button" className="soft" onClick={copy}>คัดลอกลิงก์จอใหญ่</button></li></ol></details>);
 }
 
 function Setup({ kind, setup, save }) {

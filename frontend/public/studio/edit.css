@@ -231,3 +231,5 @@ body.loading::after{content:"กำลังเปิดการ์ดของ
 #start .swap{display:grid;justify-items:center;gap:8px;text-align:center;width:min(100%,430px);box-sizing:border-box;margin:auto;padding:26px 24px 14px;border-radius:30px;background:#fffdf9;box-shadow:0 30px 70px -30px #3b0d1680}#start .swap img{width:min(44vw,190px);height:auto;aspect-ratio:3/5;max-height:40svh;object-fit:cover;object-position:50% 0;border-radius:20px;box-shadow:0 20px 36px -18px #3b0d1699;margin-bottom:14px}#start .swap h1{font:600 clamp(23px,6.4vw,28px)/1.4 'Anuphan',system-ui,sans-serif;color:var(--wine);margin:0}#start .swap h1 span{display:inline-block}#start .swap p{margin:0 0 14px;text-wrap:balance}#start .swap .main{width:100%}
 /* การแจ้งเตือนอยู่ใต้แถบบนของหน้าแก้การ์ด จอกว้างแถบอยู่ข้างการ์ด ไม่ต้องหลบ */
 @media(max-width:899px){:root.editing{--toast-top:76px}}
+
+:is(#sheet,#start) .bin{flex:none;min-width:48px;min-height:48px;padding:0 10px;border:0;background:none;color:#a3182c;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}#start .onhand p{flex:1}#start .onhand{gap:6px}

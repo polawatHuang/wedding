@@ -7,7 +7,7 @@ const Draft = {
   key: 'wedding-draft', data: null, wish: null, base: '',
   read() {
     if (CARD.draft) { this.files(CARD.id); return this.data = this.full(CARD.draft); }
-    try { const c = JSON.parse(localStorage['wedding-cloud'] || 'null'); if (c) this.files(c.id); const d = JSON.parse(localStorage[this.key]); if (d && d.v === 1 && d.text) this.data = this.full(d); } catch { } return this.data || this.start();
+    try { const c = JSON.parse(localStorage['wedding-cloud'] || 'null'); if (c) this.files(c.id); const d = JSON.parse(localStorage[this.key]); if (d && d.v === 1 && d.text) this.data = this.full(d); } catch { } return this.data || (CARD.mode === 'my' ? null : this.start());
   },
   // มาจากหน้าขาย: ลูกค้าเปิดซองดูชื่อตัวเองไปแล้ว จึงเข้าหน้าแก้พร้อมชื่อและธีมที่เลือกได้เลย
   start() {

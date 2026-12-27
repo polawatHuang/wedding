@@ -5,6 +5,7 @@ export const requireOwner = async (req, res, next) => { req.card = await cards.o
 export const create = async (req, res) => res.status(201).json(await cards.create(req.body));
 export const read = (req, res) => res.json(cards.read(req.card));
 export const save = async (req, res) => res.json(await cards.save(req.card, req.body ?? {}));
+export const remove = async (req, res) => res.json(await cards.removeOwn(req.card));
 export const addImage = async (req, res) => res.status(201).json(await cards.addImage(req.card, req.body));
 export const publish = async (req, res) => res.json(await cards.publish(req.card, req.body));
 export const replies = async (req, res) => res.json(await cards.replies(req.card));

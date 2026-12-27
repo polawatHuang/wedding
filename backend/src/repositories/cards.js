@@ -18,4 +18,6 @@ export const byUser = (user) => query('SELECT id, draft, slug, published_at, pai
 export const setKey = (id, hash) => query('UPDATE cards SET edit_hash = :hash WHERE id = :id', { id, hash });
 export const search = (q) => query('SELECT id, slug, draft, published_at, paid_at, created_at FROM cards WHERE :q = \'\' OR slug LIKE :like OR id = :q OR draft LIKE :like ORDER BY created_at DESC LIMIT 50', { q, like: `%${q.replace(/[\\%_]/g, '\\$&')}%` });
 export const markPaid = (id) => query('UPDATE cards SET paid_at = COALESCE(paid_at, UTC_TIMESTAMP()) WHERE id = :id', { id });
+// เจ้าของลบเองได้เฉพาะใบที่ไม่มีเงินเกี่ยวข้อง ตรวจใน SQL เดียวกัน กันสลิปที่ส่งเข้ามาพร้อมกันหายไปกับการ์ด
+export const removeFree = async (id) => (await query("DELETE FROM cards WHERE id = :id AND paid_at IS NULL AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.card_id = :id AND p.status <> 'rejected')", { id })).affectedRows === 1;
 export const remove = async (id) => (await query('DELETE FROM cards WHERE id = :id', { id })).affectedRows === 1;
