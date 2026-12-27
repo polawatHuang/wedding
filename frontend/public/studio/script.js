@@ -29,7 +29,7 @@ const env = $('#envelope'), card = $('#card');
 const wait = ms => new Promise(r => setTimeout(r, ms));
 function sheet(sel, src, n, cols) {
   const cv = $(sel), c = cv.getContext('2d'), im = new Image(); let at = 0;
-  const s = { n, cols, el: cv, im, src }, draw = s.draw = i => { at = i; if (!im.complete || !im.naturalWidth) return; const { n, cols } = s, w = im.naturalWidth / cols, h = im.naturalHeight / Math.ceil(n / cols); if (cv.width / cv.height !== w / h) cv.height = Math.round(cv.width * h / w); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(im, i % cols * w, Math.floor(i / cols) * h, w, h, 0, 0, cv.width, cv.height); };
+  const s = { n, cols, el: cv, im, src }, draw = s.draw = i => { at = s.at = i; if (s.doll) { const { theme, o, w, h } = s.doll; if (cv.width / cv.height !== w / h) cv.height = Math.round(cv.width * h / w); if (Doll.draw(theme, o, i, cv)) return; } if (!im.complete || !im.naturalWidth) return; const { n, cols } = s, w = im.naturalWidth / cols, h = im.naturalHeight / Math.ceil(n / cols); if (cv.width / cv.height !== w / h) cv.height = Math.round(cv.width * h / w); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(im, i % cols * w, Math.floor(i / cols) * h, w, h, 0, 0, cv.width, cv.height); };
   im.addEventListener('load', () => draw(Math.min(at, s.n - 1)));
   return s;
 }
@@ -207,13 +207,21 @@ async function load(im, src, tries = 3) {
 }
 // ชุดแรกคือสิ่งที่เห็นตอนเปิดซอง ชุดหลังคือภาพที่ต้องเลื่อนลงไปถึงจะเจอ
 const own = e => [e, e.dataset.src], mine_ = e => !e.closest('[data-only]') || e.closest('[data-only]').dataset.only === themeOf(skin), lidOn = () => themeOf(skin) === 'rose';
-const first = [...(calm ? [] : [...reel_().map((im, i) => [im, `assets/open-${i}.webp`]), [petal, 'assets/petals.webp']]), [couple.im, couple.src], ...$$('.still, .scene>img').map(own)];
+const first = [...(calm ? [] : [...reel_().map((im, i) => [im, `assets/open-${i}.webp`]), [petal, 'assets/petals.webp']]), ...(CONFIG.dolls ? [] : [[couple.im, couple.src]]), ...$$('.still, .scene>img').map(own)];
 const later = [...$$('[data-src]:not(.still, .scene>img)').filter(mine_).map(own), [dance.im, dance.src], [dye.mask, 'assets/dance-mask.webp'], ...(lidOn() ? [[lid.im, lid.src]] : [])];
 let got = 0; const tap = $('.tap'), total = first.length + later.length;
 const tell = () => { tap.textContent = env.classList.contains('ready') ? T('tap') : `${T('preparing')} ${Math.round(got / total * 100)}%`; };
 onLang.push(tell); tell();
 const track = l => Promise.all(l.map(([im, src]) => load(im, asset(src)).then(() => { got++; tell(); })));
-const core = track(first), all = core.then(() => track(later));
+// ตุ๊กตาที่ลูกค้าแต่งเองใช้ชุดภาพแยกชั้น ถ้าไม่เคยแต่งใช้ภาพสำเร็จเดิม เปลี่ยนให้เห็นเมื่อภาพมาครบแล้วเท่านั้น
+let dollNo = 0;
+async function dressDolls() {
+  const me = ++dollNo, theme = themeOf(skin), o = CONFIG.dolls, u = asset(couple.src); let ok = !!o;
+  if (o) await Doll.load(theme, o).catch(() => { ok = false; });
+  if (!ok && couple.im.getAttribute('src') !== u) await load(couple.im, u);
+  if (me !== dollNo) return; const { w, h } = Doll.SETS[theme]; couple.doll = ok ? { theme, o, w, h } : null; couple.draw(Math.min(couple.at ?? 0, couple.n - 1));
+}
+const core = Promise.all([track(first), CONFIG.dolls && dressDolls()]), all = core.then(() => track(later));
 // ภาพชุดหลังช้าเกิน 12 วินาทีก็เปิดได้เลย เพราะแขกยังไม่เห็นส่วนนั้น และมันโหลดต่อเบื้องหลังได้
 const isReady = Promise.race([all, core.then(() => wait(12000))]).then(() => { env.classList.add('ready'); tell(); });
 
@@ -414,7 +422,8 @@ const thanks = (() => {
   $('#thx').onclick = () => dlg.close(); onLang.push(() => who && fill());
   return (name, go, by, own = null) => {
     party = own; dlg.classList.toggle('mine', !!own); who = (T('dearYou') + name.replace(/^คุณ\s*/, lang === 'th' ? '' : '$&')).slice(0, 60); yes = go; how = by; fill(); dlg.classList.toggle('bye', !yes); if (!dlg.open) dlg.showModal();
-    const im = couple.im, { n, cols } = couple, w = im.naturalWidth / cols, h = im.naturalHeight / Math.ceil(n / cols), f = th().couple.loop ? 0 : n - 1; if (w) { kiss.width = w; kiss.height = h; kiss.getContext('2d').drawImage(im, f % cols * w, Math.floor(f / cols) * h, w, h, 0, 0, w, h); }
+    const f0 = th().couple.loop ? 0 : couple.n - 1; if (couple.doll) { kiss.width = couple.doll.w; kiss.height = couple.doll.h; Doll.draw(couple.doll.theme, couple.doll.o, f0, kiss); }
+    const im = couple.im, { n, cols } = couple, w = couple.doll ? 0 : im.naturalWidth / cols, h = im.naturalHeight / Math.ceil(n / cols), f = f0; if (w) { kiss.width = w; kiss.height = h; kiss.getContext('2d').drawImage(im, f % cols * w, Math.floor(f / cols) * h, w, h, 0, 0, w, h); }
     if (!own && Theme.thanks(dlg, who, yes)) { clearInterval(timer); return; }
     if (calm) return; sky ||= sparks($('#sky'), { night: true }); sky.petals(yes ? 34 : 26, 9); clearInterval(timer);
     if (yes) { let i = 0; shot(0); setTimeout(() => dlg.open && shot(1), 450); timer = setInterval(() => { if (document.hidden) return; shot(++i); if (i % 5 === 0) sky.petals(16, 9); if (i > 40) clearInterval(timer); }, 1150); }
@@ -494,7 +503,7 @@ async function setSkin(id) {
   if (id === skin) return; const from = themeOf(skin); skin = id; document.documentElement.dataset.skin = id; const moved = from !== themeOf(id);
   if (moved) { clearInterval(beat); document.documentElement.dataset.theme = themeOf(id); Object.assign(couple, th().couple); }
   const swap = (im, src) => { const u = asset(src); return im.getAttribute('src') === u ? 0 : load(im, u); };
-  await Promise.all([...new Set([...$$('[data-src]').filter(mine_), $('.still', env)])].filter(e => /^assets\/[\w/-]+\.webp$/.test(e.dataset.src) && !/photo-/.test(e.dataset.src)).map(e => swap(e, e.dataset.src)).concat(swap(petal, 'assets/petals.webp'), swap(dance.im, dance.src), swap(couple.im, couple.src), lidOn() ? swap(lid.im, lid.src) : 0));
+  await Promise.all([...new Set([...$$('[data-src]').filter(mine_), $('.still', env)])].filter(e => /^assets\/[\w/-]+\.webp$/.test(e.dataset.src) && !/photo-/.test(e.dataset.src)).map(e => swap(e, e.dataset.src)).concat(swap(petal, 'assets/petals.webp'), swap(dance.im, dance.src), dressDolls(), lidOn() ? swap(lid.im, lid.src) : 0));
   if (id === skin && moved) { Theme.enter(themeOf(id)); say(); if (started) { couple.draw(couple.n - 1); if (th().couple.loop) live(); } }
   if (id === skin) { windOn?.(); reel_().forEach((im, i) => swap(im, `assets/open-${i}.webp`)); }
 }
@@ -510,7 +519,7 @@ function applyDraft() {
   planList('rv in');
   $('#qr').src = CONFIG.giftQr; $('#qr-sample').hidden = !CONFIG.giftQr.startsWith('assets/qr-sample'); $('.locket img').src = CONFIG.watchPhoto;
   if (JSON.stringify(CONFIG.photos) !== old) gallery.rebuild(gallery.cur);
-  if (CONFIG.dress) dye.recolor(CONFIG.dress); layout(); say(); return setSkin(CONFIG.skin || 'rose');
+  if (CONFIG.dress) dye.recolor(CONFIG.dress); layout(); say(); return (CONFIG.skin || 'rose') === skin ? dressDolls() : setSkin(CONFIG.skin || 'rose');
 }
 document.documentElement.dataset.font = CONFIG.font || 'hand'; if (CONFIG.dress) dye.recolor(CONFIG.dress); layout();
 Theme.enter(themeOf(skin)); onLang.push(Theme.words); Theme.words(); isReady.then(Theme.words);

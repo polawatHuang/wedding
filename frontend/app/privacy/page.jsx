@@ -1,7 +1,7 @@
 import { SITE, shop } from '../../lib/site.js';
 
 export const revalidate = 300;
-export const metadata = { metadataBase: new URL(SITE), title: 'ข้อมูลส่วนตัว | การ์ดแต่งงานออนไลน์', description: 'เราเก็บข้อมูลอะไร ใช้ทำอะไร และขอลบได้อย่างไร', robots: { index: true }, alternates: { canonical: '/privacy' } };
+export const metadata = { metadataBase: new URL(SITE), title: 'ข้อมูลส่วนตัว | วันวิวาห์ WanWiwa', description: 'เราเก็บข้อมูลอะไร ใช้ทำอะไร และขอลบได้อย่างไร', robots: { index: true }, alternates: { canonical: '/privacy' } };
 export default async function Page() {
   const { contact } = await shop();
   return (

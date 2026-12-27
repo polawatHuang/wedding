@@ -6,7 +6,7 @@
   const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k in props) if (/^(aria-|data-)/.test(k)) e.setAttribute(k, props[k]); e.append(...kids.filter(k => k != null)); return e; };
   const icon = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
   const I = {
-    info: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4', color: 'M12 3s6.500 7 6.500 11.500a6.500 6.500 0 01-13 0C5.500 10 12 3 12 3zM9 15a3 3 0 003 3', font: 'M5 19l6-14h2l6 14M7.500 14h9', photo: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9.500h.01', list: 'M4 6h16M4 12h16M4 18h16',
+    info: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4', color: 'M12 3s6.500 7 6.500 11.500a6.500 6.500 0 01-13 0C5.500 10 12 3 12 3zM9 15a3 3 0 003 3', font: 'M5 19l6-14h2l6 14M7.500 14h9', photo: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9.500h.01', list: 'M4 6h16M4 12h16M4 18h16', doll: 'M8.500 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM2.500 20c0-4 2.500-6 6-6s6 2 6 6M16.500 11.500a3 3 0 10-1-5.800M17 14.200c2.800.3 4.500 2.300 4.500 5.800',
     undo: 'M9 6L4 11l5 5M4 11h10a5 5 0 010 10h-2', redo: 'M15 6l5 5-5 5M20 11H10a5 5 0 000 10h2', eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 100 6 3 3 0 000-6', x: 'M6 6l12 12M18 6L6 18', up: 'M6 15l6-6 6 6', down: 'M6 9l6 6 6-6', send: 'M21 3L3 10.500l7.500 3L13.500 21z', left: 'M15 6l-6 6 6 6', right: 'M9 6l6 6-6 6', plus: 'M12 5v14M5 12h14', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13'
   };
   const btn = (label, d, onclick, cls = '') => el('button', { type: 'button', className: cls, onclick, 'aria-label': label, title: label }, icon(d));
@@ -97,7 +97,64 @@
   const two = key => [lang, lang === 'th' ? 'en' : 'th'].map((l, i) => field(l === 'th' ? 'ภาษาไทย' : 'ภาษาอังกฤษ', area(l, key, 'ed-t' + i)));
   const move = (list, i, by) => { const a = [...list], [x] = a.splice(i, 1); a.splice(i + by, 0, x); return a; };
 
+  /* ---------- ตุ๊กตาคู่บ่าวสาว ---------- */
+  const DOLL = {
+    hair: { slick: 'เรียบเสย', side: 'ปัดข้าง', messy: 'เซ็ตยุ่ง', curly: 'หยิก', bun: 'มวยต่ำ', long: 'ผมยาว', pony: 'หางม้า', bob: 'บ๊อบ' },
+    tint: [['#1d1918', 'ดำ'], ['#4a2c22', 'น้ำตาลเข้ม'], ['#8a5533', 'น้ำตาลทอง'], ['#c79a62', 'บลอนด์'], ['#7a2430', 'แดงไวน์'], ['#a9a6a8', 'เทาเงิน']],
+    skin: [['#fbdccb', 'ขาวอมชมพู'], ['#f1c9b2', 'ขาวเหลือง'], ['#dfab88', 'น้ำผึ้งอ่อน'], ['#c58a63', 'น้ำผึ้ง'], ['#9a6544', 'แทน'], ['#6b442f', 'เข้ม']],
+    cloth: { g: [['#2e292a', 'ดำ'], ['#24365f', 'กรมท่า'], ['#8b8e97', 'เทา'], ['#e9dfcd', 'ครีม'], ['#6d2233', 'ไวน์แดง'], ['#3f5a45', 'เขียวเข้ม']], f: [['#ffffff', 'ขาว'], ['#f0dfc4', 'แชมเปญ'], ['#f4c3cb', 'ชมพูอ่อน'], ['#c5d6ee', 'ฟ้าอ่อน'], ['#d4c5e8', 'ม่วงอ่อน'], ['#b23a4e', 'แดง']] }
+  };
+  let who = 'f', stage = null;
+  // เวทีในแผ่นเครื่องมือ: แผ่นนี้บังตุ๊กตาบนการ์ดในมือถือ จึงต้องเห็นตุ๊กตาตัวเดียวกันตรงนี้
+  function dollStage(theme) {
+    const S = Doll.SETS[theme], cv = el('canvas', { width: S.w, height: S.h }), mix = [0, 1].map(() => el('canvas', { width: S.w, height: S.h })), fx = el('canvas', { className: 'fx' }), box = el('div', { className: 'stage', 'data-theme': theme, role: 'img', 'aria-label': 'ตุ๊กตาที่กำลังแต่ง ปัดซ้ายขวาเพื่อหมุน' }, cv, fx), c = cv.getContext('2d');
+    let o = null, at = S.face, id = 0, sp = null; const paint = () => o && Doll.draw(theme, o, at, cv);
+    // ปัดนิ้วเพื่อหมุนดูรอบตัว
+    let x0 = 0, a0 = 0, drag = false; box.onpointerdown = e => { drag = true; id++; x0 = e.clientX; a0 = at; box.setPointerCapture(e.pointerId); };
+    box.onpointermove = e => { if (!drag) return; const n = Math.max(S.spin[0], Math.min(S.spin[1], Math.round(a0 + (e.clientX - x0) / box.clientWidth * (S.spin[1] - S.spin[0]) * 1.3))); if (n !== at) { at = n; paint(); } };
+    box.onpointerup = box.onpointercancel = () => { drag = false; };
+    return {
+      box, theme,
+      async set(next, show) {
+        const was = o && structuredClone(o), me = ++id; next = structuredClone(next || {}); try { await Doll.load(theme, next); } catch { if (me === id) toast('โหลดตุ๊กตาไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองอีกครั้ง'); return; } if (me !== id) return; o = next;
+        if (!was || !show || calm) { at = show || !was ? S.face : at; return paint(); }
+        // หมุนหนึ่งรอบ แล้วลุคใหม่ไล่ขึ้นจากชายผ้าพร้อมประกาย
+        const t0 = performance.now(), from = S.spin[0], T = 1150; sp ||= sparks(fx); let shot = 0;
+        const f = t => {
+          if (me !== id) return; const k = Math.min(1, Math.max(0, (t - t0) / T)), e = k * k * (3 - 2 * k); at = Math.round(from + (S.face - from) * e); const y = S.h * (1.08 - 1.16 * e);
+          Doll.draw(theme, was, at, mix[0]); Doll.draw(theme, o, at, mix[1]); c.clearRect(0, 0, S.w, S.h); c.save(); c.beginPath(); c.rect(0, 0, S.w, y); c.clip(); c.drawImage(mix[0], 0, 0); c.restore(); c.save(); c.beginPath(); c.rect(0, y, S.w, S.h); c.clip(); c.drawImage(mix[1], 0, 0); c.restore();
+          const g = c.createLinearGradient(0, y - 34, 0, y + 34); g.addColorStop(0, '#fff3cf00'); g.addColorStop(.5, '#fff6dce6'); g.addColorStop(1, '#fff3cf00'); c.globalCompositeOperation = 'source-atop'; c.fillStyle = g; c.fillRect(0, y - 34, S.w, 68); c.globalCompositeOperation = 'source-over';
+          if (k > shot * .25 && shot < 4) { sp.burst(sp.w * (.36 + .28 * (shot % 2)), sp.h * Math.max(.1, y / S.h), 14, 90, ['#f0c465', '#fff1c9', '#ffffff'], { g: 50, life: 1, s: 1.8 }); shot++; }
+          k < 1 ? requestAnimationFrame(f) : paint();
+        };
+        requestAnimationFrame(f);
+      }
+    };
+  }
+  function setDoll(k, val) {
+    const w = who, was = CONFIG.dolls; if ((k === 'cloth' && val.toLowerCase()) === Doll.full(themeOf(skin), was)[w].cloth) return;
+    change(`doll-${w}-${k}`, dr => { const n = copy(dr.dolls || {}); n[w] = { ...n[w], [k]: val }; dr.dolls = n; }); sheets.doll(); stage.set(CONFIG.dolls, true);
+  }
+  // ภาพย่อทรงผมตัดจากตุ๊กตาตัวจริง จึงเห็นสีผมและสีผิวที่เลือกไว้แล้ว
+  async function hairThumb(cv, theme, w, id) {
+    const o = copy(CONFIG.dolls || {}); o[w] = { ...o[w], hair: id }; try { await Doll.load(theme, o); } catch { return; } if (!cv.isConnected) return;
+    const S = Doll.SETS[theme], t = el('canvas', { width: S.w, height: S.h }), [x, y] = Doll.head(theme, w), z = S.h * (theme === 'night' ? .15 : .2); Doll.draw(theme, o, S.face, t); cv.getContext('2d').drawImage(t, x - z / 2, y - z * .36, z, z, 0, 0, cv.width, cv.height);
+  }
+
   const sheets = {
+    doll() {
+      const theme = themeOf(CONFIG.skin || 'rose'), r = Doll.full(theme, CONFIG.dolls)[who], w = who, thumbs = []; if (stage?.theme !== theme) stage = dollStage(theme);
+      const sw = (k, name, list, own) => el('div', { className: 'field' }, el('span', {}, name), el('div', { className: 'dots', role: 'group', 'aria-label': name }, ...list.map(([c, n]) => { const b = el('button', { type: 'button', 'aria-label': n, title: n, 'aria-pressed': String(r[k] === c), onclick: () => setDoll(k, c) }); b.style.setProperty('--c', c); return b; }),
+        own ? el('label', { className: 'own', title: 'เลือกสีเอง' }, el('input', { type: 'color', value: r[k], 'aria-label': `${name} เลือกสีเอง`, onchange: e => setDoll(k, e.target.value) })) : null));
+      const cloth = DOLL.cloth[w], def = Doll.SETS[theme][w];
+      open('แต่งตุ๊กตาให้เหมือนคุณ', { kind: 'doll' }, stage.box,
+        el('div', { className: 'whose', role: 'group', 'aria-label': 'แต่งใคร' }, ...[['f', 'เจ้าสาว'], ['g', 'เจ้าบ่าว']].map(([k, n]) => el('button', { type: 'button', 'aria-pressed': String(k === w), onclick: () => { who = k; sheets.doll(); } }, n))),
+        el('div', { className: 'field' }, el('span', {}, 'ทรงผม'), el('div', { className: 'hairs', role: 'group', 'aria-label': 'ทรงผม' }, ...Doll.HAIR[w].map(id => { const cv = el('canvas', { width: 144, height: 144 }); thumbs.push([cv, id]); return el('button', { type: 'button', 'data-hair': id, 'aria-pressed': String(r.hair === id), onclick: () => setDoll('hair', id) }, cv, el('span', {}, DOLL.hair[id])); }))),
+        sw('tint', 'สีผม', DOLL.tint), sw('skin', 'สีผิว', DOLL.skin),
+        sw('cloth', theme === 'lotus' ? (w === 'g' ? 'สีโจงกระเบน' : 'สีสไบและผ้านุ่ง') : w === 'g' ? 'สีสูท' : 'สีชุดเจ้าสาว', cloth.some(x => x[0] === def) ? cloth : [[def, 'สีของธีม'], ...cloth.slice(0, 5)], true),
+        CONFIG.dolls ? el('button', { type: 'button', className: 'quiet', onclick: () => { change('doll-reset', dr => delete dr.dolls); sheets.doll(); } }, 'กลับเป็นตุ๊กตาแบบเดิม') : el('p', { className: 'tip' }, 'ปัดที่ตุ๊กตาเพื่อหมุนดูรอบตัว เปลี่ยนธีมแล้วลุคนี้ตามไปด้วย'));
+      stage.set(CONFIG.dolls); thumbs.forEach(([cv, id]) => hairThumb(cv, theme, w, id));
+    },
     text(key) { open('แก้ข้อความ', { kind: 'text', arg: key }, ...two(key), el('p', { className: 'tip' }, 'กด Enter เพื่อขึ้นบรรทัดใหม่ ลบจนว่างเพื่อซ่อน')); },
     info() {
       const [day, time] = parts(), name = (l, k, label) => field(label, el('input', { id: `ed-${k}-${l}`, value: words(l, k), maxLength: 40, lang: l, oninput: e => change(`${l}.${k}`, dr => put(dr, l, k, e.target.value), liveText(l, k)) }));
@@ -259,7 +316,7 @@
   /* ---------- แถบเครื่องมือ ---------- */
   const undo = btn('ย้อนกลับ', I.undo, () => step(past, future)), redo = btn('ทำซ้ำ', I.redo, () => step(future, past));
   const topbar = el('div', { id: 'edtop' }, undo, redo, el('button', { type: 'button', className: 'main', onclick: preview }, icon(I.eye), 'ดูแบบแขก'));
-  const TOOLS = [['info', 'ข้อมูลงาน', I.info], ['skin', 'ธีม', I.color], ['font', 'ตัวอักษร', I.font], ['photos', 'รูป', I.photo], ['parts', 'จัดส่วน', I.list], ...(Cloud.on ? [['share', 'ส่งการ์ด', I.send]] : [])];
+  const TOOLS = [['info', 'ข้อมูลงาน', I.info], ['skin', 'ธีม', I.color], ['doll', 'ตุ๊กตา', I.doll], ['font', 'ตัวอักษร', I.font], ['photos', 'รูป', I.photo], ['parts', 'จัดส่วน', I.list], ...(Cloud.on ? [['share', 'ส่งการ์ด', I.send]] : [])];
   const tools = el('nav', { id: 'edbar', 'aria-label': 'เครื่องมือแก้การ์ด' }, ...TOOLS.map(([k, n, i]) => el('button', { type: 'button', 'data-tool': k, onclick: () => { if (view?.kind === k) return shut(); mark(null); sheets[k](); if (k === 'photos') go('gallery'); } }, icon(i), el('span', {}, n))));
   const back = el('button', { type: 'button', id: 'edback', className: 'main', onclick: resume }, 'กลับไปแก้ต่อ'), note = el('p', { id: 'edtoast', role: 'status' });
   const ui = el('div', { id: 'studio' }, topbar, tools, sheet, back, note);
@@ -281,6 +338,7 @@
     else if (m = hit('.qr')) fn = () => sheets.qr();
     else if (m = hit('#watch')) fn = () => { m.classList.add('open'); sheets.watch(); };
     else if (m = hit('#map')) fn = () => sheets.map();
+    else if (m = hit('#couple')) { mark(null); sheets.doll(); return; }
     else if (m = hit('.clock b, .date')) fn = () => sheets.info();
     else if (m = hit('[data-t]') || $('[data-t]', hit('#rsvp') || document.createElement('i'))) { const k = m.dataset.t; fn = () => sheets.text(k); }
     e.preventDefault(); e.stopPropagation(); if (!fn) return shut();

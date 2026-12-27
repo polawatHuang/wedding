@@ -1,6 +1,6 @@
 /* ฉบับร่างของลูกค้า: เก็บเฉพาะสิ่งที่แก้ ทับบนค่าตั้งต้นของธีม
    หน้าแขก: ได้ร่างมากับหน้าใน window.CARD   หน้าแก้: เก็บในเครื่องก่อนเสมอ แล้วค่อยส่งขึ้นเซิร์ฟเวอร์ (cloud.js)
-   รูปร่างข้อมูล: { v, skin, font, date, mapQuery, photos, watchPhoto, giftQr, plan, dress, order, hidden, text: { th, en } }
+   รูปร่างข้อมูล: { v, skin, font, date, mapQuery, photos, watchPhoto, giftQr, plan, dress, dolls, order, hidden, text: { th, en } }
    รูปที่อัปโหลดแล้วเก็บเป็น "file:<ชื่อไฟล์>" ย้ายเซิร์ฟเวอร์ทีหลังได้โดยไม่ต้องแก้ร่าง */
 const CARD = window.CARD || {}; // { mode: 'guest' | 'edit', api, id, slug, draft }
 const Draft = {
@@ -13,7 +13,7 @@ const Draft = {
   start() {
     try {
       const s = JSON.parse(localStorage['wedding-start'] || 'null'); localStorage.removeItem('wedding-start'); const [a, b] = [s?.a, s?.b].map(x => typeof x === 'string' ? x.trim().slice(0, 40) : ''); if (!a || !b) return null;
-      this.fresh = true; this.data = this.named(a, b); if (s.skin && s.skin !== 'rose') this.data.skin = String(s.skin); this.write();
+      this.fresh = true; this.data = this.named(a, b); if (s.skin && s.skin !== 'rose') this.data.skin = String(s.skin); if (s.dolls && typeof s.dolls === 'object') this.data.dolls = s.dolls; this.write();
     } catch { } return this.data;
   },
   named: (a, b) => ({ v: 1, text: { th: { name1: a, name2: b, giftAccount: `บัญชี ${b}` }, en: { name1: a, name2: b, giftAccount: `Account name: ${b}` } } }),

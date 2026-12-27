@@ -27,7 +27,7 @@ export async function cardPage({ card, title, description, image, url, guest, de
     // วันแต่ง (เวลาไทย) การ์ดใบเดิมกลายเป็นทางเข้าห้องเกม
     const day = (x) => new Date(x + 7 * 36e5).toISOString().slice(0, 10); const at = Date.parse(card.draft.date ?? '');
     const today = !Number.isNaN(at) && day(at) === day(Date.now());
-    h = h.replace('</main>', () => `<p class="made"><a href="/">สร้างการ์ดแบบนี้</a></p></main>${today ? `<a class="play-now" href="/w/${esc(card.slug)}/play">วันนี้แล้ว เข้าห้องเกม</a>` : ''}`);
+    h = h.replace('</main>', () => `<p class="made"><a href="/">สร้างการ์ดแบบนี้กับ วันวิวาห์ WanWiwa</a></p></main>${today ? `<a class="play-now" href="/w/${esc(card.slug)}/play">วันนี้แล้ว เข้าห้องเกม</a>` : ''}`);
   }
   return h;
 }

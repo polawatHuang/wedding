@@ -7,6 +7,9 @@ const image = z.string().regex(/^(assets\/[a-z0-9-]+\.(webp|png)|file:[a-f0-9]{3
 const section = z.enum(['gallery', 'count', 'place', 'plan', 'dress', 'menu', 'gift', 'rsvp']);
 const words = z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9]{0,30}$/), z.union([text(400), z.array(z.union([text(300), z.array(text(300)).max(2)])).max(12)]));
 
+const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
+const doll = (hair) => z.strictObject({ hair: z.enum(hair).optional(), tint: hex.optional(), skin: hex.optional(), cloth: hex.optional() }).optional();
+
 export const draftSchema = z.strictObject({
   v: z.literal(1),
   skin: z.enum(['rose', 'lavender', 'blue', 'sage', 'lotus', 'night']).optional(),
@@ -17,7 +20,8 @@ export const draftSchema = z.strictObject({
   watchPhoto: image.optional(),
   giftQr: image.optional(),
   plan: z.array(z.tuple([z.string().regex(/^\d\d:\d\d$/), z.string().max(600).regex(/^[MmLlHhVvCcSsQqTtAaZz0-9 ,.\-]+$/)])).min(1).max(10).optional(),
-  dress: z.array(z.string().regex(/^#[0-9a-f]{6}$/i)).length(3).optional(),
+  dress: z.array(hex).length(3).optional(),
+  dolls: z.strictObject({ g: doll(['slick', 'side', 'messy', 'curly']), f: doll(['bun', 'long', 'pony', 'bob']) }).optional(),
   ownDress: z.boolean().optional(),
   order: z.array(section).length(8).refine((a) => new Set(a).size === 8).optional(),
   hidden: z.array(section).max(8).optional(),

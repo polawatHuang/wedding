@@ -1,5 +1,9 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { createContext, useContext, useEffect, useRef } from 'react';
+import { doll } from '../lib/doll-client.js';
+
+/** ตุ๊กตาที่คู่นี้แต่งไว้ ทุกจอในห้องเกมจึงเป็นคู่เดียวกับบนการ์ด */
+export const Dolls = createContext(null);
 
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const art = (skin, name) => `/studio/assets/${skin === 'rose' ? '' : `${skin}/`}${name}.webp`;
@@ -12,12 +16,13 @@ function stage(cv, frame) {
 
 /** คู่บ่าวสาว: close 0 = ยืนห่าง ๆ, 1 = จูบกัน ภาพเลื่อนไปหาค่าใหม่อย่างนุ่มนวล */
 export function Couple({ close = 0, className = '' }) {
-  const ref = useRef(null); const goal = useRef(close); goal.current = close;
+  const ref = useRef(null); const goal = useRef(close); goal.current = close; const mine = useContext(Dolls);
   useEffect(() => {
-    const cv = ref.current; const c = cv.getContext('2d'); const im = new Image(); im.src = '/studio/assets/couple.webp'; let at = goal.current * 50; let on = true; let shown = -1; let last = performance.now();
-    const f = (t) => { if (!on) return; const q = Math.min(0.05, (t - last) / 1000); last = t; const g = goal.current * 50; at += Math.sign(g - at) * Math.min(Math.abs(g - at), 9 * q); if (calm()) at = g; const i = Math.round(at); if (i !== shown && im.complete && im.naturalWidth) { shown = i; c.clearRect(0, 0, 400, 480); c.drawImage(im, (i % 8) * 400, Math.floor(i / 8) * 480, 400, 480, 0, 0, 400, 480); } requestAnimationFrame(f); }; requestAnimationFrame(f);
+    const cv = ref.current; const c = cv.getContext('2d'); const im = new Image(); let D = null; const plain = () => { im.src = '/studio/assets/couple.webp'; };
+    if (mine) doll().then(async (x) => { await x.load('rose', mine); D = x; }).catch(plain); else plain(); let at = goal.current * 50; let on = true; let shown = -1; let last = performance.now();
+    const f = (t) => { if (!on) return; const q = Math.min(0.05, (t - last) / 1000); last = t; const g = goal.current * 50; at += Math.sign(g - at) * Math.min(Math.abs(g - at), 9 * q); if (calm()) at = g; const i = Math.round(at); if (i !== shown && D) { shown = i; D.draw('rose', mine, i, cv); } else if (i !== shown && im.complete && im.naturalWidth) { shown = i; c.clearRect(0, 0, 400, 480); c.drawImage(im, (i % 8) * 400, Math.floor(i / 8) * 480, 400, 480, 0, 0, 400, 480); } requestAnimationFrame(f); }; requestAnimationFrame(f);
     return () => { on = false; };
-  }, []);
+  }, [mine]);
   return <canvas ref={ref} width="400" height="480" className={`couple ${className}`} role="img" aria-label="คู่บ่าวสาว" />;
 }
 

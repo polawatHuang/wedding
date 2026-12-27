@@ -94,7 +94,7 @@
 /* กลับเข้าหน้าแก้แล้วต้องเห็นข้อความทันที ไม่ต้องรอไล่ขึ้นทีละบรรทัดเหมือนแขก */
 .editing .go .ln{animation-delay:0s!important;animation-duration:.01s!important}
 /* ข้อความชั้นหน้าแรกต้องรับการแตะได้ แม้มีกลีบกุหลาบบินทับ */
-.editing #petals,.editing #couple{pointer-events:none}
+.editing #petals{pointer-events:none}.editing #couple{cursor:pointer}
 
 @media(min-width:1000px){
   #sheet{left:calc(50% + var(--w)/2 + 24px);translate:0;bottom:auto;top:24px;width:min(360px,calc(50vw - var(--w)/2 - 40px));max-height:calc(100dvh - 48px);border-radius:20px;box-shadow:0 10px 40px #2d242730}
@@ -147,3 +147,26 @@ body.loading::after{content:"กำลังเปิดการ์ดของ
 .themes [aria-pressed=true] img{outline-color:var(--wine)}
 .themes span{display:block;padding:7px 0 0;text-align:center;text-wrap:balance}
 [data-theme=night] :is(#studio,#start){--wine:#26337c}
+
+/* แต่งตุ๊กตา: เวทีติดอยู่บนสุดของแผ่น เลื่อนเลือกข้างล่างแล้วยังเห็นตุ๊กตา */
+#sheet:has(.stage){max-height:min(76dvh,calc(100dvh - 48px))}
+#sheet .stage{position:sticky;top:0;z-index:2;flex:none;overflow:hidden;height:min(33vh,290px);box-shadow:0 0 0 7px #fff;border-radius:16px;background:radial-gradient(90% 80% at 50% 30%,#fffaf3,#f6dccb 75%,#eec4b2);touch-action:pan-y;cursor:grab}
+#sheet .stage[data-theme=lotus]{background:radial-gradient(90% 80% at 50% 30%,#fffdf6,#fbe3da 70%,#cfe0cf)}
+#sheet .stage[data-theme=night]{background:radial-gradient(90% 90% at 50% 40%,#4a5796,#1b2550 70%,#101a3f)}
+.stage canvas{position:absolute;left:50%;bottom:-2%;height:100%;width:auto;transform:translateX(-50%)}
+.stage[data-theme=night] canvas:first-child{height:128%;bottom:-14%}
+#sheet .stage .fx{inset:0;width:100%;height:100%;transform:none;pointer-events:none}
+.whose{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:#2d24270f}
+#studio .whose button{justify-content:center;min-height:40px;padding:0 12px;border:0;border-radius:999px;background:none;color:inherit;font:inherit;cursor:pointer}
+#studio .whose [aria-pressed=true]{background:#fff;color:var(--wine);box-shadow:0 1px 5px #2d242726}
+.hairs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#studio .hairs button{flex-direction:column;gap:2px;min-width:0;padding:4px 2px 6px;border:1px solid #2d242726;border-radius:14px;background:none;color:inherit;font:inherit;font-size:13px;line-height:1.3;cursor:pointer}
+#studio .hairs [aria-pressed=true]{border-color:var(--wine);box-shadow:0 0 0 1.5px var(--wine)}
+.hairs canvas{display:block;width:min(100%,76px);height:auto;aspect-ratio:1}
+.dots{display:flex;flex-wrap:wrap;gap:0 2px}
+#studio .dots button,.dots .own{position:relative;flex:none;width:min(44px,calc((100% - 12px)/7));height:44px;min-height:0;padding:0;border:0;background:none;border-radius:50%;cursor:pointer}
+.dots button::before,.dots .own::before{content:"";position:absolute;inset:6px 5px;margin:auto;aspect-ratio:1;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px #2d242733}
+.dots .own::before{background:conic-gradient(#e66,#ec6,#6c8,#6ad,#a7d,#e66)}
+.dots [aria-pressed=true]::before{box-shadow:inset 0 0 0 1px #2d242733,0 0 0 2px #fff,0 0 0 4px var(--wine)}
+.dots .own input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.dots .own:focus-within::before{outline:2px solid var(--wine);outline-offset:3px}

@@ -3,7 +3,7 @@ import Landing from '../components/Landing.jsx';
 import { NAME, SITE, faq, shop } from '../lib/site.js';
 
 export const revalidate = 300;
-const title = 'การ์ดแต่งงานออนไลน์ 3D ทำเองได้ ลองฟรีก่อนจ่าย';
+const title = 'การ์ดแต่งงานออนไลน์ 3D ลองทำฟรี | วันวิวาห์ WanWiwa';
 const description = 'ใส่ชื่อสองคน แล้วเปิดซองดูการ์ดแต่งงานออนไลน์ของคุณทันที แก้ได้ทุกจุด ส่งทาง LINE แขกตอบรับในการ์ด พร้อมเกมวันงาน จ่ายครั้งเดียวต่องาน';
 export const metadata = {
   metadataBase: new URL(SITE), title, description, robots: { index: true, follow: true }, alternates: { canonical: '/' },
@@ -15,8 +15,8 @@ export const viewport = { width: 'device-width', initialScale: 1, viewportFit: '
 export default async function Page() {
   const s = await shop(); const qa = faq(s.price);
   const ld = { '@context': 'https://schema.org', '@graph': [
-    { '@type': 'WebSite', name: NAME, url: `${SITE}/`, inLanguage: 'th' },
-    { '@type': 'Product', name: 'การ์ดแต่งงานออนไลน์ 1 งาน', description, image: `${SITE}/home.jpg`, offers: { '@type': 'Offer', price: s.price, priceCurrency: 'THB', availability: 'https://schema.org/InStock', url: `${SITE}/#price` } },
+    { '@type': 'WebSite', name: NAME, alternateName: ['วันวิวาห์', 'WanWiwa'], url: `${SITE}/`, inLanguage: 'th' },
+    { '@type': 'Product', name: 'การ์ดแต่งงานออนไลน์ 1 งาน', brand: { '@type': 'Brand', name: NAME }, description, image: `${SITE}/home.jpg`, offers: { '@type': 'Offer', price: s.price, priceCurrency: 'THB', availability: 'https://schema.org/InStock', url: `${SITE}/#price` } },
     { '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
   ] };
   return (<>
