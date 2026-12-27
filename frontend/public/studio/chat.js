@@ -30,7 +30,7 @@
     if (create && to === 'create') return shut(); // อยู่หน้านี้แล้ว
     // หน้าขายรับไปเปิดเอง ชื่อที่พิมพ์ไว้จึงตามไปด้วย
     if (!create && (to === 'create' || to.startsWith('demo-'))) { shut(); if (!dispatchEvent(new CustomEvent('ww-go', { detail: to, cancelable: true }))) return; }
-    if (to === 'create' || to === 'themes') location.href = '/create#themes';
+    if (to === 'create' || to === 'themes') { if (create && location.hash === '#themes') location.reload(); else location.href = '/create#themes'; } // อยู่ที่นั่นแล้ว เบราว์เซอร์ไม่โหลดให้เอง
     else if (to.startsWith('demo-')) create ? window.open(`/demo/${to.slice(5)}?open`, '_blank', 'noopener') : location.href = `/demo/${to.slice(5)}?open${names()}`;
     else if (PAGES.includes(to)) create ? window.open('/' + to, '_blank', 'noopener') : location.href = '/' + to;
     else { const s = !create && document.getElementById(to); if (!s) return create ? window.open('/#' + to, '_blank', 'noopener') : location.href = '/#' + to; shut(); s.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }); s.classList.remove('ww-glow'); void s.offsetWidth; s.classList.add('ww-glow'); }
