@@ -15,7 +15,7 @@ const safeJson = (v) => JSON.stringify(v).replace(/[<>&\u2028\u2029]/g, (c) => `
 export async function cardPage({ card, title, description, image, url, guest, demo }) {
   let h = await template();
   const head = [
-    '<base href="/studio/">', `<title>${esc(title)}</title>`, `<meta name="description" content="${esc(description)}">`,
+    '<base href="/studio/">', '<link rel="icon" href="/icon.svg" type="image/svg+xml">', '<link rel="apple-touch-icon" href="/apple-icon.png">', `<title>${esc(title)}</title>`, `<meta name="description" content="${esc(description)}">`,
     '<meta name="robots" content="noindex">', // การ์ดของลูกค้าและหน้าแก้ไม่ควรขึ้นในผลค้นหา ให้หน้าขายขึ้นแทน
     '<meta property="og:type" content="website">', `<meta property="og:title" content="${esc(title)}">`, `<meta property="og:description" content="${esc(description)}">`,
     `<meta property="og:image" content="${esc(image)}">`, '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">', `<meta property="og:url" content="${esc(url)}">`,

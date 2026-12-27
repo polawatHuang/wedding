@@ -20,6 +20,7 @@ export default async function Page() {
     { '@type': 'WebSite', name: NAME, alternateName: ['วันวิวาห์', 'WanWiwa'], url: `${SITE}/`, inLanguage: 'th' },
     { '@type': 'Product', name: 'การ์ดแต่งงานออนไลน์ 1 งาน', brand: { '@type': 'Brand', name: NAME }, description, image: `${SITE}/home.jpg`, offers: { '@type': 'Offer', price: s.price, priceCurrency: 'THB', availability: 'https://schema.org/InStock', url: `${SITE}/#price` } },
     { '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    { '@type': 'Organization', name: NAME, url: `${SITE}/`, logo: `${SITE}/brand/avatar.png` },
   ] };
   return (<>
     {/* ลิงก์แก้ไขและขากลับจาก LINE Login รุ่นเดิมชี้มาหน้าแรก ต้องส่งต่อก่อนหน้านี้วาด */}
