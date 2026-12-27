@@ -65,7 +65,9 @@
 
 ## 4. ให้ Google เจอหน้าขาย
 1. เปิด `https://โดเมนหน้าเว็บ/sitemap.xml` ทุกลิงก์ต้องเป็นโดเมนจริง ถ้าไม่ใช่ให้แก้ `SITE_URL` แล้ว Redeploy
-2. เพิ่มเว็บใน Google Search Console แล้วส่ง `sitemap.xml`
+2. เปิด [Google Search Console](https://search.google.com/search-console) เพิ่มเว็บแบบ URL prefix เลือกยืนยันด้วย HTML tag คัดลอกเฉพาะรหัสใน `content="..."` ใส่ใน Vercel ชื่อ `GOOGLE_SITE_VERIFICATION` กด Redeploy แล้วกดยืนยัน
+   - เมนู Sitemaps ส่ง `sitemap.xml` แล้วใช้ URL Inspection ขอ index หน้าแรกและหน้าธีม 6 หน้า
+   - ใช้โดเมนของตัวเองก่อนเริ่มโปรโมท ย้ายโดเมนทีหลังต้องเริ่มสะสมอันดับใหม่บางส่วน
 3. ราคาบนหน้าขายตามค่าในหน้า `/admin` ภายใน 5 นาที
 
 ## 5. ตรวจหลังติดตั้ง

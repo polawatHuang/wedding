@@ -1,7 +1,7 @@
-import { SITE, lineUrl, shop } from '../../lib/site.js';
+import { NAME, SITE, lineUrl, shop } from '../../lib/site.js';
 
 export const revalidate = 300;
-export const metadata = { metadataBase: new URL(SITE), title: 'ข้อมูลส่วนตัว | JQ Wedding สมุทรปราการ', description: 'เราเก็บข้อมูลอะไร ใช้ทำอะไร และขอลบได้อย่างไร', robots: { index: true }, alternates: { canonical: '/privacy' } };
+export const metadata = { metadataBase: new URL(SITE), title: 'ข้อมูลส่วนตัว | JQ Wedding สมุทรปราการ', description: 'เราเก็บข้อมูลอะไร ใช้ทำอะไร และขอลบได้อย่างไร', robots: { index: true }, alternates: { canonical: '/privacy' }, openGraph: { type: 'website', locale: 'th_TH', siteName: NAME, url: '/privacy', images: ['/home.jpg'] } };
 export default async function Page() {
   const { contact, line } = await shop();
   return (

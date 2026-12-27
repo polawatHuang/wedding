@@ -1,7 +1,7 @@
-import { SITE, lineUrl, shop } from '../../lib/site.js';
+import { NAME, SITE, lineUrl, shop } from '../../lib/site.js';
 
 export const revalidate = 300;
-export const metadata = { metadataBase: new URL(SITE), title: 'เงื่อนไขคืนเงิน | JQ Wedding สมุทรปราการ', description: 'คืนเงินเต็มจำนวนภายใน 7 วันหลังจ่าย ถ้ายังไม่ได้สร้างลิงก์ให้แขก แจ้งแอดมินทาง LINE', robots: { index: true }, alternates: { canonical: '/refund' } };
+export const metadata = { metadataBase: new URL(SITE), title: 'เงื่อนไขคืนเงิน | JQ Wedding สมุทรปราการ', description: 'คืนเงินเต็มจำนวนภายใน 7 วันหลังจ่าย ถ้ายังไม่ได้สร้างลิงก์ให้แขก แจ้งแอดมินทาง LINE', robots: { index: true }, alternates: { canonical: '/refund' }, openGraph: { type: 'website', locale: 'th_TH', siteName: NAME, url: '/refund', images: ['/home.jpg'] } };
 export default async function Page() {
   const { contact, line } = await shop();
   return (

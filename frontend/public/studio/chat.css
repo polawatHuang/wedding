@@ -2,7 +2,8 @@
 #ww-fab,#ww-chat,#ww-chat *{box-sizing:border-box}
 #ww-fab,#ww-chat{--red:#8c2338;--ink:#3b1a20;font:500 16px/1.55 'Anuphan',system-ui,sans-serif;color:var(--ink);position:fixed;z-index:64;right:max(14px,env(safe-area-inset-right,0px));text-align:start}
 #ww-fab{bottom:calc(16px + env(safe-area-inset-bottom,0px));transition:translate .35s,opacity .35s,visibility .35s}
-#ww-fab.tuck{translate:calc(100% + 30px) 0}
+/* ป้ายชวนคุยยังโชว์อยู่ ห้ามเลื่อนออก ไม่งั้นเหลือครึ่งป้ายค้างขอบจอ */
+#ww-fab.tuck:not(:has(.hint:not([hidden]))){translate:calc(100% + 30px) 0}
 #ww-fab[data-open]{opacity:0;visibility:hidden}
 #ww-fab .open{width:68px;height:68px;padding:0;border:3px solid #fff;border-radius:50%;background:#f3bfb0;box-shadow:0 8px 24px #5c142059;cursor:pointer;overflow:hidden;display:block}
 #ww-fab .hint{position:absolute;right:78px;top:50%;translate:0 -50%;width:max-content;max-width:min(250px,calc(100vw - 120px));margin:0;padding:10px 14px;border:0;border-radius:18px 18px 4px 18px;background:#fff;color:inherit;font:inherit;font-weight:600;text-align:start;box-shadow:0 8px 24px #5c142040;cursor:pointer;animation:ww-in .4s}

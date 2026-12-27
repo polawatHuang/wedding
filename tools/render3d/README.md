@@ -11,3 +11,4 @@
 - ประตูสู่ฟ้า วิลล่า วังทอง: `skyt.py` `villat.py` `palt.py` (`hero` `env` `film 0-64`) · `xparts.py <ธีม> <ชิ้น>` · `xtable.py <ธีม>` · `lay.py villa|palace 0-12` · `pack2.sh <ธีม>` · `couples.js` อบภาพคู่บ่าวสาว
 - ตุ๊กตาแต่งได้: `couple.py` คู่บ่าวสาวธีมกุหลาบ · `lay.py rose|lotus|night 0-51` เรนเดอร์แยกชั้น (ตัว แผนที่สี ผมทีละทรง) ลง `out/f/lay` · `dollpack.py rose lotus night` รวมเป็น `assets/dolls/` และเขียน `doll-map.js`
 - เพิ่มทรงผม: เพิ่มชื่อใน `GH`/`FH` ของ `lay.py`, จำนวนใน `dollpack.py`, `HAIR` ใน `doll.js`, ชื่อไทยใน `edit.js` และ enum ใน `backend/src/services/draft.js` ให้ลำดับตรงกัน
+- ภาพหน้าขาย: `shots.js [ธีม]` ถ่ายการ์ดจริงลง `public/shots` · `home.js` ภาพแชร์ `home.jpg` ใช้ภาพจาก `shots.js` (เพิ่มไฟล์แล้วต้องเปิดเว็บใหม่ก่อนรัน `home.js`)

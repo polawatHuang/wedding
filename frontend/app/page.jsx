@@ -3,24 +3,29 @@ import Script from 'next/script';
 import Landing from '../components/Landing.jsx';
 import { api } from '../lib/page.js';
 import { NAME, SITE, faq, shop } from '../lib/site.js';
+import { THEMES } from '../lib/themes.js';
 
 export const revalidate = 300;
-const title = 'การ์ดแต่งงานออนไลน์ 3D ลองทำฟรี | JQ Wedding สมุทรปราการ';
-const description = 'ใส่ชื่อสองคน แล้วเปิดซองดูการ์ดแต่งงานออนไลน์ของคุณทันที แก้ได้ทุกจุด ส่งทาง LINE แขกตอบรับในการ์ด พร้อมเกมวันงาน จ่ายครั้งเดียวต่องาน';
-export const metadata = {
-  metadataBase: new URL(SITE), title, description, robots: { index: true, follow: true }, alternates: { canonical: '/' },
-  openGraph: { type: 'website', locale: 'th_TH', siteName: NAME, title, description, url: '/', images: [{ url: '/home.jpg', width: 1200, height: 630, alt: 'การ์ดแต่งงานออนไลน์หกธีม ของ JQ Wedding สมุทรปราการ' }] },
-  twitter: { card: 'summary_large_image', title, description, images: ['/home.jpg'] },
-};
+const title = 'การ์ดแต่งงานออนไลน์ การ์ดเชิญงานแต่ง 3D ลองฟรี | JQ Wedding';
+const about = (price) => `ทำการ์ดเชิญงานแต่งออนไลน์เอง 6 ธีม 3D ใส่ชื่อแล้วเปิดซองดูได้ทันที ส่งทาง LINE แขกตอบรับในการ์ด พร้อมเกมคำถาม สุ่มชื่อแขก และบิงโก รวม ${price.toLocaleString('en-US')} บาท`;
+export async function generateMetadata() {
+  const description = about((await shop()).price); const images = [{ url: '/home.jpg', width: 1200, height: 630, alt: 'การ์ดแต่งงานออนไลน์ 3D บนมือถือสามธีม ของ JQ Wedding สมุทรปราการ' }];
+  return {
+    metadataBase: new URL(SITE), title, description, applicationName: NAME, robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 }, alternates: { canonical: '/' },
+    openGraph: { type: 'website', locale: 'th_TH', siteName: NAME, title, description, url: '/', images }, twitter: { card: 'summary_large_image', title, description, images },
+    // รหัสยืนยันจาก Google Search Console แบบ HTML tag ใส่ใน Vercel ไม่ต้องแก้โค้ด
+    ...(process.env.GOOGLE_SITE_VERIFICATION && { verification: { google: process.env.GOOGLE_SITE_VERIFICATION } }),
+  };
+}
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#f6d3c7' };
 
 export default async function Page() {
-  const s = await shop(); const qa = faq(s);
+  const s = await shop(); const qa = faq(s); const description = about(s.price);
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebSite', name: NAME, alternateName: 'JQ Wedding', url: `${SITE}/`, inLanguage: 'th' },
-    { '@type': 'Product', name: 'การ์ดแต่งงานออนไลน์ 1 งาน', brand: { '@type': 'Brand', name: NAME }, description, image: `${SITE}/home.jpg`, offers: { '@type': 'Offer', price: s.price, priceCurrency: 'THB', availability: 'https://schema.org/InStock', url: `${SITE}/#price` } },
+    { '@type': 'Product', name: 'การ์ดแต่งงานออนไลน์ 1 งาน', brand: { '@type': 'Brand', name: NAME }, description, image: [`${SITE}/home.jpg`, ...THEMES.map((t) => `${SITE}/studio/og/${t.id}.jpg`)], offers: { '@type': 'Offer', price: s.price, priceCurrency: 'THB', availability: 'https://schema.org/InStock', url: `${SITE}/#price`, seller: { '@id': `${SITE}/#org` } } },
     { '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-    { '@type': 'Organization', name: NAME, url: `${SITE}/`, logo: `${SITE}/brand/avatar.png` },
+    { '@type': 'Organization', '@id': `${SITE}/#org`, name: NAME, url: `${SITE}/`, logo: `${SITE}/brand/avatar.png` },
   ] };
   return (<>
     {/* ลิงก์แก้ไขและขากลับจาก LINE Login รุ่นเดิมชี้มาหน้าแรก ต้องส่งต่อก่อนหน้านี้วาด */}

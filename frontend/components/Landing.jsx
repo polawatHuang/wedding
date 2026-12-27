@@ -1,20 +1,11 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { doll } from '../lib/doll-client.js';
-import { lineUrl } from '../lib/site.js';
+import { NAME, lineUrl } from '../lib/site.js';
+import { A, THEMES, art } from '../lib/themes.js';
+import CardFrame from './CardFrame.jsx';
+import { Storm } from './fx.jsx';
 
-const NAME = 'JQ Wedding สมุทรปราการ';
-
-const A = '/studio/assets/';
-const art = (skin, n) => `${A}${skin === 'rose' ? '' : `${skin}/`}${n}.webp`;
-const THEMES = [
-  { id: 'rose', name: 'สวนกุหลาบ', open: 'แตะตราครั่งให้ซองคลี่', line: 'กุหลาบกระดาษในสวนปาล์ม นาฬิกาพกเปิดฝานับถอยหลัง แล้วชนแก้วกันตอนตอบรับ', n: 51, cols: 8, w: 400, h: 480, fps: 10 },
-  { id: 'lotus', name: 'บัวหลวงยามเช้า', open: 'แตะดอกบัวให้บาน', line: 'บ่าวสาวชุดไทยที่ศาลาริมน้ำ ดอกบัวบานขึ้นทุกวันจนถึงวันงาน แขกรินน้ำสังข์อวยพร', n: 40, cols: 8, w: 400, h: 480, fps: 10 },
-  { id: 'night', name: 'คืนดาวเต็มฟ้า', open: 'ลากต่อดาวเป็นรูปหัวใจ', line: 'นั่งแกว่งขาบนพระจันทร์เหนือทะเลเมฆ แขกปล่อยโคมชื่อตัวเองขึ้นไปเป็นดาว', n: 12, cols: 6, w: 560, h: 560, fps: 7 },
-  { id: 'sky', name: 'ประตูสู่ฟ้า', open: 'แกะโบว์เปิดประตู', line: 'การ์ดขาวปั๊มนูนผูกโบว์ เปิดออกเป็นท้องฟ้า แขกปัดเมฆหาดวงอาทิตย์ แล้วให้นกพิราบคาบคำตอบไปส่ง', n: 51, cols: 8, w: 400, h: 480, fps: 10 },
-  { id: 'villa', name: 'วิลล่าหลังม่าน', open: 'เปิดบานผ้าดูหลังม่าน', line: 'ม่านรวบขึ้นเห็นวิลล่ากลางสวน วิสทีเรียบานเพิ่มทุกวัน หงส์คู่ว่ายมาต่อคอเป็นรูปหัวใจ', n: 12, cols: 6, w: 520, h: 520, fps: 8 },
-  { id: 'palace', name: 'วังทองยามเย็น', open: 'บินผ่านซุ้มทองเข้าไป', line: 'กล้องลอดซุ้มทองไปหยุดริมทะเลสาบตอนตะวันตก แขกจุดเทียนบนโคมระย้า แล้วยิงพลุรูปหัวใจ', n: 12, cols: 6, w: 520, h: 520, fps: 7 },
-];
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /** คู่บ่าวสาว 3D จากแผ่นภาพ โหลดและเล่นเฉพาะตอนอยู่ในจอ มือถือจะได้ไม่ร้อน
@@ -64,26 +55,26 @@ export default function Landing({ price, free, contact, line, signin, qa }) {
     <main>
       <section className="hero">
         <i className="vine l" aria-hidden="true" /><i className="vine r" aria-hidden="true" />
-        <div className="say"><h1><span>การ์ดแต่งงานออนไลน์</span> <span>ที่แขกเปิดแล้วอยากเปิดอีก</span></h1><p>ใส่ชื่อสองคน แล้วดูซองของคุณคลี่ออกเป็นสวน 3D ทั้งใบ</p>
+        <div className="say"><h1><span>การ์ดแต่งงานออนไลน์</span> <span>ที่แขกเปิดแล้วอยากเปิดอีก</span></h1><p>การ์ดเชิญงานแต่งแบบ 3D ใส่ชื่อสองคน แล้วดูซองของคุณคลี่ออกเป็นสวนทั้งใบ</p>
           <form onSubmit={(e) => { e.preventDefault(); document.activeElement?.blur(); openCard(); }}><div className="duo wear"><label htmlFor="lp-a">ชื่อคุณ</label><input id="lp-a" value={a} onChange={rename(setA)} maxLength={40} placeholder="ภูมิ" autoComplete="off" /><b className="amp" aria-hidden="true">&amp;</b><label htmlFor="lp-b">ชื่อแฟน</label><input id="lp-b" value={b} onChange={rename(setB)} maxLength={40} placeholder="มะลิ" autoComplete="off" /></div>
             <button className="go big">เปิดซองดูการ์ดของเรา</button></form>
-          <p className="small">ลองและแก้ได้ฟรี ไม่ต้องสมัคร จ่าย {(deal?.price ?? price).toLocaleString('en-US')} บาทเมื่อพร้อมส่งให้แขก</p>
+          <p className="small">{baht(deal?.price ?? price)} บาท ได้ทั้งการ์ดและ 3 เกมวันงาน ลองทำฟรีก่อนจ่าย</p>
           {signin && <p className="small again">{member ? <a href="/create#line">เปิดการ์ดของฉัน</a> : <>เคยทำการ์ดไว้แล้ว <a href="/create#line">เข้าด้วย LINE</a></>}</p>}
           {deal && !free && <p className="deal" role="status">โค้ด <b>{deal.code}</b> ลด {deal.discount.toLocaleString('en-US')} บาท ใส่ให้แล้วตอนจ่าย</p>}</div>
-        <div className="stage"><div className={live && ready ? 'phone on' : 'phone'} ref={phone}>
+        <div className="stage"><div className="holder"><div className={live && ready ? 'phone on' : 'phone'} ref={phone}>
           <button type="button" className="cover" onClick={openCard} aria-label={`เปิดซองการ์ดของ ${n1} และ ${n2}`}><img src={`${A}envelope.webp`} width="1080" height="2340" alt="" fetchPriority="high" /><span className="flap"><em>{n1} &amp; {n2}</em><small>ขอเชิญร่วมงานแต่งงานของเรา</small></span><i className="seal" /><span className="tap">{live ? 'กำลังเปิดซอง' : 'แตะตราครั่ง'}</span></button>
-          {live && <iframe key={live} src={live} title="ตัวอย่างการ์ดของคุณ" onLoad={() => setReady(true)} allow="autoplay" />}
+          {live && <CardFrame key={live} src={live} title="ตัวอย่างการ์ดของคุณ" onLoad={() => setReady(true)} />}
         </div>
-          {live && ready && <button type="button" className="go float" onClick={() => go('rose')}>{both ? 'แก้การ์ดใบนี้ต่อ' : 'ทำการ์ดของฉัน'}</button>}</div>
+          {live && ready && <button type="button" className="go float" onClick={() => go('rose')}>{both ? 'แก้การ์ดใบนี้ต่อ' : 'ทำการ์ดของฉัน'}</button>}</div></div>
       </section>
 
       <section className="themes" id="themes"><div className="head"><h2>หกธีม หกโลก ไม่มีฉากไหนซ้ำกัน</h2><p>แต่ละธีมมีวิธีเปิด นาฬิกานับถอยหลัง และลูกเล่นตอบรับเป็นของตัวเอง เปลี่ยนธีมทีหลังได้ ข้อความกับรูปไม่หาย</p></div>
         {[0, 3].map((k) => <div className="worlds" key={k}>{THEMES.slice(k, k + 3).map((t) => (<article key={t.id} className={`t-${t.id}`}><img src={art(t.id, 'palms')} alt="" loading="lazy" /><Couple t={t} className="pair" />
-          <div><h3>{t.name}</h3><p>{t.line}</p><button type="button" onClick={() => see(t.id)}>{t.open}</button></div></article>))}</div>)}
+          <div><h3><a href={`/themes/${t.id}`}>ธีม{t.name}</a></h3><p>{t.line}</p><button type="button" onClick={() => see(t.id)}>{t.open}</button></div></article>))}</div>)}
       </section>
 
       <Editor n1={n1} n2={n2} setA={rename(setA)} setB={rename(setB)} a={a} b={b} go={go} dolls={dolls} setDolls={setDolls} />
-      <Game n1={n1} n2={n2} />
+      <Game n1={n1} n2={n2} pay={free ? price : deal?.price ?? price} go={go} cta={cta} />
       <Trip n1={n1} n2={n2} />
       <Price price={price} deal={free ? null : deal} free={free} go={go} cta={cta} />
 
@@ -91,8 +82,8 @@ export default function Landing({ price, free, contact, line, signin, qa }) {
       <section className="end"><i className="moonlit" aria-hidden="true" />{[n1, n2].map((n, i) => <span key={i} className={`lamp l${i}`} aria-hidden="true"><img src={`${A}night/lantern.webp`} alt="" loading="lazy" /><em>{n}</em></span>)}
         <h2>การ์ดของ {n1} กับ {n2} รออยู่ในซอง</h2><p>เริ่มฟรี เก็บงานไว้แก้ต่อวันหลังได้</p><button type="button" className="go big" onClick={() => go('rose')}>{cta}</button></section>
     </main>
-    <footer><p className="brand"><img src="/brand/header-white.svg" width="165" height="52" alt={NAME} loading="lazy" />การ์ดแต่งงานออนไลน์</p><nav aria-label="ท้ายหน้า"><a href="#faq">คำถามที่พบบ่อย</a><a href="/terms">ข้อตกลง</a><a href="/refund">เงื่อนไขคืนเงิน</a><a href="/privacy">ข้อมูลส่วนตัว</a></nav>{line ? <p><a href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a></p> : contact && <p>ติดต่อ {contact}</p>}</footer>
-    <dialog ref={dlg} className="full" onClose={() => setShow(null)} aria-label="ตัวอย่างการ์ด">{show && <><iframe src={show.url} title="ตัวอย่างการ์ด" allow="autoplay" /><div className="bar"><button type="button" className="shut" onClick={() => dlg.current.close()}>ปิด</button><button type="button" className="go" onClick={() => go(show.skin)}>ใช้ธีมนี้ ทำฟรี</button></div></>}</dialog>
+    <footer><p className="brand"><img src="/brand/header-white.svg" width="165" height="52" alt={NAME} loading="lazy" />การ์ดแต่งงานออนไลน์</p><nav aria-label="ธีมการ์ดแต่งงาน">{THEMES.map((t) => <a key={t.id} href={`/themes/${t.id}`}>ธีม{t.name}</a>)}</nav><nav aria-label="ท้ายหน้า"><a href="#faq">คำถามที่พบบ่อย</a><a href="/terms">ข้อตกลง</a><a href="/refund">เงื่อนไขคืนเงิน</a><a href="/privacy">ข้อมูลส่วนตัว</a></nav>{line ? <p><a href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a></p> : contact && <p>ติดต่อ {contact}</p>}</footer>
+    <dialog ref={dlg} className="full" onClose={() => setShow(null)} aria-label="ตัวอย่างการ์ด">{show && <><div className="view"><CardFrame src={show.url} title="ตัวอย่างการ์ด" /></div><div className="bar"><button type="button" className="shut" onClick={() => dlg.current.close()}>ปิด</button><button type="button" className="go" onClick={() => go(show.skin)}>ใช้ธีมนี้ ทำฟรี</button></div></>}</dialog>
   </div>);
 }
 
@@ -125,16 +116,54 @@ function Editor({ n1, n2, setA, setB, a, b, go, dolls, setDolls }) {
       <Couple t={THEMES[0]} to={THEMES[0].n - 1} className="pair" dolls={dolls} /></div></section>);
 }
 
-function Game({ n1, n2 }) {
+const baht = (n) => n.toLocaleString('en-US');
+const PLAY = [
+  ['quiz', 'เกมคำถาม', 'รู้จักบ่าวสาวแค่ไหน', 'ทีมบ่าวแข่งทีมสาว ตั้งคำถามเรื่องของคุณเองได้ถึง 20 ข้อ ยิ่งแขกตอบ ทั้งคู่ยิ่งเดินเข้าใกล้กันบนจอ'],
+  ['draw', 'สุ่มชื่อแขก', 'ใครได้ของรางวัล', 'รวมชื่อแขกที่เข้าห้องและคนที่ตอบรับในการ์ดให้เอง ไม่ต้องเขียนฉลาก มือถือของคนที่ได้สว่างเป็นสีทอง'],
+  ['bingo', 'บิงโก', 'กระดานรูปคู่ของคุณ', 'ใส่คำที่เป็นเรื่องของคุณสองคน กระดานของแขกแต่ละคนสลับช่องกัน ใครบิงโก กระดานกลายเป็นรูปคู่'],
+];
+function Game({ n1, n2, pay, go, cta }) {
+  const [on, setOn] = useState('quiz'); const now = PLAY.find(([id]) => id === on); const Demo = { quiz: Quiz, draw: Draw, bingo: Bingo }[on]; const box = useRef(null);
+  useEffect(() => { const io = new IntersectionObserver(([e]) => document.documentElement.classList.toggle('playing', e.isIntersecting), { rootMargin: '-45% 0px' }); io.observe(box.current); return () => io.disconnect(); }, []);
+  return (<section className="party" id="games" ref={box}><div className="head"><h2>เกมงานแต่ง 3 เกม อยู่ในการ์ดใบเดียวกัน</h2><p>จอในงานกลายเป็นเวที แขกเล่นด้วยมือถือตัวเอง ลองได้เลยตรงนี้</p></div>
+    <div className="pick" role="group" aria-label="เลือกเกมที่จะลอง">{PLAY.map(([id, n, sub]) => <button type="button" key={id} aria-pressed={on === id} onClick={() => setOn(id)}><b>{n}</b><span>{sub}</span></button>)}</div>
+    <Demo n1={n1} n2={n2} /><p className="how">{now[3]}</p>
+    <div className="allin"><p><b>ทั้งสามเกมรวมใน {baht(pay)} บาทแล้ว</b>ไม่มีค่าเกมเพิ่ม เล่นซ้ำกี่รอบก็ได้ และไม่คิดเงินตามจำนวนคนเล่น</p><button type="button" className="go big" onClick={() => go('rose')}>{cta}</button></div></section>);
+}
+
+function Quiz({ n1, n2 }) {
   const [pick, setPick] = useState(-1); const votes = [58, 41]; const v = votes.map((x, i) => x + (pick === i ? 1 : 0)); const [near, setNear] = useState(0);
-  return (<section className="party" id="games"><div className="head"><h2>วันงาน การ์ดใบเดิมกลายเป็นห้องเกม</h2><p>แขกเปิดลิงก์เดิม มือถือกลายเป็นปุ่มตอบ จอในงานกลายเป็นเวที คุณคุมเกมจากมือถือเครื่องเดียว</p></div>
-    <div className="arena"><div className="bigscr"><p className="ask">ใครเป็นคนบอกรักก่อน</p><Couple t={THEMES[0]} to={near} className="pair" />
-      <div className="votes" aria-live="polite">{[n1, n2].map((n, i) => <div key={i} className={`c${i}`}><i style={{ transform: `scaleX(${pick < 0 ? 0 : v[i] / 100})` }} /><span>{n}</span><b>{pick < 0 ? '' : `${v[i]} คน`}</b></div>)}</div></div>
-      <div className="hand"><p>{pick < 0 ? 'คุณเป็นแขก กดตอบเลย' : 'ทุกคำตอบพาทั้งคู่เข้าใกล้กัน'}</p>{[n1, n2].map((n, i) => <button type="button" key={i} className={`c${i}`} disabled={pick >= 0} onClick={() => { setPick(i); setNear(THEMES[0].n - 1); }}>{n}</button>)}{pick >= 0 && <button type="button" className="redo" onClick={() => { setPick(-1); setNear(0); }}>เล่นอีกครั้ง</button>}<small>ตัวอย่าง จำนวนคนเป็นตัวเลขสมมติ</small></div></div>
-    <ul><li><h3>ตอบคำถาม</h3><p>ทีมบ่าวแข่งทีมสาว ใครรู้จักบ่าวสาวดีกว่ากัน ข้อสุดท้ายทั้งคู่จูบกันบนจอ</p></li><li><h3>สุ่มผู้โชคดี</h3><p>ชื่อแขกหมุนเป็นพายุกลีบกุหลาบ มือถือของคนที่ได้สว่างเป็นสีทอง</p></li><li><h3>บิงโกรูปคู่</h3><p>แต่ละช่องคือรูปและเรื่องของคุณสองคน กระดานของแขกไม่ซ้ำกัน</p></li></ul></section>);
+  return (<div className="arena"><div className="bigscr"><p className="ask">ใครเป็นคนบอกรักก่อน</p><Couple t={THEMES[0]} to={near} className="pair" />
+    <div className="votes" aria-live="polite">{[n1, n2].map((n, i) => <div key={i} className={`c${i}`}><i style={{ transform: `scaleX(${pick < 0 ? 0 : v[i] / 100})` }} /><span>{n}</span><b>{pick < 0 ? '' : `${v[i]} คน`}</b></div>)}</div></div>
+    <div className="hand"><p>{pick < 0 ? 'คุณเป็นแขก กดตอบเลย' : 'ทุกคำตอบพาทั้งคู่เข้าใกล้กัน'}</p>{[n1, n2].map((n, i) => <button type="button" key={i} className={`c${i}`} disabled={pick >= 0} onClick={() => { setPick(i); setNear(THEMES[0].n - 1); }}>{n}</button>)}{pick >= 0 && <button type="button" className="redo" onClick={() => { setPick(-1); setNear(0); }}>เล่นอีกครั้ง</button>}<small>ตัวอย่าง จำนวนคนเป็นตัวเลขสมมติ</small></div></div>);
 }
 
 const GUESTS = ['คุณป้าสมศรี', 'แก๊งมัธยม', 'พี่ต้นและครอบครัว', 'อาจารย์วิภา'];
+const POOL = ['ป้าสมศรี', 'พี่ต้น', 'น้องแนน', 'อาจารย์วิภา', 'ลุงชัย', 'มิ้นท์', 'โอ๊ต', 'น้าอ้อย', 'เจน', 'บอส', 'ฝน', 'พี่แจ็ค'];
+function Draw() {
+  const [mine, setMine] = useState(''); const [names, setNames] = useState(POOL); const [run, setRun] = useState(0); const [st, setSt] = useState('idle'); const [who, setWho] = useState(''); const at = useRef(Infinity); const wait = useRef(0);
+  useEffect(() => () => clearTimeout(wait.current), []);
+  const spin = (e) => {
+    e.preventDefault(); const me = mine.trim(); const list = me && !POOL.includes(me) ? [me, ...POOL] : POOL; const ms = calm() ? 300 : 4200;
+    setNames(list); setRun((x) => x + 1); setWho(list[Math.floor(Math.random() * list.length)]); at.current = Date.now() + ms; setSt('spin'); wait.current = setTimeout(() => setSt('done'), ms);
+  };
+  return (<div className="arena"><div className="bigscr storm"><Storm key={run} skin="rose" names={names} revealAt={at.current} now={Date.now} done={st === 'done'} />
+    <div aria-live="polite">{st === 'done' ? <div className="won"><p>ผู้โชคดีคือ</p><b>{who}</b></div> : st === 'idle' && <p className="ask">ใครคือผู้โชคดี</p>}</div></div>
+    <form className={`hand ${st === 'done' ? 'gold' : ''}`} onSubmit={spin}>{st === 'done' ? <><p>มือถือของ {who} สว่างเป็นสีทอง</p><b className="big">คุณคือผู้โชคดี</b></> : <><p>ใส่ชื่อเพื่อนสักคน แล้วลุ้นบนจอ</p><input aria-label="ชื่อเพื่อนที่จะร่วมสุ่ม" value={mine} onChange={(e) => setMine(e.target.value)} maxLength={20} placeholder="ชื่อเพื่อน" autoComplete="off" disabled={st === 'spin'} /></>}
+      <button className="c1" disabled={st === 'spin'}>{st === 'done' ? 'สุ่มคนต่อไป' : st === 'spin' ? 'มองจอใหญ่ไว้' : 'เริ่มสุ่ม'}</button><small>ตัวอย่าง ชื่อแขกเป็นชื่อสมมติ</small></form></div>);
+}
+
+// กระดานตัวอย่าง: แถวที่สองจะเต็มในสี่ครั้งเสมอ คนลองได้เห็นตอนบิงโกโดยไม่ต้องเล่นนาน
+const BOARD = ['แหวน', 'ทะเล', 'กาแฟ', 'เค้ก', 'จูบแรก', 'ขันหมาก', 'เต้นรำ', 'ช่อดอกไม้', 'บ้านของเรา', 'ชนแก้ว', 'พ่อแม่', 'กุหลาบ', 'เดตแรก', 'ถ่ายรูป', 'ฮันนีมูน', 'ตลอดไป']; const CALLS = [6, 4, 7, 5];
+function Bingo() {
+  const [n, setN] = useState(0); const won = n === CALLS.length; const last = BOARD[CALLS[Math.min(n, CALLS.length - 1)]];
+  return (<div className="arena"><div className={`bigscr call ${won ? 'boom' : ''}`} aria-live="polite">{won ? <div className="won"><p>คนแรกของงาน</p><b>บิงโก</b></div> : <><p>ใบที่ {n + 1}</p><b className="ask" key={last}>{last}</b></>}
+    <ul aria-label="คำที่เรียกแล้ว">{CALLS.slice(0, Math.min(n + 1, CALLS.length)).map((c) => <li key={c}>{BOARD[c]}</li>)}</ul></div>
+    <div className="hand bingo"><p>{won ? 'กระดานเต็มแถว กลายเป็นรูปคู่' : `จอเรียก “${last}” แตะช่องนั้นเลย`}</p>
+      <div className={`grid ${won ? 'whole' : ''}`}>{BOARD.map((w, i) => { const hit = CALLS.indexOf(i) >= 0 && CALLS.indexOf(i) < n; return <button type="button" key={w} className={hit ? 'on' : i === CALLS[n] ? 'hint' : ''} aria-pressed={hit} disabled={won} style={{ '--x': i % 4, '--y': Math.floor(i / 4) }} onClick={() => i === CALLS[n] && setN(n + 1)}><span>{w}</span></button>; })}</div>
+      {won ? <button type="button" className="redo" onClick={() => setN(0)}>เล่นอีกครั้ง</button> : <small>ตัวอย่าง ใช้รูปและคำของคุณเองได้</small>}</div></div>);
+}
+
 function Trip({ n1, n2 }) {
   const [g, setG] = useState(0); useEffect(() => { if (calm()) return undefined; const t = setInterval(() => setG((x) => (x + 1) % GUESTS.length), 2600); return () => clearInterval(t); }, []);
   return (<section className="trip"><h2>ลิงก์เดียว ดูแลแขกให้ตั้งแต่เชิญจนหลังงาน</h2><div>
@@ -145,11 +174,16 @@ function Trip({ n1, n2 }) {
   </div></section>);
 }
 
+const GETS = [
+  ['การ์ดเชิญ 3D', ['ครบ 6 ธีม เปลี่ยนธีมได้ ข้อความไม่หาย', 'แก้ได้ทุกจุด ทั้งก่อนและหลังส่งแขก', 'ตุ๊กตาแต่งผม สีผิว และชุดให้เหมือนคุณ', 'รูปของคุณเอง ไทยและอังกฤษในใบเดียว']],
+  ['ระบบดูแลแขก', ['ลิงก์ชื่อของคุณ และชื่อแขกบนซอง', 'ตอบรับในการ์ด นับจำนวนคนให้', 'แผนที่ กำหนดการ สีชุด คิวอาร์ของขวัญ', 'เปิดดูได้ถึง 1 ปีหลังวันงาน']],
+  ['เกมวันงาน 3 เกม', ['เกมคำถาม ทีมบ่าวแข่งทีมสาว', 'สุ่มชื่อแขกแจกของรางวัล', 'บิงโกรูปคู่ของคุณ']],
+];
 function Price({ price, deal, free, go, cta }) {
   const [n, setN] = useState(200); const pay = deal?.price ?? price; const per = pay / n;
-  return (<section className="price" id="price"><div className="ticket"><div className="cost"><h2>แพ็กเกจเดียว ได้ครบทุกอย่าง</h2><p className="num">{deal && <s>{price.toLocaleString('en-US')}</s>}<b>{pay.toLocaleString('en-US')}</b> บาทต่องาน</p>{deal && <p className="deal">โค้ด <b>{deal.code}</b> ลด {deal.discount.toLocaleString('en-US')} บาท</p>}<p>จ่ายครั้งเดียว ไม่มีรายเดือน ไม่คิดตามจำนวนแขก</p>
+  return (<section className="price" id="price"><div className="ticket"><div className="cost"><h2>จ่ายครั้งเดียว ได้ตั้งแต่การ์ดจนถึงเกมวันงาน</h2><p className="num">{deal && <s>{price.toLocaleString('en-US')}</s>}<b>{pay.toLocaleString('en-US')}</b> บาทต่องาน</p>{deal && <p className="deal">โค้ด <b>{deal.code}</b> ลด {deal.discount.toLocaleString('en-US')} บาท</p>}<p>ไม่มีรายเดือน ไม่มีค่าเกมเพิ่ม ไม่คิดตามจำนวนแขก</p>
     <label htmlFor="lp-n">เชิญแขก <b>{n}</b> คน ตกคนละ <b>{per < 10 ? per.toFixed(2).replace(/\.?0+$/, '') : Math.round(per)}</b> บาท</label><input id="lp-n" type="range" min="50" max="600" step="10" value={n} onChange={(e) => setN(Number(e.target.value))} />
     <button type="button" className="go big" onClick={() => go('rose')}>{cta}</button><p className="small">{free ? 'ช่วงนี้เปิดให้ส่งการ์ดได้ฟรี' : 'ยังไม่ต้องจ่ายตอนนี้ ทำจนพอใจก่อน'}</p>{!free && <p className="refund"><a href="/refund">คืนเงินเต็มจำนวนใน 7 วัน</a> ถ้ายังไม่ได้สร้างลิงก์ให้แขก</p>}</div>
-    <ul>{['ทั้ง 6 ธีม และ 4 ชุดสีของสวนกุหลาบ', 'แก้ได้ทุกจุด ทั้งก่อนและหลังส่งแขก', 'ตุ๊กตา 3D แต่งผม สีผิว และชุดให้เหมือนคุณ', 'รูปของคุณเองในแกลเลอรี', 'ภาษาไทยและอังกฤษในใบเดียว', 'ลิงก์ชื่อของคุณ และชื่อแขกบนซอง', 'ระบบตอบรับและนับจำนวนแขก', 'แผนที่ กำหนดการ สีชุด คิวอาร์ของขวัญ', 'เกมวันงานครบ 3 เกม', 'เปิดดูได้ถึง 1 ปีหลังวันงาน'].map((x) => <li key={x}>{x}</li>)}</ul></div>
+    <div className="gets">{GETS.map(([h, list]) => <div key={h}><h3>{h}</h3><ul>{list.map((x) => <li key={x}>{x}</li>)}</ul></div>)}</div></div>
     <ol><li><b>ทำการ์ดฟรี</b>ใส่ชื่อ รูป และรายละเอียดงาน</li><li><b>สแกนจ่ายพร้อมเพย์</b>ส่งรูปสลิปในหน้าเดียวกัน</li><li><b>ส่งลิงก์ให้แขก</b>ยืนยันยอดแล้ว กดสร้างลิงก์เมื่อพร้อม ส่งใน LINE ได้เลย</li></ol></section>);
 }

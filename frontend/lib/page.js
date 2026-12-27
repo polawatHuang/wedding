@@ -25,6 +25,8 @@ export async function cardPage({ card, title, description, image, url, guest, de
   // ผู้ช่วยอยู่เฉพาะหน้าทำการ์ด ไม่ขึ้นบนการ์ดของแขก
   if (!guest) h = h.replace('</body>', () => '<script src="chat.js" defer></script></body>');
   if (guest) h = h.replace(/<link rel="stylesheet" href="edit\.css">\s*/, '').replace(/<script src="(track|cloud|edit)\.js"><\/script>\s*/g, '');
+  // ตัวอย่างอยู่ในกรอบโทรศัพท์ แถบเลื่อนของ Windows จะเบียดการ์ดจนเบี้ยว เลื่อนด้วยล้อเมาส์หรือนิ้วได้ตามเดิม
+  if (demo) h = h.replace('</head>', () => '<style>html{scrollbar-width:none}html::-webkit-scrollbar{display:none}</style></head>');
   if (guest && !demo) {
     // ลูกค้าปิดลิงก์ของเราได้ที่ปุ่ม "จัดส่วน"
     const made = card.draft.credit === false ? '' : '<p class="made"><a href="/?from=card">สร้างการ์ดแบบนี้กับ JQ Wedding สมุทรปราการ</a></p>';

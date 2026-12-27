@@ -10,8 +10,10 @@ export const art = (skin, name) => `/studio/assets/${skin === 'rose' ? '' : `${s
 function stage(cv, frame) {
   const c = cv.getContext('2d'); let w; let h; let on = true; let last = performance.now(); const d = Math.min(devicePixelRatio || 1, 1.5);
   const size = () => { w = cv.clientWidth; h = cv.clientHeight; cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); }; size(); addEventListener('resize', size);
-  const f = (t) => { if (!on) return; const q = Math.min(0.05, (t - last) / 1000); last = t; c.clearRect(0, 0, w, h); frame(c, w, h, q, t / 1000); requestAnimationFrame(f); }; requestAnimationFrame(f);
-  return () => { on = false; removeEventListener('resize', size); };
+  // หน้าขายใช้พายุชื่อด้วย เลื่อนพ้นจอแล้วหยุดวาด มือถือจะได้ไม่ร้อน
+  let seen = true; const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; }); io.observe(cv);
+  const f = (t) => { if (!on) return; const q = Math.min(0.05, (t - last) / 1000); last = t; if (seen) { c.clearRect(0, 0, w, h); frame(c, w, h, q, t / 1000); } requestAnimationFrame(f); }; requestAnimationFrame(f);
+  return () => { on = false; io.disconnect(); removeEventListener('resize', size); };
 }
 
 /** คู่บ่าวสาว: close 0 = ยืนห่าง ๆ, 1 = จูบกัน ภาพเลื่อนไปหาค่าใหม่อย่างนุ่มนวล */
