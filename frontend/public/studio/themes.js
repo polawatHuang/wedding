@@ -3,14 +3,14 @@
 const THEMES = {
   rose: { film: 12, fps: 22, couple: { n: 51, cols: 8, fps: 10.5 }, own: ['envelope', 'petals', 'palms', 'backdrop', 'frame-top', 'frame-bottom', 'wisteria', 'gift-back', 'gift-front', 'spray', 'watch-roses', 'cheers-roses', 'table', 'dance', 'barn'], parts: ['watch', 'cheers'] },
   lotus: { film: 8, fps: 15, couple: { n: 40, cols: 8, fps: 10 }, own: ['envelope', 'petals', 'palms', 'frame-top', 'frame-bottom', 'wisteria', 'gift-back', 'gift-front', 'spray', 'table', 'barn', 'couple'], parts: ['bloom', 'conch'] },
-  night: { film: 0, fps: 0, couple: { n: 12, cols: 6, fps: 7, loop: true }, own: ['envelope', 'petals', 'palms', 'frame-top', 'frame-bottom', 'wisteria', 'gift-back', 'gift-front', 'spray', 'table', 'barn', 'couple'], parts: ['moon', 'lamp'] }
+  night: { film: 0, fps: 0, couple: { n: 12, cols: 6, fps: 7, loop: true }, own: ['envelope', 'petals', 'palms', 'frame-top', 'frame-bottom', 'wisteria', 'gift-back', 'gift-front', 'spray', 'table', 'barn', 'couple'], parts: ['moon', 'starheart'] }
 };
 const themeOf = skin => THEMES[skin] ? skin : 'rose';
 const WORDS = {
-  th: { bloom: 'แตะดอกบัว', moon: 'ลากดวงจันทร์', conch: 'แตะค้างเพื่อรินน้ำสังข์', lamp: 'แตะโคมลอย', tap: { night: 'ลากเชื่อมดาวให้เป็นหัวใจ', lotus: 'แตะดอกบัวเพื่อเปิด' },
+  th: { bloom: 'แตะดอกบัว', moon: 'ลากดวงจันทร์', conch: 'แตะค้างเพื่อรินน้ำสังข์', starheart: 'แตะดาวรอบชื่อ', tap: { night: 'ลากเชื่อมดาวให้เป็นหัวใจ', lotus: 'แตะดอกบัวเพื่อเปิด' },
     left: { lotus: n => n > 0 ? `อีก ${n} วัน ดอกบัวจะบานเต็มดอก` : 'วันนี้ดอกบัวบานเต็มดอก', night: n => n > 0 ? `อีก ${n} วัน พระจันทร์จะเต็มดวง` : 'คืนนี้พระจันทร์เต็มดวง' },
     bless: ['ขอให้รักกันยืนยาว', 'ขอให้เย็นชื่นดั่งสายน้ำ', 'ขอให้ครองคู่จนแก่เฒ่า', 'ขอให้มีแต่ความสุข'] },
-  en: { bloom: 'Touch the lotus', moon: 'Drag the moon', conch: 'Press and hold to pour the blessing water', lamp: 'Touch the lantern', tap: { night: 'Join the stars into a heart', lotus: 'Tap the lotus to open' },
+  en: { bloom: 'Touch the lotus', moon: 'Drag the moon', conch: 'Press and hold to pour the blessing water', starheart: 'Touch the stars', tap: { night: 'Join the stars into a heart', lotus: 'Tap the lotus to open' },
     left: { lotus: n => n > 0 ? `${n} days until the lotus is in full bloom` : 'Today the lotus is in full bloom', night: n => n > 0 ? `${n} nights until the full moon` : 'Tonight the moon is full' },
     bless: ['May your love last a lifetime', 'May your days flow gently', 'May you grow old together', 'May joy follow you both'] }
 };
@@ -96,24 +96,24 @@ const Theme = (() => {
     box.onpointerup = box.onpointercancel = () => { if (!drag) return; if (Math.abs(drag.m) < 6) { to = 0; Music.ping([74, 78, 81, 86]); } held = performance.now() + 2600; drag = null; };
   });
 
-  /* ---------- คืนดาว: โคมลอย ---------- */
-  const lampArt = once('lampArt', () => img('night/lantern'));
+  /* ---------- คืนดาว: ดาวล้อมชื่อเป็นหัวใจ ---------- */
+  // ไม่เขียนชื่อบนโคมลอย: คนไทยนึกถึงงานไว้อาลัย
   const names = s => { const a = s.trim(); return a.length > 22 ? a.slice(0, 21) + '…' : a; };
-  function lamp1(c, x, y, s, t, text, a = 1) {
-    const im = lampArt(), k = im.naturalWidth ? im.naturalHeight / im.naturalWidth : 1.25, h = s * k, fl = .86 + .14 * Math.sin(t / 90) * Math.sin(t / 137 + x);
-    c.save(); c.translate(x, y); c.rotate(Math.sin(t / 1300 + x * .02) * .045); c.globalAlpha = a; c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(0, h * .1, 0, 0, h * .1, s * 1.25); g.addColorStop(0, `rgba(255,176,82,${.42 * fl})`); g.addColorStop(1, 'rgba(255,140,50,0)'); c.fillStyle = g; c.fillRect(-s * 1.3, -s * 1.3, s * 2.6, s * 2.8);
-    c.globalCompositeOperation = 'source-over'; if (im.naturalWidth) c.drawImage(im, -s / 2, -h / 2, s, h);
-    if (text) { let fs = s * .15; c.font = `600 ${fs}px 'Trirong','Noto Serif Thai',serif`; const w = c.measureText(text).width; if (w > s * .66) { fs *= s * .66 / w; c.font = `600 ${fs}px 'Trirong','Noto Serif Thai',serif`; } c.textAlign = 'center'; c.fillStyle = 'rgba(92,34,8,.86)'; c.fillText(text, 0, h * .02); }
-    c.restore();
-  }
-  const lamp = once('lamp', () => {
-    const box = $('#lamp'), cv = $('canvas', box); lampArt(); let up = 0, v = 0; const S = Array.from({ length: 6 }, (_, i) => ({ x: .1 + i * .16 + R() * .06, y: R(), s: .07 + R() * .07, v: .025 + R() * .03 })), P = [];
+  const spark = (c, x, y, r, a, col = '#fff6dd') => { if (a <= 0) return; c.globalAlpha = Math.min(1, a); const g = c.createRadialGradient(x, y, 0, x, y, r * 2.6); g.addColorStop(0, 'rgba(255,214,130,.55)'); g.addColorStop(1, 'rgba(255,190,90,0)'); c.fillStyle = g; c.fillRect(x - r * 2.6, y - r * 2.6, r * 5.2, r * 5.2); c.fillStyle = col; c.beginPath(); for (let j = 0; j < 8; j++) { const v = j * TAU / 8, d = j % 2 ? r * .24 : r; c.lineTo(x + Math.cos(v) * d, y + Math.sin(v) * d); } c.fill(); c.globalAlpha = 1; };
+  // ดาวเรียงห่างเท่ากันตามเส้นหัวใจ ตำแหน่ง -1..1 แถวในเป็นดาวเล็ก
+  const ring = once('ring', () => { const at = a => [16 * Math.sin(a) ** 3 / 17, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 17], Q = [[0, at(Math.PI)]]; for (let i = 1; i <= 720; i++) { const p = at(Math.PI + i / 720 * TAU), o = Q[Q.length - 1]; Q.push([o[0] + Math.hypot(p[0] - o[1][0], p[1] - o[1][1]), p]); } const L = Q[720][0], pick = u => Q.find(q => q[0] >= u * L)[1]; return Array.from({ length: 78 }, (_, i) => { const m = i % 3, [x, y] = pick(i / 78), k = m ? 1 + (m === 1 ? .05 : -.05) : 1; return { x: x * k, y: y * k, s: m ? .30 + R() * .22 : .8 + R() * .45, p: R() * 6, d: Math.min(i, 78 - i) / 39, a: R() * TAU }; }); });
+  const title = (c, text, x, y, size, max, a) => { let z = size; const f = () => { c.font = `600 ${z}px 'Trirong','Noto Serif Thai',serif`; }; f(); const w = c.measureText(text).width; if (w > max) { z *= max / w; f(); } c.save(); c.globalAlpha = a; c.textAlign = 'center'; c.textBaseline = 'middle'; c.shadowColor = '#0a1238'; c.shadowBlur = z * .5; c.fillStyle = '#ffeec8'; c.fillText(text, x, y); c.restore(); };
+  const starheart = once('starheart', () => {
+    const box = $('#starheart'), cv = $('canvas', box), D = ring().map(d => ({ ...d, ox: 0, oy: 0, vx: 0, vy: 0 })), F = Array.from({ length: 60 }, () => [R(), R(), .5 + R(), R() * 6]), M = []; let glow = 0;
     const st = stage(cv, (c, w, h, q, t) => {
-      for (const l of S) { l.y -= l.v * q; if (l.y < -.15) { l.y = 1.12; l.x = R(); } lamp1(c, l.x * w, l.y * h, l.s * w, t + l.x * 9e3, '', clamp(l.y * 4, 0, .85) * clamp((1.1 - l.y) * 4)); }
-      v += (-up * 5 - v * 2.1) * q; up += v * q; const y = h * .56 - up * h * .34 + Math.sin(t / 900) * h * .012; lamp1(c, w / 2, y, w * .40, t, `${T('name1')} & ${T('name2')}`);
-      for (let i = P.length; i--;) { const p = P[i]; p.t += q; if (p.t > p.l) { P.splice(i, 1); continue; } p.x += p.vx * q; p.y += p.vy * q; p.vy += 18 * q; c.globalAlpha = (1 - p.t / p.l) * (.6 + .4 * Math.sin(p.t * 24 + p.x)); c.fillStyle = p.c; c.beginPath(); c.arc(p.x, p.y, p.s, 0, TAU); c.fill(); } c.globalAlpha = 1;
+      for (const p of F) { c.globalAlpha = .3 + .3 * Math.sin(t / 700 + p[3]); c.fillStyle = '#fff4d6'; c.beginPath(); c.arc(p[0] * w, p[1] * h, p[2], 0, TAU); c.fill(); } c.globalAlpha = 1; glow *= Math.exp(-q * .9);
+      const z = w * .40 * (1 + .012 * Math.sin(t / 900)), X = w / 2, Y = h * .49, g = c.createRadialGradient(X, Y, 0, X, Y, z * 1.25); g.addColorStop(0, `rgba(255,206,130,${.20 + .3 * glow})`); g.addColorStop(1, 'rgba(255,180,90,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h);
+      for (const d of D) { d.vx += (-d.ox * 16 - d.vx * 3.4) * q; d.vy += (-d.oy * 16 - d.vy * 3.4) * q; d.ox += d.vx * q; d.oy += d.vy * q; spark(c, X + (d.x + d.ox) * z, Y + (d.y + d.oy) * z, w * .024 * d.s * (1 + .5 * glow), .62 + .38 * Math.sin(t / 420 + d.p)); }
+      const n = [T('name1'), T('name2')]; title(c, n[0], X, Y - z * .30, w * .092, z * 1.35, 1); title(c, '&', X, Y - z * .02, w * .055, z, .85); title(c, n[1], X, Y + z * .25, w * .092, z * .98, 1);
+      for (let i = M.length; i--;) { const m = M[i]; m.t += q; if (m.t > .9) { M.splice(i, 1); continue; } if (m.t < 0) continue; const k = m.t / .9, x = m.x + k * m.dx, y = m.y + k * m.dy, l = c.createLinearGradient(x, y, x - m.dx * .28, y - m.dy * .28); l.addColorStop(0, `rgba(255,244,210,${Math.sin(k * Math.PI)})`); l.addColorStop(1, 'rgba(255,220,150,0)'); c.strokeStyle = l; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x - m.dx * .28, y - m.dy * .28); c.stroke(); }
     });
-    box.onclick = () => { v += 3.1; const w = cv.clientWidth, h = cv.clientHeight; for (let i = 0; i < 46; i++) P.push({ x: w / 2 + (R() - .5) * w * .2, y: h * .74, vx: (R() - .5) * 90, vy: 10 + R() * 60, t: 0, l: 1 + R() * 1.3, s: .8 + R() * 1.6, c: R() < .5 ? '#ffd27a' : '#fff1cf' }); Music.ping([76, 81, 85]); st.go(); };
+    // แตะแล้วดาวแตกกระจาย ก่อนไหลกลับมาล้อมชื่อเหมือนเดิม
+    box.onclick = () => { if (calm) return; glow = 1; for (const d of D) { const v = 1.6 + R() * 2.2; d.vx += d.x * v + Math.cos(d.a) * .9; d.vy += d.y * v + Math.sin(d.a) * .9; } const w = cv.clientWidth, h = cv.clientHeight; for (let i = 0; i < 4; i++) M.push({ x: w * R() * .5, y: h * R() * .3, dx: w * .55, dy: h * .28, t: -i * .22 }); Music.ping([76, 81, 85, 88]); st.go(); };
   });
 
   /* ---------- คืนดาว: ลากเชื่อมดาวเปิดการ์ด ---------- */
@@ -152,16 +152,16 @@ const Theme = (() => {
   let party = 0;
   const end = () => { party = 0; };
   function thanks(box, who, yes) {
-    const th = document.documentElement.dataset.theme, cv = $('#sky'), c = cv.getContext('2d'), me = party = performance.now(); if (th === 'rose' || calm) return false; const act = fin[th]?.(); let was = 0;
+    const th = document.documentElement.dataset.theme, cv = $('#sky'), c = cv.getContext('2d'), me = party = performance.now(); if (th === 'rose' || calm) return false; const act = fin[th]?.(); let was = 0, gap; // gap = ช่องว่างระหว่างคำขอบคุณกับคู่บ่าวสาว วัดจากของจริงเพราะชื่อยาวไม่เท่ากัน
     const w = cv.clientWidth, h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr; const L = Array.from({ length: 15 }, () => ({ x: R(), y: .55 + R() * .6, s: .4 + R() * .6, v: .5 + R() * .6 })), F = Array.from({ length: 70 }, () => [R(), R() * .62, .4 + R() * 1.2, R() * 6]); const float = img('lotus/krathong'), t0 = performance.now(), label = names(who), WD = Math.min(w, 520);
     const f = t => {
       if (party !== me || !box.open) return; const s = (t - t0) / 1000; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
       if (act) { act(c, w, h, s, t, Math.min(.05, s - was), { label, WD }); was = s; } else if (th === 'night') {
-        const k = ease(clamp((s - .3) / 8)), done = clamp((s - 8) / .9); for (const p of F) { c.globalAlpha = .35 + .35 * Math.sin(s * 1.6 + p[3]); c.fillStyle = '#fff4d6'; c.beginPath(); c.arc(p[0] * w, p[1] * h, p[2], 0, TAU); c.fill(); } c.globalAlpha = 1;
-        for (const l of L) lamp1(c, l.x * w, (l.y - s * .035 * l.v) * h, WD * .10 * l.s, t + l.x * 7e3, '', clamp((l.y - s * .035 * l.v + .1) * 5) * clamp((.86 - l.y + s * .035 * l.v) * 9));
-        // โคมของแขกลอยสูงขึ้นจนเล็กลงแล้วกลายเป็นดาวหนึ่งดวง
-        const x = w / 2 + Math.sin(s * .7) * WD * .10 * (1 - k) + k * WD * .27, y = h * (1.08 - k * 1.03), z = WD * (.44 - .39 * k); if (done < 1) lamp1(c, x, y, z, t, label, 1 - done);
-        if (done > 0) { const q = 9 + 26 * Math.exp(-(s - 8) * 2) + 2 * Math.sin(s * 3); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(x, y, 0, x, y, q * 3); g.addColorStop(0, `rgba(255,232,170,${.8 * done})`); g.addColorStop(1, 'rgba(255,200,90,0)'); c.fillStyle = g; c.fillRect(x - q * 3, y - q * 3, q * 6, q * 6); c.fillStyle = '#fff'; c.beginPath(); for (let j = 0; j < 8; j++) { const a = j * TAU / 8, r = j % 2 ? q * .16 : q; c.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } c.fill(); c.globalCompositeOperation = 'source-over'; }
+        for (const p of F) { c.globalAlpha = .35 + .35 * Math.sin(s * 1.6 + p[3]); c.fillStyle = '#fff4d6'; c.beginPath(); c.arc(p[0] * w, p[1] * h, p[2], 0, TAU); c.fill(); } c.globalAlpha = 1;
+        // ดาวพุ่งขึ้นจากทะเลเมฆ มาเรียงเป็นหัวใจล้อมชื่อแขก
+        gap ??= [$('.words', box).getBoundingClientRect().bottom, $('#kiss').getBoundingClientRect().top]; const z = Math.max(46, Math.min(WD * .34, (gap[1] - gap[0]) * .5)), X = w / 2, Y = Math.max(gap[0] + z * .84, (gap[0] + gap[1]) / 2 - z * .04), on = clamp((s - 2.6) / 1.2), g = c.createRadialGradient(X, Y, 0, X, Y, z * 1.4); g.addColorStop(0, `rgba(255,206,130,${.30 * on})`); g.addColorStop(1, 'rgba(255,180,90,0)'); c.fillStyle = g; c.fillRect(X - z * 1.4, Y - z * 1.4, z * 2.8, z * 2.8);
+        for (const d of ring()) { const u = clamp((s - .2 - d.d * 1.7) / 1.5), k = 1 - (1 - u) ** 3; if (!u) continue; const x0 = X + Math.cos(d.a) * w * .5, y0 = h * 1.04, x = x0 + (X + d.x * z - x0) * k + Math.sin(k * Math.PI) * Math.sin(d.p) * WD * .12, y = y0 + (Y + d.y * z - y0) * k; spark(c, x, y, WD * .021 * d.s * (1 + .9 * Math.sin(k * Math.PI)), k < 1 ? .9 : .66 + .34 * Math.sin(s * 2.4 + d.p)); }
+        title(c, label, X, Y - z * .06, z * .30, z * 1.40, on);
       } else {
         // คำอวยพรของแขกลอยไปกับดอกบัวที่จุดเทียน ล่องผ่านหน้าคู่บ่าวสาว
         const put = (x, y, z, a, tx) => { if (!float.naturalWidth) return; const H = z * float.naturalHeight / float.naturalWidth, b = y + Math.sin(t / 700 + x) * z * .018; c.globalAlpha = a; c.save(); c.translate(x, b + H * .74); c.scale(1, -.42); c.globalAlpha = a * .22; c.drawImage(float, -z / 2, -H * .26, z, H); c.restore(); c.globalAlpha = a; c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(x, b, 0, x, b, z * .85); g.addColorStop(0, `rgba(255,184,96,${.30 + .05 * Math.sin(t / 110 + x)})`); g.addColorStop(1, 'rgba(255,160,80,0)'); c.fillStyle = g; c.fillRect(x - z, b - z, z * 2, z * 2); c.globalCompositeOperation = 'source-over'; c.drawImage(float, -z / 2 + x, b - H / 2, z, H); if (tx) { c.font = `600 ${Math.min(z * .11, 19)}px 'Trirong','Noto Serif Thai',serif`; c.textAlign = 'center'; c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = 'rgba(70,16,40,.75)'; c.strokeText(tx, x, b + H * .60); c.fillStyle = '#fff1da'; c.fillText(tx, x, b + H * .60); } c.globalAlpha = 1; };
@@ -172,7 +172,7 @@ const Theme = (() => {
     }; requestAnimationFrame(f); return true;
   }
 
-  const make = { bloom, conch, moon, lamp }, fin = {}; // ธีมใน worlds.js มาลงชื่อเพิ่มที่นี่
+  const make = { bloom, conch, moon, starheart }, fin = {}; // ธีมใน worlds.js มาลงชื่อเพิ่มที่นี่
   const words = () => { const th = document.documentElement.dataset.theme; $('#near').textContent = th === 'rose' ? '' : W('left')[th](daysLeft()); for (const k in make) $('#' + k)?.setAttribute('aria-label', W(k)); if (th !== 'rose' && env.isConnected && env.classList.contains('ready')) $('.tap', env).textContent = W('tap')[th]; };
   // เรียกเมื่อเริ่มหรือเปลี่ยนธีม ของธีมอื่นไม่ถูกโหลดเลย
   function enter(id) { document.documentElement.dataset.theme = id; for (const k of THEMES[id].parts) make[k]?.(); if (id === 'night') stars(); }
