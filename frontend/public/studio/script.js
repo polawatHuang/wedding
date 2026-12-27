@@ -206,7 +206,7 @@ async function load(im, src, tries = 3) {
   }
 }
 // ชุดแรกคือสิ่งที่เห็นตอนเปิดซอง ชุดหลังคือภาพที่ต้องเลื่อนลงไปถึงจะเจอ
-const own = e => [e, e.dataset.src], mine_ = e => !e.closest('[data-only]') || e.closest('[data-only]').dataset.only === themeOf(skin), lidOn = () => themeOf(skin) === 'rose';
+const own = e => [e, e.dataset.src], mine_ = e => !e.closest('[data-only]') || e.closest('[data-only]').dataset.only.split(' ').includes(themeOf(skin)), lidOn = () => themeOf(skin) === 'rose';
 const first = [...(calm ? [] : [...reel_().map((im, i) => [im, `assets/open-${i}.webp`]), [petal, 'assets/petals.webp']]), ...(CONFIG.dolls ? [] : [[couple.im, couple.src]]), ...$$('.still, .scene>img').map(own)];
 const later = [...$$('[data-src]:not(.still, .scene>img)').filter(mine_).map(own), [dance.im, dance.src], [dye.mask, 'assets/dance-mask.webp'], ...(lidOn() ? [[lid.im, lid.src]] : [])];
 let got = 0; const tap = $('.tap'), total = first.length + later.length;

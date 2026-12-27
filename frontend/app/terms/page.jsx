@@ -1,7 +1,7 @@
 import { SITE, lineUrl, shop } from '../../lib/site.js';
 
 export const revalidate = 300;
-export const metadata = { metadataBase: new URL(SITE), title: 'ข้อตกลงการใช้บริการ | วันวิวาห์ WanWiwa', description: 'สิ่งที่ได้ ราคา อายุการ์ด การคืนเงิน และสิ่งที่ใส่ในการ์ดได้', robots: { index: true }, alternates: { canonical: '/terms' } };
+export const metadata = { metadataBase: new URL(SITE), title: 'ข้อตกลงการใช้บริการ | JQ Wedding สมุทรปราการ', description: 'สิ่งที่ได้ ราคา อายุการ์ด การคืนเงิน และสิ่งที่ใส่ในการ์ดได้', robots: { index: true }, alternates: { canonical: '/terms' } };
 export default async function Page() {
   const { price, contact, line, seller } = await shop();
   return (

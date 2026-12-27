@@ -1,6 +1,6 @@
 /* ธีมเต็มตัว: บัวหลวงยามเช้า และคืนดาวเต็มฟ้า ชุดสีเดิมไม่แตะไฟล์นี้ */
 [data-only]{display:none!important}
-[data-theme=rose] [data-only=rose],[data-theme=lotus] [data-only=lotus],[data-theme=night] [data-only=night]{display:block!important}
+[data-theme=rose] [data-only~=rose],[data-theme=lotus] [data-only~=lotus],[data-theme=night] [data-only~=night],[data-theme=sky] [data-only~=sky],[data-theme=villa] [data-only~=villa],[data-theme=palace] [data-only~=palace]{display:block!important}
 #stars{position:absolute;inset:0;width:100%;height:100%}
 .near:empty{display:none}
 .near{margin-top:22px!important}
@@ -85,3 +85,78 @@
 [data-theme=night] #sky{z-index:1}
 /* จอเตี้ยข้อความอาจแตะยอดศาลา ปูหมอกจาง ๆ ให้อ่านออก */
 [data-theme=lotus] .quote{background:radial-gradient(closest-side,#fbeae4c0,#fbeae480 55%,#fbeae400);padding:2.2em 4em;margin:-2.2em -4em}
+
+/* ================= สามธีมใน worlds.js ================= */
+.play{position:relative;display:block;padding:0;border:0;background:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.play canvas{display:block;width:100%;height:100%}
+:is([data-theme=sky],[data-theme=villa],[data-theme=palace]) #sky{-webkit-mask:none;mask:none;z-index:1;pointer-events:none}
+:is([data-theme=sky],[data-theme=villa],[data-theme=palace]) #thanks::before{opacity:0}
+:is([data-theme=sky],[data-theme=villa],[data-theme=palace]) #thanks>:is(.words,.foot){z-index:3}
+:is([data-theme=sky],[data-theme=villa],[data-theme=palace]) .words{top:7dvh}
+:is([data-theme=sky],[data-theme=villa],[data-theme=palace]) .reel figure{border-radius:0;background:none;box-shadow:none;padding:0;overflow:visible;filter:drop-shadow(0 12px 16px #3a2a3a40)}
+:is([data-theme=sky],[data-theme=villa],[data-theme=palace]) .reel figure::before{inset:0;border:0;border-radius:0;z-index:0;clip-path:var(--shape)}
+:is([data-theme=sky],[data-theme=villa],[data-theme=palace]) .reel figure::after{clip-path:var(--shape)}
+:is([data-theme=sky],[data-theme=villa],[data-theme=palace]) .reel figure span{position:relative;z-index:1;border-radius:0;margin:calc(var(--p)*.03);height:calc(100% - var(--p)*.06);clip-path:var(--shape)}
+
+/* ---------- ประตูสู่ฟ้า ---------- */
+[data-skin=sky]{--edge:#c9dcf4;--paper:#f7fbff;--paper2:#d5e5f8;--flap:#66779a;--hero:#1c3b6d;--glow:#eef6ff;--ink:#233a5f;--soft:#536a8e;--wine:#2f5590;--rose:#4f7cc0;--backdrop:none;--palms:url(assets/sky/palms.webp);--night:linear-gradient(#173a72,#4577bd 45%,#7ba0d0 66%,#c2958f 84%,#7d5877)}
+[data-theme=sky] body{background:linear-gradient(#cfe0f6,#fbe6d6)}
+[data-theme=sky] #envelope{background:#eef0f3}[data-theme=sky] .hero{background:#a9c8ec;box-shadow:0 6px 24px #35588a44}
+[data-theme=sky] .ring{top:51.8%;width:34%}[data-theme=sky] .flap-text{inset:18% 22% auto}
+[data-theme=sky] .hero-text{inset:12% 0 auto}
+[data-theme=sky] .mist{bottom:3%;height:17%;z-index:2;background:radial-gradient(closest-side,#ffffffd8,#fff6ee90 45%,#ffffff00) 0 0/46% 100% repeat-x;filter:blur(6px)}
+[data-theme=sky] #couple{top:59.5%}[data-theme=sky] .scene::after{display:none}
+.sky-1{width:calc(var(--w)*.88);aspect-ratio:1/1.02;margin:8px calc(var(--w)*-.11) 4px;cursor:grab}
+.sky-1 canvas{-webkit-mask:radial-gradient(closest-side,#000 74%,#0000);mask:radial-gradient(closest-side,#000 74%,#0000)}
+.sky-2{width:calc(var(--w)*.92);aspect-ratio:1/.92;margin:0 calc(var(--w)*-.13) 6px}
+.sky-2 canvas{-webkit-mask:linear-gradient(90deg,#0000,#000 9% 91%,#0000);mask:linear-gradient(90deg,#0000,#000 9% 91%,#0000)}
+/* กรอบรูปวงรีปั๊มนูนสีขาว ขอบลูกปัด */
+[data-theme=sky] .reel{--shape:ellipse(50% 50%)}
+[data-theme=sky] .reel figure::before{background:radial-gradient(closest-side,#0000 91%,#c3d3ea 92%,#fff 94%,#e6edf8 97%,#fff 99%),#fdfeff}
+[data-theme=sky] .reel figure span{margin:calc(var(--p)*.055);height:calc(100% - var(--p)*.11)}
+[data-theme=sky] .reel figure::after{background:#2a4a7c}
+[data-theme=sky] .btn{background:linear-gradient(180deg,#7fa8e2,#4672b6)}
+[data-theme=sky] #plan::before{background:#a9c2e6}
+[data-theme=sky] #thanks:not(.mine) #kiss{bottom:auto;top:33%;translate:-50% 0;height:min(26dvh,250px);filter:drop-shadow(0 0 20px #ffffff88)}
+
+/* ---------- วิลล่าหลังม่าน ---------- */
+[data-skin=villa]{--edge:#ecd3cc;--paper:#fef6f2;--paper2:#f7ddd5;--flap:#55563a;--hero:#5c2f3f;--glow:#fff1eb;--ink:#4a2f3c;--soft:#7a5d69;--wine:#76508f;--rose:#ad6470;--backdrop:none;--palms:url(assets/villa/palms.webp);--night:linear-gradient(#3a2c66,#8469ab 46%,#dba6b4 78%,#f2c7ae)}
+[data-theme=villa] body{background:linear-gradient(#f0dcd6,#e9dff2)}
+[data-theme=villa] #envelope{background:#8f8e6c}[data-theme=villa] .hero{background:#f2d5cc;box-shadow:0 6px 24px #6b4a5a3d}
+[data-theme=villa] .flap-text{inset:11% 12% auto;color:#fffaf0;text-shadow:0 1px 3px #3d3d26cc,0 0 12px #55563a}
+[data-theme=villa] .ring{top:47.6%;width:36%}
+[data-theme=villa] .hero-text{inset:9.5% 0 auto}[data-theme=villa] .hero-text h1{font-size:clamp(36px,calc(var(--w)*.112),54px)}
+[data-theme=villa] #couple{height:auto;width:47%;top:auto;bottom:4.2%}[data-theme=villa] .scene::after{top:94.6%;left:27%;width:46%;height:2.2%}[data-theme=villa] .hero::after{height:3%}
+.villa-1{width:calc(var(--w)*.84);aspect-ratio:1/1.06;margin:14px calc(var(--w)*-.09) 6px}
+.villa-2{width:calc(var(--w)*.98);aspect-ratio:1/.66;margin:0 calc(var(--w)*-.16) 14px}
+.villa-2 canvas{-webkit-mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000);mask:linear-gradient(90deg,#0000,#000 12% 88%,#0000)}
+/* กรอบรูปขอบหยักแบบป้ายกระเบื้อง */
+[data-theme=villa] .reel{--shape:polygon(12.5% 4.2%,15.6% 4.2%,18.8% 4.2%,21.9% 4.2%,25.0% 4.2%,28.1% 4.2%,31.2% 4.2%,34.4% 4.1%,37.5% 3.0%,40.6% 2.2%,43.8% 1.4%,46.9% 0.7%,50.0% 0.0%,53.1% 0.7%,56.2% 1.4%,59.4% 2.2%,62.5% 3.0%,65.6% 4.1%,68.8% 4.2%,71.9% 4.2%,75.0% 4.2%,78.1% 4.2%,81.2% 4.2%,84.4% 4.2%,87.5% 4.2%,87.4% 4.2%,87.6% 5.5%,88.1% 6.8%,88.9% 7.9%,90.0% 9.0%,91.3% 9.9%,92.9% 10.7%,94.6% 11.2%,96.5% 11.6%,98.4% 11.7%,98.4% 12.7%,98.4% 16.4%,98.4% 20.2%,98.4% 23.9%,98.4% 27.6%,98.4% 31.3%,98.8% 35.1%,99.2% 38.8%,99.5% 42.5%,99.7% 46.3%,100.0% 50.0%,99.7% 53.7%,99.5% 57.5%,99.2% 61.2%,98.8% 64.9%,98.4% 68.6%,98.4% 72.4%,98.4% 76.1%,98.4% 79.8%,98.4% 83.6%,98.4% 87.3%,98.4% 88.3%,96.5% 88.4%,94.6% 88.8%,92.9% 89.3%,91.3% 90.1%,90.0% 91.0%,88.9% 92.0%,88.1% 93.2%,87.6% 94.5%,87.4% 95.8%,87.5% 95.8%,84.4% 95.8%,81.2% 95.8%,78.1% 95.8%,75.0% 95.8%,71.9% 95.8%,68.8% 95.8%,65.6% 95.9%,62.5% 97.0%,59.4% 97.8%,56.2% 98.6%,53.1% 99.3%,50.0% 100.0%,46.9% 99.3%,43.8% 98.6%,40.6% 97.8%,37.5% 97.0%,34.4% 95.9%,31.2% 95.8%,28.1% 95.8%,25.0% 95.8%,21.9% 95.8%,18.8% 95.8%,15.6% 95.8%,12.5% 95.8%,12.6% 95.8%,12.4% 94.5%,11.9% 93.2%,11.1% 92.0%,10.0% 91.0%,8.7% 90.1%,7.1% 89.3%,5.4% 88.8%,3.5% 88.4%,1.6% 88.3%,1.6% 87.3%,1.6% 83.6%,1.6% 79.8%,1.6% 76.1%,1.6% 72.4%,1.6% 68.7%,1.2% 64.9%,0.8% 61.2%,0.5% 57.5%,0.3% 53.7%,0.0% 50.0%,0.3% 46.3%,0.5% 42.5%,0.8% 38.8%,1.2% 35.1%,1.6% 31.4%,1.6% 27.6%,1.6% 23.9%,1.6% 20.2%,1.6% 16.4%,1.6% 12.7%,1.6% 11.7%,3.5% 11.6%,5.4% 11.2%,7.1% 10.7%,8.7% 9.9%,10.0% 9.0%,11.1% 8.0%,11.9% 6.8%,12.4% 5.5%,12.6% 4.2%)}
+[data-theme=villa] .reel figure::before{background:linear-gradient(150deg,#fffdfb,#f6ddd4 55%,#fff6f0)}
+[data-theme=villa] .reel figure::after{background:#5a3f63}
+[data-theme=villa] .btn{background:linear-gradient(180deg,#a885c4,#77539a)}
+[data-theme=villa] #plan::before{background:#d9b9c9}
+[data-theme=villa] #thanks:not(.mine) #kiss{bottom:auto;top:32%;translate:-50% 0;height:min(27dvh,260px);filter:drop-shadow(0 0 20px #ffd9c866)}
+
+/* ---------- วังทองยามเย็น ---------- */
+[data-skin=palace]{--edge:#eccba6;--paper:#fff7ea;--paper2:#f9dfc0;--flap:#7a4a2d;--hero:#58261a;--glow:#ffe9d0;--ink:#4a281c;--soft:#7a5642;--wine:#8a4326;--rose:#b26a2c;--backdrop:none;--palms:url(assets/palace/palms.webp);--night:linear-gradient(#2a1840,#7a3a58 40%,#dd7f5e 70%,#2a1840)}
+[data-theme=palace] body{background:linear-gradient(#f3d3ac,#f0b893)}
+[data-theme=palace] #envelope{background:#e8cdb7}[data-theme=palace] .hero{background:#e2a679;box-shadow:0 6px 24px #6b3a2055}
+[data-theme=palace] .ring{top:58.8%;width:26%}[data-theme=palace] .flap-text{inset:15% 20% auto}
+[data-theme=palace] .hero-text{inset:22.5% 12% auto;transform:scale(.88);transform-origin:50% 0}[data-theme=palace] .hero-text h1{font-size:clamp(34px,calc(var(--w)*.105),50px)}
+[data-theme=palace] #couple{height:auto;width:62%;top:auto;bottom:7.5%}[data-theme=palace] .scene::after{top:91.4%;left:22%;width:56%;height:2.2%;opacity:.8}
+.palace-1{width:calc(var(--w)*.86);aspect-ratio:800/860;margin:0 calc(var(--w)*-.10) 4px}
+.palace-2{--shape:polygon(5.6% 46.0%,2.5% 43.7%,0.7% 41.6%,0.0% 39.6%,0.4% 37.8%,1.8% 36.1%,4.2% 34.5%,8.0% 33.1%,6.1% 30.3%,5.4% 27.9%,5.5% 26.0%,6.5% 24.4%,8.5% 23.2%,11.3% 22.4%,15.2% 22.1%,14.5% 18.9%,14.7% 16.5%,15.5% 14.6%,17.2% 13.3%,19.5% 12.7%,22.5% 12.6%,26.5% 13.3%,26.9% 9.8%,27.9% 7.4%,29.5% 5.7%,31.6% 4.8%,34.2% 4.6%,37.3% 5.2%,41.1% 6.8%,43.7% 5.2%,46.2% 3.2%,48.7% 0.0%,51.3% 0.0%,53.8% 3.2%,56.3% 5.2%,58.9% 6.8%,62.7% 5.2%,65.8% 4.6%,68.4% 4.8%,70.5% 5.7%,72.1% 7.4%,73.1% 9.8%,73.5% 13.3%,77.5% 12.6%,80.5% 12.7%,82.8% 13.3%,84.5% 14.6%,85.3% 16.5%,85.5% 18.9%,84.8% 22.1%,88.7% 22.4%,91.5% 23.2%,93.5% 24.4%,94.5% 26.0%,94.6% 27.9%,93.9% 30.3%,92.0% 33.1%,95.8% 34.5%,98.2% 36.1%,99.6% 37.8%,100.0% 39.6%,99.3% 41.6%,97.5% 43.7%,94.4% 46.0%,93.0% 48.0%,93.0% 100.0%,7.0% 100.0%,7.0% 48.0%);width:calc(var(--w)*.66);aspect-ratio:1/1.12;margin:0 auto 24px;padding:calc(var(--w)*.014);background:linear-gradient(160deg,#fff0c4,#d39a48 40%,#f4d08a 60%,#b67a30);clip-path:var(--shape)}
+.palace-2 canvas{clip-path:var(--shape)}
+[data-theme=palace] .reel{--shape:polygon(5.6% 46.0%,2.5% 43.7%,0.7% 41.6%,0.0% 39.6%,0.4% 37.8%,1.8% 36.1%,4.2% 34.5%,8.0% 33.1%,6.1% 30.3%,5.4% 27.9%,5.5% 26.0%,6.5% 24.4%,8.5% 23.2%,11.3% 22.4%,15.2% 22.1%,14.5% 18.9%,14.7% 16.5%,15.5% 14.6%,17.2% 13.3%,19.5% 12.7%,22.5% 12.6%,26.5% 13.3%,26.9% 9.8%,27.9% 7.4%,29.5% 5.7%,31.6% 4.8%,34.2% 4.6%,37.3% 5.2%,41.1% 6.8%,43.7% 5.2%,46.2% 3.2%,48.7% 0.0%,51.3% 0.0%,53.8% 3.2%,56.3% 5.2%,58.9% 6.8%,62.7% 5.2%,65.8% 4.6%,68.4% 4.8%,70.5% 5.7%,72.1% 7.4%,73.1% 9.8%,73.5% 13.3%,77.5% 12.6%,80.5% 12.7%,82.8% 13.3%,84.5% 14.6%,85.3% 16.5%,85.5% 18.9%,84.8% 22.1%,88.7% 22.4%,91.5% 23.2%,93.5% 24.4%,94.5% 26.0%,94.6% 27.9%,93.9% 30.3%,92.0% 33.1%,95.8% 34.5%,98.2% 36.1%,99.6% 37.8%,100.0% 39.6%,99.3% 41.6%,97.5% 43.7%,94.4% 46.0%,93.0% 48.0%,93.0% 100.0%,7.0% 100.0%,7.0% 48.0%)}
+[data-theme=palace] .reel figure::before{background:linear-gradient(150deg,#fff0c4,#d39a48 42%,#f6d796 60%,#b67a30)}
+[data-theme=palace] .reel figure::after{background:#4a2418}
+[data-theme=palace] .btn{background:linear-gradient(180deg,#d99a4c,#a8602a)}
+[data-theme=palace] #plan::before{background:#e2b67c}
+[data-theme=palace] #thanks:not(.mine) #kiss{bottom:auto;top:43%;translate:-50% 0;height:min(36dvh,340px);z-index:2;filter:brightness(.86) drop-shadow(0 0 22px #ffb26a55)}
+@media(prefers-reduced-motion:reduce){[data-theme=sky] .mist{animation:none}}
+/* จอเตี้ยหรือจอคอม: ตัดด้านบนของฉากแทนด้านล่าง เท้าบ่าวสาวจะได้ไม่หาย */
+[data-theme=villa] :is(#envelope,.scene,.go .scene){--cut:.9}[data-theme=palace] :is(#envelope,.scene,.go .scene){--cut:.7}
+@media(min-aspect-ratio:1/2){[data-theme=villa] .hero-text{inset:7% 0 auto;transform:scale(.86);transform-origin:50% 0}[data-theme=villa] .flap-text{top:20%}[data-theme=palace] .flap-text{top:18%}}
+/* จอผอมสูง: ฉากแคบลง เลื่อนชื่อลงให้พ้นโคมคู่บน */
+@media(max-aspect-ratio:21/50){[data-theme=palace] .hero-text{top:25.5%}}

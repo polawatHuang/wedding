@@ -26,6 +26,44 @@ elif TH=='lotus':
     exec(src); 
     def scene(i):
         a,b=frame(i); groom(a); bride(b); light(); setup(600,720,26,exposure=.28,look='AgX - Medium High Contrast'); c=cam((0,-12,1.40),(0,0,.955),lens=190); c.data.sensor_fit='VERTICAL'; c.data.sensor_height=36; c.data.lens=36*12.05/2.16
+elif TH=='villa':
+    from couple import *
+    import couple,ik,pose3; couple.human=human; couple.armpose=ik.armpose
+    def scene(i):
+        a,b=pose3.villa(i); man(a); woman(b,.25); lights(); setup(640,640,28,exposure=.62,look='AgX - Medium High Contrast'); cam((0,-12,1.35),(.06,0,.99),lens=36*12/2.16)
+elif TH=='palace':
+    s=open(B+'ncouple.py').read(); i0=s.index("exec(open"); s=s[i0:].replace("exec(open('./thai.py').read().split(\"if __name__\")[0].replace(\"ARGV=sys.argv[1]; LOW='low' in sys.argv;\",\"\"))","")
+    exec(open(B+'thai.py').read().split("if __name__")[0].replace("ARGV=sys.argv[1]","ARGV=''")); h,t=s.split("if __name__=='__main__':"); exec(h.replace("'#fff3e6','#8c9be6'","'#fbf4ea','#efd9c4'"))
+    from sala import bx,turned,tube
+    from glib import satinm,paper
+    from flora import rose,petalmat,bake,put,sprig,leafmat
+    def bench():
+        '''ตั่งกำมะหยี่ขาทอง กับกุหลาบที่ปลายตั่ง'''
+        G=goldm('bg','#e2ad58',.28); V=paper('bv','#b9685c',.8,.3,40,.5); bx(-.66,.66,-.20,.26,-.165,-.095,V,.03); bx(-.69,.69,-.23,.29,-.21,-.165,G,.012); bx(-.67,.67,-.21,.27,-.25,-.21,paper('bw','#e9cfae',.5,.2),.008)
+        P_=paper('bs','#e7c3ab',.7,.3,30,.3); import numpy as np
+        # ผ้าคลุมจีบรอบตั่งยาวถึงพื้น บังขากับชายกระโปรงด้านหน้า
+        n=260; per=[(-.67,.27),(.67,.27),(.67,-.21),(-.67,-.21)]; Q=[]
+        for a,b in zip(per,per[1:]+per[:1]):
+            for k in range(n//4): t=k/(n//4); Q.append((a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t))
+        V_=[]; 
+        for z in np.linspace(-.24,-.74,9):
+            for k,(x,y) in enumerate(Q): w=.006+.012*(-.24-z)/.38; e=1+w*math.sin(k*.75)/.3*.5; V_.append((x*e,y*e+(.02*(-.24-z)),z))
+        m=len(Q); o=mesh('val',np.array(V_),np.array([(j*m+k,j*m+(k+1)%m,(j+1)*m+(k+1)%m,(j+1)*m+k) for j in range(8) for k in range(m)]),np.full(8*m,4)); o.data.materials.append(P_); tube([(x*1.02,y*1.02+.005,-.675) for x,y in Q]+[(Q[0][0]*1.02,Q[0][1]*1.02+.005,-.675)],.009,G,6)
+        for k in range(24): x=-.66+1.32*k/23; bpy.ops.mesh.primitive_uv_sphere_add(segments=8,ring_count=6,radius=.0085,location=(x,.293,-.187)); bpy.context.object.data.materials.append(G)
+        rd=random.Random(4); R=[bake(rose('q',petalmat('q%d'%k,*c),k,n=24,nu=9,nv=9)) for k,c in enumerate((('#c4867a','#e9b8a6','#fbe2d0'),('#d8b08e','#f5dfc6','#fff6e6'),('#8f3f46','#bb6a66','#e4a897')))]; S_=[bake(sprig('s',leafmat('l','#5a5f34','#a8a468'),k,n=6)) for k in range(3)]
+        for x in(.66,-.70):
+            for k in range(12): v=Vector((rd.gauss(0,1),rd.gauss(.4,.8),rd.gauss(.3,.8))).normalized()*.085; o=put(rd.choice(R),Vector((x,.10,-.10))+v,rd.uniform(.035,.058)); o.rotation_euler=v.to_track_quat('Z','Y').to_euler(); o=put(rd.choice(S_),Vector((x,.10,-.10))+v*.7,.055); o.rotation_euler=v.to_track_quat('X','Z').to_euler()
+    import random
+    loop=t[t.index('for i in fs:')+len('for i in fs:'):]; import textwrap; loop=textwrap.dedent(loop.lstrip('\n')).replace('clear(); ','',1); loop=loop[:loop.index('MM=moonmat')]+'''bench(); bpy.context.view_layer.update()
+world((1,.78,.62),.55); area((-2.4,4.5,3),(0,0,.2),2.4,210,(1,.82,.62)); area((3.2,2.5,1.2),(0,0,.1),1.5,90,(1,.66,.40)); area((.6,-4,1.6),(0,0,.3),2.2,420,(1,.66,.42))
+setup(640,640,26,exposure=.35,look='AgX - Medium High Contrast'); c=cam((.09,14,1.5),(.09,0,.275),lens=50); c.data.lens=36*14.1/1.98'''
+    code=compile(loop,'n','exec')
+    def scene(i):
+        globals()['i']=i; exec(code,globals()); bpy.context.view_layer.update(); import bmesh
+        # ชายกระโปรงอยู่หน้าตั่ง มองจากหลังแล้วแลบออกข้าง ๆ เป็นชิ้นลอย ตัดส่วนที่ต่ำกว่าที่นั่งทิ้ง
+        for o in GOT_ALL():
+            b=bmesh.new(); b.from_mesh(o.data); W=o.matrix_world; d=[v for v in b.verts if (W@v.co).z<-.17]; bmesh.ops.delete(b,geom=d,context='VERTS'); b.to_mesh(o.data); b.free()
+    GOT_ALL=lambda: [o for o in bpy.context.scene.objects if o.type=='MESH' and o.name.split('.')[0] in DYE_F|{'body'}]
 else:
     s=open(B+'ncouple.py').read(); i0=s.index("exec(open"); s=s[i0:].replace("exec(open('thai.py').read().split(\"if __name__\")[0].replace(\"ARGV=sys.argv[1]; LOW='low' in sys.argv;\",\"\"))","")
     exec(open(B+'thai.py').read().split("if __name__")[0].replace("ARGV=sys.argv[1]","ARGV=''")); h,t=s.split("if __name__=='__main__':"); exec(h.replace("'#fff3e6','#8c9be6'","'#fbf6f2','#c9cbd6'"))
@@ -37,7 +75,7 @@ def emit(col,alphaof=None):
 def suitmask():
     """สูทย้อม แต่เสื้อเชิ้ตขาวไม่ย้อม: แยกจากความสว่างของลายผ้า"""
     m=emit((0,1,1)); n=m.node_tree.nodes;l=m.node_tree.links; t=n.new('ShaderNodeTexImage'); t.image=bpy.data.images.load(H.A+'textures/outfit_toigo_suit_with_jacket_and_bowtie.png',check_existing=True); b=n.new('ShaderNodeRGBToBW'); l.new(t.outputs[0],b.inputs[0]); r=n.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position=.42; r.color_ramp.elements[0].color=(0,1,1,1); r.color_ramp.elements[1].position=.55; r.color_ramp.elements[1].color=(0,0,1,1); l.new(b.outputs[0],r.inputs[0]); l.new(r.outputs[0],[x for x in n if x.type=='EMISSION'][0].inputs[0]); return m
-OUT=f'./out/f/lay/{TH}/'; os.makedirs(OUT,exist_ok=True)
+OUT=f'./out/f/lay{"_low" if LOW else ""}/{TH}/'; os.makedirs(OUT,exist_ok=True)
 fs=[int(x) for x in FR.split(',') if x] if ',' in FR else range(*map(int,FR.split('-')))
 DYE_F={'sk','bodice','skirt','bod','sabai','tail','nung','gown','jong','fold'}
 for i in fs:

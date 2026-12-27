@@ -19,7 +19,10 @@
     blue: { name: 'ฟ้าหมอก', dots: ['#3f6f86', '#86aee6', '#c7daee'], dress: [['#9db9d6', 'ฟ้าหมอก', 'Dusty blue'], ['#c4b8a6', 'ทราย', 'Sand'], ['#27466f', 'กรมท่า', 'Navy']] },
     sage: { name: 'ขาวเสจ', dots: ['#6d7355', '#c8c2ac', '#f3efe0'], dress: [['#a9b494', 'เขียวเสจ', 'Sage'], ['#cdbfa3', 'แชมเปญ', 'Champagne'], ['#5d6b43', 'เขียวมะกอก', 'Olive']] },
     lotus: { name: 'บัวหลวงยามเช้า', dots: ['#b8456a', '#f0bd5c', '#fbdfd8'], dress: [['#efb3bf', 'ชมพูกลีบบัว', 'Lotus pink'], ['#dcc08a', 'ทองอ่อน', 'Pale gold'], ['#7f9a72', 'เขียวใบบัว', 'Lotus leaf']] },
-    night: { name: 'คืนดาวเต็มฟ้า', dots: ['#101a3f', '#e7c277', '#b9c4e6'], dress: [['#33426f', 'น้ำเงินเที่ยงคืน', 'Midnight blue'], ['#b4bccd', 'เงินแสงจันทร์', 'Moonlight silver'], ['#cdb283', 'ทองแชมเปญ', 'Champagne gold']] }
+    night: { name: 'คืนดาวเต็มฟ้า', dots: ['#101a3f', '#e7c277', '#b9c4e6'], dress: [['#33426f', 'น้ำเงินเที่ยงคืน', 'Midnight blue'], ['#b4bccd', 'เงินแสงจันทร์', 'Moonlight silver'], ['#cdb283', 'ทองแชมเปญ', 'Champagne gold']] },
+    sky: { name: 'ประตูสู่ฟ้า', dots: ['#5a8fd4', '#ffffff', '#fbdcc4'], dress: [['#a9c3e6', 'ฟ้าใส', 'Sky blue'], ['#ecd3bd', 'พีชเมฆเย็น', 'Peach cloud'], ['#5f7fb4', 'น้ำเงินหม่น', 'Dusty navy']] },
+    villa: { name: 'วิลล่าหลังม่าน', dots: ['#8b8a68', '#a990d4', '#f3cfc6'], dress: [['#b9a5da', 'ม่วงวิสทีเรีย', 'Wisteria'], ['#e6b9b2', 'ชมพูปูนเก่า', 'Plaster pink'], ['#8b8a68', 'เขียวมะกอก', 'Olive']] },
+    palace: { name: 'วังทองยามเย็น', dots: ['#b67a30', '#e9a27c', '#6b2a34'], dress: [['#dcb478', 'ทองแชมเปญ', 'Champagne gold'], ['#c9806a', 'ดินเผา', 'Terracotta'], ['#7b3540', 'แดงไวน์', 'Wine red']] }
   };
   const FONTS = { hand: 'ลายมืออ่อนหวาน', classic: 'หรูคลาสสิก', modern: 'เรียบโมเดิร์น' };
   const NAMES = { gallery: 'รูปของเรา', count: 'นับถอยหลัง', place: 'สถานที่', plan: 'กำหนดการ', dress: 'การแต่งกาย', menu: 'เมนูอาหาร', gift: 'ซองของขวัญ', rsvp: 'ตอบรับคำเชิญ' };
@@ -168,7 +171,7 @@
     map() { open('แผนที่นำทาง', { kind: 'map' }, mapField(), ...two('map'), ...two('mapNote').map((f, i) => (f.lastChild.id = 'ed-n' + i, f.firstChild.textContent += ' (บรรทัดเล็ก)', f))); },
     skin() {
       const now = CONFIG.skin || 'rose', fam = themeOf(now), shown = id => id === 'rose' && fam === 'rose' ? now : id;
-      const themes = el('div', { className: 'themes', role: 'group', 'aria-label': 'ธีม' }, ...[['rose', 'สวนกุหลาบ'], ['lotus', 'บัวหลวงยามเช้า'], ['night', 'คืนดาวเต็มฟ้า']].map(([id, n]) => el('button', { type: 'button', 'aria-pressed': String(fam === id), onclick: e => setSkinDraft(shown(id), e.currentTarget) }, el('img', { src: `assets/${shown(id) === 'rose' ? '' : shown(id) + '/'}palms.webp`, alt: '' }), el('span', {}, n))));
+      const themes = el('div', { className: 'themes', role: 'group', 'aria-label': 'ธีม' }, ...Object.keys(THEMES).map(id => [id, id === 'rose' ? 'สวนกุหลาบ' : SKINS[id].name]).map(([id, n]) => el('button', { type: 'button', 'aria-pressed': String(fam === id), onclick: e => setSkinDraft(shown(id), e.currentTarget) }, el('img', { src: `assets/${shown(id) === 'rose' ? '' : shown(id) + '/'}palms.webp`, alt: '' }), el('span', {}, n))));
       if (fam !== 'rose') return open('ธีม', { kind: 'skin' }, themes, el('p', { className: 'tip' }, 'แต่ละธีมมีฉากเปิดและลูกเล่นของตัวเอง ข้อความและรูปของคุณยังอยู่ครบ'));
       open('ธีมและสี', { kind: 'skin' }, themes, el('div', { className: 'cards', role: 'group', 'aria-label': 'ชุดสี' }, ...Object.entries(SKINS).filter(([id]) => themeOf(id) === 'rose' && !THEMES[id] || id === 'rose').map(([id, s]) => el('button', { type: 'button', className: 'skin', 'aria-pressed': String((CONFIG.skin || 'rose') === id), onclick: e => setSkinDraft(id, e.currentTarget) },
         el('img', { src: `assets/${id === 'rose' ? '' : id + '/'}gift-front.webp`, alt: '' }), el('i', {}, ...s.dots.map(c => { const b = el('b'); b.style.background = c; return b; })), el('span', {}, s.name)))),

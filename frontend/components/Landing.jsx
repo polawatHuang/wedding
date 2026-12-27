@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { doll } from '../lib/doll-client.js';
 import { lineUrl } from '../lib/site.js';
 
-const NAME = 'วันวิวาห์ WanWiwa';
+const NAME = 'JQ Wedding สมุทรปราการ';
 
 const A = '/studio/assets/';
 const art = (skin, n) => `${A}${skin === 'rose' ? '' : `${skin}/`}${n}.webp`;
@@ -11,6 +11,9 @@ const THEMES = [
   { id: 'rose', name: 'สวนกุหลาบ', open: 'แตะตราครั่งให้ซองคลี่', line: 'กุหลาบกระดาษในสวนปาล์ม นาฬิกาพกเปิดฝานับถอยหลัง แล้วชนแก้วกันตอนตอบรับ', n: 51, cols: 8, w: 400, h: 480, fps: 10 },
   { id: 'lotus', name: 'บัวหลวงยามเช้า', open: 'แตะดอกบัวให้บาน', line: 'บ่าวสาวชุดไทยที่ศาลาริมน้ำ ดอกบัวบานขึ้นทุกวันจนถึงวันงาน แขกรินน้ำสังข์อวยพร', n: 40, cols: 8, w: 400, h: 480, fps: 10 },
   { id: 'night', name: 'คืนดาวเต็มฟ้า', open: 'ลากต่อดาวเป็นรูปหัวใจ', line: 'นั่งแกว่งขาบนพระจันทร์เหนือทะเลเมฆ แขกปล่อยโคมชื่อตัวเองขึ้นไปเป็นดาว', n: 12, cols: 6, w: 560, h: 560, fps: 7 },
+  { id: 'sky', name: 'ประตูสู่ฟ้า', open: 'แกะโบว์เปิดประตู', line: 'การ์ดขาวปั๊มนูนผูกโบว์ เปิดออกเป็นท้องฟ้า แขกปัดเมฆหาดวงอาทิตย์ แล้วให้นกพิราบคาบคำตอบไปส่ง', n: 51, cols: 8, w: 400, h: 480, fps: 10 },
+  { id: 'villa', name: 'วิลล่าหลังม่าน', open: 'เปิดบานผ้าดูหลังม่าน', line: 'ม่านรวบขึ้นเห็นวิลล่ากลางสวน วิสทีเรียบานเพิ่มทุกวัน หงส์คู่ว่ายมาต่อคอเป็นรูปหัวใจ', n: 12, cols: 6, w: 520, h: 520, fps: 8 },
+  { id: 'palace', name: 'วังทองยามเย็น', open: 'บินผ่านซุ้มทองเข้าไป', line: 'กล้องลอดซุ้มทองไปหยุดริมทะเลสาบตอนตะวันตก แขกจุดเทียนบนโคมระย้า แล้วยิงพลุรูปหัวใจ', n: 12, cols: 6, w: 520, h: 520, fps: 7 },
 ];
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -24,7 +27,7 @@ function Couple({ t, to, className, dolls }) {
     const tick = () => { if (document.hidden) return; if (goal.current !== undefined) { if (i === goal.current) return; i += Math.sign(goal.current - i); } else { if (i + dir < 0 || i + dir >= t.n) dir = -dir; i += dir; } draw(); };
     const ob = new IntersectionObserver(([e]) => {
       clearInterval(timer); if (!e.isIntersecting) return;
-      const run = () => { if (calm()) { i = goal.current ?? (t.id === 'night' ? 0 : t.n - 1); draw(); timer = setInterval(() => { if (goal.current !== undefined && i !== goal.current) { i = goal.current; draw(); } }, 300); return; } draw(); timer = setInterval(tick, 1000 / t.fps); };
+      const run = () => { if (calm()) { i = goal.current ?? (t.n === 12 ? 0 : t.n - 1); draw(); timer = setInterval(() => { if (goal.current !== undefined && i !== goal.current) { i = goal.current; draw(); } }, 300); return; } draw(); timer = setInterval(tick, 1000 / t.fps); };
       if (im) { if (im.naturalWidth) run(); return; } im = new Image(); im.onload = run; im.src = art(t.id, 'couple');
     }, { rootMargin: '200px' });
     ob.observe(cv); return () => { ob.disconnect(); clearInterval(timer); };
@@ -57,7 +60,7 @@ export default function Landing({ price, free, contact, line, qa }) {
   const cta = back ? 'ทำการ์ดต่อ' : 'ทำการ์ดฟรี';
 
   return (<div className="lp">
-    <header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="176" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ"><a href="#themes">ธีม</a><a href="#edit">แก้การ์ด</a><a href="#games">เกมวันงาน</a><a href="#price">ราคา</a></nav><button type="button" className="go" onClick={() => go('rose')}>{cta}</button></header>
+    <header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ"><a href="#themes">ธีม</a><a href="#edit">แก้การ์ด</a><a href="#games">เกมวันงาน</a><a href="#price">ราคา</a></nav><button type="button" className="go" onClick={() => go('rose')}>{cta}</button></header>
     <main>
       <section className="hero">
         <i className="vine l" aria-hidden="true" /><i className="vine r" aria-hidden="true" />
@@ -73,9 +76,9 @@ export default function Landing({ price, free, contact, line, qa }) {
           {live && ready && <button type="button" className="go float" onClick={() => go('rose')}>{both ? 'แก้การ์ดใบนี้ต่อ' : 'ทำการ์ดของฉัน'}</button>}</div>
       </section>
 
-      <section className="themes" id="themes"><div className="head"><h2>สามธีม สามโลก ไม่มีฉากไหนซ้ำกัน</h2><p>แต่ละธีมมีวิธีเปิด นาฬิกานับถอยหลัง และลูกเล่นตอบรับเป็นของตัวเอง เปลี่ยนธีมทีหลังได้ ข้อความกับรูปไม่หาย</p></div>
-        <div className="worlds">{THEMES.map((t) => (<article key={t.id} className={t.id}><img src={art(t.id, 'palms')} alt="" loading="lazy" /><Couple t={t} className="pair" />
-          <div><h3>{t.name}</h3><p>{t.line}</p><button type="button" onClick={() => see(t.id)}>{t.open}</button></div></article>))}</div>
+      <section className="themes" id="themes"><div className="head"><h2>หกธีม หกโลก ไม่มีฉากไหนซ้ำกัน</h2><p>แต่ละธีมมีวิธีเปิด นาฬิกานับถอยหลัง และลูกเล่นตอบรับเป็นของตัวเอง เปลี่ยนธีมทีหลังได้ ข้อความกับรูปไม่หาย</p></div>
+        {[0, 3].map((k) => <div className="worlds" key={k}>{THEMES.slice(k, k + 3).map((t) => (<article key={t.id} className={`t-${t.id}`}><img src={art(t.id, 'palms')} alt="" loading="lazy" /><Couple t={t} className="pair" />
+          <div><h3>{t.name}</h3><p>{t.line}</p><button type="button" onClick={() => see(t.id)}>{t.open}</button></div></article>))}</div>)}
       </section>
 
       <Editor n1={n1} n2={n2} setA={rename(setA)} setB={rename(setB)} a={a} b={b} go={go} dolls={dolls} setDolls={setDolls} />
@@ -87,7 +90,7 @@ export default function Landing({ price, free, contact, line, qa }) {
       <section className="end"><i className="moonlit" aria-hidden="true" />{[n1, n2].map((n, i) => <span key={i} className={`lamp l${i}`} aria-hidden="true"><img src={`${A}night/lantern.webp`} alt="" loading="lazy" /><em>{n}</em></span>)}
         <h2>การ์ดของ {n1} กับ {n2} รออยู่ในซอง</h2><p>เริ่มฟรี เก็บงานไว้แก้ต่อวันหลังได้</p><button type="button" className="go big" onClick={() => go('rose')}>{cta}</button></section>
     </main>
-    <footer><p className="brand"><img src="/brand/header-white.svg" width="176" height="52" alt={NAME} loading="lazy" />การ์ดแต่งงานออนไลน์</p><nav aria-label="ท้ายหน้า"><a href="#faq">คำถามที่พบบ่อย</a><a href="/terms">ข้อตกลง</a><a href="/refund">เงื่อนไขคืนเงิน</a><a href="/privacy">ข้อมูลส่วนตัว</a></nav>{line ? <p><a href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a></p> : contact && <p>ติดต่อ {contact}</p>}</footer>
+    <footer><p className="brand"><img src="/brand/header-white.svg" width="165" height="52" alt={NAME} loading="lazy" />การ์ดแต่งงานออนไลน์</p><nav aria-label="ท้ายหน้า"><a href="#faq">คำถามที่พบบ่อย</a><a href="/terms">ข้อตกลง</a><a href="/refund">เงื่อนไขคืนเงิน</a><a href="/privacy">ข้อมูลส่วนตัว</a></nav>{line ? <p><a href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a></p> : contact && <p>ติดต่อ {contact}</p>}</footer>
     <dialog ref={dlg} className="full" onClose={() => setShow(null)} aria-label="ตัวอย่างการ์ด">{show && <><iframe src={show.url} title="ตัวอย่างการ์ด" allow="autoplay" /><div className="bar"><button type="button" className="shut" onClick={() => dlg.current.close()}>ปิด</button><button type="button" className="go" onClick={() => go(show.skin)}>ใช้ธีมนี้ ทำฟรี</button></div></>}</dialog>
   </div>);
 }
@@ -146,6 +149,6 @@ function Price({ price, deal, free, go, cta }) {
   return (<section className="price" id="price"><div className="ticket"><div className="cost"><h2>แพ็กเกจเดียว ได้ครบทุกอย่าง</h2><p className="num">{deal && <s>{price.toLocaleString('en-US')}</s>}<b>{pay.toLocaleString('en-US')}</b> บาทต่องาน</p>{deal && <p className="deal">โค้ด <b>{deal.code}</b> ลด {deal.discount.toLocaleString('en-US')} บาท</p>}<p>จ่ายครั้งเดียว ไม่มีรายเดือน ไม่คิดตามจำนวนแขก</p>
     <label htmlFor="lp-n">เชิญแขก <b>{n}</b> คน ตกคนละ <b>{per < 10 ? per.toFixed(2).replace(/\.?0+$/, '') : Math.round(per)}</b> บาท</label><input id="lp-n" type="range" min="50" max="600" step="10" value={n} onChange={(e) => setN(Number(e.target.value))} />
     <button type="button" className="go big" onClick={() => go('rose')}>{cta}</button><p className="small">{free ? 'ช่วงนี้เปิดให้ส่งการ์ดได้ฟรี' : 'ยังไม่ต้องจ่ายตอนนี้ ทำจนพอใจก่อน'}</p>{!free && <p className="refund"><a href="/refund">คืนเงินเต็มจำนวนใน 7 วัน</a> ถ้ายังไม่ได้สร้างลิงก์ให้แขก</p>}</div>
-    <ul>{['ทั้ง 3 ธีม และ 4 ชุดสีของสวนกุหลาบ', 'แก้ได้ทุกจุด ทั้งก่อนและหลังส่งแขก', 'ตุ๊กตา 3D แต่งผม สีผิว และชุดให้เหมือนคุณ', 'รูปของคุณเองในแกลเลอรี', 'ภาษาไทยและอังกฤษในใบเดียว', 'ลิงก์ชื่อของคุณ และชื่อแขกบนซอง', 'ระบบตอบรับและนับจำนวนแขก', 'แผนที่ กำหนดการ สีชุด คิวอาร์ของขวัญ', 'เกมวันงานครบ 3 เกม', 'เปิดดูได้ถึง 1 ปีหลังวันงาน'].map((x) => <li key={x}>{x}</li>)}</ul></div>
+    <ul>{['ทั้ง 6 ธีม และ 4 ชุดสีของสวนกุหลาบ', 'แก้ได้ทุกจุด ทั้งก่อนและหลังส่งแขก', 'ตุ๊กตา 3D แต่งผม สีผิว และชุดให้เหมือนคุณ', 'รูปของคุณเองในแกลเลอรี', 'ภาษาไทยและอังกฤษในใบเดียว', 'ลิงก์ชื่อของคุณ และชื่อแขกบนซอง', 'ระบบตอบรับและนับจำนวนแขก', 'แผนที่ กำหนดการ สีชุด คิวอาร์ของขวัญ', 'เกมวันงานครบ 3 เกม', 'เปิดดูได้ถึง 1 ปีหลังวันงาน'].map((x) => <li key={x}>{x}</li>)}</ul></div>
     <ol><li><b>ทำการ์ดฟรี</b>ใส่ชื่อ รูป และรายละเอียดงาน</li><li><b>สแกนจ่ายพร้อมเพย์</b>ส่งรูปสลิปในหน้าเดียวกัน</li><li><b>ส่งลิงก์ให้แขก</b>ยืนยันยอดแล้ว กดสร้างลิงก์เมื่อพร้อม ส่งใน LINE ได้เลย</li></ol></section>);
 }

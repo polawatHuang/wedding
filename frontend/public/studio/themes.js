@@ -1,5 +1,5 @@
 /* ธีมของการ์ด: แต่ละธีมมีฉากเปิด ของนับถอยหลัง และลูกเล่นตอบรับเป็นของตัวเอง
-   ชุดสีเดิมทั้งสี่ใช้ธีม rose ส่วน lotus และ night เป็นธีมเต็มตัว รูปอยู่ใน assets/<ชื่อธีม>/ */
+   ชุดสีเดิมทั้งสี่ใช้ธีม rose ส่วน lotus และ night เป็นธีมเต็มตัว รูปอยู่ใน assets/<ชื่อธีม>/ อีกสามธีมอยู่ใน worlds.js */
 const THEMES = {
   rose: { film: 12, fps: 22, couple: { n: 51, cols: 8, fps: 10.5 }, own: ['envelope', 'petals', 'palms', 'backdrop', 'frame-top', 'frame-bottom', 'wisteria', 'gift-back', 'gift-front', 'spray', 'watch-roses', 'cheers-roses', 'table', 'dance', 'barn'], parts: ['watch', 'cheers'] },
   lotus: { film: 8, fps: 15, couple: { n: 40, cols: 8, fps: 10 }, own: ['envelope', 'petals', 'palms', 'frame-top', 'frame-bottom', 'wisteria', 'gift-back', 'gift-front', 'spray', 'table', 'barn', 'couple'], parts: ['bloom', 'conch'] },
@@ -7,10 +7,10 @@ const THEMES = {
 };
 const themeOf = skin => THEMES[skin] ? skin : 'rose';
 const WORDS = {
-  th: { bloom: 'แตะดอกบัว', moon: 'ลากดวงจันทร์', conch: 'แตะค้างเพื่อรินน้ำสังข์', lamp: 'แตะโคมลอย', stars: 'ลากเชื่อมดาวให้เป็นหัวใจ', bud: 'แตะดอกบัวเพื่อเปิด',
+  th: { bloom: 'แตะดอกบัว', moon: 'ลากดวงจันทร์', conch: 'แตะค้างเพื่อรินน้ำสังข์', lamp: 'แตะโคมลอย', tap: { night: 'ลากเชื่อมดาวให้เป็นหัวใจ', lotus: 'แตะดอกบัวเพื่อเปิด' },
     left: { lotus: n => n > 0 ? `อีก ${n} วัน ดอกบัวจะบานเต็มดอก` : 'วันนี้ดอกบัวบานเต็มดอก', night: n => n > 0 ? `อีก ${n} วัน พระจันทร์จะเต็มดวง` : 'คืนนี้พระจันทร์เต็มดวง' },
     bless: ['ขอให้รักกันยืนยาว', 'ขอให้เย็นชื่นดั่งสายน้ำ', 'ขอให้ครองคู่จนแก่เฒ่า', 'ขอให้มีแต่ความสุข'] },
-  en: { bloom: 'Touch the lotus', moon: 'Drag the moon', conch: 'Press and hold to pour the blessing water', lamp: 'Touch the lantern', stars: 'Join the stars into a heart', bud: 'Tap the lotus to open',
+  en: { bloom: 'Touch the lotus', moon: 'Drag the moon', conch: 'Press and hold to pour the blessing water', lamp: 'Touch the lantern', tap: { night: 'Join the stars into a heart', lotus: 'Tap the lotus to open' },
     left: { lotus: n => n > 0 ? `${n} days until the lotus is in full bloom` : 'Today the lotus is in full bloom', night: n => n > 0 ? `${n} nights until the full moon` : 'Tonight the moon is full' },
     bless: ['May your love last a lifetime', 'May your days flow gently', 'May you grow old together', 'May joy follow you both'] }
 };
@@ -152,11 +152,11 @@ const Theme = (() => {
   let party = 0;
   const end = () => { party = 0; };
   function thanks(box, who, yes) {
-    const th = document.documentElement.dataset.theme, cv = $('#sky'), c = cv.getContext('2d'), me = party = performance.now(); if (th === 'rose' || calm) return false;
+    const th = document.documentElement.dataset.theme, cv = $('#sky'), c = cv.getContext('2d'), me = party = performance.now(); if (th === 'rose' || calm) return false; const act = fin[th]?.(); let was = 0;
     const w = cv.clientWidth, h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr; const L = Array.from({ length: 15 }, () => ({ x: R(), y: .55 + R() * .6, s: .4 + R() * .6, v: .5 + R() * .6 })), F = Array.from({ length: 70 }, () => [R(), R() * .62, .4 + R() * 1.2, R() * 6]); const float = img('lotus/krathong'), t0 = performance.now(), label = names(who), WD = Math.min(w, 520);
     const f = t => {
       if (party !== me || !box.open) return; const s = (t - t0) / 1000; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h);
-      if (th === 'night') {
+      if (act) { act(c, w, h, s, t, Math.min(.05, s - was), { label, WD }); was = s; } else if (th === 'night') {
         const k = ease(clamp((s - .3) / 8)), done = clamp((s - 8) / .9); for (const p of F) { c.globalAlpha = .35 + .35 * Math.sin(s * 1.6 + p[3]); c.fillStyle = '#fff4d6'; c.beginPath(); c.arc(p[0] * w, p[1] * h, p[2], 0, TAU); c.fill(); } c.globalAlpha = 1;
         for (const l of L) lamp1(c, l.x * w, (l.y - s * .035 * l.v) * h, WD * .10 * l.s, t + l.x * 7e3, '', clamp((l.y - s * .035 * l.v + .1) * 5) * clamp((.86 - l.y + s * .035 * l.v) * 9));
         // โคมของแขกลอยสูงขึ้นจนเล็กลงแล้วกลายเป็นดาวหนึ่งดวง
@@ -172,9 +172,9 @@ const Theme = (() => {
     }; requestAnimationFrame(f); return true;
   }
 
-  const make = { bloom, conch, moon, lamp };
-  const words = () => { const th = document.documentElement.dataset.theme; $('#near').textContent = th === 'rose' ? '' : W('left')[th](daysLeft()); for (const k of ['bloom', 'conch', 'moon', 'lamp']) $('#' + k).setAttribute('aria-label', W(k)); if (th !== 'rose' && env.isConnected && env.classList.contains('ready')) $('.tap', env).textContent = W(th === 'night' ? 'stars' : 'bud'); };
+  const make = { bloom, conch, moon, lamp }, fin = {}; // ธีมใน worlds.js มาลงชื่อเพิ่มที่นี่
+  const words = () => { const th = document.documentElement.dataset.theme; $('#near').textContent = th === 'rose' ? '' : W('left')[th](daysLeft()); for (const k in make) $('#' + k)?.setAttribute('aria-label', W(k)); if (th !== 'rose' && env.isConnected && env.classList.contains('ready')) $('.tap', env).textContent = W('tap')[th]; };
   // เรียกเมื่อเริ่มหรือเปลี่ยนธีม ของธีมอื่นไม่ถูกโหลดเลย
   function enter(id) { document.documentElement.dataset.theme = id; for (const k of THEMES[id].parts) make[k]?.(); if (id === 'night') stars(); }
-  return { enter, words, thanks, end, opening: async () => { stars(); await night0.run(); }, stars };
+  return { kit: { stage, near, once, img, clamp, ease, TAU, make, fin }, enter, words, thanks, end, opening: async () => { stars(); await night0.run(); }, stars };
 })();

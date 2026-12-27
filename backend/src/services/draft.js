@@ -12,7 +12,7 @@ const doll = (hair) => z.strictObject({ hair: z.enum(hair).optional(), tint: hex
 
 export const draftSchema = z.strictObject({
   v: z.literal(1),
-  skin: z.enum(['rose', 'lavender', 'blue', 'sage', 'lotus', 'night']).optional(),
+  skin: z.enum(['rose', 'lavender', 'blue', 'sage', 'lotus', 'night', 'sky', 'villa', 'palace']).optional(),
   font: z.enum(['hand', 'classic', 'modern']).optional(),
   date: z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:00\+07:00$/).refine((s) => !Number.isNaN(Date.parse(s))).optional(),
   mapQuery: text(200).optional(),

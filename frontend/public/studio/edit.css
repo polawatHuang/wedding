@@ -152,6 +152,9 @@ body.loading::after{content:"กำลังเปิดการ์ดของ
 #sheet:has(.stage){max-height:min(76dvh,calc(100dvh - 48px))}
 #sheet .stage{position:sticky;top:0;z-index:2;flex:none;overflow:hidden;height:min(33vh,290px);box-shadow:0 0 0 7px #fff;border-radius:16px;background:radial-gradient(90% 80% at 50% 30%,#fffaf3,#f6dccb 75%,#eec4b2);touch-action:pan-y;cursor:grab}
 #sheet .stage[data-theme=lotus]{background:radial-gradient(90% 80% at 50% 30%,#fffdf6,#fbe3da 70%,#cfe0cf)}
+#sheet .stage[data-theme=sky]{background:radial-gradient(90% 80% at 50% 30%,#fff,#cfe2f8 70%,#9fc0ea)}
+#sheet .stage[data-theme=villa]{background:radial-gradient(90% 80% at 50% 30%,#fffaf6,#f6dcd5 70%,#d9c8ea)}
+#sheet .stage[data-theme=palace]{background:radial-gradient(90% 80% at 50% 40%,#ffe9c6,#eeb184 65%,#a8604a)}
 #sheet .stage[data-theme=night]{background:radial-gradient(90% 90% at 50% 40%,#4a5796,#1b2550 70%,#101a3f)}
 .stage canvas{position:absolute;left:50%;bottom:-2%;height:100%;width:auto;transform:translateX(-50%)}
 .stage[data-theme=night] canvas:first-child{height:128%;bottom:-14%}

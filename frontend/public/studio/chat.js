@@ -18,7 +18,7 @@
   const fab = el('div', { id: 'ww-fab' }, hint, openB);
   const log = el('div', { id: 'ww-log', role: 'log', 'aria-live': 'polite', tabIndex: 0, 'aria-label': 'ข้อความ' }), input = el('input', { type: 'text', maxLength: 600, autocomplete: 'off', placeholder: 'พิมพ์คำถาม', 'aria-label': 'พิมพ์คำถาม', enterKeyHint: 'send' });
   const send = el('button', { className: 'send', 'aria-label': 'ส่ง' }, svg('M12 19V5M5 12l7-7 7 7')), form = el('form', { hidden: true }, input, send);
-  const title = el('h2', { tabIndex: -1, id: 'ww-title' }, 'ผู้ช่วยวันวิวาห์'), note = el('small', { hidden: true }, 'ผู้ช่วยเป็น AI อาจตอบพลาดได้ อย่าพิมพ์ข้อมูลลับ ', el('a', { href: '/privacy', target: '_blank' }, 'ข้อมูลส่วนตัว'));
+  const title = el('h2', { tabIndex: -1, id: 'ww-title' }, 'ผู้ช่วย JQ Wedding'), note = el('small', { hidden: true }, 'ผู้ช่วยเป็น AI อาจตอบพลาดได้ อย่าพิมพ์ข้อมูลลับ ', el('a', { href: '/privacy', target: '_blank' }, 'ข้อมูลส่วนตัว'));
   const box = el('div', { id: 'ww-chat', role: 'dialog', 'aria-labelledby': 'ww-title', hidden: true }, el('header', {}, faces[1], el('div', {}, title, el('p', {}, 'ถามเรื่องการ์ด ราคา หรือวันงาน')), el('button', { type: 'button', className: 'shut', 'aria-label': 'ปิด', onclick: () => shut() }, svg('M6 6l12 12M18 6L6 18'))), log, form, note);
 
   /* ---------- พาไป ---------- */

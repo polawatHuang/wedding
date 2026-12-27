@@ -5,12 +5,17 @@ window.Doll = (() => {
   const SETS = {
     rose: { n: 51, cols: 8, w: 400, h: 480, face: 40, spin: [12, 50], g: '#2e292a', f: '#ffffff' },
     lotus: { n: 40, cols: 8, w: 400, h: 480, face: 39, spin: [0, 39], lift: 1.3, touch: false, g: '#c2436d', f: '#f39ab0' },
-    night: { n: 12, cols: 6, w: 560, h: 560, face: 6, spin: [0, 11], g: '#1b2342', f: '#f3f3fc' }
+    night: { n: 12, cols: 6, w: 560, h: 560, face: 6, spin: [0, 11], g: '#1b2342', f: '#f3f3fc' },
+    // ท่าเดียวกับธีมกุหลาบแต่คนละชุด จึงใช้ภาพแยกชั้นร่วมกันผ่าน art
+    sky: { n: 51, cols: 8, w: 400, h: 480, face: 40, spin: [12, 50], g: '#b9cbe6', f: '#ffffff', art: 'rose' },
+    villa: { n: 12, cols: 6, w: 520, h: 520, face: 0, spin: [0, 11], g: '#77785a', f: '#fff4ee' },
+    palace: { n: 12, cols: 6, w: 520, h: 520, face: 6, spin: [0, 11], g: '#6b2a34', f: '#fff3ea' }
   };
   const HAIR = { g: ['slick', 'side', 'messy', 'curly'], f: ['bun', 'long', 'pony', 'bob'] };
   const BASE = { g: { hair: 'slick', tint: '#2a211e', skin: '#f1c9b2' }, f: { hair: 'bun', tint: '#4a2c22', skin: '#f1c9b2' } };
   const REF = [241, 201, 178]; // สีผิวเฉลี่ยในภาพเรนเดอร์ สีที่เลือกหารด้วยค่านี้จึงได้ตัวคูณ
-  const url = (theme, n) => `/studio/assets/dolls/${theme}/${n}.webp`;
+  const art = (theme) => SETS[theme].art || theme;
+  const url = (theme, n) => `/studio/assets/dolls/${art(theme)}/${n}.webp`;
   const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const pics = new Map();
   // โหลดไม่สำเร็จต้องลองใหม่ได้ จึงจำไว้เฉพาะภาพที่มาครบ
@@ -31,7 +36,7 @@ window.Doll = (() => {
   const full = (theme, o) => { const r = {}; for (const k of ['g', 'f']) r[k] = { ...BASE[k], cloth: SETS[theme][k], ...o?.[k] }; return r; };
   const names = (theme, o) => {
     const r = full(theme, o); const at = (k) => k + Math.max(0, HAIR[k].indexOf(r[k].hair));
-    return ['b', 'm', at('g'), at('f'), ...(DOLL_MAP[theme].j && r.f.hair === 'bun' ? ['j'] : [])]; // j = พวงมะลิรอบมวย
+    return ['b', 'm', at('g'), at('f'), ...(DOLL_MAP[art(theme)].j && r.f.hair === 'bun' ? ['j'] : [])]; // j = พวงมะลิรอบมวย
   };
   const load = (theme, o) => Promise.all(names(theme, o).map((n) => pic(url(theme, n))));
 
@@ -56,7 +61,7 @@ window.Doll = (() => {
     }
     a.putImageData(A, 0, 0); c.clearRect(0, 0, into.width, into.height); c.drawImage(a.canvas, 0, 0, into.width, into.height);
     ['g', 'f'].forEach((who, j) => {
-      const [cw, ch, at] = DOLL_MAP[theme][N[2 + j]]; const T = rgb(r[who].tint);
+      const [cw, ch, at] = DOLL_MAP[art(theme)][N[2 + j]]; const T = rgb(r[who].tint);
       x.clearRect(0, 0, w, h); x.drawImage(L[2 + j], X * cw, Y * ch, cw, ch, 0, 0, cw, ch); const D = x.getImageData(0, 0, cw, ch); const H = D.data;
       for (let p = 0; p < H.length; p += 4) {
         if (!H[p + 3]) continue; const l = H[p] / 255; const hi = Math.max(0, l - .55) * 110;
@@ -64,10 +69,10 @@ window.Doll = (() => {
       }
       x.putImageData(D, 0, 0); c.drawImage(x.canvas, 0, 0, cw, ch, at[i * 2] * k, at[i * 2 + 1] * k, cw * k, ch * k);
     });
-    if (L[4]) { const [cw, ch, at] = DOLL_MAP[theme].j; c.drawImage(L[4], X * cw, Y * ch, cw, ch, at[i * 2] * k, at[i * 2 + 1] * k, cw * k, ch * k); }
+    if (L[4]) { const [cw, ch, at] = DOLL_MAP[art(theme)].j; c.drawImage(L[4], X * cw, Y * ch, cw, ch, at[i * 2] * k, at[i * 2 + 1] * k, cw * k, ch * k); }
     return true;
   }
   /** จุดกลางหัวของตุ๊กตา ใช้ตัดภาพตัวอย่างทรงผม */
-  function head(theme, who, i = SETS[theme].face) { const [cw, ch, at] = DOLL_MAP[theme][who + '0']; return [at[i * 2] + cw / 2, at[i * 2 + 1] + ch / 2]; }
+  function head(theme, who, i = SETS[theme].face) { const [cw, ch, at] = DOLL_MAP[art(theme)][who + '0']; return [at[i * 2] + cw / 2, at[i * 2 + 1] + ch / 2]; }
   return { SETS, HAIR, full, load, draw, head };
 })();

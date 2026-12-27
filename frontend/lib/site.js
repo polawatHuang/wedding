@@ -1,7 +1,7 @@
 /* ข้อมูลของหน้าขายและ SEO ที่ใช้ร่วมกันหลายหน้า */
 const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const SITE = (process.env.SITE_URL || (vercel ? `https://${vercel}` : 'http://localhost:3000')).replace(/\/$/, '');
-export const NAME = 'วันวิวาห์ WanWiwa';
+export const NAME = 'JQ Wedding สมุทรปราการ';
 
 /** ราคาและช่องทางติดต่อจากหน้า /admin จำไว้ 5 นาที หน้าขายจึงเร็วแม้หลังบ้านเพิ่งตื่น */
 export async function shop() {

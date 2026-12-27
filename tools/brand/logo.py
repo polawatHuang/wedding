@@ -1,56 +1,59 @@
-"""สร้างโลโก้ วันวิวาห์ WanWiwa ทุกแบบเป็น SVG  ใช้: python logo.py <โฟลเดอร์ฟอนต์> <โฟลเดอร์ออก>
-พิกัดอยู่ในกรอบ 1840x880 ตัวอักษรแปลงเป็นเส้นแล้ว เปิดที่ไหนก็หน้าตาเหมือนกันโดยไม่ต้องมีฟอนต์"""
-import sys,os,numpy as np,uharfbuzz as hb
+"""สร้างโลโก้ JQ Wedding สมุทรปราการ ทุกแบบเป็น SVG  ใช้: python logo.py <โฟลเดอร์ฟอนต์> <โฟลเดอร์ออก>
+ตัว J กับ Q คล้องกันเหมือนห่วงแหวน: J อยู่หน้าตอนบน Q อยู่หน้าตอนล่าง
+ตัวอักษรแปลงเป็นเส้นแล้ว เปิดที่ไหนก็หน้าตาเหมือนกันโดยไม่ต้องมีฟอนต์"""
+import sys,os,io,math,numpy as np,uharfbuzz as hb
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
-import io
-FD,OUT=sys.argv[1:3]; os.makedirs(OUT,exist_ok=True)
+FD,OUT=sys.argv[1:3]; os.makedirs(OUT,exist_ok=True); NAME='JQ Wedding สมุทรปราการ'
 
 # ---------- เส้นโค้ง: แกนกลางกับความหนา ----------
 def spline(P,n):
     P=np.array(P,float); t=np.r_[0,np.cumsum(np.sqrt(np.linalg.norm(np.diff(P[:,:2],axis=0),axis=1)))]; m=len(P)
-    A=np.eye(m)*0; B=np.zeros((m,P.shape[1])); h=np.diff(t); A[0,0]=A[-1,-1]=1
+    A=np.zeros((m,m)); B=np.zeros((m,P.shape[1])); h=np.diff(t); A[0,0]=A[-1,-1]=1
     for i in range(1,m-1): A[i,i-1:i+2]=h[i-1],2*(h[i-1]+h[i]),h[i]; B[i]=6*((P[i+1]-P[i])/h[i]-(P[i]-P[i-1])/h[i-1])
     M=np.linalg.solve(A,B); u=np.linspace(0,t[-1],n); i=np.clip(np.searchsorted(t,u,'right')-1,0,m-2); a=((t[i+1]-u)/h[i])[:,None]; b=1-a; H=h[i][:,None]
     return a*P[i]+b*P[i+1]+((a**3-a)*M[i]+(b**3-b)*M[i+1])*H*H/6
 def smooth(Q):
     Q=np.array(Q); T=np.gradient(Q,axis=0); return ''.join('C%.1f %.1f %.1f %.1f %.1f %.1f'%(*(Q[i]+T[i]/3),*(Q[i+1]-T[i+1]/3),*Q[i+1]) for i in range(len(Q)-1))
-def ribbon(P,fat=1,grow=0,n=26):
-    s=spline(P,n); c,w=s[:,:2],np.maximum(s[:,2],0)*fat+grow; d=np.gradient(c,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]; N=np.stack([d[:,1],-d[:,0]],1); a,b=c+N*w[:,None]/2,(c-N*w[:,None]/2)[::-1]
-    return 'M%.1f %.1f'%tuple(a[0])+smooth(a)+'L%.1f %.1f'%tuple(b[0])+smooth(b)+'Z', (a,b)
-S1=[(52,626,2),(66,686,9),(112,735,15),(200,755,17),(320,733,24),(430,680,36),(540,606,44),(640,526,45),(730,446,38),(810,382,27),(872,347,18),(918,336,14)]
-S2=[(763,824,16),(786,788,38),(818,742,46),(880,654,46),(965,546,46),(1060,450,42),(1170,360,33),(1290,298,24),(1420,265,17),(1530,260,14),(1640,284,14),(1722,338,14),(1772,408,11),(1786,468,7),(1754,540,1)]
-# ---------- ก้านตัว W ----------
-A='M136 329H327C296 334 276 348 288 382L428 648L470 655L570 580L622 560L443 806Q437 816 431 806L208 385C192 352 170 335 136 329Z'
-B='M424 329H621C590 334 566 348 580 382L790 770Q800 800 780 826Q760 844 742 822L500 385C484 352 458 335 424 329Z'
-C='M862 352Q912 312 948 344Q958 354 966 370L1162 726L1286 448L1318 496L1141 830Q1135 840 1128 830L916 412Q888 362 862 352Z'
-E='M1243 352L1290 332H1405C1366 337 1350 352 1360 384L1474 676L1590 386C1602 354 1590 338 1552 332H1700C1662 340 1646 358 1632 388L1445 806Q1439 816 1433 806Z'
-STAR='M931 24C935 108 944 176 1048 203C958 212 940 236 931 308C922 236 904 212 808 203C918 176 927 108 931 24Z'
-LINES='M346 206.5L790 204V208.5ZM1514 206.5L1068 204V208.5Z'
-SH=[ # แสงบนก้าน บางและอ่อน ให้ดูเป็นทองโดยไม่รก
- 'M1292 368Q1404 570 1444 772Q1362 590 1292 368Z']
-def mark(fill='gold',fat=1,gap=9,lines=True,star=1,uid='g'):
-    r1,_=ribbon(S1,fat); r2,_=ribbon(S2,fat); g1,_=ribbon(S1,fat,gap*2); g2,_=ribbon(S2,fat,gap*2); gold=fill=='gold'
-    st=STAR if star==1 else None; f=lambda k:f'url(#{uid}{k})' if gold else fill
-    d=''
+def ribbon(P,fat=0,n=30):
+    s=spline(P,n); c,w=s[:,:2],np.maximum(s[:,2],0)+fat; d=np.gradient(c,axis=0); d/=np.linalg.norm(d,axis=1)[:,None]; N=np.stack([d[:,1],-d[:,0]],1); a,b=c+N*w[:,None]/2,(c-N*w[:,None]/2)[::-1]
+    return 'M%.1f %.1f'%tuple(a[0])+smooth(a)+'L%.1f %.1f'%tuple(b[0])+smooth(b)+'Z'
+def oval(cx,cy,rx,ry,rev=False):
+    k=.5523; P=[(cx+rx,cy),(cx+rx,cy+ry*k),(cx+rx*k,cy+ry),(cx,cy+ry),(cx-rx*k,cy+ry),(cx-rx,cy+ry*k),(cx-rx,cy),(cx-rx,cy-ry*k),(cx-rx*k,cy-ry),(cx,cy-ry),(cx+rx*k,cy-ry),(cx+rx,cy-ry*k),(cx+rx,cy)]
+    if rev: P=P[::-1]
+    f=lambda p:'%.1f %.1f'%p; return 'M'+f(P[0])+''.join('C'+' '.join(f(p) for p in P[i:i+3]) for i in range(1,13,3))+'Z'
+CX,CY=572,512
+def bowl(f=0): return oval(CX,CY,252+f/2,262+f/2)+oval(CX,CY,182-f/2,247-f/2,True)
+STEM=[(497,150,66),(497,300,66),(497,470,66),(496,560,65),(484,640,58),(450,703,43),(392,740,29),(322,738,21),(270,702,17),(250,652,18)]
+TAIL=[(424,862,5),(474,824,17),(530,808,33),(596,822,46),(668,850,52),(746,862,42),(812,834,24),(858,782,4)]
+NECK=[(560,765,14),(536,786,13),(506,806,10),(470,828,6)]
+def jay(f=0):
+    # ปีกบนโค้งเข้าหาก้านทั้งสองข้าง
+    g=f/2; return ribbon(STEM,f)+f'M{382-g} {128-g}H{612+g}V{143+g}C{566+g} {145+g} {530+g} {156+g} {530+g} {196+g}H{464-g}C{464-g} {156+g} {428-g} {145+g} {382-g} {143+g}Z'+oval(274,640,34+g,34+g)
+def cue(f=0): return bowl(f)
+# ---------- กิ่งใบ ----------
+def leaf(x,y,a,L,w):
+    """ใบสองซีก ซีกหนึ่งทึบ อีกซีกเป็นเส้น เห็นเส้นกลางใบชัดแม้ย่อเล็ก"""
+    c,s=math.cos(a),math.sin(a); T=lambda u,v:'%.1f %.1f'%(x+(u*c-v*s)*L,y+(u*s+v*c)*L); k=w
+    return f'M{T(0,0)}C{T(.22,-k)} {T(.66,-k*1.05)} {T(1,0)}C{T(.7,-.10*k)} {T(.35,-.16*k)} {T(0,0)}Z'+f'M{T(.03,.02)}C{T(.30,k*.93)} {T(.70,k*.86)} {T(1,0)}C{T(.68,.10*k)} {T(.34,.12*k)} {T(.03,.02)}Z'
+def spray(fat=0):
+    P=[(330,96,3),(420,58,6),(530,44,8),(640,58,9),(740,100,8),(826,168,6),(884,250,3)]; s=spline(P,60); o=ribbon(P,fat)
+    for i,sd,L in[(25,1,92),(31,-1,100),(37,1,108),(43,-1,104),(49,1,100),(54,-1,88)]:
+        d=s[i+1,:2]-s[i,:2]; o+=leaf(*s[i,:2],math.atan2(d[1],d[0])+sd*.72,L*1.08,.36)
+    d=s[-1,:2]-s[-2,:2]; return o+leaf(*s[-1,:2],math.atan2(d[1],d[0]),98,.34)
+HEART=lambda x,y,s:f'M{x} {y+s*.9:.1f}C{x-s*1.5:.1f} {y-s*.1:.1f} {x-s*.9:.1f} {y-s:.1f} {x} {y-s*.35:.1f}C{x+s*.9:.1f} {y-s:.1f} {x+s*1.5:.1f} {y-s*.1:.1f} {x} {y+s*.9:.1f}Z'
+def mark(fill='gold',fat=0,gap=11,leaves=True,uid='g'):
+    gold=fill=='gold'; f=lambda k:f'url(#{uid}{k})' if gold else fill; d=''
     if gold:
         G=lambda k,x1,y1,x2,y2,*s:f'<linearGradient id="{uid}{k}" gradientUnits="userSpaceOnUse" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}">'+''.join(f'<stop offset="{o}" stop-color="{c}"/>' for o,c in s)+'</linearGradient>'
-        d+=G('a',180,330,440,812,(0,'#8f4d1b'),(.35,'#b3692c'),(.66,'#e2ae78'),(.8,'#b77235'),(1,'#a4602a'))+G('b',500,330,770,835,(0,'#9a5620'),(.3,'#c98a50'),(.5,'#a75f27'),(1,'#b97536'))+G('c',910,330,1140,835,(0,'#b8743b'),(.06,'#b8743b'),(.25,'#a25a23'),(.6,'#b87032'),(1,'#a5622b'))
-        d+=G('e',1290,330,1440,812,(0,'#a35c24'),(.38,'#dfa668'),(.6,'#c07c40'),(1,'#a4602b'))+G('s',50,700,918,336,(0,'#9b5a26'),(.18,'#d9a165'),(.45,'#b06a2e'),(.7,'#cb8a4c'),(1,'#b8743b'))+G('t',768,822,1786,300,(0,'#b97536'),(.14,'#f0c691'),(.34,'#c88748'),(.6,'#a9662c'),(.85,'#cf955a'),(1,'#9b5a26'))
-        d+=G('x',808,24,1048,308,(0,'#93501e'),(.5,'#e8b67c'),(1,'#93501e'))
-        d+=f'<linearGradient id="{uid}h" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".45" stop-color="#ffe9cc" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity=".05"/></linearGradient>'
-    # เจาะร่องรอบเส้นโค้งด้วย mask พื้นหลังจึงใสจริง วางบนสีไหนก็ได้
-    m=lambda k,p:f'<mask id="{uid}{k}" maskUnits="userSpaceOnUse" x="0" y="0" width="1840" height="880"><path fill="#fff" d="M0 0H1840V880H0Z"/><path fill="#000" d="{p}"/></mask>'
-    d+=m('1',g1)+m('2',g2)
-    o=f'<defs>{d}</defs><path mask="url(#{uid}1)" fill="{f("a")}" d="{A}"/><path mask="url(#{uid}1)" fill="{f("b")}" d="{B}"/><path mask="url(#{uid}2)" fill="{f("c")}" d="{C}"/>'
-    o+=f'<path mask="url(#{uid}2)" fill="{f("e")}" d="{E}"/><path fill="{f("s")}" d="{r1}"/><path fill="{f("t")}" d="{r2}"/>'
-    if gold: o+=f'<path mask="url(#{uid}2)" fill="url(#{uid}h)" d="{SH[0]}"/>'
-    if star==1: o+=f'<path fill="{f("x")}" d="{STAR}"/>'
-    elif star: o+=f'<path fill="{f("x")}" transform="translate(931 180) scale({star}) translate(-931 -203)" d="{STAR}"/>'
-    if gold: o+='<path fill="#fff6e6" d="M931 150L936 198L984 203L936 208L931 256L926 208L878 203L926 198Z"/>'
-    if lines: o+=f'<path fill="{"#a4602a" if gold else fill}" d="{LINES}"/>'
+        d+=G('j',380,128,560,760,(0,'#a4672a'),(.2,'#dcae6a'),(.42,'#b97a35'),(.68,'#e9c48a'),(.86,'#b5752f'),(1,'#93561d'))+G('q',330,270,820,780,(0,'#b5752f'),(.24,'#edca92'),(.46,'#bb7c37'),(.72,'#a3642a'),(.88,'#dfb270'),(1,'#a4672a'))+G('t',424,820,858,840,(0,'#a4672a'),(.35,'#e6bf83'),(.65,'#b5752f'),(1,'#93561d'))+G('l',330,40,930,340,(0,'#a4672a'),(.5,'#d9a963'),(1,'#a4672a'))
+    # สลับหน้าหลังด้วย mask: ครึ่งบน J ตัดร่องบน Q ครึ่งล่าง Q ตัดร่องบน J พื้นหลังจึงใสจริง
+    Z='x="0" y="-60" width="1144" height="1200"'; M=lambda k,cut,y0,y1:f'<clipPath id="{uid}c{k}"><path d="M0 {y0}H1144V{y1}H0Z"/></clipPath><mask id="{uid}{k}" maskUnits="userSpaceOnUse" {Z}><path fill="#fff" d="M0 -60H1144V1140H0Z"/><path fill="#000" clip-path="url(#{uid}c{k})" d="{cut}"/></mask>'
+    d+=M('m1',jay(gap*2+fat),-60,500)+M('m2',bowl(gap*2+fat),500,1140)
+    o=f'<defs>{d}</defs><path mask="url(#{uid}m1)" fill-rule="evenodd" fill="{f("q")}" d="{bowl(fat)}"/><path fill="{f("t")}" d="{ribbon(TAIL,fat)}{ribbon(NECK,fat)}"/><path mask="url(#{uid}m2)" fill="{f("j")}" d="{jay(fat)}"/>'
+    if leaves: o+=f'<path fill="{f("l")}" d="{spray(fat*.5)}"/><path fill="{f("l")}" transform="translate(-34 34) rotate(180 572 512)" d="{spray(fat*.5)}"/>'
     return o
 # ---------- ตัวหนังสือเป็นเส้น ----------
 _c={}
@@ -59,29 +62,22 @@ def face(name,**ax):
     if k not in _c:
         f=TTFont(f'{FD}/{name}.ttf'); f=instantiateVariableFont(f,ax) if ax else f; b=io.BytesIO(); f.save(b); _c[k]=(f,hb.Font(hb.Face(b.getvalue())))
     return _c[k]
-def text(s,size,track=0,name='Cinzel',**ax):
+def text(s,size,track=0,name='Playfair',**ax):
     f,h=face(name,**ax); u=hb.Buffer(); u.add_str(s); u.guess_segment_properties(); hb.shape(h,u,{'liga':False}); k=size/f['head'].unitsPerEm; gs=f.getGlyphSet(); order=f.getGlyphOrder(); x=0; pen=SVGPathPen(gs,ntos=lambda v:f'{v:.1f}'.rstrip('0').rstrip('.'))
     for g,p in zip(u.glyph_infos,u.glyph_positions):
         gs[order[g.codepoint]].draw(TransformPen(pen,(k,0,0,-k,x+p.x_offset*k,-p.y_offset*k))); x+=p.x_advance*k+(track if p.x_advance else 0)
     return pen.getCommands(),x-track
-INK='#7a4417'
+INK='#8a5320'
 def put(t,cx=None,x=0,y=0,fill=INK): d,w=t; return f'<path fill="{fill}" transform="translate({(cx-w/2 if cx is not None else x):.1f} {y})" d="{d}"/>'
-def svg(n,w,h,body,vb=None,title='วันวิวาห์ WanWiwa'): open(f'{OUT}/{n}.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb or f"0 0 {w} {h}"}" role="img"><title>{title}</title>{body}</svg>')
-def group(b,x=0,y=0,s=1): return f'<g transform="translate({x} {y}) scale({s})">{b}</g>'
-SETS={'gold':('gold',INK),'wine':('#5c1420',)*2,'white':('#fff',)*2}
-for n,(f,ink) in SETS.items():
-    svg(f'mark-{n}',1840,860,mark(f),'30 10 1780 840')
-    W=text('WANWIWA',250,62,'Cinzel',wght=560); T=text('WEDDING E-CARD STUDIO',66,17,'Jost',wght=400); TH=text('วันวิวาห์',178,0,'Trirong-Medium'); X=1000
-    rule=lambda y,w:f'<path fill="{ink}" d="M{X-W[1]/2:.0f} {y}H{X-w/2-46:.0f}v3H{X-W[1]/2:.0f}ZM{X+W[1]/2:.0f} {y}H{X+w/2+46:.0f}v3H{X+W[1]/2:.0f}Z"/>'
-    svg(f'logo-{n}',2000,1330,group(mark(f),80,20)+put(W,X,y=1130,fill=ink)+put(T,X,y=1262,fill=ink)+rule(1237,T[1]))
-    svg(f'logo-th-{n}',2000,1390,group(mark(f),80,20)+put(W,X,y=1130,fill=ink)+put(TH,X,y=1338,fill=ink)+rule(1282,TH[1]))
-    # แนวนอนสำหรับหัวเว็บ ตัดเส้นข้างดาวออกและเส้นโค้งหนาขึ้น เพราะใช้สูงแค่ราว 44px
-    H1=text('วันวิวาห์',300,0,'Trirong-Medium'); H2=text('WANWIWA',150,30,'Cinzel',wght=620)
-    svg(f'header-{n}',0,0,mark(f,1.25,12,False)+put(H1,x=1900,y=470,fill=ink)+put(H2,x=1906,y=740,fill=ink),f'30 10 {1880+max(H1[1],H2[1]):.0f} 850')
-def icon(n,bg,fg,r,k=.86,fat=1.7):
-    s=512*k/1780; svg(n,512,512,f'<rect width="512" height="512" rx="{r}" fill="{bg}"/>'+group(mark(fg,fat,17,False,1.25),f'{256-920*s:.1f}',f'{256-440*s:.1f}',f'{s:.4f}'))
-# แท็บเว็บเห็นแค่ 16-32px ตัว WW เต็มเส้นบางเกินไป จึงใช้ W เดี่ยวกับดาว
-V='M1236 332H1440C1404 338 1384 352 1394 384L1480 640L1576 392C1588 356 1572 338 1530 332H1716C1676 340 1656 358 1640 392L1462 830Q1454 844 1446 830L1290 392C1276 354 1262 338 1236 332Z'
-svg('icon',512,512,f'<rect width="512" height="512" rx="112" fill="#5c1420"/><g fill="#ffe3c4" transform="translate(-376.6 49.6) scale(.48)"><mask id="k" maskUnits="userSpaceOnUse" x="600" y="0" width="1200" height="900"><path fill="#fff" d="M600 0H1800V900H600Z"/><path fill="#000" stroke="#000" stroke-width="34" d="{V}"/></mask><g mask="url(#k)"><path transform="translate(-316)" d="{V}"/></g><path d="{V}"/><path transform="translate(1318 170) scale(1.05) translate(-931 -166)" d="{STAR}"/></g>')
-icon('avatar','#5c1420','#ffe3c4',0,.72,1.4); 
-s=.24; svg('avatar-light',512,512,'<rect width="512" height="512" fill="#fdeee7"/>'+group(mark('gold',1.15),f'{256-920*s:.1f}',f'{256-440*s:.1f}',s))
+def svg(n,vb,body): open(f'{OUT}/{n}.svg','w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" role="img"><title>{NAME}</title>{body}</svg>')
+def group(b,x=0,y=0,s=1): return f'<g transform="translate({x:.1f} {y:.1f}) scale({s:.4f})">{b}</g>'
+for n,(f,ink) in {'gold':('gold',INK),'wine':('#5c1420',)*2,'white':('#fff',)*2}.items():
+    svg(f'mark-{n}','98 -20 914 1098',mark(f))
+    W=text('JQ WEDDING',170,20,wght=500); T=text('สมุทรปราการ',84,0,'Trirong-Medium'); X=700
+    r=lambda y,w:f'<path fill="{ink}" d="M{X-W[1]/2:.0f} {y}H{X-w/2-40:.0f}v3H{X-W[1]/2:.0f}ZM{X+W[1]/2:.0f} {y}H{X+w/2+40:.0f}v3H{X+W[1]/2:.0f}Z"/>'
+    svg(f"logo-{n}","0 0 1400 1530",group(mark(f),X-572*.98,40,.98)+put(W,X,y=1292,fill=ink)+put(T,X,y=1438,fill=ink)+r(1412,T[1]))
+    # แนวนอนสำหรับหัวเว็บ ตัดกิ่งใบออกเพราะใช้สูงแค่ราว 44px
+    H1=text('JQ Wedding',330,2,wght=560); H2=text('สมุทรปราการ',176,0,'Trirong-Medium')
+    svg(f'header-{n}',f'212 100 {810+max(H1[1],H2[1]):.0f} 800',mark(f,7,14,False)+put(H1,x=990,y=520,fill=ink)+put(H2,x=1000,y=776,fill=ink))
+def icon(n,bg,fg,r,k,fat,gap,leaves): s=512*k/(1090 if leaves else 770); cy=529 if leaves else 505; svg(n,'0 0 512 512',f'<rect width="512" height="512" rx="{r}" fill="{bg}"/>'+group(mark(fg,fat,gap,leaves),256-(555 if leaves else 547)*s,256-cy*s,s))
+icon('icon','#5c1420','#ffe3c4',112,.84,20,18,False); icon('avatar','#5c1420','#ffe3c4',0,.80,3,13,True); icon('avatar-light','#fdeee7','gold',0,.80,3,13,True)

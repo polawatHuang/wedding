@@ -47,7 +47,7 @@ test('บันทึกตุ๊กตาที่แต่งแล้วไ�
 });
 test('บันทึกได้ทุกธีม แต่ไม่รับธีมที่ไม่มีอยู่', async () => {
   const c = await make();
-  for (const skin of ['lotus', 'night', 'blue']) { const r = await put(c, { v: 1, skin, text }); assert.equal(r.status, 200, skin); c.rev = r.body.rev; }
+  for (const skin of ['lotus', 'night', 'sky', 'villa', 'palace', 'blue']) { const r = await put(c, { v: 1, skin, text }); assert.equal(r.status, 200, skin); c.rev = r.body.rev; }
   assert.equal((await put(c, { v: 1, skin: 'nope', text })).status, 400);
 });
 
@@ -256,8 +256,8 @@ const ask = (content, page = 'home', more = []) => call('/api/chat', { method: '
 test('แชต: ปิดอยู่จนกว่าจะใส่ key ตอบจากข้อเท็จจริง และปุ่มพาไปได้เฉพาะหน้าที่อนุญาต', async () => {
   const t = await adminOn(); assert.equal((await call('/api/config')).body.chat, false); assert.equal((await ask('ราคา')).body.error.code, 'chat_off');
   assert.equal((await as(t, '/settings', 'PUT', { line_oa: 'https://evil.test' })).status, 400);
-  await as(t, '/settings', 'PUT', { price: 999, minimax_key: 'mm-secret', line_oa: '@WanWiwa' });
-  const web = (await call('/api/config')).body; assert.equal(web.chat, true); assert.equal(web.line_oa, '@wanwiwa'); assert.ok(!JSON.stringify(web).includes('mm-secret'));
+  await as(t, '/settings', 'PUT', { price: 999, minimax_key: 'mm-secret', line_oa: '@JQWedding' });
+  const web = (await call('/api/config')).body; assert.equal(web.chat, true); assert.equal(web.line_oa, '@jqwedding'); assert.ok(!JSON.stringify(web).includes('mm-secret'));
   const o = (await as(t, '/overview')).body; assert.equal(o.settings.minimax_key, true); assert.ok(!JSON.stringify(o).includes('mm-secret'));
   aiAnswer = say('<think>ลับ</think>**999 บาท** ค่ะ [[create]] [[https://evil.test]] [[tool-doll]] [[line]] [[price]]');
   const r = await ask('ราคาเท่าไร'); assert.deepEqual(r.body, { text: '999 บาท ค่ะ', links: [{ to: 'create', label: 'เริ่มทำการ์ดฟรี' }, { to: 'line', label: 'คุยกับแอดมินใน LINE' }] });
