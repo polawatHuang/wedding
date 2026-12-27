@@ -12,7 +12,8 @@ case $T in
  coast) p p/boat.png boat 420x500 82 & p p/dolph.png dolph 420x340 82 & p p/bottle.png bottle 320x610 82 & wait;;
  forest) p p/bell.png bell 240x512 82 & p p/wing.png wing 150x210 82 "-modulate 96,150" & p p/wing.png wing2 150x210 82 "-modulate 104,120,8" & wait;;
  space) p p/rocket.png rocket 210x430 84 & p p/moon.png moon 420x420 80 & p p/earth.png earth 420x420 80 & p p/flag.png flag 144x252 84 & p p/bloom.png bloom 180x180 82 & p p/moonmap.png moonmap 1024x512 74 & wait;;
+ zoo) p p/park.png park 900x920 78 & p p/nod.png nod 520x620 84 & p p/fruit.png fruit 640x160 84 & montage p/feed0?.png p/feed1?.png -background none -tile 6x2 -geometry 440x440+0+0 miff:- | convert - -quality 80 $W $A/feed.webp & (F=; for k in 0 1 2 3 4; do for i in 0 1 2 3 4 5 6 7; do F="$F p/walk${k}_$i.png"; done; done; montage $F -background none -tile 8x5 -geometry 240x240+0+0 miff:- | convert - -quality 80 $W $A/walk.webp) & wait;;
  fair) for i in 0 1 2 3; do p p/gond$i.png gond$i 180x240 82; done; for i in 0 1 2 3 4; do p p/ball$i.png ball$i 200x250 82; done;;
 esac
-[ "$2" = nofilm ] || for k in 0 1 2 3 4 5 6 7; do (f=$(for i in 0 1 2 3 4 5 6 7; do printf '%03d.png ' $((k*8+i)); done); montage $f -tile 4x -geometry 640x1387!+0+0 miff:- | convert - -quality 72 -define webp:method=6 $A/open-$k.webp) & [ $((k%3)) = 2 ] && wait; done; wait
+[ "$2" = nofilm ] || for k in 0 1 2 3 4 5 6 7; do (f=$(for i in 0 1 2 3 4 5 6 7; do printf '%03d.png ' $((k*8+i)); done); montage $f -tile 4x -geometry 640x1387!+0+0 miff:- | convert - -quality ${FQ:-72} -define webp:method=6 $A/open-$k.webp) & [ $((k%3)) = 2 ] && wait; done; wait
 du -sh $A

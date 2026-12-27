@@ -42,3 +42,18 @@ def balloons(i,n=12):
     import fairt as R; M=R.mats(); a=i/n*math.tau; s=math.sin(a); c=math.cos(a)
     for hx,hz,sg,L in((-.594,1.265+.012*s,-1,((0,-.10,2.02,.150),(2,-.02,2.23,.135),(3,-.20,2.28,.125))),(.554,1.205+.012*c,1,((1,.10,1.93,.140),(4,.00,2.13,.125),(0,.19,2.20,.115)))):
         for k,(b,dx,z,r) in enumerate(L): x=hx+dx+.022*math.sin(a+k); y=-.20+.09*(k-1); zz=z+.012*math.cos(a+k*2); R.ball_(M,b,x,y,zz,r,(0,.06*math.sin(a+k),0)); R.tube([(x,y,zz-1.1*r),((x*.45+hx*.55),-.24,(zz-r)*.5+hz*.5),(hx,-.262,hz),(hx+.01*sg,-.262,hz-.06),(hx+.03*sg,-.25,hz-.24)],.0022,M['g'],5)
+def zoo(i,n=12):
+    """ลูบหัวลูกช้าง อีกมือจูงเจ้าสาวที่โบกทักทาย"""
+    import ik
+    a=i/n*math.tau; s=math.sin(a); c=math.cos(a); nz=ik.nz
+    m=dict(root=(2,-.16,0),lgL=3,lgR=-2,lzL=3,lzR=6,knL=3,knR=2,dnL=36,dnR=36,swL=10,swR=20,elL=20,elR=30,hd=9+2*s,ht=7+2*c,nk=5,side=-3+1.2*s)
+    f=dict(root=(346,.42,0),lgL=0,lgR=0,knL=2,knR=2,lzL=3,lzR=3,dnL=38,dnR=38,swL=22,swR=12,elL=34,elR=20,hd=3+2*s,ht=5+3*c,nk=1,side=1.5*s)
+    M=ik.Body('m',m); F=ik.Body('f',f); sw=.02*s; z=.94; x=.13
+    ik.solve(M,'L',A(x-.034,-.13+sw,z),nz([.10,-.30,-1]),nz([1,.1,0]),nz([-.2,1,-.3]),1); ik.solve(F,'R',A(x+.036,-.13+sw,z+.012),nz([-.10,-.30,-1]),nz([-1,.1,0]),nz([.2,1,-.3]),1)
+    # ฝ่ามือวางบนหลังหัวลูกช้าง เลื่อนไปมาเบา ๆ
+    ik.solve(M,'R',A(-.41+.014*c,-.25,.880),nz([-1,-.30,-.10]),nz([-.08,0,-1]),nz([-.6,.6,-.4]),1)
+    w=.34*c; ik.solve(F,'L',A(.76+.03*c,-.16,1.34),nz([.20+w,-.05,1]),nz([-.05,-1,0]),nz([.7,.3,-1]),1); return m,f
+def zoofriends(i,n=12):
+    """ลูกช้างชูงวง กับเพนกวินโบกปีก"""
+    import zooa as Z, zoot as T; a=i/n*math.tau; s=math.sin(a); FL,LF=T.fls(); P=T.trunk_pose(.72+.10*s); f=11*math.sin(a*2); P['eL']=[((0,0,1),-17-5*math.sin(a*2))]; P['eR']=[((0,0,1),f+10)]; P['head']=[]; 
+    Z.animal('elephant',(-.69,.08,0),-74,.55,P,.016,deco=lambda on,S:on('head',lambda:T.cluster(FL,LF,(.80,-.33,1.70),.17,__import__('random').Random(3),9,6,(.55,-.75,.45)))); Z.animal('penguin',(.985,-.12,0),-104,.50,{'root':[((1,0,0),4*s)],'wR':[((1,0,0),-62-24*s)],'wL':[((1,0,0),10+5*s)]},.012)

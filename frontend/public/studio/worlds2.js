@@ -1,4 +1,4 @@
-/* ลูกเล่นของอีกห้าธีม: ไร่องุ่นสีทอง (vine) ชายฝั่งสีคราม (coast) สวนในม่านหมอก (forest) คืนงานวัด (fair) ทะยานสู่ดวงจันทร์ (space)
+/* ลูกเล่นของอีกหกธีม: ไร่องุ่นสีทอง (vine) ชายฝั่งสีคราม (coast) สวนในม่านหมอก (forest) คืนงานวัด (fair) ทะยานสู่ดวงจันทร์ (space) สวนสัตว์ในฝัน (zoo)
    ใช้เครื่องมือวาดชุดเดียวกับ worlds.js แต่ละธีมมีของเล่นสองชิ้นและฉากขอบคุณหนึ่งฉาก ไม่ซ้ำธีมอื่น */
 {
   const { stage, near, once, img, clamp, ease, TAU, make, fin, box_, greet, at, pic, glow, heartAt, write, flakes, hearts, show, own } = Theme.kit, R = Math.random;
@@ -7,16 +7,17 @@
     coast: { film: 8, fps: 15, couple: { n: 12, cols: 6, fps: 9, loop: true }, own, parts: ['sailing', 'bottle'] },
     forest: { film: 8, fps: 15, couple: { n: 12, cols: 6, fps: 6, loop: true }, own, parts: ['flutter', 'chimes'] },
     fair: { film: 8, fps: 15, couple: { n: 12, cols: 6, fps: 8, loop: true }, own, parts: ['wheel', 'darts'] },
-    space: { film: 8, fps: 15, couple: { n: 12, cols: 6, fps: 7, loop: true }, own, parts: ['voyage', 'moonflag'] }
+    space: { film: 8, fps: 15, couple: { n: 12, cols: 6, fps: 7, loop: true }, own, parts: ['voyage', 'moonflag'] },
+    zoo: { film: 8, fps: 15, couple: { n: 12, cols: 6, fps: 8, loop: true }, own, parts: ['parade', 'feeding'] }
   });
   const say = { th: {
-    hourglass: 'แตะเพื่อพลิกนาฬิกาทราย', olive: 'แตะต้นมะกอก', sailing: 'แตะทะเลเรียกโลมา', bottle: 'แตะขวดเพื่อส่งข้อความ', flutter: 'แตะผีเสื้อ', chimes: 'ลากนิ้วผ่านกระดิ่งลม', wheel: 'ปัดเพื่อหมุนชิงช้าสวรรค์', darts: 'แตะลูกโป่งให้แตก', voyage: 'แตะเพื่อเร่งเครื่องจรวด', moonflag: 'แตะดวงจันทร์เพื่อปักธง',
-    tap: { vine: 'แตะตราทองเพื่อเปิด', coast: 'แตะป้ายเพื่อเปิด', forest: 'แตะป้ายเพื่อเปิด', fair: 'แตะสวิตช์เปิดไฟ', space: 'กดปุ่มปล่อยจรวด' },
-    left: { vine: n => n > 0 ? `อีก ${n} วัน ทรายทองจะไหลลงจนหมด` : 'วันนี้ทรายทองไหลลงครบแล้ว', coast: n => n > 0 ? `อีก ${n} วัน เรือจะถึงฝั่ง` : 'วันนี้เรือถึงฝั่งแล้ว', forest: n => n > 0 ? `ผีเสื้อบินมาบอกว่าอีก ${n} วัน` : 'วันนี้ผีเสื้อมารวมเป็นหัวใจ', fair: n => n > 0 ? `อีก ${n} วัน ไฟชิงช้าจะติดครบทุกดวง` : 'คืนนี้ไฟติดครบทุกดวง', space: n => n > 0 ? `อีก ${n} วัน จรวดจะถึงดวงจันทร์` : 'วันนี้จรวดถึงดวงจันทร์แล้ว' }
+    hourglass: 'แตะเพื่อพลิกนาฬิกาทราย', olive: 'แตะต้นมะกอก', sailing: 'แตะทะเลเรียกโลมา', bottle: 'แตะขวดเพื่อส่งข้อความ', flutter: 'แตะผีเสื้อ', chimes: 'ลากนิ้วผ่านกระดิ่งลม', wheel: 'ปัดเพื่อหมุนชิงช้าสวรรค์', darts: 'แตะลูกโป่งให้แตก', voyage: 'แตะเพื่อเร่งเครื่องจรวด', moonflag: 'แตะดวงจันทร์เพื่อปักธง', parade: 'แตะให้ขบวนสัตว์ออกเดิน', feeding: 'แตะผลไม้เพื่อป้อนลูกช้าง',
+    tap: { vine: 'แตะตราทองเพื่อเปิด', coast: 'แตะป้ายเพื่อเปิด', forest: 'แตะป้ายเพื่อเปิด', fair: 'แตะสวิตช์เปิดไฟ', space: 'กดปุ่มปล่อยจรวด', zoo: 'แตะอุ้งเท้าเพื่อเปิดประตู' },
+    left: { vine: n => n > 0 ? `อีก ${n} วัน ทรายทองจะไหลลงจนหมด` : 'วันนี้ทรายทองไหลลงครบแล้ว', coast: n => n > 0 ? `อีก ${n} วัน เรือจะถึงฝั่ง` : 'วันนี้เรือถึงฝั่งแล้ว', forest: n => n > 0 ? `ผีเสื้อบินมาบอกว่าอีก ${n} วัน` : 'วันนี้ผีเสื้อมารวมเป็นหัวใจ', fair: n => n > 0 ? `อีก ${n} วัน ไฟชิงช้าจะติดครบทุกดวง` : 'คืนนี้ไฟติดครบทุกดวง', space: n => n > 0 ? `อีก ${n} วัน จรวดจะถึงดวงจันทร์` : 'วันนี้จรวดถึงดวงจันทร์แล้ว', zoo: n => n > 0 ? `อีก ${n} วัน ขบวนสัตว์จะเดินถึงงาน` : 'วันนี้ขบวนสัตว์มาถึงงานแล้ว' }
   }, en: {
-    hourglass: 'Tap to turn the hourglass', olive: 'Touch the olive tree', sailing: 'Tap the sea for dolphins', bottle: 'Tap to send the bottle', flutter: 'Touch the butterflies', chimes: 'Sweep across the chimes', wheel: 'Swipe to spin the wheel', darts: 'Pop the balloons', voyage: 'Tap to fire the engines', moonflag: 'Tap the moon to plant a flag',
-    tap: { vine: 'Tap the seal to open', coast: 'Tap the plaque to open', forest: 'Tap the card to open', fair: 'Flip the switch', space: 'Press to launch' },
-    left: { vine: n => n > 0 ? `${n} days until the last grain of gold` : 'The last grain has fallen', coast: n => n > 0 ? `${n} days until the boat comes home` : 'The boat is home today', forest: n => n > 0 ? `The butterflies say ${n} more days` : 'The butterflies form a heart today', fair: n => n > 0 ? `${n} days until every bulb is lit` : 'Every bulb is lit tonight', space: n => n > 0 ? `${n} days until we reach the moon` : 'We are on the moon today' }
+    hourglass: 'Tap to turn the hourglass', olive: 'Touch the olive tree', sailing: 'Tap the sea for dolphins', bottle: 'Tap to send the bottle', flutter: 'Touch the butterflies', chimes: 'Sweep across the chimes', wheel: 'Swipe to spin the wheel', darts: 'Pop the balloons', voyage: 'Tap to fire the engines', moonflag: 'Tap the moon to plant a flag', parade: 'Tap to start the parade', feeding: 'Tap a fruit to feed the elephant',
+    tap: { vine: 'Tap the seal to open', coast: 'Tap the plaque to open', forest: 'Tap the card to open', fair: 'Flip the switch', space: 'Press to launch', zoo: 'Tap the paw to open' },
+    left: { vine: n => n > 0 ? `${n} days until the last grain of gold` : 'The last grain has fallen', coast: n => n > 0 ? `${n} days until the boat comes home` : 'The boat is home today', forest: n => n > 0 ? `The butterflies say ${n} more days` : 'The butterflies form a heart today', fair: n => n > 0 ? `${n} days until every bulb is lit` : 'Every bulb is lit tonight', space: n => n > 0 ? `${n} days until we reach the moon` : 'We are on the moon today', zoo: n => n > 0 ? `${n} days until the parade arrives` : 'The parade is here today' }
   } };
   for (const l of ['th', 'en']) { const { left, tap, ...rest } = say[l]; Object.assign(WORDS[l], rest); Object.assign(WORDS[l].left, left); Object.assign(WORDS[l].tap, tap); }
   const days = () => Math.max(0, Math.ceil((due - Date.now()) / 864e5));
@@ -291,6 +292,70 @@
       const n = 46, wv = u => Math.sin(u * 7 - s * 4.2) * B * .09 * (1 - u * .75); c.save(); c.shadowColor = '#120d3a88'; c.shadowBlur = 0; for (let i = 0; i < n; i++) { const u = i / n, x = x0 + u * W, d = wv(u); c.drawImage(tag, u * tag.width, 0, tag.width / n, tag.height, x, y - B / 2 + d, W / n + .7, B); c.fillStyle = `rgba(38,28,90,${.10 + .10 * Math.sin(u * 7 - s * 4.2 + 1.4)})`; if (u > .10) c.fillRect(x, y - B / 2 + d, W / n + .7, B); } c.restore();
       const X = x0 + W + z * .62; c.strokeStyle = '#ffe0a6'; c.lineWidth = 1.6; for (const g of [-1, 1]) { c.beginPath(); c.moveTo(x0 + W, y + g * B * .44 + wv(1)); c.lineTo(X - z * .44, y + g * z * .05); c.stroke(); }
       fly(c, X, y, Math.sin(s * 1.1) * .05, z, k < 1 ? .9 : .30, t); if (s > 2.6 && R() < q * 1.6) H.add(X + (R() - .5) * z, y - z * .2, 1, WD * .035); H.draw(c, q);
+    };
+  };
+
+  /* ---------- สวนสัตว์ในฝัน: ขบวนสัตว์เดินไปที่ซุ้มดอกไม้ ---------- */
+  // [แถวในแผ่นภาพ, ความกว้างช่องภาพ (เมตร), จุดเท้าในช่องภาพ, ระยะห่างจากตัวหน้า (เมตร), ระยะต่อหนึ่งรอบก้าว (เมตร)] ตรงกับ zoot.py walk
+  const TROUPE = [[4, 1.36, .945, 0, .5], [4, 1.36, .945, .75, .5], [0, 3.15, .890, 2.42, 1.25], [3, 2.1, .940, 4.42, .95], [1, 4.2, .960, 6.32, 1.7], [2, 2.6, .925, 8.62, 1.2]];
+  make.parade = once('parade', () => {
+    const box = box_('parade'), cv = $('canvas', box), bg = img('zoo/park'), im = img('zoo/walk'), F = flakes(), H = hearts(); let go = 0, home = null, trail = 0;
+    const st = stage(cv, (c, w, h, q, t) => {
+      c.fillStyle = '#bfe0b0'; c.fillRect(0, 0, w, h); pic(c, bg, 0, 0, w, h);
+      const m = w * .135, want = .40 + .30 * near(), s = go ? (t - go) / 1000 : 9, full = 10.5 * m; home ??= want; home += (want - home) * (calm ? 1 : 1 - Math.exp(-q)); // หัวขบวนเข้าใกล้ซุ้มขึ้นทุกวัน
+      // ออกเดินลอดซุ้มจนสุดขบวน แล้วเดินเข้ามาใหม่จากซ้าย
+      const A = 5.8, B = 2.6, out = w * (1.15 - home) + full; let x = home * w, run = 0;
+      if (s < A) { const k = s / A; run = out * k * k * (1.6 - .6 * k); x += run; } else if (s < A + B) { const k = 1 - (1 - (s - A) / B) ** 2, L = home * w + w * .12; run = L * k; x = -w * .12 + run; } else if (go) go = 0;
+      const on = s < A + B, foot = h * .935;
+      if (im.naturalWidth) for (let i = TROUPE.length; i--;) {
+        const [row, S, f, gap, step] = TROUPE[i], X = x - gap * m, z = S * m; if (X + z < 0 || X - z > w) continue; const cw = im.naturalWidth / 8, ch = im.naturalHeight / 5, u = on ? run / m / step + i * .37 : i * .37, k = Math.floor((u % 1) * 8) % 8, hop = on ? 0 : calm ? 0 : Math.max(0, Math.sin(t / 420 + i * 1.7)) * (row === 4 ? 3 : 1.1);
+        const y = foot - (row === 1 || row === 2 ? h * .018 : i === 1 ? h * .012 : 0); c.fillStyle = '#4a5a2c38'; c.beginPath(); c.ellipse(X, y, z * .30, z * .045, 0, 0, TAU); c.fill(); c.drawImage(im, (on ? k : Math.floor((i * .37 % 1) * 8)) * cw, row * ch, cw, ch, X - z / 2, y - z * f - hop, z, z);
+      }
+      if (on && s < A && t > trail) { trail = t + 110; F.add(w * (.55 + R() * .4), h * (.42 + R() * .12)); if (R() < .35) H.add(w * .80, h * .45, 1, w * .035); }
+      F.draw(c, q, h); H.draw(c, q);
+    });
+    const march = () => { if (calm || go) return; go = performance.now(); Music.ping([60, 64, 67, 72, 67, 72, 76]); st.go(); }; box.onclick = march; greet(box, march, 900);
+  });
+
+  /* ---------- สวนสัตว์ในฝัน: ป้อนผลไม้ลูกช้าง ---------- */
+  const TIP = [[.761, .889], [.811, .872], [.892, .793], [.930, .691], [.935, .653], [.888, .755], [.715, .827], [.612, .671], [.618, .588], [.620, .582], [.864, .783], [.827, .290]]; // ตำแหน่งปลายงวงต่อเฟรม จาก zoot.py feed
+  make.feeding = once('feeding', () => {
+    const box = box_('feeding'), cv = $('canvas', box), bg = img('zoo/park'), im = img('zoo/feed'), fr = img('zoo/fruit'), F = flakes(), H = hearts(); let bite = null, n = 0, joy = false; const eaten = [0, 0, 0, 0];
+    const slot = (i, w, h) => [w * (.20 + .20 * i), h * .885], KEY = [[0, 0], [.45, 3], [.80, 4], [1.55, 8], [2.05, 9], [2.45, 11], [3.6, 11]], frame = s => { for (let i = 1; i < KEY.length; i++) if (s < KEY[i][0]) { const [a, p] = KEY[i - 1], [b, r] = KEY[i]; return Math.min(r, Math.floor(p + (r - p) * (s - a) / (b - a) + .001)); } return 0; };
+    const st = stage(cv, (c, w, h, q, t) => {
+      c.fillStyle = '#bfe0b0'; c.fillRect(0, 0, w, h); if (bg.naturalWidth) { const W = bg.naturalWidth, G = W * .74; c.drawImage(bg, 0, bg.naturalHeight * .13, G, G * h / w, 0, 0, w, h); }
+      const s = bite ? (t - bite.t) / 1000 : 9, k = bite ? frame(s) : 0, z = w * .94, X = w * .03, Y = h * .80 - z * .925, by = calm || bite ? 0 : Math.sin(t / 700) * 1.5, tip = i => [X + TIP[i][0] * z, Y + TIP[i][1] * z];
+      c.fillStyle = '#4a5a2c40'; c.beginPath(); c.ellipse(X + z * .42, h * .795, z * .33, z * .040, 0, 0, TAU); c.fill();
+      const cell = i => { if (!im.naturalWidth) return; const cw = im.naturalWidth / 6, ch = im.naturalHeight / 2; c.drawImage(im, i % 6 * cw, Math.floor(i / 6) * ch, cw, ch, X, Y + by, z, z); };
+      if (bite && s > 3.35 && s < 3.6) { const a = (s - 3.35) / .25; c.globalAlpha = 1 - a; cell(11); c.globalAlpha = a; cell(0); c.globalAlpha = 1; } else cell(k);
+      // ถาดไม้
+      const tw = w * .84, th = h * .165, tx = (w - tw) / 2, ty = h * .802; c.save(); c.shadowColor = '#2f401f66'; c.shadowBlur = 14; c.shadowOffsetY = 5; const g = c.createLinearGradient(0, ty, 0, ty + th); g.addColorStop(0, '#e2b07c'); g.addColorStop(1, '#b37a46'); c.fillStyle = g; c.beginPath(); c.roundRect(tx, ty, tw, th, th * .32); c.fill(); c.restore(); c.fillStyle = '#fff5df'; c.beginPath(); c.roundRect(tx + th * .10, ty + th * .10, tw - th * .20, th * .80, th * .25); c.fill();
+      const fruit = (i, x, y, r, a = 0) => { if (!fr.naturalWidth) return; const cw = fr.naturalWidth / 4; c.save(); c.translate(x, y); c.rotate(a); c.drawImage(fr, i * cw, 0, cw, fr.naturalHeight, -r, -r, r * 2, r * 2); c.restore(); }, r = w * .092;
+      for (let i = 0; i < 4; i++) { const [x, y] = slot(i, w, h), gone = bite && bite.i === i && s < 3.2; if (!gone) { eaten[i] = Math.min(1, eaten[i] + q * 3); fruit(i, x, y + (calm ? 0 : Math.sin(t / 500 + i * 1.6) * 1.6), r * ease(eaten[i]), 0); } else eaten[i] = 0; }
+      if (bite) {
+        const [x0, y0] = slot(bite.i, w, h);
+        if (s < .62) { const u = ease(clamp(s / .55)), [x1, y1] = tip(3); fruit(bite.i, x0 + (x1 - x0) * u, y0 + (y1 - y0) * u - Math.sin(u * Math.PI) * h * .10, r * (1 - .22 * u), u * .7); } else if (s < 1.62) { const [x1, y1] = tip(k); fruit(bite.i, x1, y1, r * .78 * (1 - clamp((s - 1.35) / .27)), .7 + (s - .62) * .8); }
+        if (s > 2.2 && !joy) { joy = true; const [x1, y1] = tip(11); H.add(x1 - w * .03, y1, 9, w * .045); for (let i = 0; i < 16; i++) F.add(x1 - w * .25 + R() * w * .4, y1 - R() * h * .12); Music.ping([72, 76, 79, 84]); } if (s > 3.6) bite = null;
+      }
+      F.draw(c, q, h * .80); H.draw(c, q);
+    });
+    const feed = i => { if (bite) return; n++; bite = { i, t: performance.now() }; joy = false; Music.ping([64 + i * 3]); if (calm) { bite.t -= 2300; setTimeout(() => { bite = null; st.go(); }, 1400); } st.go(); };
+    box.onclick = e => { if (!e.clientX) return feed(n % 4); const [x] = at(cv, e); feed(clamp(Math.round((x / cv.clientWidth - .20) / .20), 0, 3)); }; greet(box, () => feed(n % 4), 700);
+  });
+
+  /* ยีราฟสองตัวก้มคาบป้ายไม้ชื่อแขกลงมาให้ */
+  const MOUTH = [.661, .578]; // ปากยีราฟในภาพ nod จาก zoot.py nod
+  fin.zoo = () => {
+    const im = img('zoo/nod'), F = flakes(), H = hearts(); let done = false;
+    // ลบขอบตัดของภาพให้จางหาย จอกว้างหรือสูงแค่ไหนก็ไม่เห็นลำตัวขาดเป็นเส้นตรง
+    let soft = null; const giraffe = () => { if (soft || !im.naturalWidth) return soft; const v = document.createElement('canvas'), c = v.getContext('2d'), w = v.width = im.naturalWidth, h = v.height = im.naturalHeight; c.drawImage(im, 0, 0); c.globalCompositeOperation = 'destination-out'; for (const [x, y] of [[w * .24, 0], [0, h * .22]]) { const g = x ? c.createLinearGradient(0, 0, x, 0) : c.createLinearGradient(0, h, 0, h - y); g.addColorStop(0, '#000'); g.addColorStop(1, '#0000'); c.fillStyle = g; c.fillRect(0, 0, w, h); } return soft = v; };
+    return (c, w, h, s, t, q, { label, WD }) => {
+      const k = ease(clamp(s / 1.9)), sw = Math.sin(s * 1.5) * (.05 * Math.exp(-Math.max(0, s - 1.9) * .5) + .012), W = Math.min(w * .74, WD * .72), B = W * .27, top = Math.min(h * .79, h - B - 122), G = W * 1.36, Z = G * 620 / 520, my = top - B * .42, dx = W * .40;
+      const nod = Math.sin(s * 1.5) * 3; for (const g of [-1, 1]) { const j = giraffe(); if (!j) break; c.save(); c.translate(w / 2 + g * (dx + (1 - k) * w * .75), my + nod + (1 - k) * h * .06); c.scale(-g, 1); c.drawImage(j, -MOUTH[0] * G, -MOUTH[1] * Z, G, Z); c.restore(); }
+      const y = my + nod; c.save(); c.globalAlpha = clamp((s - .9) / .6); c.translate(w / 2, y); c.rotate(sw);
+      c.strokeStyle = '#e9cfa0'; c.lineWidth = 2.4; for (const g of [-1, 1]) { c.beginPath(); c.moveTo(g * dx, 0); c.lineTo(g * dx, B * .46); c.stroke(); }
+      c.shadowColor = '#12281a99'; c.shadowBlur = 18; c.shadowOffsetY = 6; const wd = c.createLinearGradient(0, B * .42, 0, B * 1.42); wd.addColorStop(0, '#d9a872'); wd.addColorStop(1, '#a8733f'); c.fillStyle = wd; c.beginPath(); c.roundRect(-W / 2, B * .42, W, B, B * .20); c.fill(); c.shadowColor = '#0000'; c.fillStyle = '#fff6e2'; c.beginPath(); c.roundRect(-W / 2 + B * .09, B * .51, W - B * .18, B * .82, B * .14); c.fill(); write(c, label, 0, B * .94, B * .46, W - B * .5, '#3a5a2e'); c.restore();
+      if (s > 2 && !done) { done = true; H.add(w / 2, my - B * .3, 12, WD * .05); } if (R() < q * 5) F.add(R() * w, -12, 1); F.draw(c, q, h); H.draw(c, q);
     };
   };
 }

@@ -14,7 +14,8 @@ window.Doll = (() => {
     coast: { n: 12, cols: 6, w: 520, h: 520, face: 0, spin: [0, 11], g: '#e9e2d2', f: '#ffffff' },
     forest: { n: 12, cols: 6, w: 520, h: 520, face: 0, spin: [0, 11], g: '#4f6650', f: '#fdfdf4' },
     fair: { n: 12, cols: 6, w: 560, h: 560, face: 0, spin: [0, 11], g: '#2b2768', f: '#fff6e6' },
-    space: { n: 12, cols: 6, w: 560, h: 560, face: 0, spin: [0, 11], g: '#eef0fa', f: '#fff4f0', cap: true }
+    space: { n: 12, cols: 6, w: 560, h: 560, face: 0, spin: [0, 11], g: '#eef0fa', f: '#fff4f0', cap: true },
+    zoo: { n: 12, cols: 6, w: 560, h: 560, face: 0, spin: [0, 11], g: '#cdb08a', f: '#fffaf0' }
   };
   const HAIR = { g: ['slick', 'side', 'messy', 'curly'], f: ['bun', 'long', 'pony', 'bob'] };
   const BASE = { g: { hair: 'slick', tint: '#2a211e', skin: '#f1c9b2' }, f: { hair: 'bun', tint: '#4a2c22', skin: '#f1c9b2' } };

@@ -29,7 +29,8 @@
     coast: { name: 'ชายฝั่งสีคราม', dots: ['#2f63b2', '#f2c94c', '#ffffff'], dress: [['#8fb2e2', 'ฟ้าทะเล', 'Sea blue'], ['#f3dc92', 'เหลืองเลมอน', 'Lemon'], ['#2a5596', 'น้ำเงินคราม', 'Cobalt']] },
     forest: { name: 'สวนในม่านหมอก', dots: ['#3f6a4c', '#eab6cf', '#f7f8ea'], dress: [['#a9bf9c', 'เขียวมอส', 'Moss'], ['#e6b8cb', 'ชมพูกล้วยไม้', 'Orchid pink'], ['#3f5f49', 'เขียวป่า', 'Forest']] },
     fair: { name: 'คืนงานวัด', dots: ['#2b2768', '#d8473f', '#f2ab35'], dress: [['#e08a80', 'แดงลูกกวาด', 'Candy red'], ['#efc070', 'เหลืองหลอดไฟ', 'Bulb gold'], ['#2f7f80', 'เขียวหัวเป็ด', 'Teal']] },
-    space: { name: 'ทะยานสู่ดวงจันทร์', dots: ['#262c63', '#ff6f4e', '#c6b4ee'], dress: [['#5663bd', 'น้ำเงินอวกาศ', 'Space blue'], ['#f0917a', 'ส้มคอรัล', 'Coral'], ['#c3b2ea', 'ม่วงดาวเหนือ', 'Starlight lilac']] }
+    space: { name: 'ทะยานสู่ดวงจันทร์', dots: ['#262c63', '#ff6f4e', '#c6b4ee'], dress: [['#5663bd', 'น้ำเงินอวกาศ', 'Space blue'], ['#f0917a', 'ส้มคอรัล', 'Coral'], ['#c3b2ea', 'ม่วงดาวเหนือ', 'Starlight lilac']] },
+    zoo: { name: 'สวนสัตว์ในฝัน', dots: ['#3f7a44', '#ef8a4a', '#fff0cf'], dress: [['#cdb08a', 'น้ำตาลยีราฟ', 'Giraffe tan'], ['#f0a273', 'ส้มสิงโต', 'Lion orange'], ['#7fa877', 'เขียวใบไม้', 'Leaf green']] }
   };
   const FONTS = { hand: 'ลายมืออ่อนหวาน', classic: 'หรูคลาสสิก', modern: 'เรียบโมเดิร์น' };
   const NAMES = { gallery: 'รูปของเรา', count: 'นับถอยหลัง', place: 'สถานที่', plan: 'กำหนดการ', dress: 'การแต่งกาย', menu: 'เมนูอาหาร', gift: 'ซองของขวัญ', rsvp: 'ตอบรับคำเชิญ' };

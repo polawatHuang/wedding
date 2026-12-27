@@ -1,6 +1,6 @@
 /* ธีมเต็มตัว: บัวหลวงยามเช้า และคืนดาวเต็มฟ้า ชุดสีเดิมไม่แตะไฟล์นี้ */
 [data-only]{display:none!important}
-[data-theme=rose] [data-only~=rose],[data-theme=lotus] [data-only~=lotus],[data-theme=night] [data-only~=night],[data-theme=sky] [data-only~=sky],[data-theme=villa] [data-only~=villa],[data-theme=palace] [data-only~=palace],[data-theme=vine] [data-only~=vine],[data-theme=coast] [data-only~=coast],[data-theme=forest] [data-only~=forest],[data-theme=fair] [data-only~=fair],[data-theme=space] [data-only~=space]{display:block!important}
+[data-theme=rose] [data-only~=rose],[data-theme=lotus] [data-only~=lotus],[data-theme=night] [data-only~=night],[data-theme=sky] [data-only~=sky],[data-theme=villa] [data-only~=villa],[data-theme=palace] [data-only~=palace],[data-theme=vine] [data-only~=vine],[data-theme=coast] [data-only~=coast],[data-theme=forest] [data-only~=forest],[data-theme=fair] [data-only~=fair],[data-theme=space] [data-only~=space],[data-theme=zoo] [data-only~=zoo]{display:block!important}
 #stars{position:absolute;inset:0;width:100%;height:100%}
 .near:empty{display:none}
 .near{margin-top:22px!important}
@@ -87,14 +87,14 @@
 /* ================= เจ็ดธีมใน worlds.js และ worlds2.js ================= */
 .play{position:relative;display:block;padding:0;border:0;background:none;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
 .play canvas{display:block;width:100%;height:100%}
-:is([data-theme=sky],[data-theme=villa],[data-theme=palace],[data-theme=vine],[data-theme=coast],[data-theme=forest],[data-theme=fair],[data-theme=space]) #sky{-webkit-mask:none;mask:none;z-index:1;pointer-events:none}
-:is([data-theme=sky],[data-theme=villa],[data-theme=palace],[data-theme=vine],[data-theme=coast],[data-theme=forest],[data-theme=fair],[data-theme=space]) #thanks::before{opacity:0}
-:is([data-theme=sky],[data-theme=villa],[data-theme=palace],[data-theme=vine],[data-theme=coast],[data-theme=forest],[data-theme=fair],[data-theme=space]) #thanks>:is(.words,.foot){z-index:3}
-:is([data-theme=sky],[data-theme=villa],[data-theme=palace],[data-theme=vine],[data-theme=coast],[data-theme=forest],[data-theme=fair],[data-theme=space]) .words{top:7dvh}
-:is([data-theme=sky],[data-theme=villa],[data-theme=palace],[data-theme=vine],[data-theme=coast],[data-theme=forest],[data-theme=fair],[data-theme=space]) .reel figure{border-radius:0;background:none;box-shadow:none;padding:0;overflow:visible;filter:drop-shadow(0 12px 16px #3a2a3a40)}
-:is([data-theme=sky],[data-theme=villa],[data-theme=palace],[data-theme=vine],[data-theme=coast],[data-theme=forest],[data-theme=fair],[data-theme=space]) .reel figure::before{inset:0;border:0;border-radius:0;z-index:0;clip-path:var(--shape)}
-:is([data-theme=sky],[data-theme=villa],[data-theme=palace],[data-theme=vine],[data-theme=coast],[data-theme=forest],[data-theme=fair],[data-theme=space]) .reel figure::after{clip-path:var(--shape)}
-:is([data-theme=sky],[data-theme=villa],[data-theme=palace],[data-theme=vine],[data-theme=coast],[data-theme=forest],[data-theme=fair],[data-theme=space]) .reel figure span{position:relative;z-index:1;border-radius:0;margin:calc(var(--p)*.03);height:calc(100% - var(--p)*.06);clip-path:var(--shape)}
+:is([data-theme=sky],[data-theme=villa],[data-theme=palace],[data-theme=vine],[data-theme=coast],[data-theme=forest],[data-theme=fair],[data-theme=space],[data-theme=zoo]) #sky{-webkit-mask:none;mask:none;z-index:1;pointer-events:none}
+:is([data-theme=sky],[data-theme=villa],[data-theme=palace],[data-theme=vine],[data-theme=coast],[data-theme=forest],[data-theme=fair],[data-theme=space],[data-theme=zoo]) #thanks::before{opacity:0}
+:is([data-theme=sky],[data-theme=villa],[data-theme=palace],[data-theme=vine],[data-theme=coast],[data-theme=forest],[data-theme=fair],[data-theme=space],[data-theme=zoo]) #thanks>:is(.words,.foot){z-index:3}
+:is([data-theme=sky],[data-theme=villa],[data-theme=palace],[data-theme=vine],[data-theme=coast],[data-theme=forest],[data-theme=fair],[data-theme=space],[data-theme=zoo]) .words{top:7dvh}
+:is([data-theme=sky],[data-theme=villa],[data-theme=palace],[data-theme=vine],[data-theme=coast],[data-theme=forest],[data-theme=fair],[data-theme=space],[data-theme=zoo]) .reel figure{border-radius:0;background:none;box-shadow:none;padding:0;overflow:visible;filter:drop-shadow(0 12px 16px #3a2a3a40)}
+:is([data-theme=sky],[data-theme=villa],[data-theme=palace],[data-theme=vine],[data-theme=coast],[data-theme=forest],[data-theme=fair],[data-theme=space],[data-theme=zoo]) .reel figure::before{inset:0;border:0;border-radius:0;z-index:0;clip-path:var(--shape)}
+:is([data-theme=sky],[data-theme=villa],[data-theme=palace],[data-theme=vine],[data-theme=coast],[data-theme=forest],[data-theme=fair],[data-theme=space],[data-theme=zoo]) .reel figure::after{clip-path:var(--shape)}
+:is([data-theme=sky],[data-theme=villa],[data-theme=palace],[data-theme=vine],[data-theme=coast],[data-theme=forest],[data-theme=fair],[data-theme=space],[data-theme=zoo]) .reel figure span{position:relative;z-index:1;border-radius:0;margin:calc(var(--p)*.03);height:calc(100% - var(--p)*.06);clip-path:var(--shape)}
 
 /* ---------- ประตูสู่ฟ้า ---------- */
 [data-skin=sky]{--edge:#c9dcf4;--paper:#f7fbff;--paper2:#d5e5f8;--flap:#66779a;--hero:#1c3b6d;--glow:#eef6ff;--ink:#233a5f;--soft:#536a8e;--wine:#2f5590;--rose:#4f7cc0;--backdrop:none;--palms:url(assets/sky/palms.webp);--night:linear-gradient(#173a72,#4577bd 45%,#7ba0d0 66%,#c2958f 84%,#7d5877)}
@@ -238,10 +238,30 @@
 [data-theme=space] .btn{background:linear-gradient(180deg,#5663bd,#3c479c)}
 [data-theme=space] #plan::before{background:#ff8f72}
 [data-theme=space] #thanks:not(.mine) #kiss{bottom:auto;top:36%;translate:-50% 0;height:min(38dvh,360px);z-index:2;filter:drop-shadow(0 0 22px #ffe0b855)}
+/* ---------- สวนสัตว์ในฝัน ---------- */
+[data-skin=zoo]{--edge:#d5e6c4;--paper:#fffcf2;--paper2:#eaf3dc;--flap:#3a6b3e;--hero:#2f4a2a;--glow:#fffdf0;--ink:#33482f;--soft:#5c6e54;--wine:#3f7a44;--rose:#c4552a;--backdrop:none;--palms:url(assets/zoo/palms.webp);--night:linear-gradient(#1d4634d9,#2a6343ad 36%,#1d463499 66%,#173a2bf0),url(assets/zoo/palms.webp) 50% 62%/cover #2c5f45}
+[data-theme=zoo] body{background:linear-gradient(#d8ecf6,#e6f1d2)}
+[data-theme=zoo] #envelope{background:#b98252}[data-theme=zoo] .hero{background:#cfe6ee;box-shadow:0 6px 24px #33482f44}
+[data-theme=zoo] .ring{top:71%;width:30%}[data-theme=zoo] .flap-text{inset:19.5% 17% auto;color:#3a5a2e;text-shadow:none}
+@media(min-aspect-ratio:1/2){[data-theme=zoo] .flap-text{top:20%;transform:scale(.8);transform-origin:50% 0}[data-theme=zoo] .flap-text .tap{margin-top:4px}}
+[data-theme=zoo] #couple{height:auto;width:84%;top:auto;bottom:7.2%}[data-theme=zoo] .scene::after{top:90.6%;left:20%;width:62%;height:2.2%}
+.zoo-1{width:calc(var(--w)*.92);aspect-ratio:1/1.02;margin:10px calc(var(--w)*-.13) 6px}
+.zoo-2{width:calc(var(--w)*.92);aspect-ratio:1/1.06;margin:0 calc(var(--w)*-.13) 12px}
+.zoo-1 canvas,.zoo-2 canvas{border-radius:34px;box-shadow:0 0 0 6px #fffaf0,0 0 0 9px #e2b05c,0 16px 28px #3a5a2e55}
+/* กรอบขอบหยักแบบแสตมป์สวนสัตว์ */
+[data-theme=zoo] .reel{--shape:polygon(99.9% 50.0%,98.4% 65.2%,96.8% 70.5%,97.7% 75.5%,98.4% 79.9%,96.3% 82.2%,94.0% 83.9%,94.1% 87.2%,93.9% 90.4%,91.1% 91.1%,88.2% 91.5%,87.2% 94.1%,85.8% 96.6%,82.2% 96.3%,78.3% 95.8%,75.5% 97.7%,71.7% 99.5%,65.2% 98.4%,50.0% 97.1%,34.8% 98.4%,28.3% 99.5%,24.5% 97.7%,21.7% 95.8%,17.8% 96.3%,14.2% 96.6%,12.8% 94.1%,11.8% 91.5%,8.9% 91.1%,6.1% 90.4%,5.9% 87.2%,6.0% 83.9%,3.7% 82.2%,1.6% 79.9%,2.3% 75.5%,3.2% 70.5%,1.6% 65.2%,0.1% 50.0%,1.6% 34.8%,3.2% 29.5%,2.3% 24.5%,1.6% 20.1%,3.7% 17.8%,6.0% 16.1%,5.9% 12.8%,6.1% 9.6%,8.9% 8.9%,11.8% 8.5%,12.8% 5.9%,14.2% 3.4%,17.8% 3.7%,21.7% 4.2%,24.5% 2.3%,28.3% 0.5%,34.8% 1.6%,50.0% 2.9%,65.2% 1.6%,71.7% 0.5%,75.5% 2.3%,78.3% 4.2%,82.2% 3.7%,85.8% 3.4%,87.2% 5.9%,88.2% 8.5%,91.1% 8.9%,93.9% 9.6%,94.1% 12.8%,94.0% 16.1%,96.3% 17.8%,98.4% 20.1%,97.7% 24.5%,96.8% 29.5%,98.4% 34.8%)}
+[data-theme=zoo] .reel figure::before{background:#fffaf0}
+[data-theme=zoo] .reel figure span{margin:calc(var(--p)*.06);height:calc(100% - var(--p)*.12);clip-path:inset(0 round 14%)}
+[data-theme=zoo] .reel figure::after{background:#3f7a44}
+[data-theme=zoo] .btn{background:linear-gradient(180deg,#55915a,#36703c)}
+[data-theme=zoo] #plan::before{background:#f0a05e}
+[data-theme=zoo] #thanks:not(.mine) #kiss{bottom:auto;top:max(29%,212px);translate:-50% 0;height:min(32.5dvh,310px,100dvh - 505px);z-index:2;filter:drop-shadow(0 0 22px #ffe9b066)}
+/* จอเตี้ยมากเหลือที่ไม่พอ ให้ยีราฟกับป้ายชื่อเป็นพระเอก ดีกว่าให้คู่บ่าวสาวทับตัวหนังสือ */
+@media(max-height:619px){[data-theme=zoo] #thanks:not(.mine) #kiss{display:none}}
 
 @media(prefers-reduced-motion:reduce){[data-theme=sky] .mist{animation:none}}
 /* จอเตี้ยหรือจอคอม: ตัดด้านบนของฉากแทนด้านล่าง เท้าบ่าวสาวจะได้ไม่หาย */
-[data-theme=villa] :is(#envelope,.scene,.go .scene){--cut:.9}[data-theme=palace] :is(#envelope,.scene,.go .scene){--cut:.7}:is([data-theme=vine],[data-theme=coast],[data-theme=forest]) :is(#envelope,.scene,.go .scene){--cut:.85}[data-theme=fair] :is(#envelope,.scene,.go .scene){--cut:.7}[data-theme=space] :is(#envelope,.scene,.go .scene){--cut:.9}
+[data-theme=villa] :is(#envelope,.scene,.go .scene){--cut:.9}[data-theme=palace] :is(#envelope,.scene,.go .scene){--cut:.7}:is([data-theme=vine],[data-theme=coast],[data-theme=forest]) :is(#envelope,.scene,.go .scene){--cut:.85}[data-theme=fair] :is(#envelope,.scene,.go .scene){--cut:.7}[data-theme=space] :is(#envelope,.scene,.go .scene){--cut:.9}[data-theme=zoo] :is(#envelope,.scene,.go .scene){--cut:.62}
 @media(min-aspect-ratio:1/2){[data-theme=villa] .flap-text{top:20%}[data-theme=palace] .flap-text{top:18%}}
 
 /* ---------- ที่ว่างของข้อความหน้าแรก ----------
@@ -258,3 +278,4 @@
 [data-theme=forest] .hero-text{--zt:.10;--zb:.54;--zw:78%;--hc:.85;--veil:.72}
 [data-theme=fair] .hero-text{--zt:.215;--zb:.45;--zw:60%;--hc:.7;--veil:.7}
 [data-theme=space] .hero-text{--zt:.07;--zb:.37;--zw:74%;--hc:.9;--veil:.86}
+[data-theme=zoo] .hero-text{--zt:.085;--zb:.36;--zw:80%;--hc:.62;--veil:.82}

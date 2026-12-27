@@ -2,7 +2,7 @@
 import cv2,numpy as np,os,json,sys,re,glob
 from PIL import Image
 L='./out/f/lay/'; A='../../frontend/public/studio/assets/dolls/'; J='../../frontend/public/studio/doll-map.js'
-CF=dict(rose=(51,8,400,480,(60,20,500,600),1.03,1.22),lotus=(40,8,400,480,None,1.01,1.18),night=(12,6,560,560,None,1,1.06),villa=(12,6,520,520,None,1.02,1.2),palace=(12,6,520,520,None,1,1.08),vine=(12,6,520,520,None,1.02,1.15),coast=(12,6,520,520,None,1.02,1.15),forest=(12,6,520,520,None,1.02,1.15),fair=(12,6,560,560,None,1,1.1),space=(12,6,560,560,None,1.01,1.1))
+CF=dict(rose=(51,8,400,480,(60,20,500,600),1.03,1.22),lotus=(40,8,400,480,None,1.01,1.18),night=(12,6,560,560,None,1,1.06),villa=(12,6,520,520,None,1.02,1.2),palace=(12,6,520,520,None,1,1.08),vine=(12,6,520,520,None,1.02,1.15),coast=(12,6,520,520,None,1.02,1.15),forest=(12,6,520,520,None,1.02,1.15),fair=(12,6,560,560,None,1,1.1),space=(12,6,560,560,None,1.01,1.1),zoo=(12,6,560,560,None,1.02,1.15))
 def rd(p): a=cv2.imread(p,-1).astype('f4')/255; a=np.dstack([a[...,2],a[...,1],a[...,0],a[...,3]]); a[...,:3]*=a[...,3:]; return a
 def fit(a,crop,w,h):
     if crop: x,y,cw,ch=crop; a=a[y:y+ch,x:x+cw]
