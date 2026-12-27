@@ -23,9 +23,12 @@
 
 /* ---------- บริการ: เช้า เย็น คืน ---------- */
 .lp .offer{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:center;min-height:calc(100svh - 72px);padding-block:32px;background:linear-gradient(#f6d3c7,#f3bfb0);overflow:hidden}.lp .offer .acts{margin-top:28px}.lp .offer h1{font-size:clamp(34px,4.1vw,60px)}
-.fan{perspective:1400px;height:min(74vh,640px);display:grid;place-items:center}.fan>div{position:relative;width:min(200px,46%);aspect-ratio:585/1266;transform-style:preserve-3d;transform:translateY(-3%) rotateY(calc(var(--mx,0)*16deg)) rotateX(calc(var(--my,0)*-10deg));transition:transform .3s ease-out}
-.fan a{position:absolute;inset:0;border-radius:24px;overflow:hidden;border:5px solid #38151c;box-shadow:0 24px 44px -14px #5c142099;transform-origin:50% 135%;transform:translateZ(calc(var(--i)*8px));transition:transform 1.3s cubic-bezier(.2,1.2,.3,1)}.fan img{width:100%;height:100%;object-fit:cover}
-.fan.open a{transform:translateZ(calc(var(--i)*8px)) rotate(calc(var(--i)*9.5deg))}@media(hover:hover){.fan.open a:is(:hover,:focus-visible){transform:translateZ(80px) rotate(calc(var(--i)*9.5deg)) translateY(-7%);transition-duration:.35s}}
+.fan{perspective:1400px;height:min(74vh,640px);display:grid;place-items:center}.fan>div{position:relative;width:min(200px,46%);aspect-ratio:585/1266;transform:translateY(-3%);will-change:transform}
+/* ลิงก์เป็นพื้นที่ชี้ที่อยู่นิ่ง ส่วนที่ขยับคือ span ข้างใน เมาส์จึงไม่หลุดจากใบที่ชี้ และลำดับซ้อนไม่เปลี่ยนจึงไม่มีใบไหนเด้งข้ามใบอื่น */
+.fan a{position:absolute;inset:0;border-radius:24px;transform-origin:50% 135%;transition:transform 1.5s cubic-bezier(.22,1,.36,1)}.fan.open a{transform:rotate(calc(var(--i)*9.5deg))}
+.fan span{position:absolute;inset:0;border-radius:inherit;overflow:hidden;border:5px solid #38151c;box-shadow:0 18px 34px -14px #5c142099;transform-origin:50% 135%;transition:transform .7s cubic-bezier(.22,1,.36,1);will-change:transform;pointer-events:none;backface-visibility:hidden}.fan img{width:100%;height:100%;object-fit:cover}
+.fan a:focus-visible{outline:none}.fan a:focus-visible span{outline:3px solid #5c1420;outline-offset:3px}
+@media(hover:hover){.fan.open a:is(:hover,:focus-visible) span{transform:translateY(-7%)}.fan.open a:is(:hover,:focus-visible)~a span{transform:rotate(5.5deg)}.fan.open a:has(~a:is(:hover,:focus-visible)) span{transform:rotate(-5.5deg)}}
 .lp .act{position:sticky;top:0;min-height:100vh;min-height:100svh;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px;align-items:center;padding-block:96px 48px;overflow:hidden;box-shadow:0 -24px 50px #3a0f1a40}
 .act .bg{position:absolute;inset:0 0 0 auto;width:64%;height:100%;mask-image:linear-gradient(90deg,#0000,#000 34%);max-width:none;object-fit:cover;object-position:50% 62%}.act .tx{position:relative;z-index:2;max-width:520px;padding:clamp(24px,3vw,40px);border-radius:30px;background:#fffaf6f2}.lp .act .when{font-weight:600;color:var(--red)}.lp .act h2{font-size:clamp(32px,3.6vw,52px);margin-bottom:12px}
 .lp .act .tx ul{margin:18px 0 24px;display:grid;gap:8px}.act .tx li{padding-left:32px;position:relative}.act .tx li:before{content:'';position:absolute;left:2px;top:.45em;width:15px;height:8px;border:solid var(--red);border-width:0 0 3px 3px;transform:rotate(-45deg)}
@@ -45,7 +48,7 @@
 @media(max-width:899px){
 .lp .reach{grid-template-columns:minmax(0,1fr);gap:36px;padding-block:20px 48px}.ways{max-width:none}.lp .ways h1{font-size:34px}.reach .ways{order:-1}.mail{width:min(84vw,360px)}.qr{width:96px;height:96px;padding:9px}.lp .chatus{padding:18px}
 .walk .pair{right:50%;transform:translateX(50%) scale(calc(.92 + var(--k,0)*.12));height:min(46svh,96vw);bottom:5%}.walk li{align-content:start;padding-top:20px}.walk li>div{position:sticky;top:84px}.lp .walk li p{font-size:18px}.lp .vows ul{grid-template-columns:minmax(0,1fr);text-align:center}
-.lp .offer{grid-template-columns:minmax(0,1fr);padding-block:24px 0}.fan{height:430px}.fan>div{width:150px}.fan a{border-radius:18px;border-width:4px}
+.lp .offer{grid-template-columns:minmax(0,1fr);padding-block:24px 0}.fan{height:390px}.fan>div{width:min(124px,31.5vw)}.fan a{border-radius:18px}.fan span{border-width:4px}
 .act .bg{width:100%;mask-image:none}.lp .act{position:relative;grid-template-columns:minmax(0,1fr);gap:24px;padding-block:48px;min-height:0}.act .art{height:400px;order:-1}.act .tx{max-width:none}.trio .ph:nth-child(1){transform:translateX(-46%) rotate(-7deg)}.trio .ph:nth-child(3){transform:translateX(46%) rotate(7deg)}.tally .ph{transform:translateX(-22%)}.lp .tally ul{right:0}.lp .dark{padding-top:330px;padding-bottom:64px}.dark .storm{inset:0 0 auto;height:340px}}
-@media(prefers-reduced-motion:reduce){.walk .far,.walk .pair{transform:none}.mail .note{transform:translateY(-41%)}}
+@media(prefers-reduced-motion:reduce){.fan a,.fan span{transition:none}.walk .far,.walk .pair{transform:none}.mail .note{transform:translateY(-41%)}}
 @media(max-width:899px) and (prefers-reduced-motion:reduce){.walk .pair{transform:translateX(50%)}}
