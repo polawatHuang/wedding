@@ -10,7 +10,7 @@ export function useQr(url, width = 720) { const [src, set] = useState(''); useEf
 export default function Door() {
   const o = useOwner(); const [sign, setSign] = useState(false); useEffect(() => setSign(location.hash === '#sign'), []);
   if (!o) return <main className="host"><p role="status">กำลังเปิดจอต้อนรับ</p></main>;
-  if (!o.card?.slug) return <main className="host"><h1>ยังไม่มีลิงก์ให้แขกเช็กอิน</h1><p>สร้างลิงก์การ์ดก่อน แล้วกลับมาเปิดหน้านี้</p><a className="main" href="/my">ไปงานของฉัน</a></main>;
+  if (!o.card?.slug) return <main className="host"><h1>ยังไม่ได้เปิดใช้งานเช็กอิน</h1><p>กดเปิดใช้งานครั้งเดียว แล้วกลับมาเปิดจอนี้ได้เลย</p><a className="main" href="/my#checkin">ไปเปิดใช้งาน</a></main>;
   if (!o.config.checkin) return <main className="host"><h1>ระบบเช็กอินยังไม่พร้อม</h1><p>รอสักครู่แล้วโหลดหน้านี้ใหม่</p><a className="main" href="/my">ไปงานของฉัน</a></main>;
   const url = `${location.origin}/w/${o.card.slug}/checkin`; return sign ? <Paper card={o.card} url={url} /> : <Welcome card={o.card} url={url} />;
 }

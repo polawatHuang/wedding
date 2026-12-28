@@ -54,16 +54,18 @@ const dye = (() => {
   }
   function pick(n, tap) {
     btns.forEach((b, i) => b.setAttribute('aria-pressed', i === n)); if (n === cur && k === 1 && !tap) return;
-    from = cols[cur]; to = cols[cur = n]; const me = ++id, t0 = performance.now(); if (calm) { k = 1; paint(at); return; }
+    from = cols[cur]; to = cols[cur = n]; shade(); const me = ++id, t0 = performance.now(); if (calm) { k = 1; paint(at); return; }
     const f = t => { if (me !== id) return; k = Math.min(1, Math.max(0, (t - t0) / 950)); paint(at); if (k < 1) requestAnimationFrame(f); }; k = 0; requestAnimationFrame(f);
     if (tap) { sp ||= sparks($('#dust')); for (const x of [.25, .75]) [.86, .62, .40].forEach((y, j) => sp.burst(sp.w * (.085 + .83 * x), sp.h * y, 16, 130, [to, '#f0c465', '#fff1c9'], { wait: j * .24, g: 70, life: 1.1, s: 2.2 })); }
   }
+  // ธีมกระดาษย้อมผ้าด้วย CSS จึงบอกสีผ่านตัวแปร
+  const shade = () => { const st = cv.closest('.dress').style; st.setProperty('--dye', cols[cur]); cols.forEach((v, i) => st.setProperty('--c' + (i + 1), v)); }; shade();
   // โชว์ให้เห็นว่าเปลี่ยนสีได้ จนกว่าแขกจะแตะเลือกเอง
-  let auto = !calm, vis = false; new IntersectionObserver(([e]) => vis = e.isIntersecting, { threshold: .6 }).observe(cv);
+  let auto = !calm, vis = false; new IntersectionObserver(([e]) => vis = e.isIntersecting, { threshold: .6 }).observe(cv.closest('.dress').querySelector('.swatch')); new IntersectionObserver(([e]) => { if (e.isIntersecting) vis = true; }, { threshold: .6 }).observe(cv);
   setInterval(() => { if (auto && vis && !document.hidden) pick((cur + 1) % cols.length); }, 3400);
   btns.forEach((b, i) => b.onclick = () => { auto = false; pick(i, true); }); btns[0].setAttribute('aria-pressed', true);
   mask.addEventListener('load', () => paint(at)); dance.im.addEventListener('load', () => paint(at));
-  return { paint, mask, recolor(L) { btns.forEach((b, i) => b.style.setProperty('--c', L[i])); cols = L; from = to = L[cur]; k = 1; paint(at); }, stop() { auto = false; }, get cols() { return cols; } };
+  return { paint, mask, recolor(L) { btns.forEach((b, i) => b.style.setProperty('--c', L[i])); cols = L; from = to = L[cur]; k = 1; shade(); paint(at); }, stop() { auto = false; }, get cols() { return cols; } };
 })();
 // กลุ่มเต้นรำขยับเฉพาะตอนอยู่ในจอ ประหยัดแบตเตอรี่
 {
@@ -113,7 +115,9 @@ void main() {
   gl_FragColor = (t + b * (1. - t.a)) * (1. - smoothstep(.3, .45, e));
 }`;
 let windOn = null; // ใช้สลับภาพกรอบเมื่อเปลี่ยนชุดสี
+let blown = false;
 async function breeze() {
+  if (blown || th().print) return; blown = true; // ธีมกระดาษไม่มีกรอบดอกไม้
   const box = $('.frame'), ims = $$('.frame img'), cv = document.createElement('canvas');
   try {
     await Promise.all(ims.map(im => im.complete && im.naturalWidth ? 0 : new Promise((ok, no) => { im.addEventListener('load', ok); setTimeout(no, 60000); })));
@@ -205,9 +209,11 @@ async function load(im, src, tries = 3) {
   }
 }
 // ชุดแรกคือสิ่งที่เห็นตอนเปิดซอง ชุดหลังคือภาพที่ต้องเลื่อนลงไปถึงจะเจอ
-const own = e => [e, e.dataset.src], mine_ = e => !e.closest('[data-only]') || e.closest('[data-only]').dataset.only.split(' ').includes(themeOf(skin)), lidOn = () => themeOf(skin) === 'rose';
-const first = [...(calm ? [] : [...reel_().map((im, i) => [im, `assets/open-${i}.webp`]), [petal, 'assets/petals.webp']]), ...(CONFIG.dolls ? [] : [[couple.im, couple.src]]), ...$$('.still, .scene>img').map(own)];
-const later = [...$$('[data-src]:not(.still, .scene>img)').filter(mine_).map(own), [dance.im, dance.src], [dye.mask, 'assets/dance-mask.webp'], ...(lidOn() ? [[lid.im, lid.src]] : [])];
+const own = e => [e, e.dataset.src], mine_ = e => !(th().print && e.closest('.frame,.wist,.spray,.scene')) && (!e.closest('[data-only]') || e.closest('[data-only]').dataset.only.split(' ').includes(themeOf(skin))), lidOn = () => themeOf(skin) === 'rose';
+/* ธีมกระดาษ: รูปแรกของคู่ขึ้นเต็มหน้าแรก รูปสุดท้ายปิดท้าย ยังไม่ใส่รูปของตัวเองก็ใช้รูปตัวอย่างที่เข้ากับธีม */
+const sample = s => /^assets\/photo-/.test(s), leads = () => { if (!th().print) return []; const L = CONFIG.photos, a = L[0], z = L[L.length - 1], pickP = (s, n) => sample(s) ? `assets/${n}.webp` : s; return [[$('#lead'), pickP(a, 'lead')], ...(skin === 'seal' ? [] : [[$('#coda'), skin === 'velvet' ? pickP(z, 'coda') : 'assets/coda.webp']])]; };
+const first = [...(calm ? [] : [...reel_().map((im, i) => [im, `assets/open-${i}.webp`]), [petal, 'assets/petals.webp']]), ...(CONFIG.dolls || th().print ? [] : [[couple.im, couple.src]]), ...leads().slice(0, 1), ...$$('.still, .scene>img').filter(mine_).map(own)];
+const later = [...$$('[data-src]:not(.still, .scene>img)').filter(mine_).map(own), ...leads().slice(1), ...(th().print ? [] : [[dance.im, dance.src], [dye.mask, 'assets/dance-mask.webp']]), ...(lidOn() ? [[lid.im, lid.src]] : [])];
 let got = 0; const tap = $('.tap'), total = first.length + later.length;
 const tell = () => { tap.textContent = env.classList.contains('ready') ? T('tap') : `${T('preparing')} ${Math.round(got / total * 100)}%`; };
 onLang.push(tell); tell();
@@ -215,7 +221,7 @@ const track = l => Promise.all(l.map(([im, src]) => load(im, asset(src)).then(()
 // ตุ๊กตาที่ลูกค้าแต่งเองใช้ชุดภาพแยกชั้น ถ้าไม่เคยแต่งใช้ภาพสำเร็จเดิม เปลี่ยนให้เห็นเมื่อภาพมาครบแล้วเท่านั้น
 let dollNo = 0;
 async function dressDolls() {
-  const me = ++dollNo, theme = themeOf(skin), o = CONFIG.dolls, u = asset(couple.src); let ok = !!o;
+  const me = ++dollNo; if (th().print) { couple.doll = null; return; } const theme = themeOf(skin), o = CONFIG.dolls, u = asset(couple.src); let ok = !!o;
   if (o) await Doll.load(theme, o).catch(() => { ok = false; });
   if (!ok && couple.im.getAttribute('src') !== u) await load(couple.im, u);
   if (me !== dollNo) return; const { w, h } = Doll.SETS[theme]; couple.doll = ok ? { theme, o, w, h } : null; couple.draw(Math.min(couple.at ?? 0, couple.n - 1));
@@ -255,7 +261,7 @@ async function open() {
   env.remove(); fade.cancel(); // ยกเลิกตรงนี้ เพราะพอหลุดจากหน้าแล้วหาแอนิเมชันไม่เจอ ซองจะโปร่งใสค้างตอนดูแบบแขก
   document.body.classList.remove('film');
   $('#sound').classList.add('show');
-  if (!calm && !started) breeze();
+  if (!calm) breeze();
   started = true; dispatchEvent(new Event('card-open'));
   await wait(calm ? 0 : 4200); ready = true; hint();
 }
@@ -269,11 +275,11 @@ let beat = 0; function live() {
 // เปิดซองซ้ำ (ดูในมุมแขก) และข้ามซอง (กลับมาแก้ต่อ)
 function replay() {
   scrollTo(0, 0); env.getAnimations().forEach(a => a.cancel()); env.classList.remove('opening'); $('#open', env).disabled = false; const cv = $('#film', env); cv.getContext('2d').clearRect(0, 0, cv.width, cv.height);
-  card.classList.remove('go'); card.inert = true; Acts.reset(); couple.draw(0); document.body.classList.add('locked'); document.body.prepend(env); tell(); Theme.words(); if (!th().film) Theme.stars();
+  card.classList.remove('go'); card.inert = true; Acts.reset(); couple.draw(0); document.body.classList.add('locked'); document.body.prepend(env); tell(); Theme.words(); if (!th().film) Theme.reset();
 }
 async function skip() {
   env.classList.add('opening'); await core; document.body.classList.remove('locked'); card.inert = false; card.classList.add('go'); couple.draw(couple.n - 1); if (th().couple.loop) live(); env.remove(); $('#sound').classList.add('show');
-  if (!calm && !started) { petals(); all.then(breeze); } started = true; dispatchEvent(new Event('card-open'));
+  if (!calm && !started) petals(); if (!calm) all.then(breeze); started = true; dispatchEvent(new Event('card-open'));
 }
 
 /* ---------- ข้อความหน้าแรก: ขึ้นทีละช่วง ตัวใหญ่สุดเท่าที่ที่ว่างของภาพรับได้ ---------- */
@@ -291,8 +297,8 @@ const Acts = (() => {
   // บรรทัดที่ตั้งใจแบ่งไว้ไม่ควรขาดกลาง (1 พฤษภาคม / 2570) ยอมเล็กลงนิดก่อน ยาวเกินจริงค่อยตัดบรรทัด
   const lines = (a, max, min) => { a.classList.add('flat'); size(a, max, min); if (!fits(a, parseFloat(a.style.fontSize))) { a.classList.remove('flat'); size(a, max); } };
   function fit() {
-    const w = Math.min(innerWidth, 500), [names, req, when] = acts; if (!box.clientHeight) return;
-    names.classList.remove('row'); const tall = size(names, w * .2); names.classList.add('row');
+    const w = Math.min(innerWidth, 500), [names, req, when] = acts; if (!box.clientHeight && !th().print) return;
+    if (th().print) { names.classList.remove('row'); lines(names, w * .165, w * .08); req.style.fontSize = when.style.fontSize = ''; return; } names.classList.remove('row'); const tall = size(names, w * .2); names.classList.add('row');
     if (tall >= size(names, w * .2) * .92) { names.classList.remove('row'); size(names, w * .2); }
     lines(req, w * .088, w * .062); lines(when, w * .108, w * .068);
   }
@@ -305,13 +311,13 @@ const Acts = (() => {
     if (i) acts[0].classList.remove('first'); dots.forEach((e, n) => { e.classList.toggle('on', n === i); e.setAttribute('aria-pressed', n === i); }); later();
   }
   // หยุดตอนเลื่อนพ้นหน้าแรก สลับแท็บ หรือกำลังแก้การ์ด ข้อความจะได้ไม่หนีมือ
-  const busy = () => editing() || document.hidden || scrollY > innerHeight * .5 || !card.classList.contains('go');
+  const busy = () => th().print || editing() || document.hidden || scrollY > innerHeight * .5 || !card.classList.contains('go');
   function later(ms = STAY[at]) { clearTimeout(timer); timer = setTimeout(() => busy() ? later(1200) : go(next()), ms); }
   dots.forEach((e, i) => e.onclick = ev => { ev.stopPropagation(); go(i); });
   box.addEventListener('click', () => editing() || go(next()));
   const soon = () => { cancelAnimationFrame(q); q = requestAnimationFrame(fit); };
   new MutationObserver(soon).observe(box, { childList: true, characterData: true, subtree: true }); new MutationObserver(soon).observe(root, { attributeFilter: ['data-theme', 'data-font', 'lang'] });
-  new ResizeObserver(soon).observe(box); document.fonts?.ready.then(soon); document.fonts?.addEventListener('loadingdone', soon);
+  new ResizeObserver(soon).observe(box); addEventListener('resize', soon); document.fonts?.ready.then(soon); document.fonts?.addEventListener('loadingdone', soon);
   addEventListener('card-open', () => go(at));
   return { go, show(key) { const i = acts.findIndex(a => $(`[data-t="${key}"]`, a)); if (i >= 0 && i !== at) go(i); }, reset() { acts[0].classList.add('first'); go(0); clearTimeout(timer); } };
 })();
@@ -336,6 +342,8 @@ $$('.rv').forEach(e => seen.observe(e));
   function draw() {
     cards.forEach((e, i) => {
       let d = mod(i - pos); if (d > n / 2) d -= n; const a = Math.abs(d), s = Math.sign(d);
+      // ธีมกระดาษวางรูปแบบของตัวเองใน print.css บอกแค่ว่ารูปนี้ห่างจากรูปหน้ากี่ใบ
+      if (th().print) { e.style.transform = e.style.opacity = ''; e.style.setProperty('--dim', 0); e.style.setProperty('--at', d.toFixed(3)); e.style.setProperty('--away', a.toFixed(3)); e.style.setProperty('--tip', (i * 5 % 7 - 3) * 1.5 + 'deg'); e.style.zIndex = 20 - Math.round(a * 4); e.style.visibility = a > 2.3 ? 'hidden' : ''; return; }
       e.style.transform = `translateX(${(s * Math.min(a, 1) * 60 + s * Math.max(0, a - 1) * 26) * spread}%) translateZ(${-Math.min(a, 3) * 150}px) rotateY(${-s * Math.min(a, 1) * 38 * spread}deg) rotateZ(${s * Math.min(a, 1) * 2.5 * spread}deg)`;
       e.style.opacity = Math.min(1, Math.max(0, 2.3 - a)); e.style.setProperty('--dim', Math.min(.5, a * .34)); e.style.zIndex = 20 - Math.round(a * 4); e.style.visibility = a > 2.3 ? 'hidden' : '';
     });
@@ -365,7 +373,7 @@ $$('.rv').forEach(e => seen.observe(e));
   swipe(reel, () => reel.clientWidth * .4, e => {
     const x = e.clientX - reel.getBoundingClientRect().left, w = reel.clientWidth; if (x < w * .2) move(-1); else if (x > w * .8) move(1); else if (window.onPhoto?.(cur)) return; else { view.showModal(); show(); }
   });
-  window.gallery = { rebuild(i = 0) { photoCards('src'); cards = $$('figure', reel); n = cards.length; dots = $$('#dots b'); cur = -1; pos = goal = Math.min(i, n - 1); draw(); }, get cur() { return cur; } };
+  window.gallery = { draw, rebuild(i = 0) { photoCards('src'); cards = $$('figure', reel); n = cards.length; dots = $$('#dots b'); cur = -1; pos = goal = Math.min(i, n - 1); draw(); }, get cur() { return cur; } };
   swipe(big, () => innerWidth * .5, () => { });
   view.onclick = e => { if (e.target === view || e.target.closest('.x')) view.close(); };
   setInterval(() => { if (!calm && vis && !drag && !view.open && !document.hidden && Date.now() > rest) { goal = Math.round(goal) + 1; go(); } }, 4200);
@@ -383,6 +391,15 @@ function tick() {
   }
 }
 tick(); setInterval(tick, 1000);
+// บล็อกวันงานและตัวย่อชื่อของธีมกระดาษ คำนวณจากวันจริงกับชื่อจริง ลูกค้าไม่ต้องพิมพ์ซ้ำ
+const mono = k => { const s = T(k).trim(), th_ = s.match(/[ก-ฮ]/); return th_ && /[\u0e00-\u0e7f]/.test(s[0]) ? th_[0] : (s[0] || '').toUpperCase(); };
+function cal() {
+  const d = new Date(CONFIG.date), f = o => new Intl.DateTimeFormat(lang === 'th' ? 'th-TH-u-nu-latn' : 'en-GB', { timeZone: 'Asia/Bangkok', ...o }), year = f({ year: 'numeric' }).formatToParts(d).find(p => p.type === 'year')?.value;
+  const hm = new Intl.DateTimeFormat(lang === 'th' ? 'en-GB' : 'en-US', { timeZone: 'Asia/Bangkok', hour: lang === 'th' ? '2-digit' : 'numeric', minute: '2-digit' }).format(d);
+  for (const [k, v] of [['.wk', f({ weekday: 'long' }).format(d)], ['.mo', f({ month: 'long' }).format(d)], ['.dd', f({ day: 'numeric' }).format(d)], ['.yr', year], ['.hr', lang === 'th' ? `เวลา ${hm} น.` : `at ${hm}`]]) $('.cal ' + k).textContent = v;
+  $$('.mono').forEach(e => e.replaceChildren(mono('name1'), document.createElement('i'), mono('name2')));
+}
+cal(); onLang.push(cal);
 
 /* ---------- นาฬิกาพก: ฝาเปิดเมื่อเลื่อนถึง เข็มหมุนไปหาเวลาจริง แตะเพื่อเปิดปิด ---------- */
 {
@@ -461,8 +478,9 @@ const thanks = (() => {
   $('#thx').onclick = () => dlg.close(); onLang.push(() => who && fill());
   return (name, go, by, own = null) => {
     party = own; dlg.classList.toggle('mine', !!own); who = (T('dearYou') + name.replace(/^คุณ\s*/, lang === 'th' ? '' : '$&')).slice(0, 60); yes = go; how = by; fill(); dlg.classList.toggle('bye', !yes); if (!dlg.open) dlg.showModal();
+    if (th().print) { const im = $('#lead'), W = kiss.width = 600, H = kiss.height = 760, k = Math.max(W / im.naturalWidth, H / im.naturalHeight) || 0; if (k) kiss.getContext('2d').drawImage(im, (W - im.naturalWidth * k) / 2, (H - im.naturalHeight * k) * .2, im.naturalWidth * k, im.naturalHeight * k); }
     const f0 = th().couple.loop ? 0 : couple.n - 1; if (couple.doll) { kiss.width = couple.doll.w; kiss.height = couple.doll.h; Doll.draw(couple.doll.theme, couple.doll.o, f0, kiss); }
-    const im = couple.im, { n, cols } = couple, w = couple.doll ? 0 : im.naturalWidth / cols, h = im.naturalHeight / Math.ceil(n / cols), f = f0; if (w) { kiss.width = w; kiss.height = h; kiss.getContext('2d').drawImage(im, f % cols * w, Math.floor(f / cols) * h, w, h, 0, 0, w, h); }
+    const im = couple.im, { n, cols } = couple, w = couple.doll || th().print ? 0 : im.naturalWidth / cols, h = im.naturalHeight / Math.ceil(n / cols), f = f0; if (w) { kiss.width = w; kiss.height = h; kiss.getContext('2d').drawImage(im, f % cols * w, Math.floor(f / cols) * h, w, h, 0, 0, w, h); }
     if (!own && Theme.thanks(dlg, who, yes)) { clearInterval(timer); return; }
     if (calm) return; sky ||= sparks($('#sky'), { night: true }); sky.petals(yes ? 34 : 26, 9); clearInterval(timer);
     if (yes) { let i = 0; shot(0); setTimeout(() => dlg.open && shot(1), 450); timer = setInterval(() => { if (document.hidden) return; shot(++i); if (i % 5 === 0) sky.petals(16, 9); if (i > 40) clearInterval(timer); }, 1150); }
@@ -545,9 +563,9 @@ async function setSkin(id) {
   if (id === skin) return; const from = themeOf(skin); skin = id; document.documentElement.dataset.skin = id; const moved = from !== themeOf(id);
   if (moved) { clearInterval(beat); document.documentElement.dataset.theme = themeOf(id); Object.assign(couple, th().couple); }
   const swap = (im, src) => { const u = asset(src); return im.getAttribute('src') === u ? 0 : load(im, u); };
-  await Promise.all([...new Set([...$$('[data-src]').filter(mine_), $('.still', env)])].filter(e => /^assets\/[\w/-]+\.webp$/.test(e.dataset.src) && !/photo-/.test(e.dataset.src)).map(e => swap(e, e.dataset.src)).concat(swap(petal, 'assets/petals.webp'), swap(dance.im, dance.src), dressDolls(), lidOn() ? swap(lid.im, lid.src) : 0));
-  if (id === skin && moved) { Theme.enter(themeOf(id)); say(); if (started) { couple.draw(couple.n - 1); if (th().couple.loop) live(); } }
-  if (id === skin) { windOn?.(); reel_().forEach((im, i) => swap(im, `assets/open-${i}.webp`)); }
+  await Promise.all([...new Set([...$$('[data-src]').filter(mine_), $('.still', env)])].filter(e => /^assets\/[\w/-]+\.webp$/.test(e.dataset.src) && !/photo-/.test(e.dataset.src)).map(e => swap(e, e.dataset.src)).concat(swap(petal, 'assets/petals.webp'), ...(th().print ? leads().map(([im, u]) => swap(im, u)) : [swap(dance.im, dance.src), swap(dye.mask, 'assets/dance-mask.webp')]), dressDolls(), lidOn() ? swap(lid.im, lid.src) : 0));
+  if (id === skin && moved) { Theme.enter(themeOf(id)); say(); dispatchEvent(new Event('resize')); if (started) { couple.draw(couple.n - 1); if (th().couple.loop) live(); } }
+  if (id === skin) { if (moved) gallery.draw(); if (started && !calm) breeze(); windOn?.(); reel_().forEach((im, i) => swap(im, `assets/open-${i}.webp`)); }
 }
 function layout() {
   const box = $('.content'), L = CONFIG.order || SECTIONS;
@@ -560,7 +578,8 @@ function applyDraft() {
   due = +new Date(CONFIG.date); tick(); $('#map').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONFIG.mapQuery);
   planList('rv in');
   $('#qr').src = CONFIG.giftQr; $('#qr-sample').hidden = !CONFIG.giftQr.startsWith('assets/qr-sample'); $('.locket img').src = CONFIG.watchPhoto;
-  if (JSON.stringify(CONFIG.photos) !== old) gallery.rebuild(gallery.cur);
+  if (JSON.stringify(CONFIG.photos) !== old) { gallery.rebuild(gallery.cur); for (const [im, u] of leads()) im.src = asset(u); }
+  cal();
   if (CONFIG.dress) dye.recolor(CONFIG.dress); layout(); say(); return (CONFIG.skin || 'rose') === skin ? dressDolls() : setSkin(CONFIG.skin || 'rose');
 }
 document.documentElement.dataset.font = CONFIG.font || 'hand'; if (CONFIG.dress) dye.recolor(CONFIG.dress); layout();

@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { clock, csv, rows, tsv } from '../lib/guests.js';
 import { oops, toast } from '../lib/toast.js';
 import { useQr } from './Door.jsx';
+import { RoomForm } from './Owner.jsx';
 
 const copy = async (text, ok) => { try { await navigator.clipboard.writeText(text); toast.ok(ok); } catch { toast.bad('คัดลอกไม่ได้ ลองเปิดหน้านี้ใน Chrome หรือ Safari'); } };
 
@@ -28,14 +29,19 @@ export function Guests({ card, checkin }) {
       <div className="btns"><button type="button" className="go big ghost" onClick={save}>ดาวน์โหลดรายชื่อ</button><button type="button" className="see" onClick={() => all().then((v) => copy(tsv(v), `คัดลอก ${v.length} รายชื่อแล้ว วางใน Google Sheets ได้เลย`)).catch(oops)}>คัดลอกเป็นตาราง</button></div></>}</article>);
 }
 
+const DESK = { open: 'เปิดใช้งานเช็กอิน', pay: 'ไปจ่ายเงินเพื่อเปิดใช้', wait: 'กำลังเปิดใช้งานเช็กอิน', to: '/my#checkin', say: 'เปิดใช้งานเช็กอินแล้ว พิมพ์ป้ายหรือเปิดจอต้อนรับได้เลย', note: 'แขกใช้ลิงก์นี้ทั้งเปิดการ์ด เช็กอิน และเล่นเกม แต่งการ์ดต่อทีหลังได้', lock: 'เปิดใช้งานแล้วขอคืนเงินไม่ได้' };
 /** เช็กอินหน้างาน: เตรียมป้ายก่อนวันงาน แล้วดูคนมาถึงสด ๆ */
-export function Checkins({ card }) {
+export function Checkins({ card, o }) {
+  const box = useRef(null); const [ask, setAsk] = useState(false); 
   const url = card.slug ? `${location.origin}/w/${card.slug}/checkin` : ''; const qr = useQr(url, 480); const [r, setR] = useState(null); const [sure, setSure] = useState(''); const [busy, setBusy] = useState(false);
   useEffect(() => { if (!card.slug) return undefined; let t; let dead = false; const go = async () => { if (!document.hidden) try { const x = await window.Cloud.arrivals(); if (!dead) setR(x); } catch { /* รอบหน้าลองใหม่ */ } if (!dead) t = setTimeout(go, 8000); }; go(); return () => { dead = true; clearTimeout(t); }; }, [card.slug]);
+  // รายชื่อแขกด้านบนโหลดเสร็จแล้วดันหน้าลง จึงเลื่อนซ้ำจนลูกค้าแตะจอเอง
+  useEffect(() => { if (location.hash !== '#checkin') return undefined; const go = () => box.current?.scrollIntoView({ block: 'start' }); go(); const w = new ResizeObserver(go); w.observe(document.body); const off = () => w.disconnect(); const on = ['pointerdown', 'wheel', 'touchstart', 'keydown']; on.forEach((k) => addEventListener(k, off, { once: true, passive: true })); const t = setTimeout(off, 4000); return () => { off(); clearTimeout(t); on.forEach((k) => removeEventListener(k, off)); }; }, []);
   const run = async (f, ok) => { setBusy(true); try { setR(await f()); setSure(''); toast.ok(ok); } catch (e) { oops(e); } setBusy(false); };
   const add = (e) => { e.preventDefault(); const f = e.currentTarget; const name = f.elements.name.value.trim(); run(async () => { const x = await window.Cloud.arrivals('POST', '', { name, guests: Number(f.elements.guests.value) }); f.reset(); return x; }, `เช็กอินให้ ${name} แล้ว`); };
-  return (<article className="do checkins"><div><h2>เช็กอินหน้างาน</h2><p>แขกสแกนแล้วใส่ชื่อเอง ชื่อเข้าเกมสุ่มผู้โชคดีให้ทันที ไม่ต้องใช้สมุดเซ็นชื่อ</p>
-    {!card.slug ? <p>สร้างลิงก์การ์ดก่อน แล้วคิวอาร์จะขึ้นที่นี่</p> : <>
+  return (<article className="do checkins" id="checkin" ref={box}><div><h2>เช็กอินหน้างาน</h2><p>แขกสแกนแล้วใส่ชื่อเอง ชื่อเข้าเกมสุ่มผู้โชคดีให้ทันที ไม่ต้องใช้สมุดเซ็นชื่อ</p>
+    <ol className="how">{[['เปิดใช้งาน', card.slug ? 'เรียบร้อยแล้ว' : 'กดครั้งเดียว ได้คิวอาร์ของงานคุณทันที'], ['ตั้งคิวอาร์ไว้หน้างาน', 'พิมพ์ป้ายตั้งโต๊ะ หรือเปิดจอต้อนรับบนแท็บเล็ต'], ['แขกส่องกล้องแล้วใส่ชื่อ', 'ชื่อขึ้นที่หน้านี้และบนจอทันที']].map(([h, p], i) => <li key={h} className={i === 0 && card.slug ? 'ok' : ''}><b>{h}</b><span>{p}</span></li>)}</ol>
+    {!card.slug ? (ask ? <RoomForm o={o} host={location.host} as={DESK} /> : <div className="btns"><button type="button" className="go big" onClick={() => setAsk(true)}>เปิดใช้งานเช็กอิน</button></div>) : <>
       {r?.list.length > 0 && <p className="sum"><b>{r.people}</b> คนมาถึงแล้ว</p>}
       <div className="btns"><a className="go big" href="/door">เปิดจอต้อนรับ</a><a className="go big ghost" href="/door#sign">พิมพ์ป้ายคิวอาร์</a><a className="see" href={`/w/${card.slug}/checkin`} target="_blank" rel="noopener">ลองเช็กอิน</a><button type="button" className="see" onClick={() => copy(url, 'คัดลอกลิงก์เช็กอินแล้ว')}>คัดลอกลิงก์เช็กอิน</button></div>
       <details><summary>ใส่ชื่อให้แขกที่ไม่มีมือถือ</summary><form className="byhand" onSubmit={add}><label htmlFor="ci-n">ชื่อ</label><input id="ci-n" name="name" maxLength={80} required autoComplete="off" /><label htmlFor="ci-g">จำนวนคน</label><input id="ci-g" name="guests" type="number" min={1} max={20} defaultValue={1} required inputMode="numeric" /><button className="go" disabled={busy}>เช็กอินให้</button></form></details>

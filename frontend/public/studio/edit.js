@@ -30,7 +30,10 @@
     forest: { name: 'สวนในม่านหมอก', dots: ['#3f6a4c', '#eab6cf', '#f7f8ea'], dress: [['#a9bf9c', 'เขียวมอส', 'Moss'], ['#e6b8cb', 'ชมพูกล้วยไม้', 'Orchid pink'], ['#3f5f49', 'เขียวป่า', 'Forest']] },
     fair: { name: 'คืนงานวัด', dots: ['#2b2768', '#d8473f', '#f2ab35'], dress: [['#e08a80', 'แดงลูกกวาด', 'Candy red'], ['#efc070', 'เหลืองหลอดไฟ', 'Bulb gold'], ['#2f7f80', 'เขียวหัวเป็ด', 'Teal']] },
     space: { name: 'ทะยานสู่ดวงจันทร์', dots: ['#262c63', '#ff6f4e', '#c6b4ee'], dress: [['#5663bd', 'น้ำเงินอวกาศ', 'Space blue'], ['#f0917a', 'ส้มคอรัล', 'Coral'], ['#c3b2ea', 'ม่วงดาวเหนือ', 'Starlight lilac']] },
-    zoo: { name: 'สวนสัตว์ในฝัน', dots: ['#3f7a44', '#ef8a4a', '#fff0cf'], dress: [['#cdb08a', 'น้ำตาลยีราฟ', 'Giraffe tan'], ['#f0a273', 'ส้มสิงโต', 'Lion orange'], ['#7fa877', 'เขียวใบไม้', 'Leaf green']] }
+    zoo: { name: 'สวนสัตว์ในฝัน', dots: ['#3f7a44', '#ef8a4a', '#fff0cf'], dress: [['#cdb08a', 'น้ำตาลยีราฟ', 'Giraffe tan'], ['#f0a273', 'ส้มสิงโต', 'Lion orange'], ['#7fa877', 'เขียวใบไม้', 'Leaf green']] },
+    seal: { name: 'ตราครั่งสีฟ้า', dots: ['#5f80a8', '#dfe7f1', '#93a78a'], dress: [['#7f9cc0', 'ฟ้าหม่น', 'Dusty blue'], ['#dcd6c8', 'ครีมงาช้าง', 'Ivory'], ['#93a78a', 'เขียวเสจ', 'Sage']] },
+    gatsby: { name: 'ค่ำคืนแกตส์บี้', dots: ['#0d4634', '#e2b04a', '#f6eedb'], dress: [['#1f6a4f', 'เขียวมรกต', 'Emerald'], ['#c89a45', 'ทอง', 'Gold'], ['#2b2b2b', 'ดำ', 'Black']] },
+    velvet: { name: 'กำมะหยี่สีไวน์', dots: ['#7a1730', '#fbf3e8', '#d98a97'], dress: [['#7a1730', 'แดงไวน์', 'Burgundy'], ['#c98390', 'ชมพูกุหลาบ', 'Dusty rose'], ['#a8876a', 'น้ำตาลทอง', 'Champagne tan']] }
   };
   const FONTS = { hand: 'ลายมืออ่อนหวาน', classic: 'หรูคลาสสิก', modern: 'เรียบโมเดิร์น' };
   const NAMES = { gallery: 'รูปของเรา', count: 'นับถอยหลัง', place: 'สถานที่', plan: 'กำหนดการ', dress: 'การแต่งกาย', menu: 'เมนูอาหาร', gift: 'ซองของขวัญ', rsvp: 'ตอบรับคำเชิญ' };
@@ -206,7 +209,7 @@
     },
     dress(i) {
       const L = dye.cols;
-      open('สีชุดของแขก', { kind: 'dress', arg: i }, field('สีนี้', el('input', { type: 'color', id: 'ed-color', value: L[i], oninput: e => { change('dress' + i, dr => { dr.dress = [...dye.cols]; dr.dress[i] = e.target.value; dr.ownDress = true; }, () => { CONFIG.dress = d().dress; dye.recolor(CONFIG.dress); }); } })), el('p', { className: 'tip' }, 'ชุดของตุ๊กตาทุกตัวเปลี่ยนตามทันที'), ...two('color' + (i + 1)));
+      open('สีชุดของแขก', { kind: 'dress', arg: i }, field('สีนี้', el('input', { type: 'color', id: 'ed-color', value: L[i], oninput: e => { change('dress' + i, dr => { dr.dress = [...dye.cols]; dr.dress[i] = e.target.value; dr.ownDress = true; }, () => { CONFIG.dress = d().dress; dye.recolor(CONFIG.dress); }); } })), el('p', { className: 'tip' }, THEMES[themeOf(d().skin || 'rose')]?.print ? 'ชุดตัวอย่างในการ์ดเปลี่ยนสีตามทันที' : 'ชุดของตุ๊กตาทุกตัวเปลี่ยนตามทันที'), ...two('color' + (i + 1)));
     },
     plan(i) {
       const rows = CONFIG.plan, set = (key, fn, at) => { change(key, dr => { const p = copy(CONFIG.plan), t = { th: copy(TEXT.th.plan), en: copy(TEXT.en.plan) }; fn(p, t); dr.plan = p; dr.text.th.plan = t.th; dr.text.en.plan = t.en; }); sheets.plan(at); };
@@ -421,8 +424,10 @@
     else if (m = hit('.qr')) fn = () => sheets.qr();
     else if (m = hit('#watch')) fn = () => { m.classList.add('open'); sheets.watch(); };
     else if (m = hit('#map')) fn = () => sheets.map();
+    else if (m = hit('.lead')) fn = () => sheets.photos(0);
+    else if (m = hit('.coda')) fn = () => sheets.photos(CONFIG.photos.length - 1);
     else if (m = hit('#couple')) { mark(null); sheets.doll(); return; }
-    else if (m = hit('.clock b, .date')) fn = () => sheets.info();
+    else if (m = hit('.clock b, .date, .cal')) fn = () => sheets.info();
     else if (m = hit('[data-t]') || $('[data-t]', hit('#rsvp') || document.createElement('i'))) { const k = m.dataset.t; fn = () => sheets.text(k); }
     e.preventDefault(); e.stopPropagation(); if (!fn) return shut();
     mark(m); fn(); reveal(m); if (view.kind === 'text' && matchMedia('(pointer:fine)').matches) $('#ed-t0').focus();

@@ -23,7 +23,8 @@ export function search(list, q) {
   // ภาษาไทยเขียนติดกัน "สวนสีชมพู" ต้องตัดเป็นคำก่อน
   const cut = useful([...cutter.segment(q)].filter((s) => s.isWordLike).map((s) => s.segment)); const split = cut.length && cut.every((w) => w.length > 1) ? rank(list, (x) => total(x, cut)) : [];
   if (split.length) return { list: split, near: false };
-  const ask = pairs(words.join('')); const like = ask.length > 1 ? rank(list, (x) => { const has = new Set([x.name, ...x.tags].flatMap(pairs)); const n = ask.filter((p) => has.has(p)).length / ask.length; return n >= 0.6 ? n : 0; }) : [];
+  // นับคู่อักษรไม่ซ้ำ ไม่งั้นพิมพ์มั่ว "zzzz" จะไปตรงกับ "jazz"
+  const ask = [...new Set(pairs(words.join('')))]; const like = ask.length > 1 ? rank(list, (x) => { const has = new Set([x.name, ...x.tags].flatMap(pairs)); const n = ask.filter((p) => has.has(p)).length / ask.length; return n >= 0.6 ? n : 0; }) : [];
   return { list: like, near: like.length > 0 };
 }
 

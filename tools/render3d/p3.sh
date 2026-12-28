@@ -1,0 +1,3 @@
+# p3.sh low|hi ชิ้น...
+m=$1; shift; V=${PY:-python3}
+printf '%s\n' "$@" | xargs -P 3 -I{} sh -c "$V p3.py {} $([ $m = low ] && echo low) > out/f/p3/{}.log 2>&1; grep -E 'Error|error' out/f/p3/{}.log | tail -1"

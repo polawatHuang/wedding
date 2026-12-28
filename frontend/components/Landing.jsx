@@ -9,7 +9,7 @@ import { NAME } from '../lib/site.js';
 import { A, THEMES, art } from '../lib/themes.js';
 import CardFrame from './CardFrame.jsx';
 import Couple from './Couple.jsx';
-import { Foot, Menu, pages } from './Site.jsx';
+import { Foot, Icon, Menu, pages } from './Site.jsx';
 import { Sky, Storm } from './fx.jsx';
 
 const ask = ([q, x]) => <details key={q}><summary>{q}</summary><p>{x}</p></details>;
@@ -36,7 +36,7 @@ export default function Landing({ price, free, ask: first, contact, line, signin
   const cta = 'เลือกธีมการ์ด';
 
   return (<div className="lp">
-    <header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ"><a href="/reviews">รีวิวจากลูกค้า</a><a href="/games">เกม</a><a href="#price">ราคา</a>{pages(news).map(([u, n]) => <a key={u} href={u}>{n}</a>)}</nav><a className={signin && !member ? 'login' : 'login plain'} href={signin && !member ? '/my#line' : '/my'}>{signin && !member ? 'เข้าด้วย LINE' : 'งานของฉัน'}</a><button type="button" className="go" onClick={() => go()}>{cta}</button><Menu news={news} /></header>
+    <header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ"><a href="/reviews">รีวิวจากลูกค้า</a><a href="/games">เกม</a><a href="#price">ราคา</a>{pages(news).map(([u, n]) => <a key={u} href={u}>{n}</a>)}</nav><a className={signin && !member ? 'login' : 'login plain'} href={signin && !member ? '/my#line' : '/my'}>{signin && !member ? 'เข้าด้วย LINE' : <><Icon to="/my" />งานของฉัน</>}</a><button type="button" className="go" onClick={() => go()}>{cta}</button><Menu news={news} /></header>
     <main>
       <section className={`hero w-${world}`}><i className="world" aria-hidden="true">{FILMS.map((f, k) => (k === film || k === (film + FILMS.length - 1) % FILMS.length) && <img key={f.id} className={k === film ? 'on' : ''} src={`/film/${f.id}-wide.webp`} alt="" />)}</i>
         <Reel i={film} set={setFilm} n1={n1} n2={n2} open={see} hush={Boolean(show)} />
@@ -51,7 +51,7 @@ export default function Landing({ price, free, ask: first, contact, line, signin
       <Tale n1={n1} n2={n2} cta={cta} go={() => go()} />
 
       <section className="themes" id="themes"><div className="head"><h2>ธีมการ์ดแต่งงาน 3D ไม่มีฉากไหนซ้ำกัน</h2><p>แต่ละธีมมีวิธีเปิด นาฬิกานับถอยหลัง และลูกเล่นตอบรับเป็นของตัวเอง <span>เปลี่ยนธีมทีหลังได้ ข้อความกับรูปไม่หาย</span></p><a className="all" href="/create#themes">ดูธีมทั้งหมด</a></div>
-        <div className="worldrow">{[[0, 4], [4, 8], [8, 12]].map(([k, e]) => <div className="worlds" key={k}>{THEMES.slice(k, e).map((t) => (<article key={t.id} className={`t-${t.id}`}><img {...pic(art(t.id, 'palms').slice(0, -5), 560, 900, '560px')} alt={`การ์ดแต่งงาน ธีม${t.name}`} loading="lazy" /><Couple t={t} className="pair" />
+        <div className="worldrow">{[[0, 5], [5, 10], [10, 15]].map(([k, e]) => <div className="worlds" key={k}>{THEMES.slice(k, e).map((t) => (<article key={t.id} className={`t-${t.id}`}><img {...pic(art(t.id, 'palms').slice(0, -5), 560, 900, '560px')} alt={`การ์ดแต่งงาน ธีม${t.name}`} loading="lazy" />{!t.flat && <Couple t={t} className="pair" />}
           <div><h3><a href={`/themes/${t.id}`}>ธีม{t.name}</a></h3><p>{t.line}</p><button type="button" onClick={() => see(t.id)}>{t.open}</button></div></article>))}</div>)}</div>
       </section>
 

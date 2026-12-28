@@ -29,7 +29,7 @@ export default function My() {
   return (<section className="mine"><div className="top"><div className="env"><img src={art(card.skin, 'envelope')} alt="" /><b>{card.a} &amp; {card.b}</b></div>
     <div><h1>งานของ <span>{card.a} &amp; {card.b}</span></h1><p className="lead">{card.slug ? 'การ์ดพร้อมส่ง และห้องเกมพร้อมใช้' : 'การ์ดยังเป็นฉบับร่าง แขกยังไม่เห็น'}</p><Who /></div></div>
     <Picks />
-    <div className="three"><Invite card={card} due={due} /><Guests card={card} checkin={config.checkin} />{config.checkin && <Checkins card={card} />}<Games card={card} free={config.free || card.paid} />{config.reviews && card.slug && <Review card={card} due={due} onSent={() => setPaid(true)} />}</div>
+    <div className="three"><Invite card={card} due={due} /><Guests card={card} checkin={config.checkin} />{config.checkin && <Checkins card={card} o={o} />}<Games card={card} free={config.free || card.paid} />{config.reviews && card.slug && <Review card={card} due={due} onSent={() => setPaid(true)} />}</div>
     <p className="new"><a href="/create#themes">เปลี่ยนธีมการ์ด</a><a href="/contact">ถามแอดมิน</a><button type="button" className="bin" disabled={Boolean(busy)} onClick={drop}>ลบการ์ดนี้</button></p></section>);
 }
 

@@ -172,9 +172,11 @@ const Theme = (() => {
     }; requestAnimationFrame(f); return true;
   }
 
-  const make = { bloom, conch, moon, starheart }, fin = {}; // ธีมใน worlds.js มาลงชื่อเพิ่มที่นี่
+  const make = { bloom, conch, moon, starheart }, fin = {}, gates = {}; // gates = ฉากเปิดของธีมที่ไม่มีแผ่นฟิล์ม
+  // ธีมใน worlds.js มาลงชื่อเพิ่มที่นี่
   const words = () => { const th = document.documentElement.dataset.theme; $('#near').textContent = th === 'rose' ? '' : W('left')[th](daysLeft()); for (const k in make) $('#' + k)?.setAttribute('aria-label', W(k)); if (th !== 'rose' && env.isConnected && env.classList.contains('ready')) $('.tap', env).textContent = W('tap')[th]; };
   // เรียกเมื่อเริ่มหรือเปลี่ยนธีม ของธีมอื่นไม่ถูกโหลดเลย
-  function enter(id) { document.documentElement.dataset.theme = id; for (const k of THEMES[id].parts) make[k]?.(); if (id === 'night') stars(); }
-  return { kit: { stage, near, once, img, clamp, ease, TAU, make, fin }, enter, words, thanks, end, opening: async () => { stars(); await night0.run(); }, stars };
+  function enter(id) { document.documentElement.dataset.theme = id; for (const k of THEMES[id].parts) make[k]?.(); if (id === 'night') stars(); gates[id]?.set(); }
+  const id_ = () => document.documentElement.dataset.theme, reset = () => gates[id_()] ? gates[id_()].set() : stars();
+  return { kit: { stage, near, once, img, clamp, ease, TAU, make, fin, gates }, enter, words, thanks, end, opening: async () => { if (gates[id_()]) return gates[id_()].run(); stars(); await night0.run(); }, reset };
 })();
