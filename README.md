@@ -18,7 +18,7 @@ npm run dev:web    # เปิด http://localhost:3000 (อีกหน้า�
 npm test
 ```
 
-ติดตั้งจริง: [docs/deploy.md](docs/deploy.md) · แผนฟีเจอร์ให้ว้าว: [docs/wow.md](docs/wow.md) · หน้าแก้การ์ด: [frontend/README.md](frontend/README.md)
+ติดตั้งจริง: [docs/deploy.md](docs/deploy.md) · แผนฟีเจอร์ให้ว้าว: [docs/wow.md](docs/wow.md) · อะไรสวยอะไรไม่สวย (อ่านก่อนทำธีม): [docs/taste.md](docs/taste.md) · หน้าแก้การ์ด: [frontend/README.md](frontend/README.md)
 
 ## หน้าในระบบ
 `/` หน้าขาย · `/create` ทำการ์ด · `/my` งานของฉัน · `/games` เกม · `/articles` บทความ · `/live` ห้องคุมเกม · `/demo/<ธีม>` การ์ดตัวอย่าง · `/refund` เงื่อนไขคืนเงิน · `/terms` ข้อตกลง · `/privacy` ข้อมูลส่วนตัว · `/w/<ชื่อ>` การ์ดแขก · `/w/<ชื่อ>/checkin` แขกเช็กอินหน้างาน · `/door` จอต้อนรับและป้ายคิวอาร์ (เจ้าของงาน) · `/w/<ชื่อ>/play` มือถือแขกในเกม · `/w/<ชื่อ>/screen` จอใหญ่ · `/admin` ผู้ดูแล (ในเครื่อง: admin / local-only-password)
