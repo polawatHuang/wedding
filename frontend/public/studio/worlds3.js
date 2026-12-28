@@ -31,16 +31,17 @@
   /* ================= ฉากเปิด ================= */
   const run = (el, k, o) => el.animate(k, { fill: 'both', easing: 'cubic-bezier(.4,0,.2,1)', ...o }).finished;
   const gate = (id, build, play) => { gates[id] = {
-    set() { env.classList.remove('swing'); const g = $('#gate', env); g.getAnimations({ subtree: true }).forEach(a => a.cancel()); g.replaceChildren(...build()); },
-    async run() { if (calm) return; const g = $('#gate', env); await Promise.all($$('img', g).map(im => im.decode().catch(() => {}))); env.classList.add('swing'); await play(g).catch(() => {}); } }; };
+    set() { env.classList.remove('swing'); card.classList.remove('hush'); const g = $('#gate', env); g.getAnimations({ subtree: true }).forEach(a => a.cancel()); g.replaceChildren(...build()); },
+    async run() { if (calm) return; const g = $('#gate', env); await Promise.all($$('img', g).map(im => im.decode().catch(() => {}))); env.classList.add('swing'); await play(g).catch(() => {}); card.classList.remove('hush'); } }; };
   const im_ = (src, cls) => { const e = new Image(); e.src = `assets/${src}.webp`; e.alt = ''; e.className = cls || ''; return e; };
   const div = cls => { const e = document.createElement('div'); e.className = cls; return e; };
   // หน้าการ์ดขึ้นไปรอหลังฉาก ช่องที่เปิดออกจึงเห็นการ์ดจริง ไม่ใช่ภาพจำลอง
-  const behind = () => card.classList.add('go');
+  // ชื่อรอให้ฉากเปิดจนสุดก่อนค่อยขึ้น ไม่ให้เห็นตัวหนังสือขาดครึ่งตามขอบประตู
+  const behind = () => card.classList.add('hush', 'go');
 
   gate('seal', () => {
     const c = div('card'), m = document.createElement('b'); m.className = 'mono'; m.append(mono('name1'), document.createElement('i'), mono('name2')); c.append(m);
-    const a = im_('seal/posy', 'posy'), b = im_('seal/posy', 'posy'); a.style.cssText = 'left:46%;rotate:-28deg'; b.style.cssText = 'left:14%;rotate:28deg;scale:-1 1';
+    const a = im_('seal/posy', 'posy'), b = im_('seal/posy', 'posy'); a.style.cssText = 'left:45%;top:41.3%;rotate:28deg'; b.style.cssText = 'left:18.3%;top:42.7%;width:34%;rotate:-28deg;scale:-1 1';
     return [im_('seal/inner', 'in'), c, im_('seal/pocket', 'full'), im_('seal/flap', 'flap'), a, b, im_('seal/wax', 'wax')];
   }, async g => {
     const [inn, cd, pocket, flap, p1, p2, wax] = g.children; flap.style.zIndex = 4; for (const e of [p1, p2]) e.style.zIndex = 5; wax.style.zIndex = 6; Music.ping([62, 69]);
@@ -54,28 +55,34 @@
     await run(cd, [{ transform: 'translateY(-48%)' }, { transform: 'translateY(-3%) scale(1.62)' }], { duration: 1000 });
   });
 
-  gate('gatsby', () => [['l'], ['r']].map(([k]) => { const e = div('half ' + k); e.append(im_('gatsby/envelope')); return e; }).concat(Object.assign(document.createElement('canvas'), { className: 'gold' })), async g => {
-    const [l, r, cv] = g.children, c = cv.getContext('2d'), d = Math.min(devicePixelRatio || 1, 2), w = cv.clientWidth, h = cv.clientHeight, fly = drift(petal); cv.width = w * d; cv.height = h * d; c.scale(d, d); behind(); Music.ping([57, 64, 69, 73, 76]);
-    const T = 2300, t0 = performance.now(); let last = t0, shot = false;
-    const o = { duration: T, easing: 'cubic-bezier(.65,0,.25,1)' }; run(l, [{ transform: 'none' }, { transform: 'translateX(-1.2%)', offset: .12 }, { transform: 'translateX(-101%)' }], o); run(r, [{ transform: 'none' }, { transform: 'translateX(1.2%)', offset: .12 }, { transform: 'translateX(101%)' }], o);
-    await new Promise(done => { const f = t => { const s = (t - t0) / 1000, q = Math.min(.05, (t - last) / 1000); last = t; c.clearRect(0, 0, w, h);
-      // แสงทองลอดร่องประตูก่อน แล้วค่อยสาดออกมาเต็มห้อง
-      const gap = w / 2 - Math.max(0, w / 2 - (r.getBoundingClientRect().left - cv.getBoundingClientRect().left - w / 2)), k = clamp(s / .5) * clamp((2.6 - s) / 1.2), W = Math.max(5, gap); c.globalCompositeOperation = 'lighter'; const n = c.createLinearGradient(w / 2 - W * 1.5 - 40, 0, w / 2 + W * 1.5 + 40, 0); n.addColorStop(0, 'rgba(255,196,84,0)'); n.addColorStop(.5, `rgba(255,226,150,${.85 * k})`); n.addColorStop(1, 'rgba(255,196,84,0)'); c.fillStyle = n; c.fillRect(0, 0, w, h); c.globalCompositeOperation = 'source-over';
-      if (s > .55 && !shot) { shot = true; for (let i = 0; i < 5; i++) fly.add(w / 2, h * (.2 + i * .15), 13, 380, -80, 26); } fly.draw(c, q, h, 60); s < 3 ? requestAnimationFrame(f) : done(); }; requestAnimationFrame(f); });
+  gate('gatsby', () => { const cv = k => Object.assign(document.createElement('canvas'), { className: k }); return [cv('lamp'), ...['l', 'r'].map(k => { const e = div('half ' + k); e.append(im_('gatsby/envelope'), document.createElement('i')); return e; }), cv('gold')]; }, async g => {
+    const [lamp, l, r, cv] = g.children, w = g.clientWidth, h = g.clientHeight, d = Math.min(devicePixelRatio || 1, 2), c = cv.getContext('2d'), z = lamp.getContext('2d'), fly = drift(petal), lead = $('.lead img'); cv.width = w * d; cv.height = h * d; c.scale(d, d); lamp.width = w / 2; lamp.height = h / 2; z.scale(.5, .5); behind(); Music.ping([57, 64, 69, 73, 76]);
+    // กลอนคลายก่อนนิดหนึ่ง แล้วสองบานเปิดเข้าไปในห้อง กล้องเดินตามเข้าไปจนขอบประตูพ้นจอ
+    const T = 2500, ez = 'cubic-bezier(.6,0,.2,1)', swing = q => [{ transform: 'rotateY(0)', filter: 'brightness(1)' }, { transform: `rotateY(${q * 3}deg)`, filter: 'brightness(1)', offset: .14 }, { transform: `rotateY(${q * 84}deg)`, filter: 'brightness(.42)' }];
+    run(l, swing(1), { duration: T, easing: ez }); run(r, swing(-1), { duration: T, easing: ez }); for (const e of [l, r]) run(e.lastChild, [{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: .7, offset: .6 }, { opacity: 0 }], { duration: T });
+    for (const e of [l, r]) e.parentNode && run(e, [{ scale: 1 }, { scale: 1.5 }], { duration: 1500, delay: 1350, easing: 'cubic-bezier(.5,0,.6,1)' });
+    run(l, [{ translate: '0' }, { translate: '-30% 0' }], { duration: 1500, delay: 1350, easing: 'cubic-bezier(.5,0,.6,1)' }); run(r, [{ translate: '0' }, { translate: '30% 0' }], { duration: 1500, delay: 1350, easing: 'cubic-bezier(.5,0,.6,1)' });
+    lead.animate([{ scale: .94, filter: 'brightness(1.25) saturate(.9)' }, { scale: 1, filter: 'none' }], { duration: 3000, easing: 'cubic-bezier(.3,0,.2,1)' });
+    const t0 = performance.now(); let last = t0, shot = false;
+    await new Promise(done => { const f = t => { const s = (t - t0) / 1000, q = Math.min(.05, (t - last) / 1000), k = clamp(s / .35) * (1 - ease(clamp((s - .9) / 1.7))); last = t; z.clearRect(0, 0, w, h);
+      // แสงอยู่หลังบานประตู จึงเห็นเฉพาะในช่องที่เปิด สว่างกลางห้องแล้วนุ่มลง ไม่ใช่แถบสีทาบทั้งจอ
+      if (k > .01) { const a = z.createRadialGradient(w / 2, h * .46, 0, w / 2, h * .46, h * .62); a.addColorStop(0, `rgba(255,246,218,${.95 * k})`); a.addColorStop(.28, `rgba(255,222,150,${.72 * k})`); a.addColorStop(.7, `rgba(226,166,72,${.3 * k})`); a.addColorStop(1, 'rgba(160,110,40,0)'); z.fillStyle = a; z.fillRect(0, 0, w, h); }
+      if (s > .7 && !shot) { shot = true; for (let i = 0; i < 4; i++) fly.add(w / 2, h * (.24 + i * .16), 7, 300, -70, 20); } c.clearRect(0, 0, w, h); fly.draw(c, q, h, 50); s < 3.1 ? requestAnimationFrame(f) : done(); if (s > 2.5) card.classList.remove('hush'); }; requestAnimationFrame(f); });
   });
 
   // รอยฉีกหยักเส้นเดียวกันทั้งสองซีก จึงประกบกันสนิทก่อนฉีก
-  gate('velvet', () => { const s = im_('velvet/sheet'), a = im_('velvet/strap'), b = im_('velvet/ribbon'); s.hidden = true; a.style.cssText = 'left:0;top:58.1%;width:100%;z-index:2'; b.style.cssText = 'left:18.9%;top:51%;width:62.2%;z-index:3;filter:drop-shadow(0 8px 8px #25060f66)'; return [Object.assign(document.createElement('canvas'), { className: 'full' }), a, b, s]; }, async g => {
+  gate('velvet', () => { const s = im_('velvet/sheet'), a = im_('velvet/strap'), b = im_('velvet/ribbon'); s.hidden = true; a.style.cssText = 'left:0;top:58.1%;width:100%;z-index:2'; b.style.cssText = 'left:18.9%;top:49.2%;width:62.2%;z-index:3;filter:drop-shadow(0 8px 8px #25060f66)'; return [Object.assign(document.createElement('canvas'), { className: 'full' }), a, b, s]; }, async g => {
     const [cv, strap, bow, sheet] = g.children, c = cv.getContext('2d'), d = Math.min(devicePixelRatio || 1, 1.5), w = cv.clientWidth, h = cv.clientHeight, H = Math.ceil(h / 6), fly = drift(petal); cv.width = w * d; cv.height = h * d;
     const X = Array.from({ length: H + 1 }, (_, i) => w * (.5 + .05 * Math.sin(i * .043) + .022 * Math.sin(i * .19 + 1) + .008 * Math.sin(i * .83 + 2)) + (R() - .5) * w * .010), F = X.map(() => 2 + R() * w * .012);
     const half = left => { const v = document.createElement('canvas'), k = v.getContext('2d'); v.width = w * d; v.height = h * d; k.scale(d, d); const line = s => { k.beginPath(); k.moveTo(left ? 0 : w, 0); X.forEach((x, i) => k.lineTo(x + s * F[i], i * 6)); k.lineTo(left ? 0 : w, h); k.closePath(); }; line(left ? 1 : -1); k.fillStyle = '#fffdf8'; k.fill(); k.save(); line(left ? -.4 : .4); k.clip(); k.drawImage(sheet, 0, 0, w, h); k.restore(); return v; };
-    const A = half(true), B = half(false); c.scale(d, d); c.drawImage(sheet, 0, 0, w, h); behind(); Music.ping([66, 73]);
+    const whole = document.createElement('canvas'); whole.width = w * d; whole.height = h * d; whole.getContext('2d').drawImage(sheet, 0, 0, w * d, h * d); const A = half(true), B = half(false); c.scale(d, d); c.drawImage(sheet, 0, 0, w, h); behind(); Music.ping([66, 73]);
     // แก้โบว์ก่อน ริบบิ้นเลื่อนหลุดไปทางซ้าย แล้วกระดาษจึงเริ่มขาด
     run(bow, [{ transform: 'none', opacity: 1 }, { transform: 'scale(1.08,.9)', opacity: 1, offset: .25 }, { transform: 'translateY(70vh) rotate(24deg)', opacity: 1 }], { duration: 1200, easing: 'cubic-bezier(.5,0,.8,.5)' }); await run(strap, [{ transform: 'none' }, { transform: 'none', offset: .3 }, { transform: 'translateX(-104%)' }], { duration: 950 });
     const t0 = performance.now(); let last = t0; Music.ping([78, 81, 85]);
     await new Promise(done => { const f = t => { const s = (t - t0) / 1000, q = Math.min(.05, (t - last) / 1000), k = clamp(s / 1.25), tip = ease(k) * h * 1.05, fall = Math.max(0, s - 1.1); last = t; c.clearRect(0, 0, w, h);
-      for (const [im, g_] of [[A, -1], [B, 1]]) { c.save(); c.translate(w / 2 + g_ * w / 2, h); c.rotate(g_ * (fall ** 2 * .9)); c.translate(-(w / 2 + g_ * w / 2) + g_ * fall ** 2 * w * .7, -h + fall ** 2 * h * .30); c.shadowColor = '#25060f66'; c.shadowBlur = 0;
-        for (let y = 0; y < h; y += 6) { const u = Math.max(0, tip - y) / h, dx = g_ * (u ** 1.6 * w * .34 + (u > 0 ? 1 : 0)); c.drawImage(im, 0, y * d, im.width, 6.6 * d, dx, y - u * u * h * .02, w, 6.6); } c.restore(); }
+      for (const [im, g_] of [[A, -1], [B, 1]]) { c.save(); c.translate(w / 2 + g_ * w / 2, h); c.rotate(g_ * (fall ** 2 * .9)); c.translate(-(w / 2 + g_ * w / 2) + g_ * fall ** 2 * w * .7, -h + fall ** 2 * h * .30); 
+        // ต่ำกว่าจุดที่ฉีกถึง กระดาษยังเป็นแผ่นเดียว จึงวาดแผ่นเต็ม ไม่ให้เห็นรอยขาดล่วงหน้า
+        for (let y = 0; y < h; y += 6) { if (y > tip) { if (g_ < 0) { c.drawImage(whole, 0, y * d, whole.width, (h - y) * d, 0, y, w, h - y); } break; } const u = Math.max(0, tip - y) / h, dx = g_ * (u ** 1.6 * w * .34 + (u > 0 ? 1 : 0)); c.drawImage(im, 0, y * d, im.width, 9 * d, dx, y - u * u * h * .02, w, 9); } c.restore(); }
       if (tip < h && R() < q * 26) fly.add(X[Math.min(H, Math.floor(tip / 6))], tip, 1, 120, -60, 26); fly.draw(c, q, h, 90); s < 2.3 ? requestAnimationFrame(f) : done(); }; requestAnimationFrame(f); });
   });
 

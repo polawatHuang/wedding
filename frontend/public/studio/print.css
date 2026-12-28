@@ -279,10 +279,12 @@ html:has(section.gift[hidden]) [data-to=gift],html:has(section.plan[hidden]) [da
 #gate .in{left:0;top:0;width:100%;height:49.24%}
 #gate .card{left:7%;width:86%;top:20%;height:66%;background:#f8f4ef;box-shadow:0 4px 18px #1c2f4866;display:grid;place-content:center;color:#33557e}
 #gate .card .mono{position:static;font-size:calc(var(--w)*.13)}
-#gate .wax{left:35.3%;width:29.4%;top:41.4%}#gate .posy{width:40%;top:42.5%}
+#gate .wax{left:35.3%;width:29.4%;top:39.6%}#gate .posy{width:40%;top:42.5%}
 #gate .half{top:0;height:100%;width:50.2%;overflow:hidden}#gate .half img{position:absolute;top:0;width:199.2%;height:100%;max-width:none}
-#gate .half.l{left:0}#gate .half.r{right:0}#gate .half.r img{right:0}
-#gate .half::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#0000 60%,#000a);opacity:0}
+#gate .half.l{left:0;transform-origin:0 50%}#gate .half.r{right:0;transform-origin:100% 50%}#gate .half.l img{left:0;right:auto}#gate .half.r img{right:0;left:auto}[data-theme=gatsby] #gate{perspective:1100px;overflow:hidden}
+/* ขอบบานที่รับแสงจากในห้อง */
+#gate .half i{position:absolute;inset:0;opacity:0;background:linear-gradient(270deg,#fff0c4,#ffd98a8c 2.5%,#f0b95a33 14%,#0000 34%)}#gate .half.r i{background:linear-gradient(90deg,#fff0c4,#ffd98a8c 2.5%,#f0b95a33 14%,#0000 34%)}
+.hush .hero :is(h1,.cal,.req,.quote,.spot,.jump,.crest){opacity:0!important;translate:0 24px!important}
 
 /* ---------- ฉากขอบคุณ ---------- */
 :is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) #sky{-webkit-mask:none;mask:none;z-index:1;pointer-events:none}
