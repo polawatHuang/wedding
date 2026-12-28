@@ -198,7 +198,7 @@ say();
 const SKINNED = /assets\/([\w-]+)\.webp$/, th = () => THEMES[themeOf(skin)];
 let skin = CONFIG.skin || 'rose'; document.documentElement.dataset.skin = skin;
 const asset = s => { const n = s.match(SKINNED)?.[1]; return skin !== 'rose' && n && (n.startsWith('open-') || th().own.includes(n)) ? s.replace('assets/', `assets/${skin}/`) : s; };
-Object.assign(couple, th().couple); document.documentElement.dataset.theme = themeOf(skin);
+Object.assign(couple, th().couple); document.documentElement.dataset.theme = themeOf(skin); document.documentElement.toggleAttribute('data-print', !!th().print);
 const reel_ = () => film.slice(0, th().film); // แต่ละธีมมีจำนวนแผ่นฟิล์มไม่เท่ากัน ธีมคืนดาวไม่มีเลย
 const film = Array.from({ length: 12 }, () => new Image()), PER = 8;
 // ลองใหม่เมื่อเน็ตสะดุด ภาพไหนโหลดไม่ได้จริง ๆ ก็ข้าม ไม่ให้แขกค้างที่ซอง
@@ -211,7 +211,7 @@ async function load(im, src, tries = 3) {
 // ชุดแรกคือสิ่งที่เห็นตอนเปิดซอง ชุดหลังคือภาพที่ต้องเลื่อนลงไปถึงจะเจอ
 const own = e => [e, e.dataset.src], mine_ = e => !(th().print && e.closest('.frame,.wist,.spray,.scene')) && (!e.closest('[data-only]') || e.closest('[data-only]').dataset.only.split(' ').includes(themeOf(skin))), lidOn = () => themeOf(skin) === 'rose';
 /* ธีมกระดาษ: รูปแรกของคู่ขึ้นเต็มหน้าแรก รูปสุดท้ายปิดท้าย ยังไม่ใส่รูปของตัวเองก็ใช้รูปตัวอย่างที่เข้ากับธีม */
-const sample = s => /^assets\/photo-/.test(s), leads = () => { if (!th().print) return []; const L = CONFIG.photos, a = L[0], z = L[L.length - 1], pickP = (s, n) => sample(s) ? `assets/${n}.webp` : s; return [[$('#lead'), pickP(a, 'lead')], ...(skin === 'seal' ? [] : [[$('#coda'), skin === 'velvet' ? pickP(z, 'coda') : 'assets/coda.webp']])]; };
+const sample = s => /^assets\/photo-/.test(s), leads = () => { if (!th().print) return []; const L = CONFIG.photos, a = L[0], z = L[L.length - 1], pickP = (s, n) => sample(s) ? `assets/${n}.webp` : s; return [[$('#lead'), pickP(a, 'lead')], ...(skin === 'seal' ? [] : [[$('#coda'), skin === 'gatsby' ? 'assets/coda.webp' : pickP(z, 'coda')]]), ...(th().pics || []).map(([id, i, n]) => [$('#' + id), pickP(L[Math.min(i, L.length - 1)], n)])]; };
 const first = [...(calm ? [] : [...reel_().map((im, i) => [im, `assets/open-${i}.webp`]), [petal, 'assets/petals.webp']]), ...(CONFIG.dolls || th().print ? [] : [[couple.im, couple.src]]), ...leads().slice(0, 1), ...$$('.still, .scene>img').filter(mine_).map(own)];
 const later = [...$$('[data-src]:not(.still, .scene>img)').filter(mine_).map(own), ...leads().slice(1), ...(th().print ? [] : [[dance.im, dance.src], [dye.mask, 'assets/dance-mask.webp']]), ...(lidOn() ? [[lid.im, lid.src]] : [])];
 let got = 0; const tap = $('.tap'), total = first.length + later.length;
@@ -298,9 +298,11 @@ const Acts = (() => {
   const lines = (a, max, min) => { a.classList.add('flat'); size(a, max, min); if (!fits(a, parseFloat(a.style.fontSize))) { a.classList.remove('flat'); size(a, max); } };
   function fit() {
     const w = Math.min(innerWidth, 500), [names, req, when] = acts; if (!box.clientHeight && !th().print) return;
-    if (th().print) { names.classList.remove('row'); lines(names, w * .165, w * .08); req.style.fontSize = when.style.fontSize = ''; return; } names.classList.remove('row'); const tall = size(names, w * .2); names.classList.add('row');
+    if (th().print) { const [big, small] = th().names || [.165, .08]; names.classList.remove('row'); if (th().line) { const k = [w * .115, w * .07]; names.classList.add('row'); if (size(names, ...k) > k[1] || fits(names, k[1])) { req.style.fontSize = when.style.fontSize = ''; return; } names.classList.remove('row'); } lines(names, w * big, w * small); req.style.fontSize = when.style.fontSize = ''; return; } names.classList.remove('row'); const tall = size(names, w * .2); names.classList.add('row');
     if (tall >= size(names, w * .2) * .92) { names.classList.remove('row'); size(names, w * .2); }
-    lines(req, w * .088, w * .062); lines(when, w * .108, w * .068);
+    lines(req, w * .088, w * .062); lines(when, w * .088, w * .062);
+    // สองช่วงนี้ต้องตัวเท่ากัน ไม่งั้นสลับข้อความแล้วขนาดกระโดด
+    const same = Math.min(...[req, when].map(a => parseFloat(a.style.fontSize))); for (const a of [req, when]) a.style.fontSize = same + 'px';
   }
   const editing = () => !!document.querySelector('.editing:not(.preview)');
   // ช่วงที่ลูกค้าลบข้อความจนว่าง ข้ามไป แขกจะได้ไม่เห็นหน้าว่าง
@@ -397,7 +399,7 @@ function cal() {
   const d = new Date(CONFIG.date), f = o => new Intl.DateTimeFormat(lang === 'th' ? 'th-TH-u-nu-latn' : 'en-GB', { timeZone: 'Asia/Bangkok', ...o }), year = f({ year: 'numeric' }).formatToParts(d).find(p => p.type === 'year')?.value;
   const hm = new Intl.DateTimeFormat(lang === 'th' ? 'en-GB' : 'en-US', { timeZone: 'Asia/Bangkok', hour: lang === 'th' ? '2-digit' : 'numeric', minute: '2-digit' }).format(d);
   for (const [k, v] of [['.wk', f({ weekday: 'long' }).format(d)], ['.mo', f({ month: 'long' }).format(d)], ['.dd', f({ day: 'numeric' }).format(d)], ['.yr', year], ['.hr', lang === 'th' ? `เวลา ${hm} น.` : `at ${hm}`]]) $('.cal ' + k).textContent = v;
-  $$('.mono').forEach(e => e.replaceChildren(mono('name1'), document.createElement('i'), mono('name2')));
+  $$('.mono').forEach(e => e.replaceChildren(mono('name1'), document.createElement('i'), mono('name2'))); globalThis.onCal?.(d, f);
 }
 cal(); onLang.push(cal);
 
@@ -561,7 +563,7 @@ const Music = (() => {
 const SECTIONS = ['gallery', 'count', 'place', 'plan', 'dress', 'menu', 'gift', 'rsvp'];
 async function setSkin(id) {
   if (id === skin) return; const from = themeOf(skin); skin = id; document.documentElement.dataset.skin = id; const moved = from !== themeOf(id);
-  if (moved) { clearInterval(beat); document.documentElement.dataset.theme = themeOf(id); Object.assign(couple, th().couple); }
+  if (moved) { clearInterval(beat); document.documentElement.dataset.theme = themeOf(id); document.documentElement.toggleAttribute('data-print', !!th().print); Object.assign(couple, th().couple); }
   const swap = (im, src) => { const u = asset(src); return im.getAttribute('src') === u ? 0 : load(im, u); };
   await Promise.all([...new Set([...$$('[data-src]').filter(mine_), $('.still', env)])].filter(e => /^assets\/[\w/-]+\.webp$/.test(e.dataset.src) && !/photo-/.test(e.dataset.src)).map(e => swap(e, e.dataset.src)).concat(swap(petal, 'assets/petals.webp'), ...(th().print ? leads().map(([im, u]) => swap(im, u)) : [swap(dance.im, dance.src), swap(dye.mask, 'assets/dance-mask.webp')]), dressDolls(), lidOn() ? swap(lid.im, lid.src) : 0));
   if (id === skin && moved) { Theme.enter(themeOf(id)); say(); dispatchEvent(new Event('resize')); if (started) { couple.draw(couple.n - 1); if (th().couple.loop) live(); } }

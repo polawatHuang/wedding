@@ -1,0 +1,6 @@
+// ภาพนิ่งหน้าซองของ ivy pearl autumn ถ่ายจากฉากเปิดเฟรมแรกของการ์ดจริง: node p6still.js [ที่อยู่เว็บ] [ธีม ...]   แก้ฉากเปิดเมื่อไรต้องรันใหม่
+const { chromium } = require('playwright'), { execFileSync } = require('child_process'), os = require('os'), path = require('path'), A = path.resolve(__dirname, '../../frontend/public/studio/assets');
+(async () => { const url = process.argv[2] || 'http://localhost:3000', T = process.argv.slice(3).length ? process.argv.slice(3) : ['ivy', 'pearl', 'autumn'], b = await chromium.launch();
+  await Promise.all(T.map(async t => { const p = await b.newPage({ viewport: { width: 450, height: 975 }, deviceScaleFactor: 2 }); await p.goto(`${url}/demo/${t}`); await p.evaluate(() => isReady);
+    await p.addStyleTag({ content: '.flap-text,.ring,#sound,#lang,#open,.play-now,body>:not(#envelope){visibility:hidden!important}' }); await p.evaluate(async t => { document.querySelector('#gate').dataset.still = 1; Theme.kit.gates[t].set(); if (t === 'ivy') document.querySelector('#envelope').classList.add('swing'); else await Theme.kit.gates[t].run(); }, t); await p.waitForTimeout(900);
+    const f = `${os.tmpdir()}/still-${t}.png`; await p.screenshot({ path: f }); execFileSync('convert', [f, '-quality', '80', `${A}/${t}/envelope.webp`]); console.log(t, 'ok'); })); await b.close(); })();

@@ -1,6 +1,6 @@
 /* ธีมเต็มตัว: บัวหลวงยามเช้า และคืนดาวเต็มฟ้า ชุดสีเดิมไม่แตะไฟล์นี้ */
 [data-only]{display:none!important}
-[data-theme=rose] [data-only~=rose],[data-theme=lotus] [data-only~=lotus],[data-theme=night] [data-only~=night],[data-theme=sky] [data-only~=sky],[data-theme=villa] [data-only~=villa],[data-theme=palace] [data-only~=palace],[data-theme=vine] [data-only~=vine],[data-theme=coast] [data-only~=coast],[data-theme=forest] [data-only~=forest],[data-theme=fair] [data-only~=fair],[data-theme=space] [data-only~=space],[data-theme=zoo] [data-only~=zoo],[data-theme=seal] [data-only~=seal],[data-theme=gatsby] [data-only~=gatsby],[data-theme=velvet] [data-only~=velvet]{display:block!important}
+[data-theme=rose] [data-only~=rose],[data-theme=lotus] [data-only~=lotus],[data-theme=night] [data-only~=night],[data-theme=sky] [data-only~=sky],[data-theme=villa] [data-only~=villa],[data-theme=palace] [data-only~=palace],[data-theme=vine] [data-only~=vine],[data-theme=coast] [data-only~=coast],[data-theme=forest] [data-only~=forest],[data-theme=fair] [data-only~=fair],[data-theme=space] [data-only~=space],[data-theme=zoo] [data-only~=zoo],[data-theme=seal] [data-only~=seal],[data-theme=gatsby] [data-only~=gatsby],[data-theme=velvet] [data-only~=velvet],[data-theme=ivy] [data-only~=ivy],[data-theme=pearl] [data-only~=pearl],[data-theme=autumn] [data-only~=autumn]{display:block!important}
 #stars{position:absolute;inset:0;width:100%;height:100%}
 .near:empty{display:none}
 .near{margin-top:22px!important}

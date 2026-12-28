@@ -8,11 +8,13 @@
 <meta name="theme-color" content="#f3d3c6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Charmonman:wght@400;700&family=Great+Vibes&family=Italiana&family=Noto+Serif+Thai:wght@300;400;600&family=Srisakdi:wght@400;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=Petit+Formal+Script&family=Pinyon+Script&family=Trirong:ital,wght@0,400;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Charmonman:wght@400;700&family=Great+Vibes&family=Italiana&family=Noto+Serif+Thai:wght@500;600;700&family=Srisakdi:wght@400;700&family=Cormorant+Garamond:wght@500;600&family=Pinyon+Script&family=Trirong:wght@500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="skins.css">
 <link rel="stylesheet" href="themes.css">
 <link rel="stylesheet" href="print.css">
+<link rel="stylesheet" href="print2.css">
+<link rel="stylesheet" href="type.css">
 <link rel="stylesheet" href="edit.css">
 </head>
 <body class="locked">
@@ -23,7 +25,7 @@
     <img class="still" data-src="assets/envelope.webp" alt="" fetchpriority="high">
     <canvas id="film" width="640" height="1387"></canvas>
     <canvas id="stars" data-only="night"></canvas>
-    <div id="gate" data-only="seal gatsby velvet"></div>
+    <div id="gate" data-only="seal gatsby velvet ivy pearl autumn"></div>
     <div class="flap-text">
       <p class="script" id="guest"></p>
       <p class="formal" data-t="invited"></p>
@@ -42,11 +44,20 @@
       <i class="mist" data-only="night sky"></i>
       <canvas id="couple" width="400" height="480" role="img" data-aria="altCouple"></canvas>
     </div>
-    <!-- สามธีมกระดาษ (print.css) ใช้รูปถ่ายของคู่เป็นพระเอกแทนฉากกับตุ๊กตา -->
-    <figure class="lead" data-only="seal gatsby velvet"><img id="lead" alt=""></figure>
+    <!-- ธีมรูปถ่าย (print.css print2.css) ใช้รูปถ่ายของคู่เป็นพระเอกแทนฉากกับตุ๊กตา -->
+    <figure class="lead" data-only="seal gatsby velvet ivy pearl autumn"><img id="lead" alt=""></figure>
     <div class="crest" data-only="seal" aria-hidden="true"><img data-src="assets/posy.webp" alt=""><img data-src="assets/posy.webp" alt=""><img data-src="assets/wax.webp" alt=""><b class="mono"></b></div>
     <i class="box" data-only="gatsby" aria-hidden="true"><img data-src="assets/feather.webp" alt=""><img data-src="assets/feather.webp" alt=""></i>
-    <div class="cal" data-only="seal gatsby velvet"><b class="wk"></b><p><span class="mo"></span><b class="dd"></b><span class="yr"></span></p><b class="hr"></b></div>
+    <p class="eyebrow rise" data-only="ivy autumn" aria-hidden="true"></p>
+    <b class="mono letters rise" data-only="autumn" aria-hidden="true"></b>
+    <i class="arch rise" data-only="ivy" aria-hidden="true"></i>
+    <div class="duo rise" data-only="ivy"><svg viewBox="0 0 100 92" aria-hidden="true"><path d="M50 90C16 64 2 46 2 27A24 24 0 0150 17a24 24 0 0148 10c0 19-14 37-48 63z"/></svg><figure><img id="duo1" alt=""></figure><figure><img id="duo2" alt=""></figure></div>
+    <div class="sum rise" data-only="ivy" aria-hidden="true"><b class="mono"></b></div>
+    <img class="sprig a rise" data-only="pearl autumn" data-src="assets/corner.webp" alt=""><img class="sprig b rise" data-only="pearl autumn" data-src="assets/corner.webp" alt="">
+    <img class="drape rise" data-only="pearl" data-src="assets/pearl/drape.webp" alt=""><i class="scrap rise" data-only="pearl" aria-hidden="true"></i>
+    <div class="month rise" data-only="pearl"></div>
+    <figure class="walk rise" data-only="autumn"><img id="walk" alt=""></figure>
+    <div class="cal" data-only="seal gatsby velvet ivy pearl autumn"><b class="wk"></b><p><span class="mo"></span><b class="dd"></b><span class="yr"></span></p><b class="hr"></b></div>
     <div class="spot" data-only="seal"><p class="script" data-t="venue"></p><p data-t="venueNote"></p></div>
     <div class="jump" data-only="seal"><nav></nav></div>
     <canvas id="petals" aria-hidden="true"></canvas>
@@ -90,6 +101,9 @@
       <button class="play seal-1 rv" id="wax" data-only="seal"><canvas></canvas></button>
       <button class="play gatsby-1 rv" id="tower" data-only="gatsby"><canvas></canvas></button>
       <button class="play velvet-1 rv" id="tearoff" data-only="velvet"><canvas></canvas></button>
+      <button class="play ivy-1 rv" id="sew" data-only="ivy"><canvas></canvas></button>
+      <button class="play pearl-1 rv" id="string" data-only="pearl"><canvas></canvas></button>
+      <button class="play autumn-1 rv" id="leafnum" data-only="autumn"><canvas></canvas></button>
       <button class="watch rv" id="watch" data-only="rose" data-aria="watch">
         <canvas id="lid" width="680" height="1090"></canvas>
         <span class="locket"><img data-src="" alt=""></span>
@@ -126,6 +140,7 @@
 
     <!-- ===== 5. กำหนดการ ===== -->
     <section class="plan">
+      <div class="strip rv" data-only="ivy"></div><svg class="thread" data-only="ivy" aria-hidden="true"><path/><path/></svg>
       <svg class="ico rv" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="30" r="13"/><circle cx="24" cy="30" r="10"/><path d="M18 11h12l4 5-10 8-10-8zM14 16h20M20 16l4 8 4-8-4-5z"/></svg>
       <h2 class="small rv" data-t="planTitle"></h2>
       <ol id="plan"></ol>
@@ -141,7 +156,7 @@
       </div>
       <h3 class="rv" data-t="casual"></h3>
       <div class="who rv"><p><b data-t="ladies"></b><span data-t="ladiesNote"></span></p><p><b data-t="gents"></b><span data-t="gentsNote"></span></p></div>
-      <div class="wear rv" data-only="seal gatsby velvet" aria-hidden="true"></div>
+      <div class="wear rv" data-only="seal gatsby velvet pearl autumn" aria-hidden="true"></div>
       <p class="rv" data-t="palette"></p>
       <p class="try rv" data-t="tryColor"></p>
       <!-- สีชุด: แก้รหัสสีตรงนี้ ชุดของตุ๊กตาเปลี่ยนตามเอง ชื่อสีอยู่ใน text.js -->
@@ -191,6 +206,9 @@
       <button class="play seal-2 rv" id="paint" data-only="seal"><canvas></canvas></button>
       <button class="play gatsby-2 rv" id="piano" data-only="gatsby"><canvas></canvas></button>
       <button class="play velvet-2 rv" id="toss" data-only="velvet"><canvas></canvas></button>
+      <button class="play ivy-2 rv" id="harp" data-only="ivy"><canvas></canvas></button>
+      <button class="play pearl-2 rv" id="shell" data-only="pearl"><canvas></canvas></button>
+      <button class="play autumn-2 rv" id="carve" data-only="autumn"><canvas></canvas></button>
       <button class="cheers rv" id="cheers" data-only="rose" data-aria="cheers">
         <span class="glass"><img data-src="assets/glass.webp" alt=""></span><span class="glass two"><img data-src="assets/glass.webp" alt=""></span>
         <canvas id="spark"></canvas><img class="posy" data-src="assets/cheers-roses.webp" alt="">
@@ -200,7 +218,7 @@
       <button class="btn rv" id="rsvp">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C5 15 3 11.500 3 8.500A4.500 4.500 0 0112 7a4.500 4.500 0 019 1.500c0 3-2 6.500-9 11.500z"/></svg><span data-t="rsvp"></span></button>
       <p class="script sign rv"><span data-t="name1"></span> &amp; <span data-t="name2"></span></p>
-      <figure class="coda" data-only="gatsby velvet"><img id="coda" alt=""></figure>
+      <figure class="coda" data-only="gatsby velvet ivy pearl autumn"><img id="coda" alt=""></figure>
     </section>
   </div>
 </main>
@@ -250,6 +268,7 @@
 <script src="worlds.js"></script>
 <script src="worlds2.js"></script>
 <script src="worlds3.js"></script>
+<script src="worlds4.js"></script>
 <script src="doll-map.js"></script>
 <script src="doll.js"></script>
 <script src="script.js"></script>

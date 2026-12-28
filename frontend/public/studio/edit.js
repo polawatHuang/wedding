@@ -33,7 +33,10 @@
     zoo: { name: 'สวนสัตว์ในฝัน', dots: ['#3f7a44', '#ef8a4a', '#fff0cf'], dress: [['#cdb08a', 'น้ำตาลยีราฟ', 'Giraffe tan'], ['#f0a273', 'ส้มสิงโต', 'Lion orange'], ['#7fa877', 'เขียวใบไม้', 'Leaf green']] },
     seal: { name: 'ตราครั่งสีฟ้า', dots: ['#5f80a8', '#dfe7f1', '#93a78a'], dress: [['#7f9cc0', 'ฟ้าหม่น', 'Dusty blue'], ['#dcd6c8', 'ครีมงาช้าง', 'Ivory'], ['#93a78a', 'เขียวเสจ', 'Sage']] },
     gatsby: { name: 'ค่ำคืนแกตส์บี้', dots: ['#0d4634', '#e2b04a', '#f6eedb'], dress: [['#1f6a4f', 'เขียวมรกต', 'Emerald'], ['#c89a45', 'ทอง', 'Gold'], ['#2b2b2b', 'ดำ', 'Black']] },
-    velvet: { name: 'กำมะหยี่สีไวน์', dots: ['#7a1730', '#fbf3e8', '#d98a97'], dress: [['#7a1730', 'แดงไวน์', 'Burgundy'], ['#c98390', 'ชมพูกุหลาบ', 'Dusty rose'], ['#a8876a', 'น้ำตาลทอง', 'Champagne tan']] }
+    velvet: { name: 'กำมะหยี่สีไวน์', dots: ['#7a1730', '#fbf3e8', '#d98a97'], dress: [['#7a1730', 'แดงไวน์', 'Burgundy'], ['#c98390', 'ชมพูกุหลาบ', 'Dusty rose'], ['#a8876a', 'น้ำตาลทอง', 'Champagne tan']] },
+    ivy: { name: 'สวนซุ้มโค้ง', dots: ['#1f4a37', '#fffdf4', '#a9bfa0'], dress: [['#1f4a37', 'เขียวเข้ม', 'Deep green'], ['#8fa585', 'เขียวเสจ', 'Sage'], ['#d8d3c2', 'งาช้าง', 'Ivory']] },
+    pearl: { name: 'มุกกุหลาบ', dots: ['#c39390', '#fbf3e6', '#6f4f50'], dress: [['#d9aaa4', 'ชมพูกุหลาบ', 'Dusty rose'], ['#e3d3bd', 'ครีมมุก', 'Pearl cream'], ['#8a6460', 'น้ำตาลกุหลาบ', 'Rose brown']] },
+    autumn: { name: 'ใบไม้ร่วง', dots: ['#b5532f', '#f3eadf', '#e0a04a'], dress: [['#b5532f', 'อิฐแดง', 'Terracotta'], ['#cf9a5a', 'น้ำตาลทอง', 'Golden tan'], ['#5a3322', 'น้ำตาลไม้', 'Wood brown']] }
   };
   const FONTS = { hand: 'ลายมืออ่อนหวาน', classic: 'หรูคลาสสิก', modern: 'เรียบโมเดิร์น' };
   const NAMES = { gallery: 'รูปของเรา', count: 'นับถอยหลัง', place: 'สถานที่', plan: 'กำหนดการ', dress: 'การแต่งกาย', menu: 'เมนูอาหาร', gift: 'ซองของขวัญ', rsvp: 'ตอบรับคำเชิญ' };

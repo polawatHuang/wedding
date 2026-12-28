@@ -1,0 +1,45 @@
+/* ================= ระบบตัวอักษรชุดเดียวของทุกธีม (โหลดหลังสุด) =================
+   ลูกค้าติว่า "ฟอนต์หลายแบบจัด เลอะไปหมด" จึงบังคับกฎไว้ที่นี่ที่เดียว ธีมใหม่ต้องใช้ตามนี้
+   1. สองฟอนต์เท่านั้น: --show ใช้กับชื่อคู่บ่าวสาวและหัวข้อ / --serif ใช้กับข้อความที่เหลือทั้งหมด
+   2. ข้อความมีสามขนาด: --t2 เด่น --t1 ปกติ --t0 เล็ก ห้ามตั้งขนาดเอง
+   3. หนาสองระดับ: 500 ปกติ 600 เฉพาะชื่อรายการกับปุ่ม ไม่มีตัวเอียง ไม่มีตัวพิมพ์ใหญ่ล้วนปนกลางหน้า
+   ตัวเลขใหญ่ที่เป็นของเล่นหรือวันที่ตัวเอก (นับถอยหลัง .dd อักษรย่อ) ใช้ --serif แต่ใหญ่ได้ */
+:root{--t2:clamp(22px,calc(var(--w)*.060),28px);--t1:clamp(18px,calc(var(--w)*.049),22px);--t0:clamp(16px,calc(var(--w)*.042),19px);--h2:clamp(38px,calc(var(--w)*.112),56px);--show:var(--script);--formal:var(--serif)}
+/* ไทย: ฟอนต์ไทยขึ้นก่อน ตัวเลขและอังกฤษในประโยคเดียวกันจะได้เป็นแบบเดียวกัน */
+:root:lang(th){--serif:'Trirong','Cormorant Garamond',serif;--script:'Charmonman','Pinyon Script',cursive;--t2:clamp(20px,calc(var(--w)*.054),25px);--t1:clamp(17px,calc(var(--w)*.0445),20px);--t0:clamp(15px,calc(var(--w)*.0385),17px);--h2:clamp(33px,calc(var(--w)*.092),46px)}
+:root:lang(th)[data-font=classic]{--serif:'Noto Serif Thai','Cormorant Garamond',serif;--script:'Srisakdi','Great Vibes',cursive}
+:root:lang(th)[data-font=modern]{--serif:'Noto Serif Thai','Cormorant Garamond',serif;--script:'Noto Serif Thai','Italiana',serif}
+/* ธีมที่ชื่อเป็นตัวพิมพ์ ใช้ฟอนต์เดียวทั้งการ์ด (ลูกค้าเปลี่ยนแบบอักษรเองได้เหมือนเดิม) */
+:root:is([data-theme=seal],[data-theme=velvet]):not([data-font=classic],[data-font=modern]){--show:var(--serif)}
+:root{--head:var(--show)!important;--fine:var(--serif)!important}
+
+#card,#envelope,#thanks,#gate{font-style:normal}
+:is(#card,#envelope,#thanks) :is(p,b,span,i,small,time,h1,h2,h3,button,a,label){font-style:normal!important}
+:is(#card,#envelope,#thanks) :is(.formal,.caps,.cap,h3){font-family:var(--serif)!important}
+:is(#card,#envelope,#thanks) :is(h1,h2,.amp,.script,.sign){font-family:var(--show)!important}
+.amp{font-weight:inherit!important}
+
+/* หน้าแรก: คำเชิญ วันที่ คำคม เป็นขนาดเดียว น้ำหนักเดียว สีเดียว */
+.hero .act:is(.req,.when) :is(.ln,p){font-weight:inherit;font-size:1em!important;line-height:1.55;text-transform:none!important;letter-spacing:0}
+.hero .act:is(.req,.when){font-family:var(--serif)!important;font-weight:600}
+[data-print] .hero .act.req,[data-print] .hero .cal :is(p:not(.dd),.wk,.hr),[data-print] .hero .when .quote,[data-print] .eyebrow{font:500 var(--t2)/1.6 var(--serif)!important;text-transform:none!important;letter-spacing:0!important}
+[data-print] .hero .when .quote .ln,[data-print] .hero .act.req .ln{font-weight:500!important}
+[data-theme=velvet] .hero .act.req,[data-theme=velvet] .hero .when .quote{color:var(--ink)}
+
+/* เนื้อหา */
+#card .content h2,#card .content h2.small{font-size:var(--h2)!important;font-weight:400!important;line-height:1.3}
+:lang(th) #card .content :is(h2,.sign),:lang(th)#card h2{font-weight:700!important;line-height:1.5}
+:root:is([data-theme=seal],[data-theme=velvet],[data-font=modern]) #card .content :is(h2,.sign){font-weight:500!important}
+#card .content .formal{font-size:var(--t1)!important;font-weight:500!important}
+#card .slip .script{font-weight:inherit}
+#card .content h3{font-size:var(--t2)!important;font-weight:600!important;line-height:1.5}
+#card .content :is(p,.map):not(.formal,.sign,.head,.slip *,.words *){font-size:var(--t1);font-weight:500}
+#card #plan b,#card .who b{font:600 var(--t2)/1.45 var(--serif)!important}
+#card #plan time{font:500 var(--t2)/1.45 var(--serif)!important}
+#card :is(#plan p,.who p){font:500 var(--t1)/1.5 var(--serif)!important}
+#card .content .cap{font:500 var(--t2)/1.5 var(--serif)!important}
+#card :is(.clock span,.swatch button,.map small,.strip i,.month .grid i){font-size:var(--t0)!important;font-weight:500!important}
+#card .clock b{font-family:var(--serif)!important;font-weight:500}
+#card .btn{font-size:var(--t1);font-weight:600}
+:lang(th) #thanks .words :is(h2,.pair){font-weight:700}
+:is(.words,.flap-text) .formal{font-size:var(--t1);font-weight:500}

@@ -1,7 +1,7 @@
 /* การ์ดกว้างไม่เกิน 500px บนจอใหญ่จะอยู่กลางจอเหมือนถือการ์ดจริง */
 :root{--edge:#eccabd;--paper:#fbe9e0;--paper2:#f4cfc0;--flap:#7d5546;--hero:#3d0d1a;--glow:#ffd9d2;--backdrop:url(assets/backdrop.webp);--palms:url(assets/palms.webp);--night:radial-gradient(120% 70% at 50% 100%,#8d2f45,#4c1330 45%,#1a0a1f);
   color-scheme:light;--w:min(100vw,500px);--ink:#43201f;--soft:#744c45;--wine:#5c1420;--rose:#c2476a;
-  --script:'Pinyon Script','Charmonman',cursive;--formal:'Petit Formal Script','Trirong',cursive;--serif:'Cormorant Garamond','Trirong',Georgia,serif}
+  --script:'Pinyon Script','Charmonman',cursive;--formal:var(--serif);--serif:'Cormorant Garamond','Trirong',Georgia,serif}
 *{box-sizing:border-box;min-width:0}
 html{background:var(--edge)}
 body{margin:0;color:var(--ink);font:500 18px/1.5 var(--serif);text-align:center;overflow-x:clip;background:var(--edge) var(--backdrop) center/cover fixed}

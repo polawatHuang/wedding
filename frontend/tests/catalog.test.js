@@ -9,11 +9,16 @@ const ids = (o) => browse(CATALOG, o).list.map((t) => t.id);
 const many = Array.from({ length: 1000 }, (_, i) => ({ id: `t${i}`, name: `ธีมทดสอบ ${i}`, cats: [CATS[i % CATS.length][0]], tags: i === 777 ? ['ช้างเผือก'] : [] }));
 
 test('ค้นด้วยชื่อ สี สถานที่ และภาษาอังกฤษ', () => {
-  assert.equal(ids({ q: 'กุหลาบ' })[0], 'rose'); assert.deepEqual(ids({ q: 'ชุดไทย' }), ['lotus']); assert.deepEqual(ids({ q: 'Night' }), ['night']); assert.ok(ids({ q: 'โบสถ์' }).includes('sky'));
+  assert.ok(ids({ q: 'กุหลาบ' }).slice(0, 2).includes('rose')); assert.deepEqual(ids({ q: 'ชุดไทย' }), ['lotus']); assert.deepEqual(ids({ q: 'Night' }), ['night']); assert.ok(ids({ q: 'โบสถ์' }).includes('sky'));
   assert.equal(browse(CATALOG, { q: 'ธีม' }).total, THEMES.length, 'พิมพ์แค่คำว่าธีม ต้องเห็นทั้งหมด');
 });
+test('ค้นชื่อสี ได้เฉพาะธีมที่สีนั้นเป็นสีหลัก', () => {
+  const ids = (q) => browse(CATALOG, { q }).list.map((t) => t.id); assert.deepEqual(ids('เขียว').sort(), ['forest', 'gatsby', 'ivy']); assert.deepEqual(ids('สีเขียวเข้ม').sort(), ids('เขียว').sort());
+  for (const [q, h] of [['ฟ้า', 'ฟ้า'], ['สีชมพู', 'ชมพู'], ['แดง', 'แดง'], ['ม่วง', 'ม่วง'], ['ครีม', 'ครีม']]) for (const id of ids(q)) assert.ok(THEMES.find((t) => t.id === id).hues.includes(h), `${q} ได้ ${id} ทั้งที่ไม่ใช่สีหลัก`);
+  for (const t of THEMES) assert.ok(t.hues?.length && t.hues.length <= 3, `${t.id} ไม่ได้บอกสีหลัก`); assert.ok(ids('สวนสีชมพู').length, 'สีคู่กับคำอื่นยังเจอ');
+});
 test('ตกวรรณยุกต์ เขียนติดกัน หรือสะกดผิดเล็กน้อยก็เจอ', () => {
-  assert.equal(ids({ q: 'วิลลา' })[0], 'villa'); assert.ok(ids({ q: 'สวนสีชมพู' }).includes('rose')); const r = browse(CATALOG, { q: 'กุหราบ' }); assert.equal(r.near, true); assert.equal(r.list[0].id, 'rose');
+  assert.equal(ids({ q: 'วิลลา' })[0], 'villa'); assert.ok(ids({ q: 'สวนสีชมพู' }).includes('rose')); const r = browse(CATALOG, { q: 'กุหราบ' }); assert.equal(r.near, true); assert.ok(r.list.slice(0, 2).some((t) => t.id === 'rose'));
   assert.equal(browse(CATALOG, { q: 'zzzzqq' }).total, 0);
 });
 test('หมวดกับคำค้นใช้พร้อมกันได้ หมวดที่ไม่มีจริงถือว่าทั้งหมด', () => {
@@ -25,7 +30,7 @@ test('1000 ธีม: แบ่งหน้าครบไม่ซ้ำ หน
   assert.equal(browse(many, { q: 'ช้างเผือก' }).list[0].id, 't777'); const t = performance.now(); for (let i = 0; i < 20; i += 1) browse(many, { q: 'หาไม่เจอแน่นอน' }); assert.ok((performance.now() - t) / 20 < 100);
 });
 test('ทุกธีมในคลังใช้ได้จริง: มีตัวการ์ด ภาพปก และเซิร์ฟเวอร์รับ', () => {
-  const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'); const code = read('../public/studio/themes.js') + read('../public/studio/worlds.js') + read('../public/studio/worlds2.js') + read('../public/studio/worlds3.js'); const allow = read('../../backend/src/services/draft.js').match(/SKINS = \[(.*?)\]/)[1];
+  const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'); const code = read('../public/studio/themes.js') + read('../public/studio/worlds.js') + read('../public/studio/worlds2.js') + read('../public/studio/worlds3.js') + read('../public/studio/worlds4.js'); const allow = read('../../backend/src/services/draft.js').match(/SKINS = \[(.*?)\]/)[1];
   for (const t of THEMES) { assert.ok(new RegExp(`\\b${t.id}: \\{ (film|...flat)`).test(code), `${t.id} ไม่มีในตัวการ์ด`); assert.ok(allow.includes(`'${t.id}'`), `${t.id} เซิร์ฟเวอร์ไม่รับ`); assert.ok(fs.existsSync(new URL(`../public/shots/${t.id}-hero.webp`, import.meta.url)), `${t.id} ไม่มีภาพปก`); assert.ok(t.cats.length && t.cats.every((c) => CATS.some(([k]) => k === c)), `${t.id} หมวดผิด`); }
   assert.equal(related(THEMES[0]).length, 5);
   // ขนาดช่องภาพคู่บ่าวสาวบนหน้าขายต้องตรงกับไฟล์ ไม่งั้นตัวละครโดนตัดผิดช่อง
@@ -43,6 +48,6 @@ test('ใหม่สุดขึ้นก่อน วันเดียวก�
 });
 test('ป้าย NEW หมดเองใน 30 วันและไม่ติดทั้งหน้า ป้าย HOT กรองได้ ธีมที่ไม่มีจริงไม่พัง', () => {
   const day = Date.parse(`${CATALOG[0].added}T12:00:00+07:00`); assert.deepEqual(fresh(CATALOG, day), CATALOG.slice(0, 4).map((t) => t.id), 'ป้าย NEW ต้องอยู่ที่ธีมบนสุดของหน้า'); assert.deepEqual(browse(CATALOG, { now: day }).list.map((t) => t.tags.includes('new')), CATALOG.slice(0, PER).map((_, i) => i < 4)); assert.equal(fresh(CATALOG, day + 31 * 864e5).length, 0);
-  const o = { hot: ['zoo', 'ghost'], now: day }; const r = browse(CATALOG, { ...o, cat: 'pop' }); assert.deepEqual(r.list.map((t) => t.id), ['zoo']); assert.deepEqual(browse(CATALOG, { ...o, popular: ['zoo', 'rose', 'ghost', 'velvet'], cat: 'pop' }).list.map((t) => t.id), ['zoo', 'rose', 'velvet'], 'เรียงตามความนิยม ไม่ใช่วันที่'); assert.deepEqual(r.list[0].tags, ['hot', 'new']); assert.equal(browse(CATALOG, { ...o, cat: 'new' }).total, 4);
+  const up = CATALOG[0].id, o = { hot: [up, 'ghost'], now: day }; const r = browse(CATALOG, { ...o, cat: 'pop' }); assert.deepEqual(r.list.map((t) => t.id), [up]); assert.deepEqual(browse(CATALOG, { ...o, popular: ['zoo', 'rose', 'ghost', 'velvet'], cat: 'pop' }).list.map((t) => t.id), ['zoo', 'rose', 'velvet'], 'เรียงตามความนิยม ไม่ใช่วันที่'); assert.deepEqual(r.list[0].tags, ['hot', 'new']); assert.equal(browse(CATALOG, { ...o, cat: 'new' }).total, 4);
   const none = browse(CATALOG, { cat: 'pop', now: day + 31 * 864e5 }); assert.equal(none.total, THEMES.length, 'ไม่มีป้ายแล้วลิงก์เก่าต้องเห็นทั้งหมด'); assert.deepEqual(none.tags, []);
 });

@@ -1,24 +1,25 @@
+/* [data-print] = ธีมรูปถ่ายทุกธีม กฎร่วมอยู่ที่นี่ ธีม ivy pearl autumn แต่งต่อใน print2.css */
 /* ================= สามธีมกระดาษ: ตราครั่งสีฟ้า (seal) คืนแกตส์บี้ (gatsby) ไวน์กำมะหยี่ (velvet) =================
    รูปถ่ายของคู่เป็นพระเอก ไม่มีฉากกับตุ๊กตา ไม่มีกรอบดอกไม้ตรึงจอ แต่ละส่วนเป็นแถบเต็มความกว้าง
    --bg/--ink/--soft/--line ตั้งที่แต่ละส่วนเอง ลูกค้าสลับลำดับหรือซ่อนส่วนไหน สีตัวหนังสือก็ยังอ่านออกเสมอ */
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]){--head:var(--serif);--pad:calc(var(--w)*.085);--film:0;--tear:url(assets/print/torn-a.webp)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]):is([data-font=classic],[data-font=modern]){--head:var(--script)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) :is(.paper,.frame,.hint,.scene,.party,.acts,[data-tool=doll],.reel>.spray){display:none!important}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) #card{box-shadow:0 0 60px #0003;background:var(--page)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) :is(#lang,#sound){left:calc(50% + var(--w)/2 - 58px)}
+[data-print]{--head:var(--serif);--pad:calc(var(--w)*.085);--film:0;--tear:url(assets/print/torn-a.webp)}
+[data-print]:is([data-font=classic],[data-font=modern]){--head:var(--script)}
+[data-print] :is(.paper,.frame,.hint,.scene,.party,.acts,[data-tool=doll],.reel>.spray){display:none!important}
+[data-print] #card{box-shadow:0 0 60px #0003;background:var(--page)}
+[data-print] :is(#lang,#sound){left:calc(50% + var(--w)/2 - 58px)}
 
 /* ---------- หน้าแรก ---------- */
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .hero{display:grid;grid-template-columns:100%;height:auto;min-height:100svh;overflow:clip;background:var(--page);box-shadow:none;color:var(--ink);z-index:1}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) :is(.hero-text,.hero-text .when){display:contents}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .act{position:relative;inset:auto;z-index:3;display:block;pointer-events:auto;text-shadow:none;padding:0 var(--pad)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .act .ln{opacity:1!important;transform:none!important;transition:none!important}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .date.ln{display:none}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) h1.act{font-family:var(--head);font-weight:500;line-height:1.18;bottom:auto;z-index:4}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]):lang(th) h1.act{font-weight:400;line-height:1.36}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .amp{font:400 .56em/1.1 var(--script)}
+[data-print] .hero{display:grid;grid-template-columns:100%;height:auto;min-height:100svh;overflow:clip;background:var(--page);box-shadow:none;color:var(--ink);z-index:1}
+[data-print] :is(.hero-text,.hero-text .when){display:contents}
+[data-print] .act{position:relative;inset:auto;z-index:3;display:block;pointer-events:auto;text-shadow:none;padding:0 var(--pad)}
+[data-print] .act .ln{opacity:1!important;transform:none!important;transition:none!important}
+[data-print] .date.ln{display:none}
+[data-print] h1.act{font-family:var(--head);font-weight:500;line-height:1.18;bottom:auto;z-index:4}
+[data-print]:lang(th) h1.act{font-weight:400;line-height:1.36}
+[data-print] .amp{font:400 .56em/1.1 var(--script)}
 /* ของบนหน้าแรกลอยขึ้นทีละชิ้นหลังเปิดซอง */
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .hero :is(h1,.req,.quote,.cal,.spot,.jump,.crest){opacity:0;translate:0 24px;transition:opacity 1.2s,translate 1.2s cubic-bezier(.2,.7,.2,1);transition-delay:var(--late,.5s)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .go .hero-text h1,:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .go :is(.req,.quote,.cal,.spot,.jump,.crest){opacity:1;translate:0 0}
+[data-print] .hero :is(h1,.req,.quote,.cal,.spot,.jump,.crest,.rise){opacity:0;translate:0 24px;transition:opacity 1.2s,translate 1.2s cubic-bezier(.2,.7,.2,1);transition-delay:var(--late,.5s)}
+[data-print] .go .hero-text h1,[data-print] .go :is(.req,.quote,.cal,.spot,.jump,.crest,.rise){opacity:1;translate:0 0}
 .lead,.coda{position:relative;margin:0;overflow:hidden}
 .lead img,.coda img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
 .go .lead img{animation:lead 9s cubic-bezier(.16,.6,.2,1) both}
@@ -28,47 +29,47 @@
 .cal b,.cal span{font-weight:inherit}.cal .wk,.cal .hr{display:block}
 
 /* ---------- เนื้อหาเป็นแถบเต็มความกว้าง ---------- */
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .content{padding:0;overflow:clip}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .content>section{display:flex;flex-direction:column;position:relative;margin:0;padding:84px var(--pad) 88px;color:var(--ink);background-color:var(--bg)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .content>section[hidden]{display:none}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .content :is(h2,h3){font-family:var(--head);font-weight:500;color:var(--ink)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .content h2{font-size:clamp(32px,calc(var(--w)*.094),46px);line-height:1.2;text-wrap:balance}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]):lang(th) .content h2{font-size:clamp(29px,calc(var(--w)*.082),41px);line-height:1.42;font-weight:400}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .content h3{font-size:clamp(25px,calc(var(--w)*.066),33px);line-height:1.3}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]):lang(th) .content h3{font-size:clamp(22px,calc(var(--w)*.058),29px);line-height:1.5;font-weight:400}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .content p{color:var(--soft);font-size:18px}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]):lang(th) .content p{font-size:17px}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .content .formal{font:600 17px/1.5 var(--serif);font-style:normal!important;white-space:normal;color:var(--eye,var(--soft))}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .content :is(.map,.btn,.play,.ico,.pin,.masque){align-self:center}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .btn{border-radius:var(--round,2px);box-shadow:none;padding:0 38px;max-width:100%}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .content :is(.barn,.table){width:100%;margin:0;-webkit-mask:none;mask:none}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .content .table{width:112%;margin:34px -6% 0;-webkit-mask:linear-gradient(90deg,#0000,#000 13%,#000 87%,#0000);mask:linear-gradient(90deg,#0000,#000 13%,#000 87%,#0000)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .note{left:0;margin:0 auto;width:100%}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .note .msg{--ink:var(--slip);--soft:var(--slip)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .note .msg p{font-size:max(14px,4.7cqw)}:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]):lang(th) .note .msg p{font-size:max(13px,4.15cqw)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .note .msg .pair{font-size:8.3cqw}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .clock{width:100%;margin-top:26px}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .clock b{font-family:var(--serif);font-size:clamp(31px,calc(var(--w)*.09),44px);color:var(--ink)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .rsvp .sign{align-self:center;max-width:100%;font-family:var(--head);color:var(--ink);white-space:normal;text-wrap:balance;font-size:clamp(28px,calc(var(--w)*.08),40px)!important}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .content .cap{min-height:1.5em;color:var(--ink);font-family:var(--serif);font-size:20px!important;margin-top:18px}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .nav button{color:var(--eye)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) #dots b{border-color:var(--eye);border-radius:50%}:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) #dots b.on{background:var(--eye)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) #said{color:var(--soft)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .made{padding:16px 64px 26px;color:var(--made)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) #dance{display:block}
+[data-print] .content{padding:0;overflow:clip}
+[data-print] .content>section{display:flex;flex-direction:column;position:relative;margin:0;padding:84px var(--pad) 88px;color:var(--ink);background-color:var(--bg)}
+[data-print] .content>section[hidden]{display:none}
+[data-print] .content :is(h2,h3){font-family:var(--head);font-weight:500;color:var(--ink)}
+[data-print] .content h2{font-size:clamp(32px,calc(var(--w)*.094),46px);line-height:1.2;text-wrap:balance}
+[data-print]:lang(th) .content h2{font-size:clamp(29px,calc(var(--w)*.082),41px);line-height:1.42;font-weight:400}
+[data-print] .content h3{font-size:clamp(25px,calc(var(--w)*.066),33px);line-height:1.3}
+[data-print]:lang(th) .content h3{font-size:clamp(22px,calc(var(--w)*.058),29px);line-height:1.5;font-weight:400}
+[data-print] .content p{color:var(--soft);font-size:18px}
+[data-print]:lang(th) .content p{font-size:17px}
+[data-print] .content .formal{font:600 17px/1.5 var(--serif);font-style:normal!important;white-space:normal;color:var(--eye,var(--soft))}
+[data-print] .content :is(.map,.btn,.play,.ico,.pin,.masque){align-self:center}
+[data-print] .btn{border-radius:var(--round,2px);box-shadow:none;padding:0 38px;max-width:100%}
+[data-print] .content :is(.barn,.table){width:100%;margin:0;-webkit-mask:none;mask:none}
+[data-print] .content .table{width:112%;margin:34px -6% 0;-webkit-mask:linear-gradient(90deg,#0000,#000 13%,#000 87%,#0000);mask:linear-gradient(90deg,#0000,#000 13%,#000 87%,#0000)}
+[data-print] .note{left:0;margin:0 auto;width:100%}
+[data-print] .note .msg{--ink:var(--slip);--soft:var(--slip)}
+[data-print] .note .msg p{font-size:max(14px,4.7cqw)}[data-print]:lang(th) .note .msg p{font-size:max(13px,4.15cqw)}
+[data-print] .note .msg .pair{font-size:8.3cqw}
+[data-print] .clock{width:100%;margin-top:26px}
+[data-print] .clock b{font-family:var(--serif);font-size:clamp(31px,calc(var(--w)*.09),44px);color:var(--ink)}
+[data-print] .rsvp .sign{align-self:center;max-width:100%;font-family:var(--head);color:var(--ink);white-space:normal;text-wrap:balance;font-size:clamp(28px,calc(var(--w)*.08),40px)!important}
+[data-print] .content .cap{min-height:1.5em;color:var(--ink);font-family:var(--serif);font-size:20px!important;margin-top:18px}
+[data-print] .nav button{color:var(--eye)}
+[data-print] #dots b{border-color:var(--eye);border-radius:50%}[data-print] #dots b.on{background:var(--eye)}
+[data-print] #said{color:var(--soft)}
+[data-print] .made{padding:16px 64px 26px;color:var(--made)}
+[data-print] #dance{display:block}
 
 /* ---------- แกลเลอรี ---------- */
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .reel{perspective:none;overflow:visible;width:var(--w);left:0;margin:26px calc(var(--pad)*-1) 0}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .reel figure{border-radius:0;backface-visibility:visible}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .reel figure span{border-radius:0}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .reel figure::before{border-radius:0}
+[data-print] .reel{perspective:none;overflow:visible;width:var(--w);left:0;margin:26px calc(var(--pad)*-1) 0}
+[data-print] .reel figure{border-radius:0;backface-visibility:visible}
+[data-print] .reel figure span{border-radius:0}
+[data-print] .reel figure::before{border-radius:0}
 
 /* ---------- สีชุด: ผ้าเรนเดอร์สีเทากลาง ย้อมด้วย multiply สีจากลูกค้าใช้ได้ทุกสี ---------- */
 .wear i{display:block;background-size:cover;background-position:center;background-blend-mode:multiply;transition:background-color .9s,scale .5s cubic-bezier(.2,1.6,.4,1)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .swatch{margin-top:18px;width:100%}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .swatch button{color:var(--ink);font-size:16px;flex:1}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .swatch button::before{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--line)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .swatch button[aria-pressed=true]::before{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--eye)}
+[data-print] .swatch{margin-top:18px;width:100%}
+[data-print] .swatch button{color:var(--ink);font-size:16px;flex:1}
+[data-print] .swatch button::before{box-shadow:0 0 0 2px var(--bg),0 0 0 3px var(--line)}
+[data-print] .swatch button[aria-pressed=true]::before{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--eye)}
 
 /* ================= 1. ตราครั่งสีฟ้าหม่น ================= */
 [data-skin=seal]{--edge:#d5dfea;--paper:#f8f4ef;--paper2:#dfe7f0;--flap:#fffdf8;--hero:#25405f;--glow:#f8f4ef;--ink:#2b3b50;--soft:#53647a;--wine:#33557e;--rose:#23405f;--backdrop:none;--palms:url(assets/seal/palms.webp);--night:linear-gradient(#25405f,#3f6189 60%,#2b486b);
@@ -260,11 +261,11 @@ html:has(section.gift[hidden]) [data-to=gift],html:has(section.plan[hidden]) [da
 [data-theme=velvet] .coda::after{content:"";position:absolute;inset:0;background:linear-gradient(#2c071200 45%,#2c0712d9 80%,#2c0712)}
 .velvet-1{width:min(100%,calc(var(--w)*.74));aspect-ratio:1/1.12;margin-top:24px}.velvet-2{width:100%;aspect-ratio:1/1.12;margin-bottom:16px;touch-action:pan-x}
 
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .hero::after,:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .hero-text::before{display:none!important}
+[data-print] .hero::after,[data-print] .hero-text::before{display:none!important}
 /* ชื่อปิดท้ายทับอยู่บนภาพชิดขอบล่างสุด เลื่อนไม่ถึงจุดที่ปกติจะสั่งให้ปรากฏ จึงโชว์ไว้เลย */
-:is([data-theme=gatsby],[data-theme=velvet]) .rsvp .sign{opacity:1;transform:none}
+:is([data-theme=gatsby],[data-theme=velvet],[data-theme=ivy],[data-theme=pearl],[data-theme=autumn]) .rsvp .sign{opacity:1;transform:none}
 
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .flap-text .formal{font-size:19px!important;line-height:1.5}:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .flap-text .tap{font-size:18px;letter-spacing:0;opacity:1;animation-name:pulse3}@keyframes pulse3{50%{opacity:.72}}
+[data-print] .flap-text .formal{font-size:19px!important;line-height:1.5}[data-print] .flap-text .tap{font-size:18px;letter-spacing:0;opacity:1;animation-name:pulse3}@keyframes pulse3{50%{opacity:.72}}
 [data-theme=gatsby] .flap-text{inset:65% 11% auto}
 
 #tearoff,#toss{overflow:visible}#tearoff canvas,#toss canvas{position:absolute;left:-8%;width:116%;max-width:none;pointer-events:none}#tearoff canvas{top:0;height:150%;z-index:3}#toss canvas{bottom:0;height:142%;z-index:3}
@@ -284,16 +285,16 @@ html:has(section.gift[hidden]) [data-to=gift],html:has(section.plan[hidden]) [da
 #gate .half.l{left:0;transform-origin:0 50%}#gate .half.r{right:0;transform-origin:100% 50%}#gate .half.l img{left:0;right:auto}#gate .half.r img{right:0;left:auto}[data-theme=gatsby] #gate{perspective:1100px;overflow:hidden}
 /* ขอบบานที่รับแสงจากในห้อง */
 #gate .half i{position:absolute;inset:0;opacity:0;background:linear-gradient(270deg,#fff0c4,#ffd98a8c 2.5%,#f0b95a33 14%,#0000 34%)}#gate .half.r i{background:linear-gradient(90deg,#fff0c4,#ffd98a8c 2.5%,#f0b95a33 14%,#0000 34%)}
-.hush .hero :is(h1,.cal,.req,.quote,.spot,.jump,.crest){opacity:0!important;translate:0 24px!important}
+.hush .hero :is(h1,.cal,.req,.quote,.spot,.jump,.crest,.rise){opacity:0!important;translate:0 24px!important}
 
 /* ---------- ฉากขอบคุณ ---------- */
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) #sky{-webkit-mask:none;mask:none;z-index:1;pointer-events:none}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) #thanks::before{opacity:0}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) #thanks>:is(.words,.foot){z-index:3}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .words{top:6dvh;text-shadow:0 1px 12px var(--glowd,#0009)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) .words h2{font-family:var(--head)}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) #thanks:not(.mine) #kiss{display:none}
-:is([data-theme=seal],[data-theme=gatsby],[data-theme=velvet]) #thanks.mine #kiss{border:6px solid #fffaf0;box-shadow:0 18px 40px #0008;filter:none;height:min(36dvh,330px)}
+[data-print] #sky{-webkit-mask:none;mask:none;z-index:1;pointer-events:none}
+[data-print] #thanks::before{opacity:0}
+[data-print] #thanks>:is(.words,.foot){z-index:3}
+[data-print] .words{top:6dvh;text-shadow:0 1px 12px var(--glowd,#0009)}
+[data-print] .words h2{font-family:var(--head)}
+[data-print] #thanks:not(.mine) #kiss{display:none}
+[data-print] #thanks.mine #kiss{border:6px solid #fffaf0;box-shadow:0 18px 40px #0008;filter:none;height:min(36dvh,330px)}
 [data-theme=seal] .words .pair{color:#dbe7f4}
 @media(prefers-reduced-motion:reduce){.box img{animation:none!important}}
 @media(max-width:350px){.jump button{font-size:13.5px}#tabs button{font-size:12px}}

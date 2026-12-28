@@ -53,7 +53,7 @@ test('บันทึกตุ๊กตาที่แต่งแล้วไ�
 test('บันทึกได้ทุกธีม แต่ไม่รับธีมที่ไม่มีอยู่', async () => {
   const c = await make();
   const { skins } = await (await fetch(`${base}/api/config`)).json(); assert.ok(skins.includes('fair'), 'หน้าเว็บต้องรู้ว่าหลังบ้านรับธีมไหน');
-  for (const skin of ['lotus', 'night', 'sky', 'villa', 'palace', 'vine', 'coast', 'forest', 'fair', 'space', 'zoo', 'seal', 'gatsby', 'velvet', 'blue']) { const r = await put(c, { v: 1, skin, text }); assert.equal(r.status, 200, skin); c.rev = r.body.rev; }
+  for (const skin of ['lotus', 'night', 'sky', 'villa', 'palace', 'vine', 'coast', 'forest', 'fair', 'space', 'zoo', 'seal', 'gatsby', 'velvet', 'ivy', 'pearl', 'autumn', 'blue']) { const r = await put(c, { v: 1, skin, text }); assert.equal(r.status, 200, skin); c.rev = r.body.rev; }
   assert.equal((await put(c, { v: 1, skin: 'nope', text })).status, 400);
 });
 

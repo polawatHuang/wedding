@@ -16,19 +16,25 @@ export const norm = (s) => String(s).normalize('NFKC').toLowerCase().replace(/[\
 const cutter = new Intl.Segmenter('th', { granularity: 'word' });
 const NOISE = new Set(['ธีม', 'theme', 'การ์ด', 'สี', 'แบบ', 'งาน', 'แต่ง', 'แต่งงาน', 'งานแต่ง', 'งานแต่งงาน', 'โทน', 'ที่', 'และ', 'the'].map(norm));
 const useful = (words) => words.map(norm).filter((w) => w && !NOISE.has(w));
+// ค้นด้วยชื่อสี = หาธีมที่สีนั้นเป็นสีหลักจริง ไม่ใช่แค่มีคำนั้นในคำบรรยาย ("เขียวใบไม้อ่อน" ในธีมสีฟ้า)
+const HUES = new Map([['เขียว', 'green', 'emerald'], ['ฟ้า', 'blue'], ['น้ำเงิน', 'navy', 'blue', 'กรม'], ['แดง', 'red'], ['ชมพู', 'pink', 'blush'], ['ส้ม', 'orange'], ['ทอง', 'gold'], ['ม่วง', 'purple'], ['ขาว', 'white'], ['ครีม', 'cream', 'beige', 'เบจ'], ['น้ำตาล', 'brown'], ['เหลือง', 'yellow'], ['ดำ', 'black']].flatMap(([h, ...more]) => [h, ...more].map((w) => [w, h])).reduce((m, [w, h]) => m.set(norm(w), [...(m.get(norm(w)) ?? []), h]), new Map()));
+const hueOf = (w) => HUES.get(w) ?? HUES.get(w.replace(new RegExp(`^${norm('สี')}|(${['เข้ม', 'อ่อน', 'หม่น'].map(norm).join('|')})$`, 'gu'), ''));
+const inHue = (x, hues) => Math.max(0, ...hues.map((h) => (x.hues.includes(h) ? 50 - x.hues.indexOf(h) * 5 : 0)));
 const pairs = (s) => Array.from({ length: Math.max(0, s.length - 1) }, (_, i) => s.slice(i, i + 2));
 const seen = new WeakMap();
-const index = (t) => { if (!seen.has(t)) { const tags = (t.tags ?? []).map(norm); const label = CATS.filter(([k]) => t.cats?.includes(k)).map(([, n]) => n); seen.set(t, { name: norm(t.name), tags, more: norm([...label, t.tone, t.fit, t.line].filter(Boolean).join(' ')) }); } return seen.get(t); };
+const index = (t) => { if (!seen.has(t)) { const tags = (t.tags ?? []).map(norm); const label = CATS.filter(([k]) => t.cats?.includes(k)).map(([, n]) => n); seen.set(t, { name: norm(t.name), hues: t.hues ?? [], tags, more: norm([...label, t.tone, t.fit, t.line].filter(Boolean).join(' ')) }); } return seen.get(t); };
 const score = (x, w) => (x.name.startsWith(w) ? 100 : x.name.includes(w) ? 60 : x.tags.includes(w) ? 40 : x.tags.some((g) => g.includes(w)) ? 30 : x.more.includes(w) ? 10 : 0);
-const total = (x, words) => { let n = 0; for (const w of words) { const s = score(x, w); if (!s) return 0; n += s; } return n; };
+const total = (x, words, hue) => { let n = 0; for (const w of words) { const s = hue.get(w) ? inHue(x, hue.get(w)) : score(x, w); if (!s) return 0; n += s; } return n; };
 const rank = (list, f) => list.map((t) => [f(index(t)), t]).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]).map(([, t]) => t);
 
 /** คืน { list, near } near = ไม่มีตรงตัว จึงให้ชื่อที่ใกล้เคียงแทน */
 export function search(list, q) {
   const words = useful(q.split(/\s+/)); if (!words.length) return { list, near: false };
-  const hit = rank(list, (x) => total(x, words)); if (hit.length) return { list: hit, near: false };
+  // ไม่มีธีมไหนใช้สีนั้นเป็นหลักเลย จึงกลับไปค้นจากคำบรรยายตามเดิม
+  const hues = (ws) => new Map(ws.map((w) => [w, hueOf(w)]).filter(([, h]) => h && list.some((t) => inHue(index(t), h))));
+  const hit = rank(list, (x) => total(x, words, hues(words))); if (hit.length) return { list: hit, near: false };
   // ภาษาไทยเขียนติดกัน "สวนสีชมพู" ต้องตัดเป็นคำก่อน
-  const cut = useful([...cutter.segment(q)].filter((s) => s.isWordLike).map((s) => s.segment)); const split = cut.length && cut.every((w) => w.length > 1) ? rank(list, (x) => total(x, cut)) : [];
+  const cut = useful([...cutter.segment(q)].filter((s) => s.isWordLike).map((s) => s.segment)); const split = cut.length && cut.every((w) => w.length > 1) ? rank(list, (x) => total(x, cut, hues(cut))) : [];
   if (split.length) return { list: split, near: false };
   // ตรงกับชื่อธีมมีน้ำหนักกว่าตรงกับคำค้น
   // นับคู่อักษรไม่ซ้ำ ไม่งั้นพิมพ์มั่ว "zzzz" จะไปตรงกับ "jazz"
