@@ -456,3 +456,14 @@ test('ช่วงทดลอง: ต้องรีวิวก่อนได
   await reviewIt(g); assert.equal((await read(g)).due, false); await call(`/api/cards/${g.id}/review`, { method: 'DELETE', key: g.key }); assert.equal((await read(g)).due, false, 'ลบรีวิวทีหลังแล้วไม่ล็อกย้อนหลัง');
   assert.equal((await publishNow(g, 'room-first')).status, 200, 'การ์ดที่มีลิงก์แล้วไม่ถูกบังคับซ้ำ');
 });
+
+test('บทความ: แบ่งหน้า และค้นภาษาไทยได้แม้พิมพ์ติดกันหรือพิมพ์ผิด', async () => {
+  const get = async (o) => (await call(`/api/articles?${new URLSearchParams(o)}`)).body; const top = async (q) => { const r = await get({ q }); return [r.list[0]?.slug, r.near]; }; const thai = 'thai-wedding-tradition-origins'; const card = 'why-beautiful-wedding-ecard';
+  assert.deepEqual(await top('สินสอด'), [thai, false]); assert.deepEqual(await top('ที่มาขันหมาก'), [thai, false], 'พิมพ์ติดกันไม่เว้นวรรค'); assert.deepEqual(await top('E-CARD'), [card, false]); assert.deepEqual(await top('สินสวด'), [thai, true], 'พิมพ์ผิด'); assert.deepEqual(await top('รดนํ้าสังข์'), [thai, false], 'สระอำแยกตัว');
+  const hit = (await get({ q: 'มงคลแฝด' })).list[0]; assert.match(hit.bit, /มงคลแฝด/); assert.equal(hit.body, undefined); assert.equal((await get({ q: 'รถไถนาเดินตาม' })).total, 0); assert.equal((await get({ q: '%' })).total, 0);
+  const { index, find } = await import('../src/utils/find.js'); assert.equal(find([index({ title: 'a', summary: '', body: 'x (.*) y' })], '(.*)').list.length, 1, 'อักขระพิเศษไม่ทำให้ล้ม');
+  for (let i = 1; i <= 21; i += 1) await pool.query("INSERT INTO articles (slug, title, summary, body, status, published_at) VALUES (?, ?, 'หน้า', 'แบ่งหน้า', ?, '2020-01-01')", [`p-${i}`, `ตัวอย่าง ${i}`, i === 21 ? 'draft' : 'live']);
+  const all = []; const first = await get({ page: 1 }); for (let n = 1; n <= first.pages; n += 1) all.push(...(await get({ page: n })).list.map((a) => a.slug)); assert.equal(all.length, first.total); assert.equal(new Set(all).size, first.total, 'ไม่ซ้ำไม่ขาด'); assert.ok(!all.includes('p-21'), 'ร่างไม่หลุด');
+  assert.deepEqual([(await get({ page: 999 })).list.length, (await get({ page: '-1' })).page, (await get({ page: 'x' })).page], [0, 1, 1]); await pool.query("DELETE FROM articles WHERE slug LIKE 'p-%'");
+});
+

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import { CATALOG, CATS, PER, browse, related } from '../lib/catalog.js';
+import { split, steps } from '../lib/pages.js';
 import { THEMES } from '../lib/themes.js';
 
 const ids = (o) => browse(CATALOG, o).list.map((t) => t.id);
@@ -29,4 +30,9 @@ test('ทุกธีมในคลังใช้ได้จริง: มี
   assert.equal(related(THEMES[0]).length, 5);
   // ขนาดช่องภาพคู่บ่าวสาวบนหน้าขายต้องตรงกับไฟล์ ไม่งั้นตัวละครโดนตัดผิดช่อง
   const sets = read('../public/studio/doll.js'); for (const t of THEMES) { const m = sets.match(new RegExp(`\\b${t.id}: \\{ n: (\\d+), cols: (\\d+), w: (\\d+), h: (\\d+)`)); if (m) assert.deepEqual([t.n, t.cols, t.w, t.h], m.slice(1).map(Number), `${t.id} ขนาดภาพคู่ไม่ตรง`); }
+});
+
+test('บทความ: เลขหน้าย่อถูก และเน้นคำค้นโดยข้อความไม่หาย', () => {
+  assert.deepEqual(steps(1, 2), [1, 2]); assert.deepEqual(steps(5, 9), [1, 0, 4, 5, 6, 0, 9]); assert.deepEqual(steps(3, 5), [1, 2, 3, 4, 5]); assert.deepEqual(steps(4, 6), [1, 2, 3, 4, 5, 6]);
+  const t = 'สินสอด (คือ) E-Card'; const x = split(t, ['e-card', '(คือ)']); assert.equal(x.map((p) => p.s).join(''), t); assert.deepEqual(x.filter((p) => p.on).map((p) => p.s), ['(คือ)', 'E-Card']); assert.deepEqual(split(t, []), [{ s: t }]);
 });

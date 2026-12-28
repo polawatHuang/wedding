@@ -51,7 +51,7 @@ export const slip = async (req, res) => { const s = await pay.slip(req.params.pi
 export const refund = async (req, res) => { await pay.refund(req.params.pid); await audit(req.admin, 'payment.refund', req.params.pid); res.json({ ok: true }); };
 export const decide = async (req, res) => { const ok = req.body?.ok === true; await pay.decide(req.params.pid, ok); await audit(req.admin, ok ? 'payment.approve' : 'payment.reject', req.params.pid); res.json({ ok: true }); };
 export const report = async (req, res) => res.json(await stats.report(req.query.days));
-export const news = async (req, res) => res.set('Cache-Control', 'public, max-age=30').json(await articles.live());
+export const news = async (req, res) => res.set('Cache-Control', 'public, max-age=30').json(await ('page' in req.query || 'q' in req.query ? articles.shelf(req.query) : articles.live()));
 export const newsOne = async (req, res) => res.set('Cache-Control', 'public, max-age=30').json(await articles.read(req.params.slug));
 export const newsList = async (req, res) => res.json(await articles.list());
 export const newsGet = async (req, res) => res.json(await articles.get(req.params.nid));
