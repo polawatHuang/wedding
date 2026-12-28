@@ -1,0 +1,169 @@
+/* ================= บุคลิกของแต่ละธีม (โหลดก่อน type.css) =================
+   ลูกค้าติว่า "หรูควรหรูไปเลย น่ารักควรน่ารักไปเลย" เดิมข้างในทุกธีมหน้าตาเดียวกัน ต่างแค่สี
+   ไฟล์นี้ให้แต่ละธีมมี ฟอนต์หัวข้อ ลายพื้น ลายคั่น กรอบเมนู ปุ่ม และตัวเลขนับถอยหลัง เป็นของตัวเอง
+   หรู palace vine night / น่ารัก zoo fair space / หวาน rose sky villa / ไทย lotus / ธรรมชาติ forest coast
+   ลวดลายเป็น SVG ฝังในไฟล์ ไม่ต้องโหลดเพิ่ม ธีมกระดาษอยู่ใน print.css print2.css */
+
+/* ---------- รูปคู่ในกรอบหน้าแรก แทนตุ๊กตา ---------- */
+figure.pose{--p:min(calc(var(--w)*.47),21svh)!important;display:none;z-index:1;left:50%;top:auto!important;bottom:9.5%;margin-bottom:0!important}
+[data-pose] figure.pose{display:block;overflow:visible!important}[data-pose] #couple{display:none!important}[data-pose] .scene::after{display:none}
+.pose>span>img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
+.pose>.spray{position:absolute;z-index:3;width:46%;height:auto;left:-20%;top:auto;bottom:-9%;rotate:-80deg;filter:drop-shadow(0 4px 5px #2a1a2255)}.pose>.spray.two{left:auto;right:-20%;scale:-1 1;rotate:80deg}
+.go .pose{animation:pose 1.5s .25s cubic-bezier(.2,.8,.2,1) both}@keyframes pose{from{opacity:0;translate:0 46px;scale:.9}}
+[data-theme=night] figure.pose{bottom:15%;animation:none;transform-origin:50% -120%}
+[data-theme=night] .pose>.spray{rotate:none;bottom:-14%;left:-26%;width:56%}[data-theme=night] .pose>.spray.two{rotate:none;left:auto;right:-26%}
+@media(prefers-reduced-motion:reduce){.go .pose{animation:none}}
+
+/* ชุดแขก: ไม่มีกลุ่มตุ๊กตาเต้นรำแล้ว เหลือซุ้มดอกไม้กับชุดตัวอย่างที่ย้อมสีตามที่เลือก */
+:where(:root:not([data-print])) .wear{display:none}[data-pose] .wear{display:flex!important;justify-content:center;gap:9%;margin:6px 0 22px}.wear svg{overflow:visible}
+[data-pose] .wear svg{width:38%;filter:drop-shadow(0 10px 12px #2a1a2240)}[data-pose] .wear .cloth{fill:var(--dye);transition:fill .9s}
+[data-pose] .party{padding-top:47%;margin-bottom:0}[data-pose] #dance{display:none}
+
+/* ---------- โครงร่วม: ธีมใส่ค่าเอง ---------- */
+:where(:root:not([data-print])) .content>section{position:relative}
+/* ฟอนต์หน้ากว้างต้องเล็กลง หัวข้อจะได้ไม่ตัดคำทิ้งไว้บรรทัดเดียว */
+:root:lang(th):is([data-theme=palace],[data-theme=sky],[data-theme=fair],[data-theme=space],[data-theme=zoo]):not([data-font=classic],[data-font=modern]){--h2:clamp(27px,calc(var(--w)*.074),38px)!important}
+:where(:root:not([data-print])) .paper::after{content:'';position:absolute;inset:0;background:var(--pat,none) 50% 0/var(--pats,80px)}
+:where(:root:not([data-print])) .content h2::after{content:'';display:block;height:var(--orh,22px);margin:10px auto 2px;background:var(--orn,none) center/contain no-repeat}
+:where(:root:not([data-print])) .rsvp h2::after,:where(:root:not([data-print])) .content h2:empty::after{display:none}
+:where(:root:not([data-print])) :is(.menu,.plan)::before{content:'';position:absolute;z-index:1;inset:-54px calc(var(--w)*-.10) -46px;background:var(--card,none);border:var(--cbd,0);border-radius:var(--cr,0);box-shadow:var(--csh,none)}
+:where(:root:not([data-print])) .plan::before{display:none}
+/* กระดาษอยู่ชั้น 0 และมาทีหลังในหน้า การ์ดจึงต้องอยู่ชั้น 1 ส่วนโต๊ะขึ้นมาชั้น 2 ใต้ดอกไม้ขอบจอ */
+:where(:root:not([data-print])) .content .menu .table{z-index:2}
+:where(:root:not([data-print])) .menu::after{content:'';position:absolute;z-index:1;inset:-44px calc(var(--w)*-.075) -36px;border:var(--cbd2,0);border-radius:var(--cr2,0);pointer-events:none}
+:where(:root:not([data-print])) .clock{gap:var(--num-gap,0)}:where(:root:not([data-print])) .clock>div{padding:var(--num-pad,0);background:var(--num-bg,none);border:var(--num-line,0);border-radius:var(--num-r,0);box-shadow:var(--num-sh,none);color:var(--num-ink,inherit)}:where(:root:not([data-print])) .clock>div span{color:inherit}
+:where(:root:not([data-print])) #plan::before{background:var(--line,#d9b0a1)}:where(:root:not([data-print])) #plan li::before{background:var(--paper)}
+
+/* ฟอนต์หัวข้อประจำธีม ลูกค้าเลือกแบบอักษรเองได้เหมือนเดิม จึงข้ามเมื่อเลือก classic หรือ modern */
+[data-theme=palace]:not([data-font=classic],[data-font=modern]){--script:'Fahkwang',serif!important;--hw:600}
+[data-theme=sky]:not([data-font=classic],[data-font=modern]){--script:'Fahkwang',serif!important;--hw:400}
+[data-theme=lotus]:not([data-font=classic],[data-font=modern]){--script:'Charm',cursive!important}
+:root:lang(th)[data-theme=forest]:not([data-font=classic],[data-font=modern]){--script:'Srisakdi',cursive!important}
+[data-theme=vine]:not([data-font=classic],[data-font=modern]),[data-theme=coast]:not([data-font=classic],[data-font=modern]){--script:'Trirong',serif!important;--hw:600}
+[data-theme=fair]:not([data-font=classic],[data-font=modern]){--script:'Chonburi',serif!important;--serif:'Kodchasan',sans-serif!important;--hw:400}
+[data-theme=space]:not([data-font=classic],[data-font=modern]){--script:'Kodchasan',sans-serif!important;--serif:'Kodchasan',sans-serif!important}
+[data-theme=zoo]:not([data-font=classic],[data-font=modern]){--script:'Mali',cursive!important;--serif:'Mali',cursive!important}
+
+/* ================= หวาน ================= */
+/* rose: ลูกไม้ขาวกับหัวใจดวงเล็ก */
+[data-theme=rose]{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='84' height='84' viewBox='0 0 84 84'%3E%3Cg fill='%23b4505f' opacity='.13'%3E%3Cpath d='M21 26c-6-4-8-7-8-10a4 4 0 018-2 4 4 0 018 2c0 3-2 6-8 10zM63 68c-6-4-8-7-8-10a4 4 0 018-2 4 4 0 018 2c0 3-2 6-8 10z'/%3E%3C/g%3E%3C/svg%3E");--pats:84px;
+ --orn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='24' viewBox='0 0 180 24'%3E%3Cg fill='none' stroke='%23b96a6c' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M6 12c22-12 44 10 72 0M174 12c-22-12-44 10-72 0'/%3E%3C/g%3E%3Cpath d='M90 20c-8-5-10-9-10-12a5 5 0 0110-2 5 5 0 0110 2c0 3-2 7-10 12z' fill='%23b4404f'/%3E%3C/svg%3E");
+ --num-bg:#fffaf6;--num-r:50%/42%;--num-pad:14px 0 12px;--num-gap:6px;--num-sh:0 4px 14px #a0505022,inset 0 0 0 1px #e7bdb4}
+[data-theme=rose] .menu::before{background:radial-gradient(circle at 50% 50%,#fffaf6 9.4px,#e2b3aa 9.6px 10.4px,#0000 10.8px) -11px -11px/22px 22px round;inset:-65px calc(var(--w)*-.13) -57px;filter:drop-shadow(0 10px 18px #8a3f4526)}
+[data-theme=rose] .menu::after{background:#fffaf6;box-shadow:inset 0 0 0 1px #e9c6bd,inset 0 0 0 7px #fffaf6,inset 0 0 0 8px #e9c6bd;inset:-54px calc(var(--w)*-.10) -46px}
+[data-theme=rose] .btn{background:linear-gradient(#d9707f,#b8485a);border-radius:40px 40px 40px 40px/26px;box-shadow:0 0 0 4px #fffaf6,0 0 0 5px #dba39c,0 12px 22px #9a3f4a40}
+
+/* sky: ปุยเมฆ โปร่ง เบา ตัวอักษรบาง */
+[data-theme=sky]{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='220' viewBox='0 0 260 220'%3E%3Cg fill='%23fff' opacity='.75'%3E%3Cpath d='M30 70a16 16 0 0114-18 22 22 0 0142-4 17 17 0 0124 22z'/%3E%3Cpath d='M150 178a13 13 0 0112-15 18 18 0 0134-3 14 14 0 0120 18z'/%3E%3C/g%3E%3C/svg%3E");--pats:260px;
+ --orn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='26' viewBox='0 0 150 26'%3E%3Cpath d='M6 13H56M94 13h50' stroke='%238fb0dc' stroke-width='1'/%3E%3Cpath d='M75 15c5-9 13-10 17-9-3 1-5 3-6 5 2 0 3 0 4 1-3 4-8 6-13 6l-6 4 1-5c-6-1-10-4-12-9 5 3 11 4 15 7z' fill='%23fff' stroke='%235f86bd' stroke-width='1.1' stroke-linejoin='round'/%3E%3C/svg%3E");--orh:26px;
+ --card:#ffffffd9;--cr:46px;--csh:0 20px 50px #5a86c433;--num-bg:#ffffffcc;--num-r:50%;--num-pad:15px 0 13px;--num-gap:7px;--num-sh:0 8px 20px #5a86c42e;--line:#b4cbe8}
+[data-theme=sky] .menu::before{-webkit-mask:var(--puff);mask:var(--puff);inset:-86px calc(var(--w)*-.13) -76px;background:#fff;box-shadow:none;border-radius:0;--puff:radial-gradient(circle,#000 69%,#0000 71%) 0 0/54px 54px round,linear-gradient(#000 0 0) center/calc(100% - 52px) calc(100% - 52px) no-repeat}
+[data-theme=sky] .btn{background:#fff;color:#2f5590;border-radius:40px;box-shadow:0 10px 26px #5a86c455,inset 0 0 0 1.5px #a9c3e6}
+
+/* villa: ผนังบัวปูนปั้นคฤหาสน์ ช่อวิสทีเรีย */
+[data-theme=villa]{--pat:repeating-linear-gradient(90deg,#fff6f2 0 26px,#f6ddd666 26px 52px);--pats:auto;
+ --orn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='26' viewBox='0 0 170 26'%3E%3Cg fill='none' stroke='%238d6aa5' stroke-width='1.2' stroke-linecap='round'%3E%3Cpath d='M85 4v18M85 13c-14-12-30-6-34 0 8 5 14 1 14-3M85 13c14-12 30-6 34 0-8 5-14 1-14-3M46 13H8M124 13h38'/%3E%3C/g%3E%3Cg fill='%23a586bd'%3E%3Ccircle cx='85' cy='4' r='2.600'/%3E%3Ccircle cx='8' cy='13' r='2'/%3E%3Ccircle cx='162' cy='13' r='2'/%3E%3C/g%3E%3C/svg%3E");--orh:26px;
+ --card:linear-gradient(#fffdfb,#fbece7);--cbd:1px solid #e2c3bb;--csh:0 14px 34px #7a4a5a2b,inset 0 0 0 9px #fffdfb,inset 0 0 0 10px #ddb9b0,inset 0 0 0 13px #fff;--cbd2:0;
+ --num-line:1px solid #dcb9b1;--num-bg:#fffaf7;--num-pad:14px 0 12px;--num-gap:7px;--num-sh:inset 0 0 0 4px #fffaf7,inset 0 0 0 5px #ecd2cb;--line:#dcbcb4}
+[data-theme=villa] .plan::before{display:block;background:none;border:1px solid #d9b6ae;box-shadow:inset 0 0 0 6px #fdf0eb,inset 0 0 0 7px #e6cac2;border-radius:50% 50% 0 0/calc(var(--w)*.3) calc(var(--w)*.3) 0 0;inset:-90px calc(var(--w)*-.10) -30px}
+[data-theme=villa] .btn{background:#76508f;border-radius:3px;box-shadow:0 0 0 4px #fdf3ef,0 0 0 5px #a98abd,0 12px 24px #76508f40}
+
+/* ================= หรู ================= */
+/* palace: พรมกำมะหยี่ม่วงมะเขือกับทองคำ ทั้งใบเป็นค่ำคืนในท้องพระโรง */
+[data-skin=palace]{--edge:#1c0a24;--paper:#3a1741;--paper2:#210c2b;--ink:#fbe9c6;--soft:#dcc3b4;--wine:#efc677;--rose:#d9a448}
+[data-theme=palace]{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='116' viewBox='0 0 76 116'%3E%3Cg fill='none' stroke='%23e8bb66' opacity='.2'%3E%3Cpath d='M38 0c0 30 38 28 38 58S38 86 38 116C38 86 0 88 0 58S38 30 38 0z' stroke-width='1.2'/%3E%3Cpath d='M38 34c0 12 14 12 14 24S38 70 38 82c0-12-14-12-14-24s14-12 14-24z'/%3E%3Cpath d='M38 46v24M30 58h16'/%3E%3C/g%3E%3C/svg%3E");--pats:76px;
+ --orn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='28' viewBox='0 0 190 28'%3E%3Cg fill='none' stroke='%23e8bb66' stroke-width='1.2'%3E%3Cpath d='M4 14h62M186 14h-62'/%3E%3Cpath d='M95 2c0 7 10 6 10 12s-10 5-10 12c0-7-10-6-10-12S95 9 95 2z'/%3E%3Cpath d='M66 14l6-5 6 5-6 5zM124 14l-6-5-6 5 6 5z'/%3E%3C/g%3E%3Ccircle cx='95' cy='14' r='2.600' fill='%23ffe3a3'/%3E%3C/svg%3E");--orh:28px;
+ --card:linear-gradient(#4a1f50,#2a1034);--cbd:2px solid #d9a753;--csh:0 0 60px #ffb25a2b,0 22px 40px #0008;--cbd2:1px solid #d9a75399;
+ --num-line:1px solid #d9a753;--num-bg:linear-gradient(#54255a,#2d1136);--num-pad:16px 0 14px;--num-gap:7px;--num-r:50% 50% 4px 4px/34% 34% 4px 4px;--num-ink:#ffe6b4;--line:#7a5470}
+[data-theme=palace] .menu::before,[data-theme=palace] .menu::after{--notch:22px;border-radius:0;-webkit-mask:radial-gradient(circle var(--notch) at 0 0,#0000 98%,#000) 0 0/51% 51% no-repeat,radial-gradient(circle var(--notch) at 100% 0,#0000 98%,#000) 100% 0/51% 51% no-repeat,radial-gradient(circle var(--notch) at 0 100%,#0000 98%,#000) 0 100%/51% 51% no-repeat,radial-gradient(circle var(--notch) at 100% 100%,#0000 98%,#000) 100% 100%/51% 51% no-repeat}
+[data-theme=palace] .content h2,[data-theme=palace] .content .sign{background:linear-gradient(#fff0c9,#e2ad54 60%,#f6d592);-webkit-background-clip:text;background-clip:text;color:#0000!important}
+[data-theme=palace] .content h2::after{background-clip:border-box}
+[data-theme=palace] .btn{background:linear-gradient(#ffe9b5,#cf9238);color:#35113c;border-radius:2px;box-shadow:0 0 0 4px #2a1034,0 0 0 5px #e2ad54,0 14px 30px #0009}
+
+/* vine: ฉลากไวน์เก่า พิมพ์เส้นคู่ ตัวพิมพ์เต็มยศ */
+[data-theme=vine]{--pat:repeating-linear-gradient(0deg,#8a5a3a12 0 1px,#0000 1px 5px);--pats:auto;
+ --orn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='28' viewBox='0 0 180 28'%3E%3Cpath d='M4 14h64M176 14h-64M4 17h64M176 17h-64' stroke='%237a2f45' stroke-width='.9'/%3E%3Cg fill='%236b2440'%3E%3Ccircle cx='82' cy='10' r='4'/%3E%3Ccircle cx='90' cy='9' r='4'/%3E%3Ccircle cx='98' cy='10' r='4'/%3E%3Ccircle cx='86' cy='16' r='4'/%3E%3Ccircle cx='94' cy='16' r='4'/%3E%3Ccircle cx='90' cy='23' r='4'/%3E%3C/g%3E%3Cpath d='M90 6c1-4 4-5 7-5' stroke='%236b6a3a' stroke-width='1.500' fill='none'/%3E%3C/svg%3E");--orh:28px;
+ --card:linear-gradient(#fffaf0,#f7e8cd);--cbd:1px solid #7a2f45;--cbd2:3px double #7a2f45;--csh:0 0 0 8px #fdf3df,0 0 0 9px #b98a4a,0 20px 40px #4a201a40;
+ --num-line:0;--num-pad:10px 0;--line:#cda77a}
+[data-theme=vine] .menu>*{--ink:#4a1626}
+[data-theme=vine] .clock{border-top:3px double #7a2f45;border-bottom:3px double #7a2f45}[data-theme=vine] .clock>div+div{border-left:1px solid #b98a4a}
+[data-theme=vine] .plan::before{display:block;background:#5a1c31;border:0;box-shadow:0 0 0 1px #c89a55,inset 0 0 0 8px #5a1c31,inset 0 0 0 9px #c89a5588}[data-theme=vine] .plan{--ink:#f8e6c6;--soft:#e2c3ab;--wine:#e9bf74;--paper:#5a1c31;--line:#8f4a58;color:var(--ink)}[data-theme=vine] .plan h2::after{filter:brightness(0) invert(.82) sepia(.6)}[data-theme=vine] .plan h2{color:#f3d08a!important}
+[data-theme=vine] .btn{background:#5a1c31;border-radius:0;box-shadow:inset 0 0 0 4px #5a1c31,inset 0 0 0 5px #e2b76e,0 12px 24px #4a201a55}
+
+/* night: ข้างขึ้นข้างแรม เส้นทองบาง */
+[data-theme=night]{--orn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='26' viewBox='0 0 190 26'%3E%3Cg fill='none' stroke='%23e9c477' stroke-width='1.1'%3E%3Cpath d='M4 13h40M186 13h-40'/%3E%3Ccircle cx='58' cy='13' r='5'/%3E%3Ccircle cx='132' cy='13' r='5'/%3E%3Ccircle cx='75' cy='13' r='6'/%3E%3Ccircle cx='115' cy='13' r='6'/%3E%3C/g%3E%3Cg fill='%23f4d794'%3E%3Ccircle cx='95' cy='13' r='9'/%3E%3Cpath d='M75 7a6 6 0 010 12 9 9 0 000-12zM115 7a6 6 0 000 12 9 9 0 010-12z'/%3E%3C/g%3E%3C/svg%3E");--orh:26px;
+ --card:linear-gradient(#1c2a66e6,#0d163ee6);--cbd:1px solid #e9c477aa;--cr:calc(var(--w)*.42) calc(var(--w)*.42) 8px 8px;--csh:0 0 60px #7f90ff2b;--cbd2:1px solid #e9c47744;--cr2:calc(var(--w)*.40) calc(var(--w)*.40) 4px 4px;
+ --num-line:1px solid #e9c47799;--num-r:50%;--num-pad:14px 0 13px;--num-gap:7px;--num-bg:#0c1540aa;--line:#4b5a96}
+[data-theme=night] .menu{margin-top:max(300px,34svh)}[data-theme=night] .menu::before{top:-150px}[data-theme=night] .menu::after{top:-140px}
+
+/* ================= น่ารัก ================= */
+/* zoo: สมุดสติกเกอร์สัตว์ รอยเท้าเต็มพื้น */
+[data-theme=zoo]{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' viewBox='0 0 150 150'%3E%3Cg fill='%235f9a52' opacity='.2'%3E%3Cg transform='translate(36 40) rotate(-20)'%3E%3Cellipse cy='6' rx='10' ry='8'/%3E%3Cellipse cx='-12' cy='-5' rx='4' ry='5.500'/%3E%3Cellipse cx='-4' cy='-11' rx='4' ry='5.500'/%3E%3Cellipse cx='5' cy='-11' rx='4' ry='5.500'/%3E%3Cellipse cx='13' cy='-5' rx='4' ry='5.500'/%3E%3C/g%3E%3Cg transform='translate(110 112) rotate(24)'%3E%3Cellipse cy='6' rx='10' ry='8'/%3E%3Cellipse cx='-12' cy='-5' rx='4' ry='5.500'/%3E%3Cellipse cx='-4' cy='-11' rx='4' ry='5.500'/%3E%3Cellipse cx='5' cy='-11' rx='4' ry='5.500'/%3E%3Cellipse cx='13' cy='-5' rx='4' ry='5.500'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");--pats:150px;
+ --orn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='30' viewBox='0 0 120 30'%3E%3Cg fill='%23ef8f4a'%3E%3Cg transform='translate(26 18) rotate(-14) scale(.8)'%3E%3Cellipse cy='6' rx='10' ry='8'/%3E%3Cellipse cx='-12' cy='-5' rx='4' ry='5.500'/%3E%3Cellipse cx='-4' cy='-11' rx='4' ry='5.500'/%3E%3Cellipse cx='5' cy='-11' rx='4' ry='5.500'/%3E%3Cellipse cx='13' cy='-5' rx='4' ry='5.500'/%3E%3C/g%3E%3C/g%3E%3Cpath d='M60 25c-10-6-13-11-13-15a6.500 6.500 0 0113-2 6.500 6.500 0 0113 2c0 4-3 9-13 15z' fill='%23e8604c'/%3E%3Cg fill='%235fa552'%3E%3Cg transform='translate(94 18) rotate(14) scale(.8)'%3E%3Cellipse cy='6' rx='10' ry='8'/%3E%3Cellipse cx='-12' cy='-5' rx='4' ry='5.500'/%3E%3Cellipse cx='-4' cy='-11' rx='4' ry='5.500'/%3E%3Cellipse cx='5' cy='-11' rx='4' ry='5.500'/%3E%3Cellipse cx='13' cy='-5' rx='4' ry='5.500'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");--orh:30px;
+ --card:#fffdf6;--cbd:0;--cr:44px;--csh:0 0 0 7px #8cc47c,0 16px 30px #3a6b3e40;--cbd2:3px dashed #a9d39b;--cr2:34px;--num-pad:12px 0 10px;--num-gap:7px;--num-r:20px;--num-sh:0 5px 0 #0002;--num-ink:#fff;--line:#bcd9ac}
+[data-theme=zoo] .clock>div:nth-child(1){background:#ef8f4a}[data-theme=zoo] .clock>div:nth-child(2){background:#58a24c}[data-theme=zoo] .clock>div:nth-child(3){background:#e8604c}[data-theme=zoo] .clock>div:nth-child(4){background:#3f96b8}
+
+/* fair: เต็นท์ละครสัตว์ ลายทางแดงครีม หลอดไฟรอบป้าย */
+[data-theme=fair]{--pat:repeating-linear-gradient(90deg,#fff7e8 0 30px,#fbdcc8a6 30px 60px);--pats:auto;
+ --orn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='26' viewBox='0 0 180 26'%3E%3Cg fill='%23d8473f'%3E%3Cpath d='M90 2l3 8h9l-7 5 3 9-8-6-8 6 3-9-7-5h9z'/%3E%3C/g%3E%3Cg fill='%232b2768'%3E%3Cpath d='M58 6l2 5h6l-5 4 2 6-5-4-5 4 2-6-5-4h6zM122 6l2 5h6l-5 4 2 6-5-4-5 4 2-6-5-4h6z'/%3E%3C/g%3E%3Cpath d='M4 14h34M176 14h-34' stroke='%23d99a2b' stroke-width='3' stroke-dasharray='0 9' stroke-linecap='round'/%3E%3C/svg%3E");--orh:26px;
+ --card:#fff8ea;--cbd:12px solid #c93a35;--cr:26px;--csh:0 14px 30px #4a1a3a4d;--num-bg:#fff8ea;--num-line:2px solid #c93a35;--num-r:10px;--num-pad:12px 0 10px;--num-gap:7px;--num-sh:0 5px 0 #c93a35;--line:#e6b48f}
+[data-theme=fair] .menu::after{inset:-54px calc(var(--w)*-.10) -46px;border:12px dotted #ffe9a8;border-radius:26px;filter:drop-shadow(0 0 5px #ffb52e);animation:bulb 1s steps(2,jump-none) infinite alternate}@keyframes bulb{to{opacity:.62}}
+[data-theme=fair] .menu{padding-top:34px}
+[data-theme=fair] .content h2{color:#b92a2a;text-shadow:3px 0 #fff8ea,-3px 0 #fff8ea,0 3px #fff8ea,0 -3px #fff8ea,2px 2px #fff8ea,-2px 2px #fff8ea,2px -2px #fff8ea,-2px -2px #fff8ea}
+
+/* space: สมุดบันทึกนักบินอวกาศ มืดทั้งใบ สติกเกอร์สดใส */
+[data-skin=space]{--edge:#14133f;--paper:#2b2871;--paper2:#191748;--ink:#fff6ea;--soft:#cfcdf5;--wine:#ffcf6e;--rose:#ff7a5c}
+[data-theme=space]{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='220' viewBox='0 0 200 220'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='20' cy='30' r='1.500'/%3E%3Ccircle cx='150' cy='20' r='1'/%3E%3Ccircle cx='96' cy='80' r='1.300'/%3E%3Ccircle cx='184' cy='120' r='1.500'/%3E%3Ccircle cx='50' cy='150' r='1'/%3E%3Ccircle cx='130' cy='196' r='1.500'/%3E%3C/g%3E%3Cpath d='M160 60l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM30 190l2 6 6 2-6 2-2 6-2-6-6-2 6-2z' fill='%23ffd57a' opacity='.5'/%3E%3C/svg%3E");--pats:200px;
+ --orn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='30' viewBox='0 0 150 30'%3E%3Cpath d='M6 16c30-14 42 12 62 0' fill='none' stroke='%23ffcf6e' stroke-width='2.200' stroke-dasharray='1 7' stroke-linecap='round'/%3E%3Cg transform='translate(82 15) rotate(72)'%3E%3Cpath d='M0-13c6 5 7 12 5 20H-5c-2-8-1-15 5-20z' fill='%23fff'/%3E%3Cpath d='M-5 1l-5 7 5 0zM5 1l5 7-5 0z' fill='%23ff7a5c'/%3E%3Ccircle cy='-3' r='2.600' fill='%236fc6e8'/%3E%3Cpath d='M-3 8h6l-3 7z' fill='%23ffb84d'/%3E%3C/g%3E%3Ccircle cx='126' cy='15' r='9' fill='%23ffe3a6'/%3E%3Ccircle cx='123' cy='12' r='2' fill='%23e9b45e'/%3E%3Ccircle cx='129' cy='18' r='1.500' fill='%23e9b45e'/%3E%3C/svg%3E");--orh:30px;
+ --card:linear-gradient(#3d3a94f2,#262367f2);--cbd:3px solid #8f8bf0;--cr:38px;--csh:0 0 0 7px #191748,0 0 0 9px #ffcf6e,0 20px 40px #0007;--num-r:18px;--num-pad:12px 0 10px;--num-gap:7px;--num-bg:#fff6ea;--num-ink:#2b2871;--num-sh:0 5px 0 #ff9d5c;--line:#5b57ad}
+
+:is([data-theme=zoo],[data-theme=space],[data-theme=fair]) .btn{border-radius:24px;border:0;background:#ff7a5c;color:#4a1420;box-shadow:0 6px 0 #c94a35,0 14px 22px #0003;transition:translate .12s,box-shadow .12s}
+:is([data-theme=zoo],[data-theme=space],[data-theme=fair]) .btn:active{translate:0 5px;box-shadow:0 1px 0 #c94a35}
+[data-theme=zoo] .btn{background:#ffb43d;color:#4a2a08;box-shadow:0 6px 0 #d98416,0 14px 22px #0002}[data-theme=fair] .btn{background:#ffc93f;color:#4a1a14;box-shadow:0 6px 0 #c93a35,0 14px 22px #0003}
+/* หัวข้อเป็นสติกเกอร์ขอบขาว ใช้เงาแปดทิศแทนเส้นขอบ เบราว์เซอร์เก่าจะได้ไม่ทับตัวหนังสือ */
+[data-theme=zoo] .content h2{color:#3a8038;text-shadow:3px 0 #fff,-3px 0 #fff,0 3px #fff,0 -3px #fff,2px 2px #fff,-2px 2px #fff,2px -2px #fff,-2px -2px #fff,0 6px 6px #3a6b3e4d}
+[data-theme=space] .content h2{color:#ffd57a;text-shadow:0 3px 0 #7a3f8f,0 0 24px #ffcf6e55}
+
+/* ================= ไทย ================= */
+/* lotus: ลายประจำยามทองบนผ้ากลีบบัว */
+[data-theme=lotus]{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23c8954a' opacity='.3'%3E%3Cpath d='M32 0l32 32-32 32L0 32z' stroke-width='.8'/%3E%3C/g%3E%3Cg fill='%23c8954a' opacity='.26'%3E%3Cpath d='M32 20c4 4 4 8 0 12-4-4-4-8 0-12zM32 44c4-4 4-8 0-12-4 4-4 8 0 12zM20 32c4-4 8-4 12 0-4 4-8 4-12 0zM44 32c-4-4-8-4-12 0 4 4 8 4 12 0z'/%3E%3Ccircle r='2.500'/%3E%3Ccircle cx='64' r='2.500'/%3E%3Ccircle cy='64' r='2.500'/%3E%3Ccircle cx='64' cy='64' r='2.500'/%3E%3C/g%3E%3C/svg%3E");--pats:64px;
+ --orn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='34' viewBox='0 0 190 34'%3E%3Cg fill='none' stroke='%23b8843a' stroke-width='1.200' stroke-linecap='round'%3E%3Cpath d='M6 24h52c8 0 10-8 4-10s-9 5-4 6M184 24h-52c-8 0-10-8-4-10s9 5 4 6'/%3E%3C/g%3E%3Cg fill='%23fbe3ea' stroke='%23c0567c' stroke-width='1.100' stroke-linejoin='round'%3E%3Cpath d='M95 28C80 30 70 24 66 16c8-2 14 1 18 5M95 28c15 2 25-4 29-12-8-2-14 1-18 5'/%3E%3Cpath d='M95 28C82 24 78 16 78 9c7 1 12 5 14 10M95 28c13-4 17-12 17-19-7 1-12 5-14 10'/%3E%3Cpath d='M95 28c-8-8-8-18 0-26 8 8 8 18 0 26z'/%3E%3C/g%3E%3C/svg%3E");--orh:34px;
+ --num-bg:linear-gradient(#fffaf3,#fbe6dc);--num-r:50% 50% 50% 50%/70% 70% 30% 30%;--num-pad:18px 0 12px;--num-gap:7px;--num-sh:inset 0 0 0 1.500px #cf9d50,0 6px 14px #8f245022;--line:#dcb27a}
+[data-theme=lotus] .menu{padding-top:90px}[data-theme=lotus] .menu::before{inset:-90px calc(var(--w)*-.12) -50px;background:linear-gradient(150deg,#ffe6b0,#cf9a48 45%,#f6d58e);clip-path:polygon(50% 0,53% 2%,60% 4.500%,72% 7%,86% 10%,95% 14%,99% 19%,100% 24%,100% 100%,0 100%,0 24%,1% 19%,5% 14%,14% 10%,28% 7%,40% 4.500%,47% 2%)}
+[data-theme=lotus] .menu::after{inset:-84px calc(var(--w)*-.107) -45px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cpath d='M32 20c4 4 4 8 0 12-4-4-4-8 0-12zM32 44c4-4 4-8 0-12-4 4-4 8 0 12zM20 32c4-4 8-4 12 0-4 4-8 4-12 0zM44 32c-4-4-8-4-12 0 4 4 8 4 12 0z' fill='%23e0b476' opacity='.22'/%3E%3C/svg%3E"),linear-gradient(#fffaf4,#fdeee6);clip-path:polygon(50% 0,53% 2%,60% 4.500%,72% 7%,86% 10%,95% 14%,99% 19%,100% 24%,100% 100%,0 100%,0 24%,1% 19%,5% 14%,14% 10%,28% 7%,40% 4.500%,47% 2%)}
+[data-theme=lotus] .btn{background:linear-gradient(#b03a68,#8f2450);color:#ffeccb;border-radius:8px 30px;box-shadow:0 0 0 3px #fff3e6,0 0 0 4.500px #cf9d50,0 12px 24px #8f245040}
+
+/* ================= ธรรมชาติ ================= */
+/* forest: กลางป่าลึก เขียวเข้มทั้งใบ แสงหิ่งห้อย */
+[data-skin=forest]{--edge:#0c1f17;--paper:#1d4030;--paper2:#0f271c;--ink:#f4f4dc;--soft:#c4d6bb;--wine:#dcc77a;--rose:#c9b25c}
+[data-theme=forest]{--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='200' viewBox='0 0 180 200'%3E%3Cg fill='none' stroke='%23a9cf9a' opacity='.2' stroke-linecap='round'%3E%3Cpath d='M40 90C46 60 44 40 34 16M42 74c-12-2-18-8-20-16 10 0 18 6 20 16zM44 58c10-4 16-12 16-20-10 2-16 10-16 20zM42 42c-10-2-14-8-16-14 9 0 14 6 16 14z'/%3E%3Cpath d='M130 190c-4-28 2-48 16-68M128 168c-12 0-18-6-22-14 10-2 19 4 22 14zM132 148c12-2 18-10 20-18-11 0-18 8-20 18z'/%3E%3C/g%3E%3Cg fill='%23f0f0a0'%3E%3Ccircle cx='96' cy='40' r='1.800' opacity='.7'/%3E%3Ccircle cx='160' cy='70' r='1.400' opacity='.5'/%3E%3Ccircle cx='76' cy='140' r='1.600' opacity='.6'/%3E%3C/g%3E%3C/svg%3E");--pats:180px;
+ --orn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='28' viewBox='0 0 180 28'%3E%3Cg fill='none' stroke='%23dcc77a' stroke-width='1.200' stroke-linecap='round'%3E%3Cpath d='M8 14c30-8 50 8 74 0M172 14c-30-8-50 8-74 0'/%3E%3C/g%3E%3Cg fill='%23a9c97e'%3E%3Cpath d='M30 11c2-7 9-9 14-8-1 6-7 10-14 8zM46 15c4 6 11 6 15 3-3-5-10-7-15-3zM150 11c-2-7-9-9-14-8 1 6 7 10 14 8zM134 15c-4 6-11 6-15 3 3-5 10-7 15-3z'/%3E%3C/g%3E%3Cg fill='%23f2e6b4'%3E%3Cpath d='M90 14c-3-9 3-12 0-12s3 3 0 12zM90 14c-9-1-11-6-12-3 0 4 6 5 12 3zM90 14c9-1 11-6 12-3 0 4-6 5-12 3zM90 14c-5 6-3 11-7 9s1-8 7-9zM90 14c5 6 3 11 7 9s-1-8-7-9z'/%3E%3Ccircle cx='90' cy='14' r='3'/%3E%3C/g%3E%3C/svg%3E");--orh:28px;
+ --card:linear-gradient(#f7f6e4,#e6ecd2);--cr:calc(var(--w)*.42) calc(var(--w)*.42) 40px 40px;--csh:0 0 0 5px #17362a,0 0 0 6.500px #cdb666,0 0 70px #d8ff9a26;--cbd2:1px solid #8fae7c;--cr2:calc(var(--w)*.40) calc(var(--w)*.40) 32px 32px;
+ --num-line:1px solid #cdb66699;--num-bg:#0f271c99;--num-r:22px 4px;--num-pad:14px 0 12px;--num-gap:7px;--line:#4d7560}
+[data-theme=forest] .menu{--ink:#24402f;--soft:#4a6350;--wine:#3f6a4c;color:var(--ink);margin-top:max(300px,34svh)}[data-theme=forest] .menu::before{top:-150px}[data-theme=forest] .menu::after{top:-140px}[data-theme=forest] .menu h2{color:#2c5a3d!important}
+[data-theme=forest] .btn{background:linear-gradient(#e6d38c,#bfa24a);color:#1a3525;border-radius:26px 6px;box-shadow:0 0 34px #e6f09a3d,0 12px 24px #0007}
+
+/* coast: กระเบื้องเขียนมือสีน้ำเงินกับมะนาว */
+[data-theme=coast]{--tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' fill='%23fdfefe'/%3E%3Cg fill='%232f6fbe'%3E%3Cpath d='M24 4c6 7 6 13 0 20-6-7-6-13 0-20zM24 44c6-7 6-13 0-20-6 7-6 13 0 20zM4 24c7-6 13-6 20 0-7 6-13 6-20 0zM44 24c-7-6-13-6-20 0 7 6 13 6 20 0z'/%3E%3Cpath d='M0 0h13A13 13 0 010 13zM48 0v13A13 13 0 0135 0zM0 48V35a13 13 0 0113 13zM48 48H35a13 13 0 0113-13z' fill='%237fb0e4'/%3E%3C/g%3E%3Ccircle cx='24' cy='24' r='3.500' fill='%23f4c630'/%3E%3Cpath d='M0 .5h48M.5 0v48' stroke='%23cfe0f2'/%3E%3C/svg%3E");
+ --pat:linear-gradient(#fbfdffd9 0 0),var(--tile);--pats:auto,60px;
+ --orn:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='28' viewBox='0 0 170 28'%3E%3Cpath d='M6 14q8-8 16 0t16 0 16 0M164 14q-8-8-16 0t-16 0-16 0' fill='none' stroke='%232f6fbe' stroke-width='2' stroke-linecap='round'/%3E%3Cg transform='rotate(-16 85 14)'%3E%3Cellipse cx='85' cy='14' rx='15' ry='10' fill='%23f8d13c' stroke='%23d9a412'/%3E%3Cpath d='M99 14l5 0' stroke='%23d9a412' stroke-width='3' stroke-linecap='round'/%3E%3C/g%3E%3Cpath d='M72 9c-6-6-14-6-17-3 4 6 11 7 17 3z' fill='%235c9a4a'/%3E%3C/svg%3E");--orh:28px;
+ --card:linear-gradient(#fff,#fff);--csh:0 16px 34px #1f4f9633;--num-bg:#2f6fbe;--num-ink:#fff;--num-r:6px;--num-pad:12px 0 10px;--num-gap:7px;--num-sh:inset 0 0 0 3px #2f6fbe,inset 0 0 0 4px #bcd8f5;--line:#a9c8ea}
+[data-theme=coast] .menu{padding:28px 0 20px}[data-theme=coast] .menu::before{background:var(--tile) 50% 0/36px round;inset:-60px calc(var(--w)*-.13) -56px}[data-theme=coast] .menu::after{inset:-24px calc(var(--w)*-.13 + 36px) -20px;background:#fff;box-shadow:0 0 0 2px #2f6fbe}
+[data-theme=coast] .btn{background:#f8d13c;color:#143a73;border-radius:8px;box-shadow:0 0 0 3px #fff,0 0 0 5px #2f6fbe,0 12px 22px #1f4f9640}
+
+/* ธีมพื้นมืด: ของที่เขียนสีอ่อนตายตัวไว้ใน style.css ต้องกลับด้าน ฟอร์มและการ์ดของขวัญยังเป็นกระดาษอ่อน */
+[data-theme=palace] body,[data-theme=palace] #envelope{background:#1c0a24}[data-theme=forest] body,[data-theme=forest] #envelope{background:#0c1f17}[data-theme=space] body,[data-theme=space] #envelope{background:#14133f}
+:is([data-theme=palace],[data-theme=forest],[data-theme=space]) .swatch button::before{box-shadow:0 0 0 3px #0004,0 3px 10px #0008}
+:is([data-theme=palace],[data-theme=forest],[data-theme=space]) .swatch button[aria-pressed=true]::before{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--wine),0 6px 14px #0009}
+[data-theme=palace] :is(.msg,#dlg){--ink:#3a1741;--soft:#6f4f6b;--wine:#6a2a72;--rose:#6a2a72;--paper:#fff7ea;color:#3a1741}
+[data-theme=forest] :is(.msg,#dlg){--ink:#24402f;--soft:#4a6350;--wine:#3f6a4c;--rose:#3f6a4c;--paper:#fafcf4;color:#24402f}
+[data-theme=space] :is(.msg,#dlg){--ink:#262b5c;--soft:#5a5f8c;--wine:#3c479c;--rose:#3c479c;--paper:#fbf9ff;color:#262b5c}
+[data-theme=palace] #dlg .btn{background:#6a2a72;color:#fff;box-shadow:none}[data-theme=forest] #dlg .btn{background:#2f5a40;color:#fff;box-shadow:none}
+:is([data-theme=palace],[data-theme=forest],[data-theme=space]) #lang{background:var(--paper);border-color:var(--wine);color:var(--ink)}
+[data-theme=palace] :is(#studio,#start){--wine:#6a2a72}[data-theme=forest] :is(#studio,#start){--wine:#2f5a40}[data-theme=space] :is(#studio,#start){--wine:#3c479c}
+/* แสงของฉากผีเสื้อกับกระดิ่งวาดสุดขอบผืนผ้าใบ พอพื้นมืดจึงเห็นเป็นสี่เหลี่ยม เฟดขอบให้หาย */
+[data-theme=forest] :is(#flutter,#chimes) canvas{-webkit-mask:radial-gradient(closest-side,#000 74%,#0000);mask:radial-gradient(closest-side,#000 74%,#0000)}
+[data-theme=sky][data-pose] .party{padding-top:58%}
+/* คำทักหน้าซองต้องอยู่บรรทัดเดียวแม้ฟอนต์จะกว้าง */
+:root:lang(th):is([data-theme=palace],[data-theme=sky],[data-theme=fair],[data-theme=space],[data-theme=zoo]) .flap-text .script{font-size:calc(var(--w)*.058)!important}
+[data-theme=zoo] #thanks:not(.mine) #kiss{top:max(35%,262px);height:min(27dvh,260px,100dvh - 560px)}

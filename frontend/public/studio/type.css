@@ -28,7 +28,7 @@
 
 /* เนื้อหา */
 #card .content h2,#card .content h2.small{font-size:var(--h2)!important;font-weight:400!important;line-height:1.3}
-:lang(th) #card .content :is(h2,.sign),:lang(th)#card h2{font-weight:700!important;line-height:1.5}
+:lang(th) #card .content :is(h2,.sign),:lang(th)#card h2{font-weight:var(--hw,700)!important;line-height:1.5}
 :root:is([data-theme=seal],[data-theme=velvet],[data-font=modern]) #card .content :is(h2,.sign){font-weight:500!important}
 #card .content .formal{font-size:var(--t1)!important;font-weight:500!important}
 #card .slip .script{font-weight:inherit}
@@ -41,5 +41,5 @@
 #card :is(.clock span,.swatch button,.map small,.strip i,.month .grid i){font-size:var(--t0)!important;font-weight:500!important}
 #card .clock b{font-family:var(--serif)!important;font-weight:500}
 #card .btn{font-size:var(--t1);font-weight:600}
-:lang(th) #thanks .words :is(h2,.pair){font-weight:700}
+:lang(th) #thanks .words :is(h2,.pair){font-weight:var(--hw,700)}
 :is(.words,.flap-text) .formal{font-size:var(--t1);font-weight:500}

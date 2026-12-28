@@ -8,12 +8,13 @@
 <meta name="theme-color" content="#f3d3c6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Charmonman:wght@400;700&family=Great+Vibes&family=Italiana&family=Noto+Serif+Thai:wght@500;600;700&family=Srisakdi:wght@400;700&family=Cormorant+Garamond:wght@500;600&family=Pinyon+Script&family=Trirong:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600&family=Charmonman:wght@400;700&family=Charm:wght@700&family=Fahkwang:wght@400;600&family=Kodchasan:wght@500;600;700&family=Chonburi&family=Mali:wght@500;600;700&family=Great+Vibes&family=Italiana&family=Noto+Serif+Thai:wght@500;600;700&family=Srisakdi:wght@400;700&family=Cormorant+Garamond:wght@500;600&family=Pinyon+Script&family=Trirong:wght@500;600&display=swap">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="skins.css">
 <link rel="stylesheet" href="themes.css">
 <link rel="stylesheet" href="print.css">
 <link rel="stylesheet" href="print2.css">
+<link rel="stylesheet" href="mood.css">
 <link rel="stylesheet" href="type.css">
 <link rel="stylesheet" href="edit.css">
 </head>
@@ -43,6 +44,8 @@
       <img data-src="assets/palms.webp" alt="" fetchpriority="high">
       <i class="mist" data-only="night sky"></i>
       <canvas id="couple" width="400" height="480" role="img" data-aria="altCouple"></canvas>
+      <!-- รูปจริงของคู่ในกรอบประจำธีม เลือกตุ๊กตาแทนได้ในหน้าแก้การ์ด -->
+      <figure class="pose" id="pose"><span><img alt=""></span><img class="spray" data-src="assets/spray.webp" alt=""><img class="spray two" data-src="assets/spray.webp" alt=""></figure>
     </div>
     <!-- ธีมรูปถ่าย (print.css print2.css) ใช้รูปถ่ายของคู่เป็นพระเอกแทนฉากกับตุ๊กตา -->
     <figure class="lead" data-only="seal gatsby velvet ivy pearl autumn"><img id="lead" alt=""></figure>
@@ -156,7 +159,7 @@
       </div>
       <h3 class="rv" data-t="casual"></h3>
       <div class="who rv"><p><b data-t="ladies"></b><span data-t="ladiesNote"></span></p><p><b data-t="gents"></b><span data-t="gentsNote"></span></p></div>
-      <div class="wear rv" data-only="seal gatsby velvet pearl autumn" aria-hidden="true"></div>
+      <div class="wear rv" aria-hidden="true"></div>
       <p class="rv" data-t="palette"></p>
       <p class="try rv" data-t="tryColor"></p>
       <!-- สีชุด: แก้รหัสสีตรงนี้ ชุดของตุ๊กตาเปลี่ยนตามเอง ชื่อสีอยู่ใน text.js -->

@@ -1,3 +1,4 @@
+# ครอปและปรับสีรูปถ่ายของธีม ivy pearl autumn อ่านจาก hi/<รหัสรูป>.jpg ที่ดาวน์โหลดเอง (ไม่ commit)
 import cv2,numpy as np,sys
 from scipy.ndimage import gaussian_filter as G
 rd=lambda p:cv2.imread('hi/'+p+'.jpg').astype('f4')[...,::-1]/255

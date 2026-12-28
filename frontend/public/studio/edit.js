@@ -164,12 +164,15 @@
       const sw = (k, name, list, own) => el('div', { className: 'field' }, el('span', {}, name), el('div', { className: 'dots', role: 'group', 'aria-label': name }, ...list.map(([c, n]) => { const b = el('button', { type: 'button', 'aria-label': n, title: n, 'aria-pressed': String(r[k] === c), onclick: () => setDoll(k, c) }); b.style.setProperty('--c', c); return b; }),
         own ? el('label', { className: 'own', title: 'เลือกสีเอง' }, el('input', { type: 'color', value: r[k], 'aria-label': `${name} เลือกสีเอง`, onchange: e => setDoll(k, e.target.value) })) : null));
       const cloth = DOLL.cloth[w], def = Doll.SETS[theme][w];
-      open('แต่งตุ๊กตาให้เหมือนคุณ', { kind: 'doll' }, stage.box,
+      // ค่าเริ่มต้นคือรูปจริงของคู่ในกรอบ ใครชอบตุ๊กตาค่อยเปิดใช้ แล้วจึงเห็นที่แต่งตัว
+      const pick = el('div', { className: 'whose', role: 'group', 'aria-label': 'ใครอยู่หน้าแรก' }, ...[['รูปของเรา', false], ['ตุ๊กตา', true]].map(([n, on]) => el('button', { type: 'button', 'aria-pressed': String(!!CONFIG.dolls === on), onclick: () => { if (!!CONFIG.dolls === on) return; change('doll-use', dr => { if (on) dr.dolls = Object.fromEntries(['f', 'g'].map(k => [k, { hair: Doll.full(theme)[k].hair }])); else delete dr.dolls; }); sheets.doll(); } }, n)));
+      if (!CONFIG.dolls) { open('คู่บ่าวสาวหน้าแรก', { kind: 'doll' }, pick, el('p', { className: 'tip' }, 'ใช้รูปแรกในอัลบั้มของคุณ ใส่ในกรอบของธีมนี้ อยากเปลี่ยนรูปหรือสลับลำดับ กดปุ่มด้านล่าง'), el('button', { type: 'button', className: 'quiet', onclick: () => sheets.photos() }, 'เลือกรูปของเรา')); return; }
+      open('แต่งตุ๊กตาให้เหมือนคุณ', { kind: 'doll' }, pick, stage.box,
         el('div', { className: 'whose', role: 'group', 'aria-label': 'แต่งใคร' }, ...[['f', 'เจ้าสาว'], ['g', 'เจ้าบ่าว']].map(([k, n]) => el('button', { type: 'button', 'aria-pressed': String(k === w), onclick: () => { who = k; sheets.doll(); } }, n))),
         el('div', { className: 'field' }, el('span', {}, 'ทรงผม'), el('div', { className: 'hairs', role: 'group', 'aria-label': 'ทรงผม' }, ...Doll.HAIR[w].map(id => { const cv = el('canvas', { width: 144, height: 144 }); thumbs.push([cv, id]); return el('button', { type: 'button', 'data-hair': id, 'aria-pressed': String(r.hair === id), onclick: () => setDoll('hair', id) }, cv, el('span', {}, DOLL.hair[id])); }))),
         sw('tint', 'สีผม', DOLL.tint), sw('skin', 'สีผิว', DOLL.skin),
         sw('cloth', theme === 'lotus' ? (w === 'g' ? 'สีโจงกระเบน' : 'สีสไบและผ้านุ่ง') : w === 'g' ? 'สีสูท' : 'สีชุดเจ้าสาว', cloth.some(x => x[0] === def) ? cloth : [[def, 'สีของธีม'], ...cloth.slice(0, 5)], true),
-        CONFIG.dolls ? el('button', { type: 'button', className: 'quiet', onclick: () => { change('doll-reset', dr => delete dr.dolls); sheets.doll(); } }, 'กลับเป็นตุ๊กตาแบบเดิม') : el('p', { className: 'tip' }, 'ปัดที่ตุ๊กตาเพื่อหมุนดูรอบตัว เปลี่ยนธีมแล้วลุคนี้ตามไปด้วย'));
+        el('p', { className: 'tip' }, 'ปัดที่ตุ๊กตาเพื่อหมุนดูรอบตัว เปลี่ยนธีมแล้วลุคนี้ตามไปด้วย'));
       stage.set(CONFIG.dolls); thumbs.forEach(([cv, id]) => hairThumb(cv, theme, w, id));
     },
     text(key) { Acts.show(key); open('แก้ข้อความ', { kind: 'text', arg: key }, ...two(key), el('p', { className: 'tip' }, 'กด Enter เพื่อขึ้นบรรทัดใหม่ ลบจนว่างเพื่อซ่อน')); },
@@ -406,7 +409,7 @@
   // ออกจากหน้านี้โดยไม่ทิ้งงานที่ยังส่งไม่เสร็จ เน็ตช้าก็ไม่ให้รอเกินสามวินาที ร่างอยู่ในเครื่องแล้ว
   const leave = async e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (d()) Draft.write(); if (Cloud.me?.dirty && Cloud.state !== 'conflict') { toast.wait('กำลังบันทึก'); await Promise.race([Cloud.save().catch(() => {}), new Promise(f => setTimeout(f, 3000))]); } location.href = '/'; };
   const topbar = el('div', { id: 'edtop' }, el('a', { href: '/', className: 'home', 'aria-label': 'กลับหน้าแรก', title: 'กลับหน้าแรก', onclick: leave }, icon(I.home), el('span', {}, 'หน้าแรก')), keepB, undo, redo, el('button', { type: 'button', className: 'main', 'aria-label': 'ดูแบบแขก', onclick: preview }, icon(I.eye), 'ดู', el('span', {}, 'แบบแขก')));
-  const TOOLS = [['info', 'ข้อมูลงาน', I.info], ['skin', 'ธีม', I.color], ['doll', 'ตุ๊กตา', I.doll], ['font', 'ตัวอักษร', I.font], ['photos', 'รูป', I.photo], ['parts', 'จัดส่วน', I.list], ...(Cloud.on ? [['share', 'ส่งการ์ด', I.send]] : [])];
+  const TOOLS = [['info', 'ข้อมูลงาน', I.info], ['skin', 'ธีม', I.color], ['doll', 'คู่รัก', I.doll], ['font', 'ตัวอักษร', I.font], ['photos', 'รูป', I.photo], ['parts', 'จัดส่วน', I.list], ...(Cloud.on ? [['share', 'ส่งการ์ด', I.send]] : [])];
   const tools = el('nav', { id: 'edbar', 'aria-label': 'เครื่องมือแก้การ์ด' }, ...TOOLS.map(([k, n, i]) => el('button', { type: 'button', 'data-tool': k, onclick: () => { if (view?.kind === k) return shut(); mark(null); sheets[k](); if (k === 'photos') go('gallery'); } }, icon(i), el('span', {}, n))));
   const back = el('button', { type: 'button', id: 'edback', className: 'main', onclick: resume }, 'กลับไปแก้ต่อ');
   const ui = el('div', { id: 'studio' }, topbar, tools, sheet, back);
@@ -429,7 +432,7 @@
     else if (m = hit('#map')) fn = () => sheets.map();
     else if (m = hit('.lead')) fn = () => sheets.photos(0);
     else if (m = hit('.coda')) fn = () => sheets.photos(CONFIG.photos.length - 1);
-    else if (m = hit('#couple')) { mark(null); sheets.doll(); return; }
+    else if (m = hit('#couple, #pose')) { mark(null); sheets.doll(); return; }
     else if (m = hit('.clock b, .date, .cal')) fn = () => sheets.info();
     else if (m = hit('[data-t]') || $('[data-t]', hit('#rsvp') || document.createElement('i'))) { const k = m.dataset.t; fn = () => sheets.text(k); }
     e.preventDefault(); e.stopPropagation(); if (!fn) return shut();

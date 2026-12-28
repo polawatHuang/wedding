@@ -198,7 +198,7 @@ say();
 const SKINNED = /assets\/([\w-]+)\.webp$/, th = () => THEMES[themeOf(skin)];
 let skin = CONFIG.skin || 'rose'; document.documentElement.dataset.skin = skin;
 const asset = s => { const n = s.match(SKINNED)?.[1]; return skin !== 'rose' && n && (n.startsWith('open-') || th().own.includes(n)) ? s.replace('assets/', `assets/${skin}/`) : s; };
-Object.assign(couple, th().couple); document.documentElement.dataset.theme = themeOf(skin); document.documentElement.toggleAttribute('data-print', !!th().print);
+Object.assign(couple, th().couple); document.documentElement.dataset.theme = themeOf(skin); document.documentElement.toggleAttribute('data-print', !!th().print); document.documentElement.toggleAttribute('data-pose', !th().print && !CONFIG.dolls);
 const reel_ = () => film.slice(0, th().film); // แต่ละธีมมีจำนวนแผ่นฟิล์มไม่เท่ากัน ธีมคืนดาวไม่มีเลย
 const film = Array.from({ length: 12 }, () => new Image()), PER = 8;
 // ลองใหม่เมื่อเน็ตสะดุด ภาพไหนโหลดไม่ได้จริง ๆ ก็ข้าม ไม่ให้แขกค้างที่ซอง
@@ -212,8 +212,12 @@ async function load(im, src, tries = 3) {
 const own = e => [e, e.dataset.src], mine_ = e => !(th().print && e.closest('.frame,.wist,.spray,.scene')) && (!e.closest('[data-only]') || e.closest('[data-only]').dataset.only.split(' ').includes(themeOf(skin))), lidOn = () => themeOf(skin) === 'rose';
 /* ธีมกระดาษ: รูปแรกของคู่ขึ้นเต็มหน้าแรก รูปสุดท้ายปิดท้าย ยังไม่ใส่รูปของตัวเองก็ใช้รูปตัวอย่างที่เข้ากับธีม */
 const sample = s => /^assets\/photo-/.test(s), leads = () => { if (!th().print) return []; const L = CONFIG.photos, a = L[0], z = L[L.length - 1], pickP = (s, n) => sample(s) ? `assets/${n}.webp` : s; return [[$('#lead'), pickP(a, 'lead')], ...(skin === 'seal' ? [] : [[$('#coda'), skin === 'gatsby' ? 'assets/coda.webp' : pickP(z, 'coda')]]), ...(th().pics || []).map(([id, i, n]) => [$('#' + id), pickP(L[Math.min(i, L.length - 1)], n)])]; };
-const first = [...(calm ? [] : [...reel_().map((im, i) => [im, `assets/open-${i}.webp`]), [petal, 'assets/petals.webp']]), ...(CONFIG.dolls || th().print ? [] : [[couple.im, couple.src]]), ...leads().slice(0, 1), ...$$('.still, .scene>img').filter(mine_).map(own)];
-const later = [...$$('[data-src]:not(.still, .scene>img)').filter(mine_).map(own), ...leads().slice(1), ...(th().print ? [] : [[dance.im, dance.src], [dye.mask, 'assets/dance-mask.webp']]), ...(lidOn() ? [[lid.im, lid.src]] : [])];
+/* ลูกค้าติว่าตุ๊กตาดูแข็ง ค่าเริ่มต้นจึงเป็นรูปจริงของคู่ในกรอบประจำธีม การ์ดที่เคยแต่งตุ๊กตาไว้ยังเป็นตุ๊กตาเหมือนเดิม
+   ยังไม่ใส่รูปของตัวเอง ใช้รูปตัวอย่างใบที่โทนเข้ากับธีมนั้น */
+const POSE = { rose: 5, lotus: 2, night: 3, sky: 7, villa: 2, palace: 1, vine: 6, coast: 7, forest: 5, fair: 2, space: 3, zoo: 1 }, posed = () => !th().print && !CONFIG.dolls, poseIm = $('#pose img');
+const pose = () => { const s = CONFIG.photos[0]; return [poseIm, !s || sample(s) ? `assets/photo-${POSE[themeOf(skin)]}.webp` : s]; };
+const first = [...(calm ? [] : [...reel_().map((im, i) => [im, `assets/open-${i}.webp`]), [petal, 'assets/petals.webp']]), ...(posed() ? [pose()] : []), ...leads().slice(0, 1), ...$$('.still, .scene>img').filter(mine_).map(own)];
+const later = [...$$('[data-src]:not(.still, .scene>img)').filter(mine_).map(own), ...leads().slice(1), ...(th().print || posed() ? [] : [[dance.im, dance.src], [dye.mask, 'assets/dance-mask.webp']]), ...(lidOn() ? [[lid.im, lid.src]] : [])];
 let got = 0; const tap = $('.tap'), total = first.length + later.length;
 const tell = () => { tap.textContent = env.classList.contains('ready') ? T('tap') : `${T('preparing')} ${Math.round(got / total * 100)}%`; };
 onLang.push(tell); tell();
@@ -221,7 +225,8 @@ const track = l => Promise.all(l.map(([im, src]) => load(im, asset(src)).then(()
 // ตุ๊กตาที่ลูกค้าแต่งเองใช้ชุดภาพแยกชั้น ถ้าไม่เคยแต่งใช้ภาพสำเร็จเดิม เปลี่ยนให้เห็นเมื่อภาพมาครบแล้วเท่านั้น
 let dollNo = 0;
 async function dressDolls() {
-  const me = ++dollNo; if (th().print) { couple.doll = null; return; } const theme = themeOf(skin), o = CONFIG.dolls, u = asset(couple.src); let ok = !!o;
+  const me = ++dollNo; document.documentElement.toggleAttribute('data-pose', posed()); if (th().print) { couple.doll = null; return; } if (posed()) { couple.doll = null; const [im, u] = pose(); return im.getAttribute('src') === asset(u) ? undefined : load(im, asset(u)); }
+  for (const [im, u] of [[dance.im, dance.src], [dye.mask, 'assets/dance-mask.webp']]) if (im.getAttribute('src') !== asset(u)) load(im, asset(u)); const theme = themeOf(skin), o = CONFIG.dolls, u = asset(couple.src); let ok = !!o;
   if (o) await Doll.load(theme, o).catch(() => { ok = false; });
   if (!ok && couple.im.getAttribute('src') !== u) await load(couple.im, u);
   if (me !== dollNo) return; const { w, h } = Doll.SETS[theme]; couple.doll = ok ? { theme, o, w, h } : null; couple.draw(Math.min(couple.at ?? 0, couple.n - 1));
@@ -467,6 +472,13 @@ function sparks(cv, { night = false } = {}) {
 }
 
 /* ---------- ฉากขอบคุณหลังแขกตอบรับ: พลุ กลีบกุหลาบ และคู่บ่าวสาว ---------- */
+/** รูปคู่ในกรอบทรงเดียวกับแกลเลอรีของธีม วาดลงผืนผ้าใบสำหรับฉากขอบคุณ */
+function framed(cv) {
+  const W = cv.width = 560, night = themeOf(skin) === 'night', H = cv.height = night ? 560 : 800, c = cv.getContext('2d'), st = getComputedStyle(document.documentElement), sh = (st.getPropertyValue('--shape') || st.getPropertyValue('--arch')).trim(), im = poseIm;
+  const path = z => { const p = new Path2D(), m = sh.match(/^polygon\((.*)\)$/s), X = x => W / 2 + (x - .5) * (W - z * 2), Y = y => H / 2 + (y - .5) * (H - z * 2); if (m) m[1].split(',').forEach((q, i) => { const [x, y] = q.trim().split(/\s+/).map(v => parseFloat(v) / 100); p[i ? 'lineTo' : 'moveTo'](X(x), Y(y)); }); else if (night || sh) p.ellipse(W / 2, H / 2, W / 2 - z, H / 2 - z, 0, 0, 7); else p.roundRect(z, z, W - z * 2, H - z * 2, [W / 2 - z, W / 2 - z, 10, 10]); p.closePath(); return p; };
+  const g = c.createLinearGradient(0, 0, W, H); [[0, '#fff3cf'], [.42, '#d9a75a'], [.6, '#f8dfa6'], [1, '#bd8638']].forEach(v => g.addColorStop(...v)); c.fillStyle = g; c.fill(path(2)); if (!im.naturalWidth) return;
+  c.clip(path(24)); const k = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * k, h = im.naturalHeight * k; c.drawImage(im, (W - w) / 2, (H - h) * .3, w, h);
+}
 const thanks = (() => {
   const dlg = $('#thanks'), kiss = $('#kiss'); let sky, timer, yes = true, how = '', who = '';
   let party = null; // ฉากเดียวกันใช้ฉลองตอนเจ้าของการ์ดสร้างลิงก์เสร็จ
@@ -481,8 +493,9 @@ const thanks = (() => {
   return (name, go, by, own = null) => {
     party = own; dlg.classList.toggle('mine', !!own); who = (T('dearYou') + name.replace(/^คุณ\s*/, lang === 'th' ? '' : '$&')).slice(0, 60); yes = go; how = by; fill(); dlg.classList.toggle('bye', !yes); if (!dlg.open) dlg.showModal();
     if (th().print) { const im = $('#lead'), W = kiss.width = 600, H = kiss.height = 760, k = Math.max(W / im.naturalWidth, H / im.naturalHeight) || 0; if (k) kiss.getContext('2d').drawImage(im, (W - im.naturalWidth * k) / 2, (H - im.naturalHeight * k) * .2, im.naturalWidth * k, im.naturalHeight * k); }
+    if (posed()) framed(kiss);
     const f0 = th().couple.loop ? 0 : couple.n - 1; if (couple.doll) { kiss.width = couple.doll.w; kiss.height = couple.doll.h; Doll.draw(couple.doll.theme, couple.doll.o, f0, kiss); }
-    const im = couple.im, { n, cols } = couple, w = couple.doll || th().print ? 0 : im.naturalWidth / cols, h = im.naturalHeight / Math.ceil(n / cols), f = f0; if (w) { kiss.width = w; kiss.height = h; kiss.getContext('2d').drawImage(im, f % cols * w, Math.floor(f / cols) * h, w, h, 0, 0, w, h); }
+    const im = couple.im, { n, cols } = couple, w = couple.doll || th().print || posed() ? 0 : im.naturalWidth / cols, h = im.naturalHeight / Math.ceil(n / cols), f = f0; if (w) { kiss.width = w; kiss.height = h; kiss.getContext('2d').drawImage(im, f % cols * w, Math.floor(f / cols) * h, w, h, 0, 0, w, h); }
     if (!own && Theme.thanks(dlg, who, yes)) { clearInterval(timer); return; }
     if (calm) return; sky ||= sparks($('#sky'), { night: true }); sky.petals(yes ? 34 : 26, 9); clearInterval(timer);
     if (yes) { let i = 0; shot(0); setTimeout(() => dlg.open && shot(1), 450); timer = setInterval(() => { if (document.hidden) return; shot(++i); if (i % 5 === 0) sky.petals(16, 9); if (i > 40) clearInterval(timer); }, 1150); }
@@ -565,7 +578,7 @@ async function setSkin(id) {
   if (id === skin) return; const from = themeOf(skin); skin = id; document.documentElement.dataset.skin = id; const moved = from !== themeOf(id);
   if (moved) { clearInterval(beat); document.documentElement.dataset.theme = themeOf(id); document.documentElement.toggleAttribute('data-print', !!th().print); Object.assign(couple, th().couple); }
   const swap = (im, src) => { const u = asset(src); return im.getAttribute('src') === u ? 0 : load(im, u); };
-  await Promise.all([...new Set([...$$('[data-src]').filter(mine_), $('.still', env)])].filter(e => /^assets\/[\w/-]+\.webp$/.test(e.dataset.src) && !/photo-/.test(e.dataset.src)).map(e => swap(e, e.dataset.src)).concat(swap(petal, 'assets/petals.webp'), ...(th().print ? leads().map(([im, u]) => swap(im, u)) : [swap(dance.im, dance.src), swap(dye.mask, 'assets/dance-mask.webp')]), dressDolls(), lidOn() ? swap(lid.im, lid.src) : 0));
+  await Promise.all([...new Set([...$$('[data-src]').filter(mine_), $('.still', env)])].filter(e => /^assets\/[\w/-]+\.webp$/.test(e.dataset.src) && !/photo-/.test(e.dataset.src)).map(e => swap(e, e.dataset.src)).concat(swap(petal, 'assets/petals.webp'), ...(th().print ? leads().map(([im, u]) => swap(im, u)) : posed() ? [] : [swap(dance.im, dance.src), swap(dye.mask, 'assets/dance-mask.webp')]), dressDolls(), lidOn() ? swap(lid.im, lid.src) : 0));
   if (id === skin && moved) { Theme.enter(themeOf(id)); say(); dispatchEvent(new Event('resize')); if (started) { couple.draw(couple.n - 1); if (th().couple.loop) live(); } }
   if (id === skin) { if (moved) gallery.draw(); if (started && !calm) breeze(); windOn?.(); reel_().forEach((im, i) => swap(im, `assets/open-${i}.webp`)); }
 }

@@ -1,0 +1,8 @@
+// ถ่ายการ์ดจริงเป็นหนังสั้น: หน่วงเวลาทั้งหน้า K เท่า แล้วเก็บภาพทุก 1/25 วินาทีของการ์ด
+const {chromium}=require('playwright'),fs=require('fs');const [,,id,sec='7',k='14']=process.argv,K=+k,N=+sec*25,D=`${require("os").tmpdir()}/film/${id}`;
+(async()=>{fs.rmSync(D,{recursive:true,force:true});fs.mkdirSync(D,{recursive:true});const b=await chromium.launch(),c=await b.newContext({viewport:{width:390,height:800},deviceScaleFactor:1.4,isMobile:true,hasTouch:true});const p=await c.newPage();
+await p.addInitScript(K=>{const now=performance.now.bind(performance),d=Date.now,r=requestAnimationFrame.bind(window),st=setTimeout,si=setInterval,d0=d();performance.now=()=>now()/K;Date.now=()=>d0+(d()-d0)/K;window.requestAnimationFrame=f=>r(()=>f(now()/K));window.setTimeout=(f,ms=0,...a)=>st(f,ms*K,...a);window.setInterval=(f,ms,...a)=>si(f,ms*K,...a)},K);
+const s=await c.newCDPSession(p);await s.send('Animation.enable');await s.send('Animation.setPlaybackRate',{playbackRate:1/K});
+await p.goto(`http://localhost:3000/demo/${id}?open`,{waitUntil:'load'});await p.waitForFunction(()=>document.querySelector('.opening'),null,{timeout:60000});
+await p.addStyleTag({content:'#lang,#sound,.hero-text,#toasts,#envelope :is(h1,h2,p,span,small,.script){opacity:0!important}'});const t0=Date.now();let late=0;for(let i=0;i<N;i++){const due=t0+i*40*K,w=due-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));else late=Math.max(late,-w);await p.screenshot({path:`${D}/${String(i).padStart(4,'0')}.jpg`,type:'jpeg',quality:92,animations:'allow'})}
+console.log(id,N,'ช้าสุด',late,'ms');await b.close()})().catch(e=>{console.error(id,e.message);process.exit(1)})

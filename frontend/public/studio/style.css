@@ -262,12 +262,12 @@ form .btn{margin-top:16px}
 .gallery .formal{white-space:nowrap}
 .reel{--p:calc(var(--w)*.6);width:var(--w);left:50%;margin:26px 0 0 calc(var(--w)*-.5);height:calc(var(--p)*1.5);perspective:1100px;touch-action:pan-y pinch-zoom;cursor:grab;user-select:none;-webkit-user-select:none}
 .reel:active{cursor:grabbing}
-.reel figure{position:absolute;left:50%;top:0;width:var(--p);aspect-ratio:7/10;margin:0 0 0 calc(var(--p)*-.5);padding:calc(var(--p)*.042);border-radius:50% 50% 8px 8px/29% 29% 6px 6px;background:linear-gradient(150deg,#fffdfa,#f8e9df);box-shadow:0 2px 4px #4a1a1c2e,0 18px 36px #4a1a1c4a;backface-visibility:hidden;overflow:hidden}
-.reel figure::before{content:"";position:absolute;z-index:1;inset:calc(var(--p)*.019);border:1.5px solid #d3a45c;border-radius:inherit;pointer-events:none}
-.reel figure::after{content:"";position:absolute;z-index:2;inset:0;background:#5a2a2c;opacity:var(--dim,0);pointer-events:none}
-.reel figure span{display:block;height:100%;overflow:hidden;border-radius:50% 50% 4px 4px/29% 29% 3px 3px}
-.reel figure img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.reel figure.on img{animation:near 6s ease-out both}
+:is(.reel figure,figure.pose){position:absolute;left:50%;top:0;width:var(--p);aspect-ratio:7/10;margin:0 0 0 calc(var(--p)*-.5);padding:calc(var(--p)*.042);border-radius:50% 50% 8px 8px/29% 29% 6px 6px;background:linear-gradient(150deg,#fffdfa,#f8e9df);box-shadow:0 2px 4px #4a1a1c2e,0 18px 36px #4a1a1c4a;backface-visibility:hidden;overflow:hidden}
+:is(.reel figure,figure.pose)::before{content:"";position:absolute;z-index:1;inset:calc(var(--p)*.019);border:1.5px solid #d3a45c;border-radius:inherit;pointer-events:none}
+:is(.reel figure,figure.pose)::after{content:"";position:absolute;z-index:2;inset:0;background:#5a2a2c;opacity:var(--dim,0);pointer-events:none}
+:is(.reel figure,figure.pose) span{display:block;height:100%;overflow:hidden;border-radius:50% 50% 4px 4px/29% 29% 3px 3px}
+:is(.reel figure,figure.pose) img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+:is(.reel figure,figure.pose).on img{animation:near 6s ease-out both}
 @keyframes near{from{scale:1}to{scale:1.07}}
 .reel>.spray{position:absolute;z-index:30;pointer-events:none;width:calc(var(--p)*.6);left:calc(50% - var(--p)*.66);top:calc(var(--p)*-.13);filter:drop-shadow(0 5px 6px #4a1a1c55)}
 .reel>.spray.two{left:auto;top:auto;right:calc(50% - var(--p)*.70);bottom:calc(var(--p)*-.13);rotate:180deg}
