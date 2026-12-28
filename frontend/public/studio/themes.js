@@ -27,7 +27,8 @@ const Theme = (() => {
     new ResizeObserver(() => { size(); go(); }).observe(cv); if (always) on = true; else new IntersectionObserver(([e]) => { on = e.isIntersecting; go(); }).observe(cv);
     return { go, stop() { on = false; }, start() { on = true; go(); }, get on() { return on; } };
   }
-  const daysLeft = () => Math.max(0, Math.ceil((due - Date.now()) / 864e5));
+  // ปัดลงให้ตรงกับช่องวันของตัวนับถอยหลัง แขกจึงไม่เห็นเลขสองค่าในจอเดียว
+  const daysLeft = () => due <= Date.now() ? 0 : Math.max(1, Math.floor((due - Date.now()) / 864e5));
   // ใกล้วันงานเท่าไร ดอกบัวยิ่งบาน พระจันทร์ยิ่งเต็ม
   const near = () => 1 - clamp(daysLeft() / 200) ** .7;
   const made = {}, once = (k, f) => () => made[k] ??= f();

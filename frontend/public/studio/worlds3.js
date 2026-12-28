@@ -20,7 +20,7 @@
   } };
   for (const l of ['th', 'en']) { const { left, tap, ...rest } = say_[l]; Object.assign(WORDS[l], rest); Object.assign(WORDS[l].left, left); Object.assign(WORDS[l].tap, tap); }
 
-  const { stage, near, once, img, clamp, ease, TAU, make, fin, gates, box_, greet, at, pic, glow, write, hearts } = Theme.kit, R = Math.random, W3 = k => WORDS[lang][k], days = () => Math.max(0, Math.ceil((due - Date.now()) / 864e5));
+  const { stage, near, once, img, clamp, ease, TAU, make, fin, gates, box_, greet, at, pic, glow, write, hearts } = Theme.kit, R = Math.random, W3 = k => WORDS[lang][k], days = () => due <= Date.now() ? 0 : Math.max(1, Math.floor((due - Date.now()) / 864e5));
   const back = k => 1 + 2.2 * (k - 1) ** 3 + 1.2 * (k - 1) ** 2, out = k => 1 - (1 - k) ** 3;
   const face = (c, size, text, x, y, fill, { w = 600, max = 1e9, script = false } = {}) => { let z = size; const num = Theme.type(); const f = () => { c.font = script ? `${lang === 'th' ? 700 : 400} ${z}px ${lang === 'th' ? "'Charmonman','Pinyon Script'" : "'Pinyon Script','Charmonman'"},cursive` : `${w} ${z}px ${num}`; }; f(); const m = c.measureText(text).width; if (m > max) { z *= max / m; f(); } c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = fill; c.fillText(text, x, y); c.textBaseline = 'alphabetic'; };
   /** กลีบหรือกระดาษทองปลิว ใช้แผ่น petals ของธีมนั้นเอง */

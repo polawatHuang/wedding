@@ -20,7 +20,7 @@
     left: { vine: n => n > 0 ? `${n} days until the last grain of gold` : 'The last grain has fallen', coast: n => n > 0 ? `${n} days until the boat comes home` : 'The boat is home today', forest: n => n > 0 ? `The butterflies say ${n} more days` : 'The butterflies form a heart today', fair: n => n > 0 ? `${n} days until every bulb is lit` : 'Every bulb is lit tonight', space: n => n > 0 ? `${n} days until we reach the moon` : 'We are on the moon today', zoo: n => n > 0 ? `${n} days until the parade arrives` : 'The parade is here today' }
   } };
   for (const l of ['th', 'en']) { const { left, tap, ...rest } = say[l]; Object.assign(WORDS[l], rest); Object.assign(WORDS[l].left, left); Object.assign(WORDS[l].tap, tap); }
-  const days = () => Math.max(0, Math.ceil((due - Date.now()) / 864e5));
+  const days = () => due <= Date.now() ? 0 : Math.max(1, Math.floor((due - Date.now()) / 864e5));
   const heart = (c, x, y, s) => { c.beginPath(); for (let i = 0; i <= 36; i++) { const v = heartAt(i / 36 * TAU); c.lineTo(x + v[0] * s, y + v[1] * s); } c.closePath(); };
   /** จุดเรียงเป็นตัวหนังสือหรือรูปหัวใจ คืนตำแหน่ง 0..1 ของกรอบกว้าง 1 */
   function dots(text, n, ratio, max = .9) {

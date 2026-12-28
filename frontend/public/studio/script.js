@@ -320,7 +320,7 @@ const Acts = (() => {
   const lines = (a, max, min) => { a.classList.add('flat'); size(a, max, min); if (!fits(a, parseFloat(a.style.fontSize))) { a.classList.remove('flat'); size(a, max); } };
   function fit() {
     const w = Math.min(innerWidth, 500), [names, req, when] = acts; if (!box.clientHeight && !th().print) return;
-    if (th().print) { const [big, small] = th().names || [.165, .08]; names.classList.remove('row'); if (th().line) { const k = [w * (th().line > 0 && th().line !== true ? th().line : .115), w * .06]; names.classList.add('row'); if (size(names, ...k) > k[1] || fits(names, k[1])) { req.style.fontSize = when.style.fontSize = ''; return; } names.classList.remove('row'); } lines(names, w * big, w * small); req.style.fontSize = when.style.fontSize = ''; return; } names.classList.remove('row'); const tall = size(names, w * .2); names.classList.add('row');
+    if (th().print) { const [big, small] = th().names || [.165, .08]; names.classList.remove('row'); if (th().line) { const k = [w * (th().line > 0 && th().line !== true ? th().line : .115), w * (th().lineMin || .06)]; names.classList.add('row'); if (size(names, ...k) > k[1] || fits(names, k[1])) { req.style.fontSize = when.style.fontSize = ''; return; } names.classList.remove('row'); } lines(names, w * big, w * small); req.style.fontSize = when.style.fontSize = ''; return; } names.classList.remove('row'); const tall = size(names, w * .2); names.classList.add('row');
     if (tall >= size(names, w * .2) * .92) { names.classList.remove('row'); size(names, w * .2); }
     lines(req, w * .088, w * .062); lines(when, w * .088, w * .062);
     // สองช่วงนี้ต้องตัวเท่ากัน ไม่งั้นสลับข้อความแล้วขนาดกระโดด
