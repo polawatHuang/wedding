@@ -3,7 +3,8 @@ import { THEMES } from '../lib/themes.js';
 
 /* แถบบน เมนูมือถือ และท้ายเว็บ ใช้ร่วมกันทุกหน้าที่ขายของ */
 export const PAGES = [['/services', 'บริการ'], ['/about', 'เกี่ยวกับเรา'], ['/contact', 'ติดต่อเรา']];
-const SALE = [['/#themes', 'ธีม'], ['/games', 'เกม'], ['/#price', 'ราคา']];
+// ปุ่ม "เลือกธีมการ์ด" อยู่ข้างเมนูเสมอ เมนูจึงไม่ต้องมี "ธีม" ซ้ำ ใช้ที่ว่างให้เสียงจากลูกค้าแทน
+const SALE = [['/reviews', 'รีวิวจากลูกค้า'], ['/games', 'เกม'], ['/#price', 'ราคา']];
 
 /** เมนูบทความขึ้นเองเมื่อมีบทความแรก */
 export const pages = (news) => (news ? [PAGES[0], ['/articles', 'บทความ'], ...PAGES.slice(1)] : PAGES);
@@ -21,7 +22,7 @@ export function Foot({ line, social = [], news }) {
   return (<footer><div className="cols">
     <div className="who"><a href="/" className="brand"><img src="/brand/header-white.svg" width="165" height="52" alt={NAME} loading="lazy" /></a><p>การ์ดแต่งงานออนไลน์ 3D พร้อมเกมในงาน อยู่ในลิงก์เดียว</p><a className="line" href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a>{social.length > 0 && <ul className="social">{social.map(([n, u]) => <li key={n}><a href={u} target="_blank" rel="noopener">{n}</a></li>)}</ul>}</div>
     <Col name="ธีมการ์ด" items={THEMES.slice(0, 6).map((t) => [`/themes/${t.id}`, t.name])} />
-    <Col name="บริการ" items={[['/services', 'บริการทั้งหมด'], ['/games', 'เกมในงาน'], ['/#price', 'ราคา'], ...(news ? [['/articles', 'บทความ']] : []), ['/about', 'เกี่ยวกับเรา']]} />
+    <Col name="บริการ" items={[['/services', 'บริการทั้งหมด'], ['/games', 'เกมในงาน'], ['/#price', 'ราคา'], ...(news ? [['/articles', 'บทความ']] : []), ['/reviews', 'รีวิวจากลูกค้า'], ['/about', 'เกี่ยวกับเรา']]} />
     <Col name="ช่วยเหลือ" items={[['/#faq', 'คำถามที่พบบ่อย'], ['/refund', 'เงื่อนไขคืนเงิน'], ['/terms', 'ข้อตกลง'], ['/privacy', 'ข้อมูลส่วนตัว']]} />
     <Col name="ติดต่อ" items={[[`tel:${OWNER.phone}`, tel(OWNER.phone)], [`mailto:${OWNER.email}`, OWNER.email], ['/contact', 'ช่องทางทั้งหมด']]} />
   </div><Copyright /></footer>);

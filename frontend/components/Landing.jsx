@@ -36,7 +36,7 @@ export default function Landing({ price, free, ask: first, contact, line, signin
   const cta = 'เลือกธีมการ์ด';
 
   return (<div className="lp">
-    <header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ"><a href="#themes">ธีม</a><a href="/games">เกม</a><a href="#price">ราคา</a>{pages(news).map(([u, n]) => <a key={u} href={u}>{n}</a>)}</nav><a className={signin && !member ? 'login' : 'login plain'} href={signin && !member ? '/my#line' : '/my'}>{signin && !member ? 'เข้าด้วย LINE' : 'งานของฉัน'}</a><button type="button" className="go" onClick={() => go()}>{cta}</button><Menu news={news} /></header>
+    <header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ"><a href="/reviews">รีวิวจากลูกค้า</a><a href="/games">เกม</a><a href="#price">ราคา</a>{pages(news).map(([u, n]) => <a key={u} href={u}>{n}</a>)}</nav><a className={signin && !member ? 'login' : 'login plain'} href={signin && !member ? '/my#line' : '/my'}>{signin && !member ? 'เข้าด้วย LINE' : 'งานของฉัน'}</a><button type="button" className="go" onClick={() => go()}>{cta}</button><Menu news={news} /></header>
     <main>
       <section className={`hero w-${world}`}><i className="world" aria-hidden="true">{FILMS.map((f, k) => (k === film || k === (film + FILMS.length - 1) % FILMS.length) && <img key={f.id} className={k === film ? 'on' : ''} src={`/film/${f.id}-wide.webp`} alt="" />)}</i>
         <Reel i={film} set={setFilm} n1={n1} n2={n2} open={see} hush={Boolean(show)} />

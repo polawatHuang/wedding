@@ -52,3 +52,11 @@
 .act .bg{width:100%;mask-image:none}.lp .act{position:relative;grid-template-columns:minmax(0,1fr);gap:24px;padding-block:48px;min-height:0}.act .art{height:400px;order:-1}.act .tx{max-width:none}.trio .ph:nth-child(1){transform:translateX(-46%) rotate(-7deg)}.trio .ph:nth-child(3){transform:translateX(46%) rotate(7deg)}.tally .ph{transform:translateX(-22%)}.lp .tally ul{right:0}.lp .dark{padding-top:330px;padding-bottom:64px}.dark .storm{inset:0 0 auto;height:340px}}
 @media(prefers-reduced-motion:reduce){.fan a,.fan span{transition:none}.walk .far,.walk .pair{transform:none}.mail .note{transform:translateY(-41%)}}
 @media(max-width:899px) and (prefers-reduced-motion:reduce){.walk .pair{transform:translateX(50%)}}
+
+/* หน้ารีวิว: การ์ดเรียงเป็นตาราง อ่านไล่ลงได้ ไม่ต้องปัดข้างเหมือนหน้าแรก */
+.lp .voices>.head{max-width:none;margin:0;display:block;padding:clamp(36px,6vw,80px) var(--pad) clamp(20px,3vw,36px);text-align:center;background:#fff6f1}.voices>.head h1{font-size:clamp(34px,5vw,58px);line-height:1.25;color:var(--wine)}.lp .voices>.head p{margin:8px auto 0;font-size:18px}
+.voices .avg{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;margin-top:18px}.voices .avg b{font-size:44px;line-height:1;color:var(--wine)}.voices .avg .stars{margin:0}
+.lp .voices .praise{padding-top:0}.lp .voices .praise ul{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));max-width:1240px;margin-inline:auto;padding:4px 0 20px;overflow:visible}
+.lp .voices .first{background:#fff6f1;padding-top:0;text-align:center;display:grid;justify-items:center;gap:10px}.voices .first img{width:min(480px,92%);height:auto;margin-bottom:10px}.voices .first h2{color:var(--red)}.voices .first p{max-width:34em;font-size:18px;text-wrap:balance}
+@media(min-width:1100px) and (max-width:1240px){.lp .topbar{gap:14px}.lp .topbar nav{gap:15px;font-size:16px}}.lp .topbar nav a{white-space:nowrap}
+.voices .first p span{display:inline-block}
