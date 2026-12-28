@@ -29,7 +29,7 @@ function Panel({ api, own }) {
       <header><a href="/my">งานของฉัน</a><b>เกมของ {own.a} &amp; {own.b}</b></header>
       <nav>{[['live', 'คุมเกม'], ['quiz', 'คำถาม'], ['bingo', 'คำบิงโก']].map(([k, n]) => <button type="button" key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</nav>
       {tab === 'live' && s && <>
-        <p className="stat"><b>{s.players}</b> คนในห้อง <span>ทีม{own.a} {s.teams.a} · ทีม{own.b} {s.teams.b}</span></p>
+        <p className="stat"><b>{s.players}</b> คนในห้อง <span>ทีม{own.a} {s.teams.a} · ทีม{own.b} {s.teams.b}</span>{s.arrived > 0 && <span>เช็กอินหน้างาน {s.arrived} ชื่อ</span>}</p>
         {!s.kind && <><Guide slug={own.slug} go={setTab} open={!s.players} /><h2>เลือกเกมที่จะเล่น</h2><div className="games">{GAMES.map(([k, n, d]) => <button type="button" key={k} disabled={busy} onClick={() => act(`${k}.open`)}><b>{n}</b><small>{d}</small></button>)}</div></>}
         {s.kind === 'quiz' && <div className="step">
           {s.phase === 'lobby' && <><h2>รอแขกเข้าห้อง</h2><p>พร้อมแล้วกดเริ่มข้อแรก มี {s.n} ข้อ</p><Btn a="quiz.next" more={{ i: s.i }}>เริ่มข้อแรก</Btn></>}
@@ -37,7 +37,7 @@ function Panel({ api, own }) {
           {s.phase === 'show' && <><h2>เฉลยข้อ {s.i + 1}: {s.choices[s.answer]}</h2><p>ตอบถูก {s.counts[s.answer]} คน</p><Btn a="quiz.next" more={{ i: s.i }}>{s.i + 2 === s.n ? 'ไปข้อสุดท้าย' : 'ไปข้อต่อไป'}</Btn></>}
           {s.phase === 'end' && <><h2>จบเกมแล้ว</h2><ol>{(s.top || []).map((t) => <li key={t.id}>{t.name} <b>{t.points.toLocaleString()}</b></li>)}</ol></>}</div>}
         {s.kind === 'draw' && <div className="step"><h2>{s.phase === 'show' ? s.winner.name : s.phase === 'spin' ? 'กำลังสุ่ม' : 'สุ่มผู้โชคดี'}</h2>{s.past.length > 0 && <p>ได้ไปแล้ว: {s.past.map((p) => p.name).join(', ')}</p>}
-          <label className="tick"><input type="checkbox" checked={everyone} onChange={(e) => setEveryone(e.target.checked)} />รวมคนที่ตอบรับในการ์ดด้วย</label><Btn a="draw.spin" more={{ everyone }} disabled={busy || s.phase === 'spin'}>{s.past.length ? 'สุ่มคนต่อไป' : 'เริ่มสุ่ม'}</Btn></div>}
+          {s.arrived > 0 && <p>รวมชื่อที่เช็กอินหน้างาน {s.arrived} ชื่อให้แล้ว</p>}<label className="tick"><input type="checkbox" checked={everyone} onChange={(e) => setEveryone(e.target.checked)} />รวมคนที่ตอบรับในการ์ดด้วย</label><Btn a="draw.spin" more={{ everyone }} disabled={busy || s.phase === 'spin'}>{s.past.length ? 'สุ่มคนต่อไป' : 'เริ่มสุ่ม'}</Btn></div>}
         {s.kind === 'bingo' && <div className="step"><h2>{s.called.length ? s.items[s.called.at(-1)] : 'พร้อมเรียกใบแรก'}</h2><p>เรียกแล้ว {s.called.length} จาก {s.items.length} ใบ{s.winners.length ? ` · บิงโก: ${s.winners.map((w) => w.name).join(', ')}` : ''}</p>{s.phase === 'play' && <><Btn a="bingo.call" disabled={busy || s.called.length === s.items.length}>เรียกใบต่อไป</Btn><button type="button" className="soft" onClick={() => act('bingo.end')}>จบเกมบิงโก</button></>}</div>}
         {s.kind && (sure === 'close' ? <button type="button" className="soft warn" onClick={() => act('close')}>แตะอีกครั้งเพื่อปิดเกมนี้</button> : <button type="button" className="soft" onClick={() => (['end', 'idle', 'lobby'].includes(s.phase) ? act('close') : setSure('close'))}>กลับไปเลือกเกม</button>)}
         {!s.kind && s.players > 0 && (sure === 'clear' ? <button type="button" className="soft warn" onClick={() => act('players.clear')}>แตะอีกครั้ง ทุกคนต้องเข้าห้องใหม่</button> : <button type="button" className="soft" onClick={() => setSure('clear')}>ซ้อมเสร็จแล้ว ล้างห้อง</button>)}
@@ -54,7 +54,7 @@ function Guide({ slug, go, open }) {
   return (<details className="guide" open={open}><summary>วิธีใช้ 3 ขั้น</summary><ol>
     <li><h3>ก่อนวันงาน ใส่เรื่องของคุณ</h3><p>มีคำถามและคำบิงโกตัวอย่างให้แล้ว แก้เป็นเรื่องของคุณสองคน</p><div className="links"><button type="button" onClick={() => go('quiz')}>แก้คำถาม</button><button type="button" onClick={() => go('bingo')}>แก้คำบิงโก</button></div></li>
     <li><h3>ลองซ้อมหนึ่งรอบ</h3><p>เปิดจอใหญ่ แล้วใช้อีกเครื่องลองเป็นแขก</p><div className="links"><a href={`/w/${slug}/screen`} target="_blank" rel="noopener">เปิดจอใหญ่</a><a href={`/w/${slug}/play`} target="_blank" rel="noopener">ลองเป็นแขก</a></div></li>
-    <li><h3>วันงาน เปิดจอแล้วกดเลือกเกม</h3><p>เปิดลิงก์จอใหญ่บนโน้ตบุ๊กที่ต่อโปรเจกเตอร์ แขกสแกนคิวอาร์บนจอ คุณคุมจากหน้านี้</p><button type="button" className="soft" onClick={copy}>คัดลอกลิงก์จอใหญ่</button></li></ol></details>);
+    <li><h3>วันงาน เปิดจอแล้วกดเลือกเกม</h3><p>เปิดลิงก์จอใหญ่บนโน้ตบุ๊กที่ต่อโปรเจกเตอร์ แขกสแกนคิวอาร์บนจอ คุณคุมจากหน้านี้ ส่วนคนที่เช็กอินหน้างานได้ลุ้นรางวัลอยู่แล้ว ไม่ต้องเข้าห้องก็ได้</p><button type="button" className="soft" onClick={copy}>คัดลอกลิงก์จอใหญ่</button></li></ol></details>);
 }
 
 function Setup({ kind, setup, save }) {

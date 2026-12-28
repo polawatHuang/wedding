@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { Checkins, Guests, Review } from './MyDay.jsx';
 import { oops, toast } from '../lib/toast.js';
 import { signIn, useOwner } from './Owner.jsx';
 import { art } from './fx.jsx';
@@ -27,7 +28,7 @@ export default function My() {
   return (<section className="mine"><div className="top"><div className="env"><img src={art(card.skin, 'envelope')} alt="" /><b>{card.a} &amp; {card.b}</b></div>
     <div><h1>งานของ <span>{card.a} &amp; {card.b}</span></h1><p className="lead">{card.slug ? 'การ์ดพร้อมส่ง และห้องเกมพร้อมใช้' : 'การ์ดยังเป็นฉบับร่าง แขกยังไม่เห็น'}</p><Who /></div></div>
     <Picks />
-    <div className="three"><Invite card={card} /><Guests card={card} /><Games card={card} free={config.free || card.paid} /></div>
+    <div className="three"><Invite card={card} /><Guests card={card} checkin={config.checkin} />{config.checkin && <Checkins card={card} />}<Games card={card} free={config.free || card.paid} />{config.reviews && card.slug && <Review card={card} />}</div>
     <p className="new"><a href="/create#themes">เปลี่ยนธีมการ์ด</a><a href="/contact">ถามแอดมิน</a><button type="button" className="bin" disabled={Boolean(busy)} onClick={drop}>ลบการ์ดนี้</button></p></section>);
 }
 
@@ -35,14 +36,6 @@ function Invite({ card }) {
   const copy = async () => { const u = window.Cloud.guestLink(''); try { await navigator.clipboard.writeText(u); toast.ok('คัดลอกลิงก์แล้ว ส่งให้แขกได้เลย'); } catch { toast.bad(`คัดลอกไม่ได้ ลิงก์คือ ${u}`); } };
   return (<article className="do paper"><h2>การ์ดเชิญ</h2><p>{card.slug ? 'แก้ได้ตลอด แขกเห็นฉบับล่าสุดเสมอ' : 'แต่งให้พอใจ แล้วสร้างลิงก์ส่งแขก'}</p>
     <div className="btns">{card.slug ? <><button type="button" className="go big" onClick={copy}>คัดลอกลิงก์ให้แขก</button><a className="go big ghost" target="_blank" rel="noopener" href={`https://line.me/R/msg/text/?${encodeURIComponent(`ขอเชิญร่วมงานแต่งงานของเรา\n${card.a} & ${card.b}\n${window.Cloud.guestLink('')}`)}`}>ส่งทาง LINE</a><a className="see" href="/create">แก้การ์ด</a><a className="see" href={`/w/${card.slug}`} target="_blank" rel="noopener">ดูการ์ดแบบแขก</a></> : <><a className="go big" href="/create">แต่งการ์ดต่อ</a><a className="go big ghost" href="/create#share">สร้างลิงก์ส่งแขก</a></>}</div></article>);
-}
-function Guests({ card }) {
-  const [r, setR] = useState(null); const [err, setErr] = useState(false);
-  useEffect(() => { if (card.slug) window.Cloud.replies().then(setR).catch(() => setErr(true)); }, [card.slug]);
-  return (<article className="do"><h2>แขกที่ตอบรับ</h2>
-    {!card.slug ? <p>ส่งลิงก์การ์ดแล้ว ชื่อแขกกับจำนวนคนจะขึ้นที่นี่</p> : err ? <p>โหลดรายชื่อไม่ได้ โหลดหน้านี้ใหม่อีกครั้ง</p> : !r ? <p>กำลังโหลดรายชื่อ</p> : !r.list.length ? <p>ยังไม่มีใครตอบ คัดลอกลิงก์การ์ดส่งให้แขกได้เลย</p> : <>
-      <p className="sum"><b>{r.going}</b> คนจะมา{r.declined > 0 && <span> มาไม่ได้ {r.declined} คำตอบ</span>}</p>
-      <details><summary>ดูรายชื่อและคำอวยพร</summary><ul>{r.list.map((x, i) => <li key={i}><b>{x.name}</b><span>{x.going ? `${x.guests} คน` : 'มาไม่ได้'}</span>{x.note && <q>{x.note}</q>}</li>)}</ul></details></>}</article>);
 }
 const Games = ({ card, free }) => (<article className="do stage3"><img src="/shots/game-screen.webp" alt="" loading="lazy" /><div><h2>เกมวันงาน 3 เกม</h2><p>ตอบคำถามแบ่งทีม สุ่มผู้โชคดี และบิงโก แขกเล่นด้วยมือถือตัวเอง</p>
   <div className="btns"><a className="go big" href="/live">{card.slug ? 'เข้าห้องเกม' : free ? 'เปิดห้องเกม' : 'ดูวิธีเปิดห้องเกม'}</a><a className="see" href="/games">วิธีใช้และลองเล่น</a></div></div></article>);

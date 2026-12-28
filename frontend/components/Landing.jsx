@@ -1,4 +1,6 @@
 'use client';
+import Arrive from './Arrive.jsx';
+import Reviews from './Reviews.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { doll } from '../lib/doll-client.js';
 import { GETS } from '../lib/sell.js';
@@ -13,7 +15,7 @@ const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /** ภาพสองขนาด จอธรรมดาโหลดใบเล็ก จอคมชัดได้ใบเต็ม สร้างใบเล็กด้วย tools/render3d/small.sh */
 const pic = (p, a, b, sizes) => ({ src: `${p}.webp`, srcSet: `${p}-s.webp ${a}w, ${p}.webp ${b}w`, sizes });
-export default function Landing({ price, free, contact, line, signin, qa, social, news }) {
+export default function Landing({ price, free, contact, line, signin, qa, social, news, praise }) {
   const [a, setA] = useState(''); const [b, setB] = useState(''); const [live, setLive] = useState(''); const [ready, setReady] = useState(false);
   const [show, setShow] = useState(null); const [member, setMember] = useState(false); const dlg = useRef(null); const phone = useRef(null);
   const [n1, n2] = [a.trim() || 'ภูมิ', b.trim() || 'มะลิ']; const both = Boolean(a.trim() && b.trim());
@@ -57,10 +59,12 @@ export default function Landing({ price, free, contact, line, signin, qa, social
       </section>
 
       <Editor n1={n1} n2={n2} setA={rename(setA)} setB={rename(setB)} a={a} b={b} go={go} dolls={dolls} setDolls={setDolls} />
+      <Arrive cta={cta} go={() => go()} />
       <Game n1={n1} n2={n2} free={free} pay={deal?.price ?? price} go={() => { try { localStorage['wedding-start'] = JSON.stringify({ a: a.trim(), b: b.trim() }); } catch { /* ใส่ชื่ออีกครั้งในหน้าเกม */ } location.href = '/games'; }} cta="ใช้เกมในงานของเรา" />
       <Trip n1={n1} n2={n2} />
       <Price price={price} deal={free ? null : deal} free={free} go={go} cta={cta} />
 
+      <Reviews {...praise} />
       <section className="faq" id="faq"><h2>คำถามเรื่องการ์ดแต่งงานออนไลน์</h2><div>{qa.map(([q, x]) => <details key={q}><summary>{q}</summary><p>{x}</p></details>)}</div></section>
       <Ending n1={n1} n2={n2} go={() => go()} cta={cta} />
     </main>
@@ -114,7 +118,7 @@ function Editor({ n1, n2, setA, setB, a, b, go, dolls, setDolls }) {
 const baht = (n) => n.toLocaleString('en-US');
 const PLAY = [
   ['quiz', 'เกมคำถาม', 'รู้จักบ่าวสาวแค่ไหน', 'ทีมบ่าวแข่งทีมสาว ตั้งคำถามเรื่องของคุณเองได้ถึง 20 ข้อ ยิ่งแขกตอบ ทั้งคู่ยิ่งเดินเข้าใกล้กันบนจอ'],
-  ['draw', 'สุ่มชื่อแขก', 'ใครได้ของรางวัล', 'รวมชื่อแขกที่เข้าห้องและคนที่ตอบรับในการ์ดให้เอง ไม่ต้องเขียนฉลาก มือถือของคนที่ได้สว่างเป็นสีทอง'],
+  ['draw', 'สุ่มชื่อแขก', 'ใครได้ของรางวัล', 'รวมชื่อแขกที่เช็กอินหน้างานและคนที่ตอบรับในการ์ดให้เอง ไม่ต้องเขียนฉลาก มือถือของคนที่ได้สว่างเป็นสีทอง'],
   ['bingo', 'บิงโก', 'กระดานรูปคู่ของคุณ', 'ใส่คำที่เป็นเรื่องของคุณสองคน กระดานของแขกแต่ละคนสลับช่องกัน ใครบิงโก กระดานกลายเป็นรูปคู่'],
 ];
 export function Game({ n1, n2, free, pay, go, cta }) {

@@ -1,5 +1,7 @@
 import { whoami } from '../services/auth.js';
 import * as cards from '../services/cards.js';
+import * as checkins from '../services/checkins.js';
+import * as reviews from '../services/reviews.js';
 
 export const requireOwner = async (req, res, next) => { req.card = await cards.own(req.params.id, req.get('x-edit-key'), await whoami(req.get('authorization'), 'user')); next(); };
 export const create = async (req, res) => res.status(201).json(await cards.create(req.body));
@@ -10,4 +12,12 @@ export const addImage = async (req, res) => res.status(201).json(await cards.add
 export const publish = async (req, res) => res.json(await cards.publish(req.card, req.body));
 export const replies = async (req, res) => res.json(await cards.replies(req.card));
 export const open = async (req, res) => res.json(await cards.open(req.params.slug));
+export const arrive = async (req, res) => res.status(201).json(await checkins.arrive(req.card, req.body));
+export const arrived = async (req, res) => res.json(await checkins.list(req.card));
+export const addArrived = async (req, res) => res.status(201).json(await checkins.add(req.card, req.body));
+export const dropArrived = async (req, res) => res.json(await checkins.remove(req.card, req.params.kid));
+export const clearArrived = async (req, res) => res.json(await checkins.clear(req.card));
+export const review = async (req, res) => res.json(await reviews.mine(req.card));
+export const sendReview = async (req, res) => res.json(await reviews.send(req.card, req.body));
+export const dropReview = async (req, res) => res.json(await reviews.unsend(req.card));
 export const reply = async (req, res) => res.status(201).json(await cards.reply(req.params.slug, req.body));

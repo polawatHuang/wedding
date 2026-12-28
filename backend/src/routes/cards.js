@@ -20,12 +20,21 @@ cards.get('/cards/:id/pay', a.payStatus);
 cards.put('/cards/:id/code', json, a.payCode);
 cards.post('/cards/:id/pay', limit(30, 60), express.raw({ type: ['image/jpeg', 'image/png'], limit: '5mb' }), a.paySlip);
 cards.get('/cards/:id/rsvps', c.replies);
+cards.get('/cards/:id/checkins', c.arrived);
+cards.post('/cards/:id/checkins', json, c.addArrived);
+cards.delete('/cards/:id/checkins', c.clearArrived);
+cards.delete('/cards/:id/checkins/:kid', c.dropArrived);
+cards.get('/cards/:id/review', c.review);
+cards.put('/cards/:id/review', limit(30, 60), json, c.sendReview);
+cards.delete('/cards/:id/review', c.dropReview);
 cards.get('/cards/:id/game', g.owner);
 cards.put('/cards/:id/game', json, g.saveSetup);
 cards.post('/cards/:id/game', json, g.act);
 cards.get('/public/:slug', c.open);
 // แขกในงานอาจใช้ไวไฟเดียวกัน จึงให้ตอบได้มากต่อหนึ่ง IP
 cards.post('/public/:slug/rsvp', limit(200, 10), json, c.reply);
+// แขกมาถึงพร้อมกันและใช้ไวไฟของงาน เพดานจึงสูงเท่าการเข้าห้องเกม
+cards.post('/public/:slug/checkin', limit(1500, 10), json, g.requireGuest, c.arrive);
 // ห้องเกม: ทุกเครื่องถามสถานะราววินาทีละครั้ง และแขกทั้งงานอาจออกเน็ตด้วย IP เดียว จึงจำกัดเฉพาะการเข้าห้อง
 cards.use('/public/:slug/game', g.requireGuest);
 cards.get('/public/:slug/game', g.open);

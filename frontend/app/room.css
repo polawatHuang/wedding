@@ -116,3 +116,5 @@ button{cursor:pointer;touch-action:manipulation}
 /* เขียนบทความในหน้า /admin */
 .news .cov{max-width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:12px}.news .lab{font-weight:600}.news textarea{line-height:1.7;resize:vertical}.news .links .soft{min-height:50px}.news .tools{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:2;background:var(--bg,#fbf3ee);padding:6px 0}.news .tools button,.news .seg button{min-height:44px;padding:0 14px;border:1px solid #cbb0a7;border-radius:10px;background:#fff}.news .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.news .seg [aria-pressed=true]{background:#8c2338;color:#fff;border-color:#8c2338;font-weight:600}
 .news .pv{background:#fff;border-radius:14px;padding:20px;min-width:0}.news .pv h1{font-size:28px;margin:0 0 18px}.pv .prose{font-size:17px}.pv .prose :is(h2,h3,p){margin:0}
+
+.links.tri{grid-template-columns:repeat(3,minmax(0,1fr))}.links.tri button{min-height:50px;padding-inline:6px;font-size:17px}

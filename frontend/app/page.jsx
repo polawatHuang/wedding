@@ -3,6 +3,7 @@ import Script from 'next/script';
 import Landing from '../components/Landing.jsx';
 import { api } from '../lib/page.js';
 import { NAME, SITE, faq, org, shop } from '../lib/site.js';
+import { reviews } from '../lib/reviews.js';
 import { THEMES } from '../lib/themes.js';
 
 export const revalidate = 300;
@@ -20,7 +21,7 @@ export async function generateMetadata() {
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#f6d3c7' };
 
 export default async function Page() {
-  const s = await shop(); const qa = faq(s); const description = about(s);
+  const [s, praise] = await Promise.all([shop(), reviews()]); const qa = faq(s); const description = about(s);
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebSite', name: NAME, alternateName: 'JQ Wedding', url: `${SITE}/`, inLanguage: 'th' },
     { '@type': 'Product', name: 'การ์ดแต่งงานออนไลน์ 1 งาน', brand: { '@type': 'Brand', name: NAME }, description, image: [`${SITE}/home.jpg`, ...THEMES.slice(0, 6).map((t) => `${SITE}/studio/og/${t.id}.jpg`)], offers: { '@type': 'Offer', price: s.free ? 0 : s.price, priceCurrency: 'THB', availability: 'https://schema.org/InStock', url: `${SITE}/#price`, seller: { '@id': `${SITE}/#org` } } },
@@ -31,7 +32,7 @@ export default async function Page() {
     {/* ลิงก์แก้ไขและขากลับจาก LINE Login รุ่นเดิมชี้มาหน้าแรก ต้องส่งต่อก่อนหน้านี้วาด */}
     <script dangerouslySetInnerHTML={{ __html: "(function(h){if(/^#edit=/.test(h))location.replace('/create'+h);else if(/^#login=/.test(h)){var b='';try{b=localStorage['wedding-back']||''}catch(e){}location.replace((/^\\/(create|games|live|my)$/.test(b)?b:'/my')+h)}})(location.hash)" }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
-    <Landing {...s} qa={qa} />
+    <Landing {...s} qa={qa} praise={praise} />
     <Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" />
     <Script src="/studio/chat.js" strategy="lazyOnload" />
   </>);

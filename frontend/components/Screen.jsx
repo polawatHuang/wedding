@@ -18,7 +18,7 @@ export default function Screen({ card }) {
     <main className="room screen" data-skin={card.skin}>
       <div className="back" style={{ backgroundImage: `url(${art(card.skin, 'palms')})` }} />
       {s?.kind === 'draw' && s.phase !== 'idle' ? null : <Sky skin={card.skin} boom={boom.current} />}
-      <header><b className="script">{card.a} &amp; {card.b}</b>{s && <span>{s.players} คนอยู่ในห้อง</span>}</header>
+      <header><b className="script">{card.a} &amp; {card.b}</b>{s && <span>{s.kind === 'draw' && s.arrived > 0 ? `เช็กอินแล้ว ${s.arrived} ชื่อ ลุ้นทุกคน` : `${s.players} คนอยู่ในห้อง`}</span>}</header>
       {!s && <p className="center big">กำลังเปิดห้องเกม</p>}
       {s && open && <section className="lobby"><div><h1 className="script">{s.kind === 'quiz' ? 'รู้จักเราแค่ไหน' : s.kind === 'draw' ? 'ใครคือผู้โชคดี' : s.kind === 'bingo' ? 'บิงโกเรื่องของเรา' : 'พร้อมสนุกกันไหม'}</h1><p className="big">{s.kind === 'quiz' ? `ทีม${card.a} แข่งกับ ทีม${card.b}` : 'หยิบมือถือ แล้วสแกนเข้ามาเลย'}</p><Teams s={s} card={card} /></div>{join}<Couple close={0} /></section>}
       {s?.kind === 'quiz' && !open && <Quiz s={s} card={card} now={now} />}

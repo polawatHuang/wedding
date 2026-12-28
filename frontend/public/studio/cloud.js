@@ -74,6 +74,8 @@ const Cloud = (() => {
     slip: f => call(`/cards/${me.id}/pay`, { method: 'POST', body: f, type: f.type }),
     async newKey() { me.key = (await call(`/cards/${me.id}/key`, { method: 'POST' })).key; keep(); },
     replies: () => call(`/cards/${me.id}/rsvps`),
+    arrivals: (method = 'GET', at = '', body) => call(`/cards/${me.id}/checkins${at}`, { method, body }),
+    review: (method = 'GET', body) => call(`/cards/${me.id}/review`, { method, body }),
     editLink: () => `${location.origin}/create#edit=${me.id}.${me.key}`,
     guestLink: to => `${location.origin}/w/${me.slug}${to ? '?to=' + encodeURIComponent(to) : ''}`,
     // เปิดจากลิงก์แก้ไข หรือเครื่องนี้ถือฉบับเก่ากว่าเซิร์ฟเวอร์: ดึงฉบับล่าสุดมาก่อน

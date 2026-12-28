@@ -9,6 +9,7 @@ accounts.get('/config', a.config);
 // เนื้อหาสาธารณะ เซิร์ฟเวอร์ของหน้าเว็บดึงแทนผู้อ่าน
 accounts.get('/articles', a.news);
 accounts.get('/articles/:slug', a.newsOne);
+accounts.get('/reviews', a.reviewLive);
 accounts.get('/codes/:code', limit(60, 10), a.codeCheck);
 accounts.post('/hit', limit(120, 10), json, a.hit);
 // มือถือหลายคนใช้ IP เดียวกัน เพดานต่อ IP จึงไม่ต่ำเกินไป ค่าใช้จ่ายรวมคุมด้วยโควตาต่อวันในหน้า /admin
@@ -35,6 +36,10 @@ accounts.get('/admin/articles/:nid', a.newsGet);
 accounts.put('/admin/articles/:nid', limit(240, 15), article, a.newsSave);
 accounts.post('/admin/articles/:nid/live', limit(60, 15), json, a.newsLive);
 accounts.delete('/admin/articles/:nid', a.newsRemove);
+accounts.get('/admin/reviews', a.reviewList);
+accounts.post('/admin/reviews', limit(60, 15), json, a.reviewAdd);
+accounts.put('/admin/reviews/:rid', limit(240, 15), json, a.reviewSave);
+accounts.delete('/admin/reviews/:rid', a.reviewRemove);
 accounts.get('/admin/codes', a.codeList);
 accounts.post('/admin/codes', json, a.codeAdd);
 accounts.put('/admin/codes/:code', json, a.codeSet);

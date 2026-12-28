@@ -135,6 +135,18 @@ test('สุ่มชื่อ: ผู้โชคดีไม่หลุดก
   assert.deepEqual([...won].sort(), ['ป้าสมศรี', 'แขก0', 'แขก1'].sort()); assert.equal((await act('draw.spin', { everyone: true })).body.error.code, 'empty'); assert.ok(u);
 });
 
+test('เช็กอิน: แขกใส่ชื่อเอง แก้ชื่อได้จากเครื่องเดิม เห็นรายชื่อได้เฉพาะเจ้าของ และชื่อเข้าสุ่มเอง', async () => {
+  const { c, act, look } = await room('door-room', 1); const own = (p = '', method, body) => call(`/api/cards/${c.id}/checkins${p}`, { method, body, key: c.key }); const at = (b) => call('/api/public/door-room/checkin', { method: 'POST', body: b });
+  const key = crypto.randomUUID(); const a = await at({ key, name: ' ป้าสมศี ', guests: 3, note: 'รักกันนาน ๆ' }); assert.equal(a.status, 201); assert.equal(a.body.no, 1); assert.equal(a.body.name, 'ป้าสมศี');
+  const b = await at({ key, name: 'ป้าสมศรี', guests: 3 }); assert.equal(b.body.id, a.body.id, 'แก้ชื่อ ไม่ใช่คนใหม่'); assert.equal((await at({ key: crypto.randomUUID(), name: 'คุณแขก0' })).body.no, 2);
+  for (const bad of [{ key, name: '' }, { key: 'x', name: 'ก' }, { key, name: 'ก', guests: 0 }, { key, name: 'ก'.repeat(81) }]) assert.equal((await at(bad)).status, 400); assert.equal((await call('/api/public/no-such-room/checkin', { method: 'POST', body: { key, name: 'ก' } })).status, 404);
+  assert.equal((await call(`/api/cards/${c.id}/checkins`)).status, 403); let r = (await own()).body; assert.equal(r.people, 4); assert.deepEqual(r.list.map((x) => x.name), ['คุณแขก0', 'ป้าสมศรี']); assert.ok(!JSON.stringify(await look()).includes('ป้าสมศรี'), 'รายชื่อต้องไม่หลุดไปหน้าสาธารณะ');
+  r = (await own('', 'POST', { name: 'ลุงชัย' })).body; assert.equal(r.list.length, 3);
+  await act('draw.open'); await act('draw.spin', {}); assert.equal((await look()).poolSize, 3, 'แขก0 อยู่ทั้งสองที่ นับครั้งเดียว'); await jump(c, (L) => { L.revealAt = Date.now() - 1; }); const s = await look(); assert.equal(s.arrived, 3); const w = s.winner; assert.ok(['แขก0', 'ป้าสมศรี', 'ลุงชัย'].includes(w.name)); if (w.name === 'ป้าสมศรี') assert.equal(w.kid, a.body.id);
+  const other = await make(); assert.equal((await call(`/api/cards/${other.id}/checkins/${a.body.id}`, { method: 'DELETE', key: other.key })).status, 404, 'ลบแขกของงานอื่นไม่ได้');
+  assert.equal((await own(`/${a.body.id}`, 'DELETE')).body.list.length, 2); assert.equal((await own('', 'DELETE')).body.people, 0);
+});
+
 test('บิงโก: กระดานต่างกัน ครบแถวจริงเท่านั้นถึงชนะ', async () => {
   const { c, people: [a, b], act, as, look } = await room('bingo-room', 2); await act('bingo.open');
   const A = (await as(a, 'me')).body.board; const B = (await as(b, 'me')).body.board; assert.equal(new Set(A).size, 16); assert.notDeepEqual(A, B); assert.deepEqual((await as(a, 'me')).body.board, A);
@@ -415,4 +427,18 @@ test('บทความ: ร่างไม่หลุดออกหน้า
   const up2 = (b, type) => call('/api/admin/articles/images', { method: 'POST', type, body: b, headers: { authorization: `Bearer ${t}` } });
   const im = await up2(PNG, 'image/png'); assert.equal(im.status, 201); assert.match(im.body.path, /^\/files\/articles\/[0-9a-f]{32}\.png$/); assert.equal((await fetch(base + im.body.path)).status, 200); assert.equal((await up2(Buffer.from('<svg onload=alert(1)>'), 'image/png')).status, 400);
   assert.equal((await as(t, `/articles/${n.id}`, 'DELETE')).status, 200); assert.equal((await as(t, `/articles/${n.id}`)).status, 404);
+});
+
+test('รีวิว: ตัวอย่างหายเมื่อมีรีวิวจริง ลูกค้าเขียนได้หลังส่งการ์ด และขึ้นเว็บเมื่อผู้ดูแลอนุมัติ', async () => {
+  const t = await boss('boss', MY); let pub = (await call('/api/reviews')).body; assert.equal(pub.sample, true); assert.ok(pub.list.length >= 3 && pub.list.every((r) => r.sample));
+  const c = await make({ v: 1, skin: 'zoo', text }); const mine = (method, body) => call(`/api/cards/${c.id}/review`, { method, body, key: c.key }); const ok = { name: 'ภูมิ & มะลิ', rating: 5, body: 'แขกชอบมาก เปิดดูกันทั้งบ้าน' };
+  assert.equal((await mine('PUT', ok)).status, 409, 'ยังไม่ส่งการ์ด'); await publish(c, 'review-card'); assert.equal((await call(`/api/cards/${c.id}/review`, { method: 'PUT', body: ok })).status, 403);
+  for (const bad of [{ ...ok, rating: 6 }, { ...ok, body: 'ดี' }, { ...ok, status: 'live' }]) assert.equal((await mine('PUT', bad)).status, 400);
+  assert.equal((await mine('PUT', ok)).body.review.status, 'wait'); assert.equal((await call('/api/reviews')).body.sample, true, 'ยังไม่อนุมัติ ห้ามขึ้น');
+  assert.equal((await call('/api/admin/reviews')).status, 401); const row = (await as(t, '/reviews')).body.list[0]; assert.equal(row.customer, true); assert.equal(row.skin, 'zoo'); assert.equal(row.card_id, undefined);
+  const set = { name: row.name, skin: row.skin, rating: 5, body: row.body, status: 'live', sample: false }; assert.equal((await as(t, `/reviews/${row.id}`, 'PUT', { ...set, sample: true })).status, 400); assert.equal((await as(t, `/reviews/${row.id}`, 'PUT', set)).status, 200);
+  pub = (await call('/api/reviews')).body; assert.equal(pub.sample, false); assert.deepEqual(pub.list.map((r) => r.name), ['ภูมิ & มะลิ']);
+  await mine('PUT', { ...ok, body: 'แก้ข้อความใหม่อีกครั้ง' }); assert.equal((await call('/api/reviews')).body.sample, true, 'แก้แล้วต้องรอตรวจใหม่');
+  const n = (await as(t, '/reviews', 'POST', { ...set, name: 'รีวิวจาก LINE' })).body; assert.equal((await call('/api/reviews')).body.list[0].name, 'รีวิวจาก LINE'); assert.equal((await as(t, `/reviews/${n.id}`, 'DELETE')).status, 200);
+  assert.ok((await as(t, '/history')).body.list.some((x) => x.action === 'review.delete')); assert.equal((await mine('DELETE')).body.review, null);
 });

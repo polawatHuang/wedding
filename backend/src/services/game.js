@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { z } from 'zod';
 import { AppError } from '../errors.js';
 import * as repo from '../repositories/game.js';
+import * as checkins from '../repositories/checkins.js';
 
 /* ห้องเกมของการ์ดหนึ่งใบ เล่นได้ทีละเกม
    สถานะทั้งหมดอยู่ในฐานข้อมูล เพราะโฮสต์ปิดแอปเมื่อว่างไม่กี่วินาทีและอาจเปิดหลายโปรเซส
@@ -37,8 +38,9 @@ async function load(id) {
   const value = (async () => {
     let r = await repo.room(id); if (!r) { await repo.createRoom(id, JSON.stringify(DEFAULT), JSON.stringify({ kind: null })); r = await repo.room(id); }
     const live = JSON.parse(r.live); const teams = { a: 0, b: 0 }; for (const t of await repo.teamCounts(id)) teams[t.team] = t.n;
+    const arrived = await checkins.count(id);
     const answered = live.kind === 'quiz' && live.phase === 'ask' ? await repo.answered(id, live.run, live.i) : 0;
-    return { setup: JSON.parse(r.setup), live, rev: r.rev, teams, answered };
+    return { setup: JSON.parse(r.setup), live, rev: r.rev, teams, answered, arrived };
   })();
   cache.set(id, { at: Date.now(), value }); value.catch(() => forget(id));
   if (cache.size > 500) for (const [k, v] of cache) if (Date.now() - v.at > 60e3) cache.delete(k);
@@ -54,7 +56,7 @@ async function change(id, fn) {
 
 /* ---------- สิ่งที่ทุกคนเห็นได้: ห้ามหลุดเฉลยหรือชื่อผู้โชคดีก่อนเวลา ---------- */
 function view(s, now = Date.now()) {
-  const L = s.live; const base = { now, kind: L.kind, run: L.run, phase: L.phase, players: s.teams.a + s.teams.b, teams: s.teams };
+  const L = s.live; const base = { now, kind: L.kind, run: L.run, phase: L.phase, players: s.teams.a + s.teams.b, teams: s.teams, arrived: s.arrived };
   if (L.kind === 'quiz') {
     const q = L.i >= 0 ? L.quiz[L.i] : null; const show = L.phase === 'show' || L.phase === 'end';
     return { ...base, i: L.i, n: L.quiz.length, q: q?.q, choices: q?.choices, startsAt: L.startsAt, endsAt: L.endsAt, answered: s.answered, answer: show ? q?.answer : undefined, counts: show ? L.counts : undefined, score: L.score, close: L.close, top: L.phase === 'end' ? L.top : undefined };
@@ -84,9 +86,11 @@ const actions = {
   'draw.spin': async (L, s, id, body) => {
     need(L, 'draw', ['idle', 'spin']); if (L.phase === 'spin' && Date.now() < L.revealAt) return null;
     const people = (await repo.names(id)).map((p) => ({ id: p.id, name: p.name })); const seen = new Set(people.map((p) => norm(p.name)));
+    // คนที่เช็กอินหน้างานได้ลุ้นเสมอ ไม่ต้องเข้าห้องเกม และไม่ซ้ำกับคนที่เข้าห้องแล้ว
+    for (const k of await checkins.names(id)) if (!seen.has(norm(k.name))) { seen.add(norm(k.name)); people.push({ id: null, kid: k.id, name: k.name.slice(0, 40) }); }
     if (body.everyone) for (const r of await repo.rsvpNames(id)) if (!seen.has(norm(r.name))) { seen.add(norm(r.name)); people.push({ id: null, name: r.name.slice(0, 40) }); }
     const won = new Set(L.past.map((p) => norm(p.name))); const left = people.filter((p) => !won.has(norm(p.name)));
-    if (!left.length) throw new AppError(409, 'empty', 'ยังไม่มีชื่อให้สุ่ม ให้แขกเข้าห้องเกมก่อน');
+    if (!left.length) throw new AppError(409, 'empty', L.past.length ? 'ทุกคนได้รางวัลครบแล้ว รอแขกเช็กอินเพิ่มก่อน' : 'ยังไม่มีชื่อให้สุ่ม ให้แขกเช็กอินหรือเข้าห้องเกมก่อน');
     const winner = left[crypto.randomInt(left.length)];
     // จอใหญ่แสดงชื่อปลิวได้ราว 90 ชื่อ ต้องมีผู้โชคดีรวมอยู่ด้วยเสมอ
     const pool = [winner, ...shuffle(left.filter((p) => p !== winner), crypto.randomBytes(8).toString('hex')).slice(0, 89)].map((p) => p.name).sort();

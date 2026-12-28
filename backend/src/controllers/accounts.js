@@ -7,6 +7,7 @@ import * as auth from '../services/auth.js';
 import * as chat from '../services/chat.js';
 import * as cards from '../services/cards.js';
 import * as articles from '../services/articles.js';
+import * as reviews from '../services/reviews.js';
 import * as codes from '../services/codes.js';
 import * as stats from '../services/stats.js';
 import * as pay from '../services/payments.js';
@@ -59,6 +60,12 @@ export const newsSave = async (req, res) => { const a = await articles.save(req.
 export const newsLive = async (req, res) => { const on = req.body?.live === true; const a = await articles.publish(req.params.nid, on); await audit(req.admin, on ? 'news.on' : 'news.off', a.slug); res.json(a); };
 export const newsRemove = async (req, res) => { const a = await articles.remove(req.params.nid); await audit(req.admin, 'news.delete', a.slug); res.json({ ok: true }); };
 export const newsImage = async (req, res) => res.status(201).json(await articles.image(req.body));
+
+export const reviewLive = async (req, res) => res.set('Cache-Control', 'public, max-age=30').json(await reviews.live());
+export const reviewList = async (req, res) => res.json(await reviews.list());
+export const reviewAdd = async (req, res) => { const r = await reviews.add(req.body); await audit(req.admin, 'review.add', r.name); res.status(201).json(r); };
+export const reviewSave = async (req, res) => { const r = await reviews.save(req.params.rid, req.body); await audit(req.admin, `review.${r.status}`, r.name); res.json(r); };
+export const reviewRemove = async (req, res) => { const r = await reviews.remove(req.params.rid); await audit(req.admin, 'review.delete', r.name); res.json({ ok: true }); };
 
 export const codeList = async (req, res) => res.json({ list: await codes.list() });
 export const codeAdd = async (req, res) => { const k = await codes.add(req.body); await audit(req.admin, 'code.add', k.code); res.status(201).json(k); };

@@ -44,7 +44,7 @@ function Ask({ s, now, chosen, pick }) {
 
 function Join({ card, onJoin }) {
   const [name, setName] = useState(''); const [team, setTeam] = useState(''); const [busy, setBusy] = useState(false);
-  useEffect(() => { try { const r = JSON.parse(sessionStorage.rsvp || '{}'); if (r['f-name']) setName(r['f-name'].slice(0, 40)); } catch { /* ไม่มีชื่อเดิม */ } }, []);
+  useEffect(() => { try { const d = JSON.parse(localStorage[`door-${card.slug}`] || '[]').at(-1); if (d) { setName(d.name.slice(0, 40)); return; } const r = JSON.parse(sessionStorage.rsvp || '{}'); if (r['f-name']) setName(r['f-name'].slice(0, 40)); } catch { /* ไม่มีชื่อเดิม */ } }, [card.slug]);
   return (
     <form className="join" onSubmit={async (e) => { e.preventDefault(); if (!team) { toast.bad('เลือกทีมก่อนนะ'); return; } setBusy(true); try { await onJoin({ name: name.trim(), team }); } catch (x) { oops(x); setBusy(false); } }}>
       <h1 className="script">เข้าห้องเกม</h1><label htmlFor="name">ชื่อที่จะขึ้นจอ</label><input id="name" value={name} maxLength={40} required onChange={(e) => setName(e.target.value)} placeholder="เช่น สมชาย โต๊ะ 5" />
