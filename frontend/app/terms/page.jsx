@@ -2,11 +2,11 @@ import { Copyright } from '../../components/Site.jsx';
 import { NAME, SITE, lineUrl, shop } from '../../lib/site.js';
 
 export const revalidate = 300;
-export const metadata = { metadataBase: new URL(SITE), title: 'ข้อตกลงการใช้บริการ | JQ Wedding สมุทรปราการ', description: 'สิ่งที่ได้ ราคา อายุการ์ด การคืนเงิน และสิ่งที่ใส่ในการ์ดได้', robots: { index: true }, alternates: { canonical: '/terms' }, openGraph: { type: 'website', locale: 'th_TH', siteName: NAME, url: '/terms', images: ['/home.jpg'] } };
+export const metadata = { metadataBase: new URL(SITE), title: 'ข้อกำหนดการใช้บริการ (Terms) | JQ Wedding สมุทรปราการ', description: 'สิ่งที่ได้ ราคา อายุการ์ด การคืนเงิน และสิ่งที่ใส่ในการ์ดได้', robots: { index: true }, alternates: { canonical: '/terms' }, openGraph: { type: 'website', locale: 'th_TH', siteName: NAME, url: '/terms', images: ['/home.jpg'] } };
 export default async function Page() {
   const { price, free, contact, line, seller } = await shop();
   return (
-    <main className="host about"><h1>ข้อตกลงการใช้บริการ</h1><p>เมื่อชำระเงินหรือสร้างลิงก์ให้แขก ถือว่าคุณยอมรับข้อตกลงนี้</p>
+    <main className="host about"><h1>ข้อกำหนดการใช้บริการ</h1><p>เมื่อชำระเงินหรือสร้างลิงก์ให้แขก ถือว่าคุณยอมรับข้อกำหนดนี้</p>
       <h2>สิ่งที่คุณได้</h2>
       <ul><li>การ์ดแต่งงานออนไลน์ 1 ใบ สำหรับ 1 งาน พร้อมทุกธีมและเกมวันงานทั้ง 3 เกม</li><li>แก้การ์ดได้ทั้งก่อนและหลังส่งแขก ยกเว้นชื่อลิงก์ที่เปลี่ยนไม่ได้หลังสร้าง</li><li>แขกเปิดการ์ดได้ถึง 1 ปีหลังวันงาน</li></ul>
       <h2>ราคาและการชำระเงิน</h2>
@@ -17,7 +17,7 @@ export default async function Page() {
       <h2>ลิงก์แก้ไขและการเก็บรักษา</h2>
       <ul><li>ใครมีลิงก์แก้ไขจะแก้การ์ดได้ เก็บไว้เฉพาะคุณสองคน ถ้าหลุดให้ออกลิงก์ใหม่ในหน้า “ส่งการ์ด”</li><li>เก็บรูปต้นฉบับและรายชื่อแขกสำรองไว้กับตัวเองด้วย</li></ul>
       <h2>ลิงก์ของเราท้ายการ์ด</h2><p>ท้ายการ์ดมีลิงก์เล็ก ๆ ให้คนที่อยากทำการ์ดแบบเดียวกัน คุณปิดได้ฟรีที่ปุ่ม “จัดส่วน” ในหน้าแก้การ์ด</p>
-      <h2>ถ้าระบบมีปัญหา</h2><p>แจ้งเราทันทีที่การ์ดเปิดไม่ได้หรือแสดงผิด เราจะแก้ให้เร็วที่สุด ข้อตกลงนี้ไม่ตัดสิทธิ์ที่กฎหมายคุ้มครองผู้บริโภคให้คุณไว้</p>
+      <h2>ถ้าระบบมีปัญหา</h2><p>แจ้งเราทันทีที่การ์ดเปิดไม่ได้หรือแสดงผิด เราจะแก้ให้เร็วที่สุด ข้อกำหนดนี้ไม่ตัดสิทธิ์ที่กฎหมายคุ้มครองผู้บริโภคให้คุณไว้</p>
       <h2>ผู้ให้บริการ</h2>{seller && <p>{seller}</p>}{line ? <p><a className="main" href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a></p> : contact && <p>ติดต่อ {contact}</p>}
-      <p><a href="/privacy">ข้อมูลส่วนตัว</a> · <a href="/">กลับหน้าแรก</a></p><Copyright /></main>);
+      <p><a href="/privacy">นโยบายความเป็นส่วนตัว</a> · <a href="/">กลับหน้าแรก</a></p><Copyright /></main>);
 }

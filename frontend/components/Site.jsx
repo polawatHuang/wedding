@@ -23,9 +23,9 @@ export function Foot({ line, social = [], news }) {
     <div className="who"><a href="/" className="brand"><img src="/brand/header-white.svg" width="165" height="52" alt={NAME} loading="lazy" /></a><p>การ์ดแต่งงานออนไลน์ 3D พร้อมเกมในงาน อยู่ในลิงก์เดียว</p><a className="line" href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a>{social.length > 0 && <ul className="social">{social.map(([n, u]) => <li key={n}><a href={u} target="_blank" rel="noopener">{n}</a></li>)}</ul>}</div>
     <Col name="ธีมการ์ด" items={THEMES.slice(0, 6).map((t) => [`/themes/${t.id}`, t.name])} />
     <Col name="บริการ" items={[['/services', 'บริการทั้งหมด'], ['/games', 'เกมในงาน'], ['/#price', 'ราคา'], ...(news ? [['/articles', 'บทความ']] : []), ['/reviews', 'รีวิวจากลูกค้า'], ['/about', 'เกี่ยวกับเรา']]} />
-    <Col name="ช่วยเหลือ" items={[['/#faq', 'คำถามที่พบบ่อย'], ['/refund', 'เงื่อนไขคืนเงิน'], ['/terms', 'ข้อตกลง'], ['/privacy', 'ข้อมูลส่วนตัว']]} />
+    <Col name="ช่วยเหลือ" items={[['/#faq', 'คำถามที่พบบ่อย'], ['/refund', 'เงื่อนไขคืนเงิน']]} />
     <Col name="ติดต่อ" items={[[`tel:${OWNER.phone}`, tel(OWNER.phone)], [`mailto:${OWNER.email}`, OWNER.email], ['/contact', 'ช่องทางทั้งหมด']]} />
-  </div><Copyright /></footer>);
+  </div><div className="legal"><Copyright /><nav aria-label="ข้อกำหนดและความเป็นส่วนตัว"><a href="/terms">ข้อกำหนดการใช้บริการ (Terms)</a><a href="/privacy">นโยบายความเป็นส่วนตัว (Privacy)</a></nav></div></footer>);
 }
 export const meta = (site, path, title, description) => ({ metadataBase: new URL(site), title, description, robots: { index: true, follow: true, 'max-image-preview': 'large' }, alternates: { canonical: path }, openGraph: { type: 'website', locale: 'th_TH', siteName: NAME, title, description, url: path, images: [{ url: '/home.jpg', width: 1200, height: 630, alt: 'การ์ดแต่งงานออนไลน์ 3D ของ JQ Wedding สมุทรปราการ' }] }, twitter: { card: 'summary_large_image', title, description, images: ['/home.jpg'] } });
 export const Ld = ({ data }) => <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data).replace(/</g, '\\u003c') }} />;
