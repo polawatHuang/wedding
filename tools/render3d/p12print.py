@@ -208,4 +208,83 @@ def bits():
     o=np.zeros((200,1200,4),'f4')
     for i in range(6): k=LV[i]; mid(o,spin(dyec(cut(k[0],168),*k[1:],.9),[10,-20,30,-8,18,-30][i]),i*200+100,100)
     save('terra/leaves',o,82)
+# ================ ชุดที่สี่: arch podere jade etch vellum ================
+def swath(W,H,up,lo,cols,k=5,sd=1,sheer=.55,wob=.35,warp=1.):
+    """ผ้าพลิ้วระหว่างขอบบน up(x) กับขอบล่าง lo(x) รอยพับวิ่งตามขอบ จึงลู่เข้าหากันตรงที่ผ้าแคบ"""
+    y,x=np.mgrid[:H,:W].astype('f4'); u=x/W; a,b=up(u)*H,lo(u)*H; v=(y-a)/np.maximum(b-a,2); n=fbm(W,H,W*.5,3,sd)-.5; q=v+n*.30*warp+wob*.10*np.sin(u*5+sd); r=np.random.default_rng(sd); f=sum(A*np.sin(6.283*(q*k*m+r.uniform())+np.sin(u*3+r.uniform(0,6))) for m,A in((1,.55),(1.9,.30),(3.7,.16),(7.1,.07))); l=np.clip(.5+.55*f,0,1); l=l*l*(3-2*l)
+    m=np.clip((y-a)/2,0,1)*np.clip((b-y)/2,0,1); hem=np.clip(1-np.abs(b-y-5)/4,0,1)*.5; al=(1-sheer)+sheer*np.clip(l*1.1+hem,0,1); return np.dstack([ramp(np.clip(l+hem*.3,0,1),*cols),m*al*255])
+def fan(W,H,gx,gy,a0,a1,n=15,sd=1,lo='#a39277',hi='#ffffff'):
+    """ผ้าโปร่งรวบที่จุดเดียวแล้วคลี่ออกเป็นกลีบบางซ้อนกัน แต่ละกลีบเห็นแค่ขอบพับกับเงาจาง ๆ เหมือนผ้าทูลจริง"""
+    y,x=np.mgrid[:H,:W].astype('f4'); dx,dy=x-gx*W,y-gy*H; r=np.hypot(dx,dy)/W; th=np.degrees(np.arctan2(dy,dx))%360; g=np.random.default_rng(sd); o=np.zeros((H,W,4),'f4')
+    for i in range(n):
+        c=a0+(a1-a0)*g.random(); w=g.uniform(9,30)*(1.1-.5*r); q=g.uniform(-16,16)*r+5*np.sin(r*g.uniform(4,8)+g.uniform(0,6)); d0,d1=th-(c-w/2+q),(c+w/2+q*.6)-th; px=np.radians(1)*np.maximum(r*W,8); e0,e1=d0*px,d1*px; m=np.clip(e0/1.6,0,1)*np.clip(e1/1.6,0,1); ed=np.exp(-np.clip(e0,0,None)/3.5)*.42+np.exp(-np.clip(e1,0,None)/2.5)*.60+np.exp(-np.clip(e0,0,None)/46)*.10; al=m*(.13+ed+.06*fbm(W,H,120,3,sd+i)); sh=np.exp(-np.clip(-e1,0,None)/9)*(e1<0)*(d0>0)*.26*np.clip(r*3,0,1)
+        over(o,np.dstack([np.ones((H,W,3),'f4')*hx(lo),sh*255])); over(o,np.dstack([np.ones((H,W,3),'f4')*hx(hi),np.clip(al,0,.8)*255]))
+    return o
+def waves(W,H,L,sd=1):
+    """ผ้าไหมบางซ้อนเป็นคลื่นนุ่ม: แต่ละชั้นมีสันสว่างเส้นเดียวแล้วไล่เงาลง ไม่มีริ้วถี่"""
+    y,x=np.mgrid[:H,:W].astype('f4'); u=x/W; o=np.zeros((H,W,4),'f4'); g=np.random.default_rng(sd)
+    for f,cs,al,dp in L: d=y-f(u)*H; m=np.clip(d/1.6,0,1); q=np.clip(d/(dp*H),0,1); fold=.5+.5*np.sin(q*5.4+u*g.uniform(3,6)+g.uniform(0,6)+1.6*(fbm(W,H,W*.5,2,int(g.integers(99)))-.5)); l=np.clip(.60*(1-q)**1.6+.34*fold+np.exp(-np.clip(d,0,None)/5)*.35,0,1); over(o,shade(m,20,.24,-8)); over(o,np.dstack([ramp(l,*cs),m*al*255]))
+    return o
+def poly(W,H,P): m=np.zeros((H,W),'f4'); cv2.fillPoly(m,[(np.array(P)*[W,H]*8).astype('i4')],1.,cv2.LINE_AA,3); return m
+def arch():
+    W,H=900,1950; y,x=np.mgrid[:H,:W].astype('f4'); cx,cy,R_=W*.5,W*.62,W*.405; d=np.where(y<cy,np.hypot(x-cx,y-cy)-R_,np.abs(x-cx)-R_); st=lambda t,a,w:np.clip((t-a)/w,0,1); prof=st(d,0,5)*7+tube(d,17,9)*.9-st(d,28,4)*3+st(d,38,5)*7+tube(d,54,7)*.7+st(d,66,16)*5
+    s=np.zeros((H,W),'f4'); sp=mask('l-spray',330); [np.maximum(s[Y:Y+q.shape[0],X:X+q.shape[1]],q[:H-Y,:W-X],out=s[Y:Y+q.shape[0],X:X+q.shape[1]]) for q,X,Y in((spin(np.dstack([sp]*3+[sp*255]),24)[...,3]/255,430,380),(spin(np.dstack([sp]*3+[sp*255])[:,::-1],-26)[...,3]/255,60,1120))]
+    e=prof+G(s,1.6)*7+fbm(W,H,8,4,3)*2.6+fbm(W,H,130,4,5)*16; dd,_,_=lit(e,1.,-128,48); dd/=math.sin(math.radians(48)); lg=1+.10*np.clip(np.sin((x*.55+y*.8)/230+fbm(W,H,500,3,2)*4),-.5,1); ao=1-.16*np.exp(-np.clip(-d,0,None)/46)*(d<0); c=hx('#f0e8dc')*np.clip(.42+.58*dd,.4,1.12)[...,None]*lg[...,None]*ao[...,None]; save('arch/frame',c,62)
+    w,h=700,900; e=fbm(w,h,8,4,3)*2.4+fbm(w,h,150,4,5)*10; dd,_,_=lit(e,1.,-128,48); save('arch/plaster',hx('#f3ece1')*np.clip(.45+.55*dd/.743,.5,1.08)[...,None],56)
+    o=fan(1100,900,.78,.10,92,166,22,5)
+    save('arch/tulle',o,72); b,f=env('#5d7148',np.ones((1071,900,3),'f4')*hx('#f3ece1'),.16,'#d9cba8'); save('arch/gift-back',small(b,760),82)
+    wx=cv2.imread(P3+'wax.png',-1).astype('f4'); l=L(wx); l/=np.percentile(l[wx[...,3]>200],84); wx[...,:3]=np.clip(hx('#56723c')*np.clip(l,0,1.25)[...,None]**1.15+np.clip(l-1.05,0,1)[...,None]*210,0,255); wx=small(wx,400); save('arch/wax',wx,86); g=f.copy(); mid(g,small(wx,220),f.shape[1]*.5,f.shape[0]*.56); save('arch/gift-front',small(g,900),82)
+def podere():
+    w,h=1200,150; y,x=np.mgrid[:h,:w].astype('f4'); per=lambda s,a,sd:sum(a/(j+1)*np.sin(6.283*x/w*k+sd*j*1.7) for j,k in enumerate((3,7,13,29,61))) ; e0=46+per(0,11,2)+(fbm(w,h,9,3,2)-.5)*9; e1=e0+13+per(0,5,5)+(fbm(w,h,7,3,6)-.5)*12; t=np.minimum(x,w-x)/40; m=np.clip(y-e0,0,1); m1=np.clip(y-e1,0,1); c=hx('#e9dfcd')*(.93+.12*fbm(w,h,8,3,1))[...,None]; k=hx('#3a4029'); c=c*(1-m1[...,None])+k*m1[...,None]; o=np.zeros((h,w,4),'f4'); over(o,shade(m,6,.35,-3)); over(o,np.dstack([c,m*255])); save('podere/torn',o,80)
+    # สายไฟประดับ หลอดกลมเรืองแสง
+    w,h=1200,300; o=np.zeros((h,w,4),'f4'); y,x=np.mgrid[:h,:w].astype('f4'); glow=np.zeros((h,w),'f4'); ln=np.zeros((h,w),'f4'); B=[]
+    for a,b,sg in((0,600,120),(600,1200,120),(-300,900,190),(900,2100,190)):
+        P=[(X,18+sg*(1-((X-(a+b)/2)/((b-a)/2))**2)) for X in np.linspace(a,b,80)]; cv2.polylines(ln,[(np.array(P)*8).astype('i4')],False,1.,2,cv2.LINE_AA,3); B+=[P[i] for i in range(4,80,8)]
+    over(o,np.dstack([np.ones((h,w,3),'f4')*hx('#2c2a1c'),ln*230]))
+    for X,Y in B: r=np.hypot(x-X,(y-Y-15)*.86); glow=np.maximum(glow,np.exp(-(r/20)**1.4)); q=np.clip(11-r,0,1); over(o,np.dstack([ramp(np.clip(1.1-r/12,0,1),'#c98a34','#ffd98a','#fffbe8'),q*255])); cv2.rectangle(o,(int(X-4),int(Y-1)),(int(X+4),int(Y+6)),(28,42,44,255),-1)
+    g=np.dstack([np.ones((h,w,3),'f4')*hx('#ffcf7c'),glow*150]); over(g,o); save('podere/lights',g,82); stamp('podere','leafseal','#a8843f')
+    li=np.ones((1071,900,3),'f4')*hx('#f1eadd'); c=wp('podere/corner'); mid(li,cv2.resize(c,(560,560)),600,230); b,f=env('#4a5136',li,.14,'#b9995a'); save('podere/gift-back',small(b,760),82); g=f.copy(); mid(g,small(wp('podere/wax'),220),f.shape[1]*.5,f.shape[0]*.56); save('podere/gift-front',small(g,900),82)
+def jade():
+    w,h=900,1500; n=fbm(w,h,520,6,3); v=np.abs(fbm(w,h,360,6,9)-.5); u=np.abs(fbm(w,h,250,6,21)-.5); c=ramp(np.clip((n-.28)*1.7,0,1),'#04211b','#0a3229','#114338','#1c5647'); c+=(np.clip(1-v/.012,0,1)**1.5*.30*np.clip((n-.35)*3,0,1))[...,None]*hx('#9fc2ae')*.5+(np.clip(1-u/.006,0,1)*.42*np.clip((fbm(w,h,200,3,5)-.52)*6,0,1))[...,None]*hx('#d9b56a'); cv2.imwrite(M+'j.png',c); k=240; t=np.linspace(0,1,k)[:,None,None]; c=np.vstack([c[-k:]*(1-t)+c[:k]*t,c[k:-k]]); save('jade/marble',c,68)
+    stamp('jade','leafseal','#b98d3c'); li=cv2.resize(c,(900,1071)).astype('f4'); b,f=env('#0d3a30',np.ones((1071,900,3),'f4')*hx('#f4eee4'),.10,'#c9a45c'); save('jade/gift-back',small(b,760),82); g=f.copy(); mid(g,small(wp('jade/wax'),220),f.shape[1]*.5,f.shape[0]*.56); save('jade/gift-front',small(g,900),82)
+def etch():
+    W,H=900,1700; S=2; base=hx('#ebe3d7')*(.94+.10*fbm(W,H,420,5,3))[...,None]; K=np.zeros((H,W),'f4')
+    for i,w,box,x,y,fl in [('36604901',900,(0,.10,1,1),-60,-160,0),('33719590',760,(0,0,1,.8),330,330,0),('34574357',640,(0,.05,1,1),-110,640,0),('38120262',760,(0,.30,1,1),260,900,1),('34845955',700,(.0,.05,1,.95),-120,1220,0),('33719590',700,(0,0,1,.7),380,1290,1)]:
+        a=load(i,w*S,box); a=a[:,::-1] if fl else a; m=hatch(clahe(L(a)),25,24,1.5,.5,1.02); m=cv2.resize(m,(w,a.shape[0]//S),interpolation=cv2.INTER_AREA); h=m.shape[0]; f=edgefade(h,w,.26,.26,.24,.07)
+        for dy in(-H,0,H):
+            Y0,Y1=max(0,y+dy),min(H,y+dy+h); X0,X1=max(0,x),min(W,x+w)
+            if Y1>Y0: q=slice(Y0-y-dy,Y1-y-dy); r=slice(X0-x,X1-x); K[Y0:Y1,X0:X1]=K[Y0:Y1,X0:X1]*(1-f[q,r])+m[q,r]*f[q,r]
+    # กลางหน้าจางลงให้อ่านตัวหนังสือออก ลายเข้มอยู่ริมขอบเหมือนกระดาษเขียนจดหมาย
+    xx=np.abs(np.linspace(-1,1,W))[None]; K*=.34+.42*np.clip((xx-.25)/.6,0,1); o=base*(1-K[...,None])+hx('#7d6f60')*K[...,None]; cv2.imwrite(M+'e_paper.png',o); save('etch/paper',small(o,800),56)
+    a=load('36604901',1500,(0,.06,1,.86)); y=np.linspace(0,1,a.shape[0])[:,None]; sky=np.clip((L(a)-.55)/.25,0,1)*np.clip((.5-y)/.2,0,1); g_=hx('#e2a78c')*(1-np.clip(y*2.2,0,1))[...,None]*np.ones_like(a)+hx('#f7d9b4')*np.clip(y*2.2,0,1)[...,None]; a=a*(1-sky[...,None]*.8)+g_*sky[...,None]*.8; sc=paint(a,1.15,'#2a2a1a','#f7d9b0',.36); cv2.imwrite(M+'e_scene.png',sc)
+    # ซองเขียวฝาโค้งมน บุภาพเขียน
+    W,H=760,900; y,x=np.mgrid[:H,:W].astype('f4'); u=np.abs(x-W/2)/(W/2); og=lambda k,t=0:.02+t+.31*(1-np.sqrt(np.clip(1-np.clip(u/k,0,1)**2.15,0,1)))
+    sh=np.clip((y/H-og(.985))*H/1.4,0,1)*np.clip((.985-u)*W/2.8,0,1); sh[int(H*.985):]=0; B=paper(sh,'#3a4228',1.8,.05); ins=np.clip((y/H-og(.90,.035))*H/1.4,0,1)*np.clip((.90-u)*W/2.8,0,1); z=W*1.62/sc.shape[1]; s=cv2.resize(sc,None,fx=z,fy=z,interpolation=cv2.INTER_AREA); can=np.ones((H,W,3),'f4')*hx('#23281a'); X0=(s.shape[1]-W)//2; hh=min(H,s.shape[0]); top=int(s.shape[0]*.40); X0=int((s.shape[1]-W)*.72); hh=min(H,s.shape[0]-top); can[:hh]=s[top:top+hh,X0:X0+W]; e=np.clip(G(ins,7)*2-.2,.45,1)[...,None]; B[...,:3]=B[...,:3]*(1-ins[...,None])+can*e*ins[...,None]; save('etch/env-back',B,82)
+    v=np.clip((y/H-(.37+.36*(1-u)))*H/1.4,0,1)*np.clip((.985-u)*W/2.8,0,1); v[int(H*.985):]=0; v[:int(H*.33)]=0; F=paper(v,'#465034',2.2,.05); ln=np.zeros((H,W),'f4'); [cv2.line(ln,(int(W*(.02+.96*a)),int(H*.98)),(int(W*.5),int(H*.71)),1.,2,cv2.LINE_AA) for a in(0,1)]; F[...,:3]*=(1-.4*G(ln,1.2)*(v>.5))[...,None]; save('etch/env-front',F,82)
+    fh=int(H*.50); prof=.33-og(.985)[:fh]+.12; m=np.clip((prof-y[:fh]/H)*H/1.4,0,1)*np.clip((.985-u[:fh])*W/2.8,0,1); save('etch/env-flap',paper(m,'#4d5739',2.4,.05),82)
+    a=load('34845955',1500,(.0,.10,1,.80)); m=hatch(clahe(L(a),2.2),23,14,1.5,.75,.98); save('etch/barn',ink(small(m*edgefade(*m.shape,.30,.20,.12,.08),760),'#5d5347'),66)
+    for n,col,in_ in(('scrap','#fbf7f0','#f0e9de'),('slab','#5d6847','#434c30')):
+        w,h=760,900; m,d=tornmask(w,h,22,12,24); o=np.zeros((h,w,4),'f4'); over(o,shade(m,10,.5,7)); inn=np.clip((d-6-(fbm(w,h,16,3,9)-.5)*10)/3,0,1); e=G(m,2)*6+G(inn,2)*3+fbm(w,h,7,4,3)*1.5; a,_,_=lit(e,1.,-125,50); c=(hx(col)*(1-inn[...,None])+hx(in_)*inn[...,None])*np.clip(.4+.6*a/.766,.5,1.1)[...,None]*(.96+.08*fbm(w,h,300,4,5))[...,None]; over(o,np.dstack([c,m*255])); save('etch/'+n,o,82)
+    wx=stamp('etch','leafseal','#b98d4a')
+    # พู่ทอง
+    w,h=170,430; k=2; o=np.zeros((h*k,w*k,4),'f4'); r=np.random.default_rng(4); c0=w*k/2
+    for j in range(900): z=r.random(); s_=r.uniform(-1,1); X0=c0+s_*24*k; X1=c0+s_*52*k+r.normal(0,5); P=[(X0+(X1-X0)*t**1.4+math.sin(t*5+s_*3)*3,(150+t*(236+r.uniform(-10,16)))*k) for t in np.linspace(0,1,16)]; cc=ramp(np.array([[np.clip(.30+.5*(1-abs(s_+.25))+.25*z,0,1)]],'f4'),'#5a3c10','#a87a2e','#dcb35c','#fbe6ae')[0,0]; cv2.polylines(o,[(np.array(P)*8).astype('i4')],False,(*map(float,cc),255.),2,cv2.LINE_AA,3)
+    rp=rope([(w/2-4,0),(w/2+3,50),(w/2,110)],6,120,w,('#6b4a16','#c79a44','#f8e2a8')); over(o,cv2.resize(rp,(w*k,120*k))); y,x=np.mgrid[:h*k,:w*k].astype('f4')
+    for yy,ra,rb in((128,30,27),(158,27,9)): q=np.hypot((x-c0)/(ra*k),(y-yy*k)/(rb*k)); d_=np.clip((1-q)*ra*k/2,0,1); l_=np.clip(1-np.hypot((x-c0)/(ra*k)+.35,(y-yy*k)/(rb*k)+.35)*.72,0,1)*(.82+.18*np.sin(x/k*1.1+y/k*.5)); over(o,np.dstack([ramp(l_,'#4a300c','#a87a2e','#e2bd66','#fff0c4'),d_*255]))
+    save('etch/tassel',small(o,w*k),86); li=np.ones((1071,900,3),'f4')*hx('#ebe3d7'); q=cv2.resize(sc,(900,round(900*sc.shape[0]/sc.shape[1]))); hh=min(1071,q.shape[0]); li[:hh]=q[:hh]; b,f=env('#465034',li,.14,'#b98d5e'); save('etch/gift-back',small(b,760),82); g=f.copy(); mid(g,small(wx,220),f.shape[1]*.5,f.shape[0]*.56); save('etch/gift-front',small(g,900),82)
+def vellum():
+    W,H=900,1950; y,x=np.mgrid[:H,:W].astype('f4')
+    def leather(m,c,bev=2.4,sd=3): e=G(m,3)*7*bev*.6+fbm(W,H,7,4,sd)*3.0+fbm(W,H,60,3,sd+2)*5; d,_,_=lit(e,1.,-128,50); return np.dstack([hx(c)*np.clip(.30+.70*d/.766,.35,1.25)[...,None]*(.9+.2*fbm(W,H,400,3,sd+4))[...,None],m*255])
+    o=np.zeros((H,W,4),'f4'); V=np.zeros((H,W,4),'f4')
+    # แผ่นไขบาง ๆ ห่อระหว่างซองกับการ์ด
+    pv=poly(W,H,[(.62,-.01),(.72,-.01),(.55,.17),(.30,.445),(.36,.54),(.56,.80),(.76,1.01),(.40,1.01),(.12,.5)]); fo=sum(a*np.sin(((x*c_+y*s_)/W)*f+p) for a,c_,s_,f,p in((.5,.9,.42,17,0),(.3,.95,.30,31,2),(.2,.8,-.55,23,1))); l=np.clip(.55+.38*fo+(fbm(W,H,240,4,6)-.5)*1.1,0,1); V=np.dstack([ramp(l,'#cfae9e','#ead6ca','#fffaf6'),pv*(.42+.44*l)*255]); ed=np.clip(cv2.morphologyEx(pv,cv2.MORPH_GRADIENT,np.ones((5,5))),0,1); V[...,:3]=V[...,:3]*(1-ed[...,None]*.6)+255*ed[...,None]*.6; V[...,3]=np.maximum(V[...,3],ed*150*pv); q=np.zeros((H,W,4),'f4'); over(q,shade(pv,16,.22,4)); over(q,V); save('vellum/veil',small(q,760),70)
+    bd=poly(W,H,[(-.01,-.01),(.60,-.01),(.52,.10),(.17,.452),(.17,.50),(.30,.62),(.60,1.01),(-.01,1.01)]); f1=poly(W,H,[(-.01,.02),(.10,.045),(.455,.205),(.45,.235),(.16,.455),(-.01,.49)]); f2=poly(W,H,[(-.01,.50),(.16,.50),(.44,.80),(.44,.83),(.12,1.01),(-.01,1.01)])
+    for m,c,sd in((bd,'#4a0e18',3),(f2,'#561320',9),(f1,'#5c1523',13)): q=shade(np.roll(m,5,1),15,.55,8); q[...,3]*=1 if m is bd else bd; over(o,q); over(o,leather(m,c,2.4,sd))
+    save('vellum/env',small(o,760),74); f=np.ones((H,W),'f4'); g=leather(f,'#561320',1.,21)[...,:3]; save('vellum/skin',small(g[:1500],700),58)
+    # ผ้าไหมพลิ้วมุมล่าง
+    K=('#cf9f93','#e6bfb3','#f9e4da'); R=('#2b0710','#5c1523','#8a3346'); q=waves(1100,560,[(lambda u:.10+.74*u**.62+.03*np.sin(u*9),K,.55,.5),(lambda u:.30+.52*u**.8+.035*np.sin(u*8+2),K,.78,.42),(lambda u:.42+.42*u**.7+.04*np.sin(u*7+4),K,.92,.40),(lambda u:.60+.62*u**.9+.03*np.sin(u*8+1),R,1.,.42),(lambda u:.78+.75*u+.02*np.sin(u*9+3),R,1.,.3)],4)
+    save('vellum/silk',q,78)
+    # ตราทองขอบกลีบดอก เว้นกลางไว้ใส่อักษรย่อ
+    n=460; y,x=np.mgrid[:n,:n].astype('f4'); a=np.arctan2(y-n/2,x-n/2); r=np.hypot(x-n/2,y-n/2)/(n/2); R_=.90+.055*np.cos(a*8+.4)+.012*np.sin(a*3); m=np.clip((R_-r)*n/2.4,0,1); hh=np.sqrt(np.clip(1-np.clip((r-.70)/(R_-.70),0,1)**2,0,1))*20*(r>.66)+np.clip(1-((r-.655)/.035)**2,0,1)*8+np.clip(1-((r-.60)/.012)**2,0,1)*3+fbm(n,n,40,3,2)*3; save('vellum/wax',metal(G(hh.astype('f4'),1.2),m,('#3a2a10','#7a5a26','#ac8440','#dcb870','#fbeabc'),1.,30,120,.4),86); wx=wp('vellum/wax')
+    b,f=env('#4a0e18',np.ones((1071,900,3),'f4')*hx('#f1dccd'),.14,'#c9a45c'); save('vellum/gift-back',small(b,760),82); g=f.copy(); mid(g,small(wx,210),f.shape[1]*.5,f.shape[0]*.56); save('vellum/gift-front',small(g,900),82)
 for t in ONLY: globals()[t](); print(t,flush=True)

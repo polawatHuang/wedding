@@ -53,7 +53,12 @@
     dusk: { name: 'โพล้เพล้ไฮเดรนเยีย', dots: ['#34496b', '#f4e9dc', '#7391c0'], dress: [['#34496b', 'น้ำเงินหม่น', 'Dusty navy'], ['#7f95b5', 'ฟ้าหม่น', 'Dusty blue'], ['#efe2cd', 'ครีมอุ่น', 'Warm cream']] },
     garden: { name: 'ซองขาวสวนเสจ', dots: ['#76834c', '#fdfdfa', '#c0d0bf'], dress: [['#76834c', 'เขียวมะกอก', 'Olive'], ['#a9b38a', 'เขียวเสจ', 'Sage'], ['#d9d29a', 'เหลืองนวล', 'Pale yellow']] },
     toile: { name: 'ภาพพิมพ์วิลล่าไวน์', dots: ['#4a0c18', '#ece3d3', '#b98d3c'], dress: [['#5a1220', 'ไวน์เบอร์กันดี', 'Burgundy'], ['#d8b798', 'เบจแชมเปญ', 'Champagne'], ['#8a5560', 'กุหลาบแห้ง', 'Dusty rose']] },
-    relief: { name: 'กระดาษฉลุโบตั๋น', dots: ['#6d1524', '#f6e6db', '#c4525a'], dress: [['#6d1524', 'แดงเบอร์กันดี', 'Burgundy'], ['#b5595f', 'กุหลาบเข้ม', 'Deep rose'], ['#dcb398', 'เบจพีช', 'Peach beige']] }
+    relief: { name: 'กระดาษฉลุโบตั๋น', dots: ['#6d1524', '#f6e6db', '#c4525a'], dress: [['#6d1524', 'แดงเบอร์กันดี', 'Burgundy'], ['#b5595f', 'กุหลาบเข้ม', 'Deep rose'], ['#dcb398', 'เบจพีช', 'Peach beige']] },
+    arch: { name: 'ซุ้มปูนมะลิขาว', dots: ['#4d6338', '#f4ede2', '#a99a7e'], dress: [['#4d6338', 'เขียวใบไม้', 'Leaf green'], ['#a3b08c', 'เขียวเสจ', 'Sage'], ['#dccbb0', 'เบจครีม', 'Cream beige']] },
+    podere: { name: 'ประตูสวนไซเปรส', dots: ['#3f4630', '#f3ece0', '#b9995a'], dress: [['#3f4630', 'เขียวมะกอกเข้ม', 'Deep olive'], ['#8a7a4e', 'ทองหม่น', 'Antique gold'], ['#d9c7a5', 'เบจทราย', 'Sand beige']] },
+    jade: { name: 'หินหยกเส้นทอง', dots: ['#0f3a2f', '#f5efe5', '#c9a45c'], dress: [['#0f3a2f', 'เขียวหยกเข้ม', 'Deep jade'], ['#b98d3c', 'ทอง', 'Gold'], ['#e3d5bd', 'แชมเปญ', 'Champagne']] },
+    etch: { name: 'ภาพพิมพ์กิ่งมะกอก', dots: ['#4b5238', '#efe7da', '#b98d4a'], dress: [['#4b5238', 'เขียวมะกอก', 'Olive'], ['#a59a7c', 'เบจเขียว', 'Khaki'], ['#e6dac4', 'ครีมกระดาษ', 'Paper cream']] },
+    vellum: { name: 'ซองไวน์กระดาษไข', dots: ['#5c1523', '#f6e7dc', '#c49a5a'], dress: [['#5c1523', 'ไวน์เบอร์กันดี', 'Burgundy'], ['#d3a08f', 'ชมพูนู้ด', 'Nude blush'], ['#c9a873', 'แชมเปญทอง', 'Champagne gold']] }
   };
   const FONTS = { hand: 'ลายมืออ่อนหวาน', classic: 'หรูคลาสสิก', modern: 'เรียบโมเดิร์น' };
   const NAMES = { gallery: 'รูปของเรา', count: 'นับถอยหลัง', place: 'สถานที่', plan: 'กำหนดการ', dress: 'การแต่งกาย', menu: 'เมนูอาหาร', gift: 'ซองของขวัญ', rsvp: 'ตอบรับคำเชิญ' };

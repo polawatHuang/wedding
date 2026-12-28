@@ -13,7 +13,7 @@ test('ค้นด้วยชื่อ สี สถานที่ และ�
   assert.equal(browse(CATALOG, { q: 'ธีม' }).total, THEMES.length, 'พิมพ์แค่คำว่าธีม ต้องเห็นทั้งหมด');
 });
 test('ค้นชื่อสี ได้เฉพาะธีมที่สีนั้นเป็นสีหลัก', () => {
-  const ids = (q) => browse(CATALOG, { q }).list.map((t) => t.id); assert.deepEqual(ids('เขียว').sort(), ['emerald', 'euca', 'forest', 'garden', 'gatsby', 'gilt', 'glass', 'ivy', 'olive']); assert.deepEqual(ids('สีเขียวเข้ม').sort(), ids('เขียว').sort());
+  const ids = (q) => { const { pages } = browse(CATALOG, { q }); return Array.from({ length: pages }, (_, i) => browse(CATALOG, { q, page: i + 1 }).list.map((t) => t.id)).flat(); }; assert.deepEqual(ids('เขียว').sort(), ['arch', 'emerald', 'etch', 'euca', 'forest', 'garden', 'gatsby', 'gilt', 'glass', 'ivy', 'jade', 'olive', 'podere']); assert.deepEqual(ids('สีเขียวเข้ม').sort(), ids('เขียว').sort());
   for (const [q, h] of [['ฟ้า', 'ฟ้า'], ['สีชมพู', 'ชมพู'], ['แดง', 'แดง'], ['ม่วง', 'ม่วง'], ['ครีม', 'ครีม']]) for (const id of ids(q)) assert.ok(THEMES.find((t) => t.id === id).hues.includes(h), `${q} ได้ ${id} ทั้งที่ไม่ใช่สีหลัก`);
   for (const t of THEMES) assert.ok(t.hues?.length && t.hues.length <= 3, `${t.id} ไม่ได้บอกสีหลัก`); assert.ok(ids('สวนสีชมพู').length, 'สีคู่กับคำอื่นยังเจอ');
 });

@@ -16,7 +16,7 @@ def band(a,test,col,k=1.,g=1.):
     m=G(np.clip(test,0,1)[...,0],2)[...,None]*k; return a*(1-m)+lum(a)**g*hx(col)*1.6*m
 R,G_,B=lambda a:a[...,:1],lambda a:a[...,1:2],lambda a:a[...,2:]
 blue=lambda a:(B(a)-R(a)-.04)/.10; greenish=lambda a:(G_(a)-np.maximum(R(a),B(a))-.01)/.05; purple=lambda a:(np.minimum(R(a),B(a))-G_(a)-.02)/.08; skin=lambda a:np.clip((R(a)-B(a)-.10)/.18,0,1)*np.clip((R(a)-G_(a)-.03)/.08,0,1)
-W=sys.argv[1:] or 'mocha emerald folk meadow olive navy locket glass gilt euca letter mauve terra dusk garden toile relief'.split()
+W=sys.argv[1:] or 'mocha emerald folk meadow olive navy locket glass gilt euca letter mauve terra dusk garden toile relief arch podere jade etch vellum'.split()
 if 'mocha' in W:
     g=lambda c,**k:grade(c,.72,'#2c1a10','#ffeeda',.26,1.03,k.get('gam',.96)); sv('mocha/lead',g(cr('8231428',.02,.10,.96,1000,1300))); sv('mocha/coda',g(cr('3785644',.22,0,.62,1000,1080),gam=.86)); sv('mocha/barn',g(cr('713643',.18,0,.64,1000,1000),gam=.9)); sv('mocha/table',g(cr('15270073',0,.30,1,1100,880)))
 if 'emerald' in W:
@@ -54,3 +54,16 @@ if 'toile' in W:
 if 'relief' in W:
     g=lambda c,s=.75,gam=1.:grade(c,s,'#2b0c12','#ffeadb',.26,1.02,gam); sv('relief/lead',g(cr('38621540',.24,.36,.56,1000,1240),.8,.72)); sv('relief/coda',g(cr('8289296',.0,.12,1,1000,1250),.8)); sv('relief/table',g(cr('39820687',0,.3,1,1100,880),.7,.85))
     sv('relief/fab1',grade(cr('8465948',.0,.0,.6,420,560),0,'#1d0208','#c0384c',1.0,1.25,2.6)); sv('relief/fab2',grade(cr('1545348',.28,.04,.46,420,560),.25,'#2b1710','#d9b698',.8,1.05,.62)); sv('relief/fab3',grade(cr('8465948',.3,.1,.6,420,560),.2,'#8d5044','#f3cdbb',.9,1.1,1.3))
+if 'arch' in W:
+    g=lambda c,s=.75,gam=1.:grade(c,s,'#1f2a16','#fff6e8',.18,1.0,gam); sv('arch/lead',g(cr('26741258',.12,.20,.76,1000,1250),.75,.8)); sv('arch/barn',g(cr('37989312',.20,.0,.62,1000,1240),.7,.72)); sv('arch/coda',g(cr('10383768',.04,.02,.92,1000,1200),.75,.85)); sv('arch/table',g(cr('37415974',0,.0,1,1100,730),.6,.85))
+if 'podere' in W:
+    g=lambda c,s=.7,gam=1.:grade(c,s,'#1a1c10','#fff0da',.24,1.03,gam); sv('podere/lead',g(cr('33363331',.24,.0,.46,1000,1360),.75,.85)); sv('podere/barn',g(cr('28546322',.02,.20,.96,1000,1120),.6,.9)); sv('podere/coda',g(cr('948185',.0,.0,1,1000,1240),.75,.72)); sv('podere/table',g(cr('35985242',0,.0,1,1100,730),.7,.72))
+    sv('podere/g1',g(cr('35985244',.18,.0,.60,520,700),.75,.68)); sv('podere/g2',g(cr('34808249',.06,.10,.88,520,700),.6)); sv('podere/g3',g(cr('2253866',.24,.0,.52,520,660),.7,.8)); sv('podere/g4',g(cr('40561645',.08,.10,.80,520,440),.6,.85))
+if 'jade' in W:
+    c=cr('15984476',.16,.0,.66,1000,1240); l=lum(c); b=np.clip(blue(c),0,1); dk=np.clip((.42-l)/.12,0,1); c=band(c,b*dk,'#1d5a49',.95,.85); c=band(c,b*(1-dk),'#cfc8bb',.88,.9); c=c*(1-np.clip((l-.80)/.12,0,1)*np.clip(1-skin(c)*3,0,1)*np.linspace(1,.0,c.shape[0])[:,None,None]**.6*(1-hx('#c4baa9'))); sv('jade/lead',grade(c,.7,'#0a1f18','#fff0de',.22,1.02,.95))
+    g=lambda c,s=.7,gam=1.:grade(c,s,'#061712','#fff0dc',.24,1.04,gam); sv('jade/coda',g(cr('37711907',.08,.26,.84,1000,1220),.75,.82)); sv('jade/barn',g(cr('37331161',0,.16,1,1000,760),.75,.75)); sv('jade/table',g(cr('35985204',0,.36,1,1100,880),.65,.8))
+if 'etch' in W:
+    bw=lambda c,gam=1.:(lum(c)**gam)*np.array([1.,.975,.935],'f4')*.96+.02; g=lambda c,s=.55,gam=1.:grade(c,s,'#211f14','#fbecd6',.28,1.02,gam)
+    sv('etch/lead',bw(cr('40450834',.06,.03,.86,900,1240),.92)); sv('etch/walk',g(cr('36604901',.30,.14,.66,640,1000),.6,.9)); sv('etch/duo',g(cr('34574357',.04,.26,.80,640,1000),.6,.9)); sv('etch/cloth',g(cr('7166021',.10,.02,.88,480,500),.7,.9)); sv('etch/coda',g(cr('40101804',.12,.34,.72,1000,1200),.6,.8)); sv('etch/table',g(cr('29040917',0,.0,1,1100,730),.5,.9))
+if 'vellum' in W:
+    g=lambda c,s=.7,gam=1.:grade(c,s,'#2a0a10','#ffeadb',.28,1.0,gam); c=cr('4873580',.18,.0,.62,1000,1080); c=band(c,greenish(c),'#8a6a5c',.7); sv('vellum/coda',g(c,.6,.95)); sv('vellum/lead',g(cr('10895030',.40,.0,.55,1000,1180),.8,.72)); sv('vellum/table',g(cr('30742026',0,.34,1,1100,880),.75,.8))

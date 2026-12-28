@@ -10,7 +10,7 @@
 :root:lang(th)[data-font=classic]{--serif:'Noto Serif Thai','Cormorant Garamond',serif;--script:'Srisakdi','Great Vibes',cursive}
 :root:lang(th)[data-font=modern]{--serif:'Noto Serif Thai','Cormorant Garamond',serif;--script:'Noto Serif Thai','Italiana',serif}
 /* ธีมที่ชื่อเป็นตัวพิมพ์ ใช้ฟอนต์เดียวทั้งการ์ด (ลูกค้าเปลี่ยนแบบอักษรเองได้เหมือนเดิม) */
-:root:is([data-theme=seal],[data-theme=velvet],[data-theme=emerald],[data-theme=folk],[data-theme=glass],[data-theme=gilt],[data-theme=mauve],[data-theme=garden],[data-theme=toile]):not([data-font=classic],[data-font=modern]){--show:var(--serif)}
+:root:is([data-theme=seal],[data-theme=velvet],[data-theme=emerald],[data-theme=folk],[data-theme=glass],[data-theme=gilt],[data-theme=mauve],[data-theme=garden],[data-theme=toile],[data-theme=arch],[data-theme=podere],[data-theme=jade],[data-theme=etch],[data-theme=vellum]):not([data-font=classic],[data-font=modern]){--show:var(--serif)}
 :root{--head:var(--show)!important;--fine:var(--serif)!important}
 
 #card,#envelope,#thanks,#gate{font-style:normal}
@@ -43,3 +43,5 @@
 #card .btn{font-size:var(--t1);font-weight:600}
 :lang(th) #thanks .words :is(h2,.pair){font-weight:var(--hw,700)}
 :is(.words,.flap-text) .formal{font-size:var(--t1);font-weight:500}
+/* ตัวเลขแบบสูงเท่ากันทุกธีม: ฟอนต์อังกฤษเดิมวาดเลข 1 เหมือนตัว I ทำให้อ่านวันกับเวลาผิด */
+#card *,#gate *{font-variant-numeric:lining-nums!important}#card .clock *,#card #count *{font-variant-numeric:lining-nums tabular-nums!important}

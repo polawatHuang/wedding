@@ -5,7 +5,7 @@ import { z } from 'zod';
 const text = (n) => z.string().max(n);
 const image = z.string().regex(/^(assets\/[a-z0-9-]+\.(webp|png)|file:[a-f0-9]{32}\.(jpg|png))$/);
 /** ธีมที่เซิร์ฟเวอร์รับ ส่งให้หน้าเว็บรู้ด้วย หน้าเว็บรุ่นใหม่กว่าจะได้ไม่ให้เลือกธีมที่ยังบันทึกไม่ได้ */
-export const SKINS = ['rose', 'lavender', 'blue', 'sage', 'lotus', 'night', 'sky', 'villa', 'palace', 'vine', 'coast', 'forest', 'fair', 'space', 'zoo', 'seal', 'gatsby', 'velvet', 'ivy', 'pearl', 'autumn', 'mocha', 'emerald', 'folk', 'meadow', 'olive', 'navy', 'locket', 'glass', 'gilt', 'euca', 'letter', 'mauve', 'terra', 'dusk', 'garden', 'toile', 'relief'];
+export const SKINS = ['rose', 'lavender', 'blue', 'sage', 'lotus', 'night', 'sky', 'villa', 'palace', 'vine', 'coast', 'forest', 'fair', 'space', 'zoo', 'seal', 'gatsby', 'velvet', 'ivy', 'pearl', 'autumn', 'mocha', 'emerald', 'folk', 'meadow', 'olive', 'navy', 'locket', 'glass', 'gilt', 'euca', 'letter', 'mauve', 'terra', 'dusk', 'garden', 'toile', 'relief', 'arch', 'podere', 'jade', 'etch', 'vellum'];
 const section = z.enum(['gallery', 'count', 'place', 'plan', 'dress', 'menu', 'gift', 'rsvp']);
 const words = z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9]{0,30}$/), z.union([text(400), z.array(z.union([text(300), z.array(text(300)).max(2)])).max(12)]));
 
