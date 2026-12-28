@@ -414,7 +414,7 @@ test('คนเยอะเกินที่เครื่องไหว: ต
 });
 
 test('บทความ: ร่างไม่หลุดออกหน้าเว็บ เผยแพร่ แก้ เอาลง และลบได้เฉพาะผู้ดูแล', async () => {
-  const t = await boss('boss', MY); const first = (await call('/api/articles')).body.list; assert.equal(first[0].slug, 'why-beautiful-wedding-ecard'); assert.equal(first[0].body, undefined);
+  const t = await boss('boss', MY); const first = (await call('/api/articles')).body.list; assert.deepEqual(first.map((r) => r.slug).sort(), ['thai-wedding-tradition-origins', 'why-beautiful-wedding-ecard']); assert.equal(first[0].body, undefined);
   assert.match((await call('/api/articles/why-beautiful-wedding-ecard')).body.body, /เช็กลิสต์/); assert.equal((await call('/api/config')).body.articles, true);
   const a = { title: 'ทดสอบ', slug: '', summary: '', cover: '', body: 'สั้น' };
   assert.equal((await call('/api/admin/articles', { method: 'POST', body: a })).status, 401); assert.equal((await call('/api/admin/articles')).status, 401);
