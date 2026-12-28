@@ -9,16 +9,17 @@ const LineIn = ({ children }) => { const [busy, setBusy] = useState(false); retu
 
 /** ที่ลงหลังเข้าสู่ระบบ: การ์ด แขก และเกม อยู่ในหน้าเดียว ลูกค้าไม่ต้องเดาว่าอะไรอยู่ตรงไหน */
 export default function My() {
-  const o = useOwner(); const auto = useRef(false); const [busy, setBusy] = useState(''); const [paid, setPaid] = useState(false);
+  const o = useOwner(); const auto = useRef(false); const [busy, setBusy] = useState(''); const [paid, setPaid] = useState(false); const [bye, setBye] = useState(false);
   // กดเข้าด้วย LINE มาจากหน้าแรก ไปต่อให้เลย ไม่ต้องกดซ้ำ
   useEffect(() => { if (!o || auto.current || location.hash !== '#line') return; auto.current = true; history.replaceState(null, '', location.pathname); if (o.user) return; if (o.config.line) signIn('/my'); else toast.bad('ตอนนี้เข้าด้วย LINE ไม่ได้ ใช้งานต่อได้เลยโดยไม่ต้องเข้าสู่ระบบ'); }, [o]);
   if (!o) return <section className="mine wait"><p role="status">กำลังเปิดงานของคุณ</p></section>;
   const { card, user, list, config } = o; const { Cloud } = window; const due = Boolean(card?.slug && Cloud.me?.due && !paid);
   const out = async () => { await Cloud.signOut(); location.reload(); };
+  const leave = async () => { if (!bye) { setBye(true); return; } try { await Cloud.leave(); try { sessionStorage['wedding-say'] = 'ลบบัญชีแล้ว'; } catch { /* แค่ไม่ได้บอกผล */ } location.reload(); } catch (e) { oops(e); setBye(false); } };
   const swap = async (id) => { setBusy(id); try { if (Cloud.me?.dirty) await Cloud.save(); const m = await Cloud.openCard(id); if (m) toast.bad(m); else location.reload(); } catch (e) { oops(e); } setBusy(''); };
   const drop = async () => { setBusy('drop'); try { const m = await Cloud.drop(); if (m) { try { sessionStorage['wedding-say'] = m; } catch { /* แค่ไม่ได้บอกผล */ } location.reload(); return; } } catch (e) { oops(e); } setBusy(''); };
   const Picks = ({ all }) => <div className="which" role="group" aria-label="เลือกการ์ด">{list.filter((c) => all || list.length > 1).map((c) => <button type="button" key={c.id} aria-pressed={c.id === card?.id} disabled={Boolean(busy)} onClick={() => c.id !== card?.id && swap(c.id)}>{c.names}<small>{c.published_at ? 'ส่งแล้ว' : 'ฉบับร่าง'}</small></button>)}</div>;
-  const Who = () => (user ? <p className="hi">เข้าด้วย LINE ของ <b>{user.name || 'คุณ'}</b> <button type="button" onClick={out}>ออกจากระบบ</button></p> : config.line ? <div className="keepit"><LineIn>เข้าด้วย LINE</LineIn><p>{card ? 'เก็บงานนี้ไว้ในบัญชี เปิดจากเครื่องไหนก็ได้' : 'เคยทำไว้แล้ว เปิดต่อจากบัญชีของคุณ'}</p></div> : null);
+  const Who = () => (user ? <p className="hi">เข้าด้วย LINE ของ <b>{user.name || 'คุณ'}</b> <button type="button" onClick={out}>ออกจากระบบ</button>{config.can_leave && <button type="button" onClick={leave}>{bye ? 'กดอีกครั้ง ลบชื่อ LINE ออกจากระบบ' : 'ลบบัญชี'}</button>}</p> : config.line ? <div className="keepit"><LineIn>เข้าด้วย LINE</LineIn><p>{card ? 'เก็บงานนี้ไว้ในบัญชี เปิดจากเครื่องไหนก็ได้' : 'เคยทำไว้แล้ว เปิดต่อจากบัญชีของคุณ'} เราเก็บแค่ชื่อและรหัสผู้ใช้ LINE <a href="/privacy">นโยบายความเป็นส่วนตัว</a></p></div> : null);
 
   if (!card) return (<section className="mine first"><h1>{user ? `ยินดีต้อนรับ ${user.name || ''}` : 'งานแต่งของคุณ เริ่มตรงไหนก่อนดี'}</h1><p className="lead">เริ่มจากอันไหนก่อนก็ได้ ทั้งสองอย่างใช้ชื่อและลิงก์เดียวกัน</p>
     {list.length > 0 && <Picks all />}

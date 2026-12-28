@@ -24,7 +24,7 @@
 .lp .new .bin{border:0;background:none;min-height:44px;padding:0;color:#a3182c;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}@media(min-width:561px){.lp .new .bin{margin-left:auto}}
 
 /* เช็กอินและรีวิวในหน้างานของฉัน */
-.checkins li{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}.checkins li .bin{grid-column:3;grid-row:1}
+:is(.checkins,.do .can) li{grid-template-columns:minmax(0,1fr) auto auto;align-items:center}:is(.checkins,.do .can) li .bin{grid-column:3;grid-row:1}
 .lp .do.checkins{grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto;gap:clamp(20px,4vw,56px);align-items:start;background:linear-gradient(110deg,#fffdfa 45%,#fbe3d3)}.checkins>div{display:grid;gap:14px}.checkins .code{display:grid;gap:8px;justify-items:center;padding:14px 14px 10px;background:#fff;border-radius:20px;color:#5c1420;text-decoration:none;font-weight:600;box-shadow:0 18px 36px -20px #5c1420aa}.lp .checkins .code img{width:clamp(180px,19vw,250px);height:auto}
 .byhand{display:grid;grid-template-columns:minmax(0,1fr) 110px auto;gap:6px 12px;align-items:end;padding:8px 0 14px}.byhand label{font-weight:600;font-size:16px;grid-row:1}.byhand label:nth-of-type(2){grid-column:2}.byhand :is(input,.go){grid-row:2;min-height:50px}.byhand input,.rate :is(input:not([type=radio]),textarea){width:100%;border:1.5px solid #b8606a;border-radius:12px;background:#fffaf6;padding:8px 14px;color:#5c1420}
 .do .bin,.do button.see{border:0;background:none;color:inherit;min-height:44px;padding:0;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}.do .bin{color:#a3182c;font-size:16px}

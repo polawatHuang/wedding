@@ -50,6 +50,7 @@ function Join({ card, onJoin }) {
       <h1 className="script">เข้าห้องเกม</h1><label htmlFor="name">ชื่อที่จะขึ้นจอ</label><input id="name" value={name} maxLength={40} required onChange={(e) => setName(e.target.value)} placeholder="เช่น สมชาย โต๊ะ 5" />
       <fieldset><legend>คุณอยู่ทีมไหน</legend>{['a', 'b'].map((k) => <button type="button" key={k} className={k} aria-pressed={team === k} onClick={() => setTeam(k)}>ทีม{card[k]}</button>)}</fieldset>
       <button className="main" disabled={busy}>เข้าห้อง</button>
+      <p className="pdpa">ชื่อ ทีม และคะแนนจะขึ้นจอในงาน ใช้ชื่อเล่นได้ <a href="/privacy" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a></p>
     </form>);
 }
 function Bingo({ s, board, me, card, claim, refresh }) {

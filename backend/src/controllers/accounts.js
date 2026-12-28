@@ -29,6 +29,7 @@ export const lineCallback = async (req, res) => {
 export const exchange = async (req, res) => res.json(await auth.exchange(req.body));
 export const signOut = async (req, res) => res.json(await auth.signOut(req.get('authorization')));
 export const requireUser = async (req, res, next) => { req.user = await auth.whoami(req.get('authorization'), 'user'); if (!req.user) throw new AppError(401, 'sign_in', 'เข้าสู่ระบบด้วย LINE อีกครั้ง'); next(); };
+export const leave = async (req, res) => res.json(await auth.leave(req.user));
 export const myCards = async (req, res) => res.json({ list: await cards.mine(req.user) });
 /* ---------- การ์ดของฉัน ---------- */
 export const claim = async (req, res) => { const u = await auth.whoami(req.get('x-session') ? `Bearer ${req.get('x-session')}` : '', 'user'); if (!u) throw new AppError(401, 'sign_in', 'เข้าสู่ระบบด้วย LINE อีกครั้ง'); res.json(await cards.claim(req.card, u)); };

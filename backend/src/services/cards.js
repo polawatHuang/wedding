@@ -107,6 +107,8 @@ export async function reply(slug, body) {
   await repo.putRsvp({ id: c.id, ...r }); return { ok: true };
 }
 export async function replies(c) {
-  const list = (await repo.listRsvps(c.id)).map((r) => ({ name: r.name, going: Boolean(r.going), guests: r.guests, note: r.note, at: r.updated_at }));
+  const list = (await repo.listRsvps(c.id)).map((r) => ({ id: r.id, name: r.name, going: Boolean(r.going), guests: r.guests, note: r.note, at: r.updated_at }));
   const yes = list.filter((r) => r.going); return { list, going: yes.reduce((n, r) => n + r.guests, 0), declined: list.length - yes.length };
 }
+/** แขกขอลบชื่อ คู่บ่าวสาวลบให้ได้ทันทีตามสิทธิใน PDPA */
+export async function dropReply(c, id) { if (!/^\d{1,15}$/.test(id) || !await repo.dropRsvp(c.id, Number(id))) throw new AppError(404, 'gone', 'ไม่พบชื่อนี้ อาจถูกลบไปแล้ว'); return replies(c); }

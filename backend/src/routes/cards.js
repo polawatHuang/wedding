@@ -20,6 +20,7 @@ cards.get('/cards/:id/pay', a.payStatus);
 cards.put('/cards/:id/code', json, a.payCode);
 cards.post('/cards/:id/pay', limit(30, 60), express.raw({ type: ['image/jpeg', 'image/png'], limit: '5mb' }), a.paySlip);
 cards.get('/cards/:id/rsvps', c.replies);
+cards.delete('/cards/:id/rsvps/:rid', c.dropReply);
 cards.get('/cards/:id/checkins', c.arrived);
 cards.post('/cards/:id/checkins', json, c.addArrived);
 cards.delete('/cards/:id/checkins', c.clearArrived);

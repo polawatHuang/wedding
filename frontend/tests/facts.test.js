@@ -14,3 +14,4 @@ test('มี 1,000 ธีม ข้อความยังไม่ยาวเ
   const many = Array.from({ length: 1000 }, (_, i) => ({ id: `theme-${i}`, name: `ธีมทดสอบที่ ${i}`, cats: ['garden'] })); const t = facts(shop, [], many); assert.ok(t.includes('theme-999')); assert.ok(t.length < 60000, String(t.length));
 });
 test('ข้อความจากหน้าเว็บอ่านรู้เรื่อง', () => assert.equal(plain([el('p', 'ก', el('b', 'ข')), el('p', 'ค')]), 'กข\nค\n'));
+test('ข้อความในกลุ่มที่ไม่มีแท็กครอบต้องไม่ทำให้อ่านพัง', () => assert.equal(plain(el('p', 'ก', el(Symbol('fragment'), 'ข', el('a', 'ค')))), 'กขค\n'));

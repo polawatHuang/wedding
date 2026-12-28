@@ -87,6 +87,10 @@ test('แขกตอบรับ: ส่งซ้ำเป็นการแก
   assert.equal((await say({ name: ' ' })).status, 400); assert.equal((await say({ guests: 99 })).status, 400);
   const r = (await call(`/api/cards/${c.id}/rsvps`, { key: c.key })).body; assert.equal(r.list.length, 2); assert.equal(r.going, 3); assert.equal(r.declined, 1);
   assert.equal((await call(`/api/cards/${c.id}/rsvps`)).status, 403);
+  // แขกขอลบชื่อตาม PDPA: เจ้าของลบได้ คนอื่นและเจ้าของการ์ดใบอื่นลบไม่ได้
+  const rid = r.list[0].id; const drop = (id, key, n = rid) => call(`/api/cards/${id}/rsvps/${n}`, { method: 'DELETE', key }); const o = await make();
+  assert.equal((await drop(c.id)).status, 403); assert.equal((await drop(o.id, o.key)).status, 404); assert.equal((await drop(c.id, c.key, 'x')).status, 404);
+  assert.equal((await drop(c.id, c.key)).body.list.length, 1); assert.equal((await drop(c.id, c.key)).status, 404);
 });
 
 test('การ์ดหมดอายุ 1 ปีหลังวันงาน', async () => {
@@ -467,3 +471,10 @@ test('บทความ: แบ่งหน้า และค้นภาษ�
   assert.deepEqual([(await get({ page: 999 })).list.length, (await get({ page: '-1' })).page, (await get({ page: 'x' })).page], [0, 1, 1]); await pool.query("DELETE FROM articles WHERE slug LIKE 'p-%'");
 });
 
+test('ลบบัญชี LINE: ต้องลบการ์ดก่อน ลบแล้วหลุดทุกเครื่อง', async () => {
+  const enter = async () => (await call('/api/auth/line/exchange', { method: 'POST', body: { code: (await login('Uleave')).to.split('#login=')[1], verifier: 'v'.repeat(40) } })).body.token;
+  const [t, t2] = [await enter(), await enter()]; const bye = (x) => call('/api/me', { method: 'DELETE', headers: { authorization: `Bearer ${x}` } }); const c = await make();
+  assert.equal((await call('/api/me', { method: 'DELETE' })).status, 401); await call(`/api/cards/${c.id}/claim`, { method: 'POST', key: c.key, headers: { 'x-session': t } });
+  assert.equal((await bye(t)).body.error.code, 'has_cards'); assert.equal((await call(`/api/cards/${c.id}`, { method: 'DELETE', key: c.key })).status, 200);
+  assert.equal((await bye(t)).status, 200); assert.equal((await bye(t2)).status, 401); assert.equal((await pool.query("SELECT COUNT(*) n FROM users WHERE line_sub = 'Uleave'"))[0][0].n, 0);
+});

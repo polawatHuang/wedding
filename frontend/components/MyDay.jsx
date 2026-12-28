@@ -8,7 +8,8 @@ const copy = async (text, ok) => { try { await navigator.clipboard.writeText(tex
 
 /** แขกที่ตอบรับ: ยอดคน รายชื่อ และดาวน์โหลดรวมกับคนที่เช็กอิน */
 export function Guests({ card, checkin }) {
-  const [r, setR] = useState(null); const [err, setErr] = useState(false);
+  const [r, setR] = useState(null); const [err, setErr] = useState(false); const [sure, setSure] = useState(''); const [busy, setBusy] = useState(false);
+  const drop = async (x) => { if (sure !== x.id) { setSure(x.id); return; } setBusy(true); try { setR(await window.Cloud.replies(x.id)); setSure(''); toast.ok(`ลบ ${x.name} แล้ว`); } catch (e) { oops(e); } setBusy(false); };
   useEffect(() => { if (card.slug) window.Cloud.replies().then(setR).catch(() => setErr(true)); }, [card.slug]);
   // ดึงใหม่ทุกครั้งที่กด ไฟล์จึงเป็นรายชื่อล่าสุดเสมอ
   const all = async () => { const [a, b] = await Promise.all([window.Cloud.replies(), checkin ? window.Cloud.arrivals() : { list: [] }]); setR(a); const v = rows(a.list, b.list); if (!v.length) throw new Error('ยังไม่มีรายชื่อให้ดาวน์โหลด ส่งลิงก์การ์ดให้แขกก่อน'); return v; };
@@ -23,7 +24,7 @@ export function Guests({ card, checkin }) {
   return (<article className="do"><h2>รายชื่อแขก</h2>
     {!card.slug ? <p>ส่งลิงก์การ์ดแล้ว ชื่อแขกกับจำนวนคนจะขึ้นที่นี่</p> : err ? <p>โหลดรายชื่อไม่ได้ โหลดหน้านี้ใหม่อีกครั้ง</p> : !r ? <p>กำลังโหลดรายชื่อ</p> : <>
       {!r.list.length ? <p>ยังไม่มีใครตอบ คัดลอกลิงก์การ์ดส่งให้แขกได้เลย</p> : <><p className="sum"><b>{r.going}</b> คนจะมา{r.declined > 0 && <span> มาไม่ได้ {r.declined} คำตอบ</span>}</p>
-        <details><summary>ดูรายชื่อและคำอวยพร</summary><ul>{r.list.map((x, i) => <li key={i}><b>{x.name}</b><span>{x.going ? `${x.guests} คน` : 'มาไม่ได้'}</span>{x.note && <q>{x.note}</q>}</li>)}</ul></details></>}
+        <details><summary>ดูรายชื่อและคำอวยพร</summary><ul className={r.list[0].id ? 'can' : ''}>{r.list.map((x, i) => <li key={x.id ?? i}><b>{x.name}</b><span>{x.going ? `${x.guests} คน` : 'มาไม่ได้'}</span>{x.note && <q>{x.note}</q>}{x.id && <button type="button" className="bin" disabled={busy} aria-label={sure === x.id ? `กดอีกครั้งเพื่อลบ ${x.name}` : `ลบ ${x.name}`} onClick={() => drop(x)}>{sure === x.id ? 'กดอีกครั้งเพื่อลบ' : 'ลบ'}</button>}</li>)}</ul></details></>}
       <div className="btns"><button type="button" className="go big ghost" onClick={save}>ดาวน์โหลดรายชื่อ</button><button type="button" className="see" onClick={() => all().then((v) => copy(tsv(v), `คัดลอก ${v.length} รายชื่อแล้ว วางใน Google Sheets ได้เลย`)).catch(oops)}>คัดลอกเป็นตาราง</button></div></>}</article>);
 }
 

@@ -30,7 +30,7 @@ function Sign({ card, first, send, back }) {
     <div className="heads"><span id="ck-g">มากี่คน</span><div role="group" aria-labelledby="ck-g"><button type="button" aria-label="ลดหนึ่งคน" disabled={f.guests < 2} onClick={() => put({ guests: f.guests - 1 })}>−</button><output aria-live="polite">{f.guests}</output><button type="button" aria-label="เพิ่มหนึ่งคน" disabled={f.guests > 19} onClick={() => put({ guests: f.guests + 1 })}>+</button></div></div>
     <label htmlFor="ck-w">คำอวยพร <small>ไม่เขียนก็ได้</small></label><textarea id="ck-w" rows={2} value={f.note} onChange={(e) => put({ note: e.target.value })} maxLength={300} placeholder={`ถึง ${card.a} กับ ${card.b}`} />
     <button className="stampit" disabled={busy}>{busy ? 'กำลังเช็กอิน' : first.key ? 'บันทึก' : 'เช็กอิน'}</button>{back && <button type="button" className="quiet" onClick={back}>ยกเลิก</button>}
-    <p className="who">ชื่อและคำอวยพรเห็นได้เฉพาะบ่าวสาว ชื่อจะขึ้นจอในงานตอนต้อนรับและสุ่มรางวัล</p></form>);
+    <p className="who">ชื่อและคำอวยพรเห็นได้เฉพาะบ่าวสาว ชื่อจะขึ้นจอในงานตอนต้อนรับและสุ่มรางวัล <a href="/privacy" target="_blank" rel="noopener">นโยบายความเป็นส่วนตัว</a></p></form>);
 }
 
 function Done({ card, list, again, fix }) {

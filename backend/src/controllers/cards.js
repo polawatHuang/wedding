@@ -11,6 +11,7 @@ export const remove = async (req, res) => res.json(await cards.removeOwn(req.car
 export const addImage = async (req, res) => res.status(201).json(await cards.addImage(req.card, req.body));
 export const publish = async (req, res) => res.json(await cards.publish(req.card, req.body));
 export const replies = async (req, res) => res.json(await cards.replies(req.card));
+export const dropReply = async (req, res) => res.json(await cards.dropReply(req.card, req.params.rid));
 export const open = async (req, res) => res.json(await cards.open(req.params.slug));
 export const arrive = async (req, res) => res.status(201).json(await checkins.arrive(req.card, req.body));
 export const arrived = async (req, res) => res.json(await checkins.list(req.card));

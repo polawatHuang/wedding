@@ -17,6 +17,12 @@ export async function whoami(header, kind) { const t = bearer(header); return t 
 export async function whoAdmin(header) { const id = await whoami(header, 'admin'); return id && await repo.adminById(id) ? id : null; }
 export async function signOut(header) { const t = bearer(header); if (t) await repo.dropSession(sha256(t)); return { ok: true }; }
 
+/** ลบบัญชี LINE ออกจากระบบเรา ต้องไม่มีการ์ดค้าง ไม่งั้นการ์ดจะไม่มีเจ้าของและไม่มีใครลบรูปได้ */
+export async function leave(id) {
+  if (!await repo.removeUser(id)) throw new AppError(409, 'has_cards', 'ลบการ์ดในบัญชีนี้ก่อน แล้วค่อยลบบัญชี การ์ดที่มีรายการจ่ายเงิน ทักร้านให้ช่วยลบ');
+  await repo.dropUserSessions(id); return { ok: true };
+}
+
 /* LINE Login: หน้าเว็บอยู่คนละโดเมนกับ API จึงส่งรหัสครั้งเดียวกลับทาง # แล้วแลกเป็น session
    รหัสผูกกับเครื่องที่เริ่มเข้าสู่ระบบ คนอื่นได้ลิงก์ไปก็ใช้ไม่ได้ */
 const callback = () => `${env.apiUrl}/api/auth/line/callback`;

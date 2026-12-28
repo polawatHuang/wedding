@@ -38,3 +38,4 @@
 @media(max-width:620px){.signs .bar{flex-wrap:wrap;gap:4px 16px}.signs .bar p{order:3;flex:1 1 100%;font-size:15px}.signs .bar button{margin-left:auto}}
 @page{size:A4 portrait;margin:0}@media print{html,body{height:auto!important;background:none}.signs{padding:0;background:none;min-height:0}.signs .bar,#toasts{display:none}.a4{--u:1mm;margin:0;box-shadow:none;break-after:avoid;height:296mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 @media(prefers-reduced-motion:reduce){.ink,.stamp,.won h1,.door .hello h1,.arrive:has(.won){animation:none}}
+.sign .who a{color:inherit;text-underline-offset:4px}

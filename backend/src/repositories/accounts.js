@@ -3,6 +3,9 @@ import { query } from '../db.js';
 const one = async (sql, p) => (await query(sql, p))[0] ?? null;
 export async function upsertUser(sub, name) { await query('INSERT INTO users (line_sub, name) VALUES (:sub, :name) ON DUPLICATE KEY UPDATE name = :name', { sub, name }); return one('SELECT id, name FROM users WHERE line_sub = :sub', { sub }); }
 export const user = (id) => one('SELECT id, name FROM users WHERE id = :id', { id });
+// เช็กการ์ดในคำสั่งเดียวกับการลบ การ์ดที่เพิ่งผูกพร้อมกันจึงไม่หลุดจากเจ้าของ
+export const removeUser = async (id) => (await query('DELETE FROM users WHERE id = :id AND NOT EXISTS (SELECT 1 FROM cards c WHERE c.user_id = :id)', { id })).affectedRows === 1;
+export const dropUserSessions = (id) => query("DELETE FROM sessions WHERE kind IN ('user', 'login') AND owner_id = :id", { id });
 export const putAdmin = (name, hash) => query('INSERT INTO admins (username, password_hash) VALUES (:name, :hash) ON DUPLICATE KEY UPDATE password_hash = :hash, totp = NULL, totp_step = 0', { name, hash });
 export const admin = (name) => one('SELECT id, password_hash, totp, totp_step FROM admins WHERE username = :name', { name });
 export const adminById = (id) => one('SELECT id, username, password_hash, totp, totp_step FROM admins WHERE id = :id', { id });

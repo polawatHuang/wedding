@@ -19,6 +19,7 @@ accounts.get('/auth/line/callback', limit(60, 10), a.lineCallback);
 accounts.post('/auth/line/exchange', limit(60, 10), json, a.exchange);
 accounts.post('/auth/sign-out', a.signOut);
 accounts.get('/me/cards', a.requireUser, a.myCards);
+accounts.delete('/me', limit(20, 15), a.requireUser, a.leave);
 accounts.post('/admin/login', limit(10, 15), json, a.adminLogin);
 accounts.use('/admin', a.requireAdmin);
 accounts.get('/admin/overview', a.overview);

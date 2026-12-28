@@ -13,7 +13,8 @@ export const countRsvps = async (id) => (await one('SELECT COUNT(*) n FROM rsvps
 export const hasRsvp = (id, key) => one('SELECT id FROM rsvps WHERE card_id = :id AND client_key = :key', { id, key });
 export const putRsvp = (r) => query(`INSERT INTO rsvps (card_id, client_key, name, going, guests, note) VALUES (:id, :key, :name, :going, :guests, :note)
   ON DUPLICATE KEY UPDATE name = :name, going = :going, guests = :guests, note = :note`, r);
-export const listRsvps = (id) => query('SELECT name, going, guests, note, updated_at FROM rsvps WHERE card_id = :id ORDER BY updated_at DESC, id DESC', { id });
+export const dropRsvp = async (card, id) => (await query('DELETE FROM rsvps WHERE card_id = :card AND id = :id', { card, id })).affectedRows === 1;
+export const listRsvps = (id) => query('SELECT id, name, going, guests, note, updated_at FROM rsvps WHERE card_id = :id ORDER BY updated_at DESC, id DESC', { id });
 export const claim = async (id, user) => (await query('UPDATE cards SET user_id = :user WHERE id = :id AND (user_id IS NULL OR user_id = :user)', { id, user })).affectedRows >= 1;
 export const byUser = (user) => query('SELECT id, draft, slug, published_at, paid_at, updated_at FROM cards WHERE user_id = :user ORDER BY updated_at DESC LIMIT 50', { user });
 export const setKey = (id, hash) => query('UPDATE cards SET edit_hash = :hash WHERE id = :id', { id, hash });

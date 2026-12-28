@@ -118,3 +118,4 @@ button{cursor:pointer;touch-action:manipulation}
 .news .pv{background:#fff;border-radius:14px;padding:20px;min-width:0}.news .pv h1{font-size:28px;margin:0 0 18px}.pv .prose{font-size:17px}.pv .prose :is(h2,h3,p){margin:0}
 
 .links.tri{grid-template-columns:repeat(3,minmax(0,1fr))}.links.tri button{min-height:50px;padding-inline:6px;font-size:17px}
+.pdpa{font-size:15px;line-height:1.6;text-align:center;text-wrap:balance}.pdpa a{color:inherit;text-underline-offset:4px}

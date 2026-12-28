@@ -326,3 +326,4 @@ form .btn{margin-top:16px}
 #said{position:relative;z-index:3;margin:14px 0 0;font-size:16px;line-height:1.55;white-space:pre-line}#said[hidden]{display:none}
 /* ฟอนต์อังกฤษของการ์ดวาดเลข 1 เหมือนเลขโรมัน I คำสั่ง font: ในแต่ละจุดล้างค่านี้ทิ้ง จึงต้องบังคับทุกตัว */
 *,::before,::after{font-variant-numeric:lining-nums!important}
+#dlg .pdpa{font-size:15px;line-height:1.6;margin:0}#dlg .pdpa a{color:inherit;text-underline-offset:4px}

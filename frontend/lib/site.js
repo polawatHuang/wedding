@@ -3,6 +3,8 @@ const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
 export const SITE = (process.env.SITE_URL || (vercel ? `https://${vercel}` : 'http://localhost:3000')).replace(/\/$/, '');
 export const NAME = 'JQ Wedding สมุทรปราการ';
 /** ช่องทางติดต่อที่เจ้าของร้านให้ประกาศบนเว็บ LINE OA และช่องทางที่ตั้งในหน้า /admin มาก่อนค่านี้ */
+/** วันที่เริ่มใช้ข้อกำหนดและนโยบายฉบับปัจจุบัน แก้ทุกครั้งที่เนื้อหาสองหน้านั้นเปลี่ยน */
+export const LEGAL = '28 ธันวาคม 2569';
 export const OWNER = { name: 'พลวัต ฮวง', phone: '0957249324', email: 'polawathuang@gmail.com', line: '@jqwedding' };
 export const tel = (n) => n.replace(/^(\d{3})(\d{3})(\d{4})$/, '$1-$2-$3');
 

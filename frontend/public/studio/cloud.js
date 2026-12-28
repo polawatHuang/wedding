@@ -53,6 +53,7 @@ const Cloud = (() => {
     async signIn(back = '/my') { const v = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join(''); if (Draft.data) await save().catch(e => { if (!me || me.key) throw e; }); // การ์ดที่เปิดผ่านบัญชีบันทึกไม่ได้เมื่อหมดเวลาเข้าสู่ระบบ ร่างอยู่ในเครื่อง บันทึกต่อหลังเข้าใหม่
       localStorage['wedding-login'] = v; localStorage['wedding-back'] = back; location.href = `${CARD.api}/api/auth/line/start?web=${encodeURIComponent(location.origin)}&c=${await hex(v)}`; },
     async signOut() { try { await fetch(CARD.api + '/api/auth/sign-out', { method: 'POST', headers: { Authorization: 'Bearer ' + who.token } }); } catch { } out(); },
+    async leave() { await call('/me', { method: 'DELETE', head: { Authorization: 'Bearer ' + who.token } }); out(); },
     // หมดอายุแล้วลืมบัญชีไปเลย ปุ่มเข้าด้วย LINE จะกลับมาแทน
     async myCards() { try { return await call('/me/cards', { head: { Authorization: 'Bearer ' + who.token } }); } catch (e) { if (e.code === 'sign_in') out(); throw e; } },
     openCard(id) { if (Draft.data) localStorage['wedding-draft-old'] = localStorage[Draft.key]; me = { id, key: me?.id === id ? me.key : null, rev: 0, mine: true }; keep(); return this.boot(); },
@@ -73,7 +74,7 @@ const Cloud = (() => {
     code: c => call(`/cards/${me.id}/code`, { method: 'PUT', body: { code: c } }),
     slip: f => call(`/cards/${me.id}/pay`, { method: 'POST', body: f, type: f.type }),
     async newKey() { me.key = (await call(`/cards/${me.id}/key`, { method: 'POST' })).key; keep(); },
-    replies: () => call(`/cards/${me.id}/rsvps`),
+    replies: id => id ? call(`/cards/${me.id}/rsvps/${id}`, { method: 'DELETE' }) : call(`/cards/${me.id}/rsvps`),
     arrivals: (method = 'GET', at = '', body) => call(`/cards/${me.id}/checkins${at}`, { method, body }),
     async review(method = 'GET', body) { const r = await call(`/cards/${me.id}/review`, { method, body }); if (method === 'PUT') { me.due = false; keep(); } return r; },
     editLink: () => `${location.origin}/create#edit=${me.id}.${me.key}`,

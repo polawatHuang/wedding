@@ -9,7 +9,7 @@ import { STORY } from './themes.js';
 export function plain(n) {
   if (n == null || typeof n === 'boolean') return ''; if (typeof n !== 'object') return String(n); if (Array.isArray(n)) return n.map(plain).join('');
   const { type, props } = n; if (typeof type !== 'string' && typeof type !== 'symbol') return '';
-  const t = plain(props.children); return type === 'li' ? `- ${t}\n` : /^(h\d|p|ul)$/.test(type) ? `${t}\n` : t;
+  const t = plain(props.children); return type === 'li' ? `- ${t}\n` : /^(h\d|p|ul)$/.test(String(type)) ? `${t}\n` : t;
 }
 const FULL = 40; // เกินนี้บอกแค่ชื่อกับหมวด ไม่งั้นข้อความยาวจนตอบช้าและแพง
 export const theme = (t, i) => {
