@@ -36,7 +36,13 @@
     velvet: { name: 'กำมะหยี่สีไวน์', dots: ['#7a1730', '#fbf3e8', '#d98a97'], dress: [['#7a1730', 'แดงไวน์', 'Burgundy'], ['#c98390', 'ชมพูกุหลาบ', 'Dusty rose'], ['#a8876a', 'น้ำตาลทอง', 'Champagne tan']] },
     ivy: { name: 'สวนซุ้มโค้ง', dots: ['#1f4a37', '#fffdf4', '#a9bfa0'], dress: [['#1f4a37', 'เขียวเข้ม', 'Deep green'], ['#8fa585', 'เขียวเสจ', 'Sage'], ['#d8d3c2', 'งาช้าง', 'Ivory']] },
     pearl: { name: 'มุกกุหลาบ', dots: ['#c39390', '#fbf3e6', '#6f4f50'], dress: [['#d9aaa4', 'ชมพูกุหลาบ', 'Dusty rose'], ['#e3d3bd', 'ครีมมุก', 'Pearl cream'], ['#8a6460', 'น้ำตาลกุหลาบ', 'Rose brown']] },
-    autumn: { name: 'ใบไม้ร่วง', dots: ['#b5532f', '#f3eadf', '#e0a04a'], dress: [['#b5532f', 'อิฐแดง', 'Terracotta'], ['#cf9a5a', 'น้ำตาลทอง', 'Golden tan'], ['#5a3322', 'น้ำตาลไม้', 'Wood brown']] }
+    autumn: { name: 'ใบไม้ร่วง', dots: ['#b5532f', '#f3eadf', '#e0a04a'], dress: [['#b5532f', 'อิฐแดง', 'Terracotta'], ['#cf9a5a', 'น้ำตาลทอง', 'Golden tan'], ['#5a3322', 'น้ำตาลไม้', 'Wood brown']] },
+    mocha: { name: 'โบว์ซาตินมอคค่า', dots: ['#4a2a1e', '#fbf7f1', '#d2a765'], dress: [['#6b4433', 'น้ำตาลมอคค่า', 'Mocha'], ['#c9a48a', 'น้ำตาลนม', 'Latte'], ['#a58391', 'ม่วงหม่น', 'Dusty mauve']] },
+    emerald: { name: 'มรกตใต้แสงเทียน', dots: ['#0a1d14', '#d6d0c2', '#c79a90'], dress: [['#14402e', 'เขียวมรกต', 'Emerald'], ['#7f9484', 'เขียวหม่น', 'Muted green'], ['#cfc5ae', 'ครีมหิน', 'Stone']] },
+    folk: { name: 'ผ้าทอทุ่งหญ้า', dots: ['#5b432e', '#f3dfb4', '#b5533c'], dress: [['#6d4e36', 'น้ำตาลไม้', 'Wood brown'], ['#c79a63', 'น้ำผึ้ง', 'Honey'], ['#8a8a5c', 'เขียวหญ้าแห้ง', 'Dry grass']] },
+    meadow: { name: 'ดอกไม้ป่าสีไวน์', dots: ['#6d1a2b', '#fdf7ea', '#d98a5a'], dress: [['#6d1a2b', 'แดงไวน์', 'Wine'], ['#d99a94', 'ชมพูดอกไม้', 'Petal pink'], ['#8d9468', 'เขียวใบไม้แห้ง', 'Pressed leaf']] },
+    olive: { name: 'ริมทะเลสาบมะกอก', dots: ['#5a6142', '#f4f0e2', '#b0b58c'], dress: [['#5a6142', 'เขียวมะกอก', 'Olive'], ['#a3a883', 'เขียวหญ้าอ่อน', 'Soft olive'], ['#d8cfb4', 'ครีมลินิน', 'Linen']] },
+    navy: { name: 'จดหมายกรมท่า', dots: ['#1b2f5c', '#fcfbf6', '#c79a45'], dress: [['#1b2f5c', 'กรมท่า', 'Navy'], ['#8fa3c4', 'ฟ้าหม่น', 'Dusty blue'], ['#d2b98a', 'ทองแชมเปญ', 'Champagne']] }
   };
   const FONTS = { hand: 'ลายมืออ่อนหวาน', classic: 'หรูคลาสสิก', modern: 'เรียบโมเดิร์น' };
   const NAMES = { gallery: 'รูปของเรา', count: 'นับถอยหลัง', place: 'สถานที่', plan: 'กำหนดการ', dress: 'การแต่งกาย', menu: 'เมนูอาหาร', gift: 'ซองของขวัญ', rsvp: 'ตอบรับคำเชิญ' };

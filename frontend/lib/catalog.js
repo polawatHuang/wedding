@@ -6,7 +6,7 @@ export const CATS = [['garden', 'สวนดอกไม้'], ['thai', 'พิ
 
 /* ป้ายบนปก NEW ติดเองตามวันที่ จำกัดจำนวนไม่ให้ทั้งหน้ากลายเป็นของใหม่ HOT มาจากหลังบ้าน */
 export const TAGS = [['hot', 'HOT'], ['new', 'NEW']];
-const FRESH = 30; const FRESH_MAX = 4;
+const FRESH = 30; export const FRESH_MAX = 6;
 export const latest = (list) => list.map((t, i) => [t, i]).sort(([a, i], [b, j]) => (b.added ?? '').localeCompare(a.added ?? '') || j - i).map(([t]) => t);
 /** list ต้องเรียงด้วย latest มาแล้ว เรียงซ้ำจะสลับลำดับของวันเดียวกัน */
 export const fresh = (list, now = Date.now()) => list.filter((t) => t.added && now - Date.parse(`${t.added}T00:00:00+07:00`) < FRESH * 864e5).slice(0, FRESH_MAX).map((t) => t.id);

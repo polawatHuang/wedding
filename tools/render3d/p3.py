@@ -17,8 +17,13 @@ GT=dict(r=(('#d6c7a4','#f7efdc','#ffffff'),('#a77b32','#d9b262','#f8e2a8'),('#e2
 RS=dict(r=(('#b98078','#e9bdb2','#fbe6de'),('#cfae9f','#f3dccf','#fff3ea'),('#ddd2c4','#f9f2e8','#ffffff'),('#a86d68','#d99f97','#f3cfc6')),l=(('#53664a','#8fa37e'),('#667a5c','#a9b898'),('#7b8468','#b9bfa0')),b='#e6c3b4')
 FL=dict(r=(('#a85f3a','#e2a27a','#f8d9bd'),('#5e1f0e','#a54723','#d67c4e'),('#cdb79a','#f2e2ca','#fff7ea'),('#3f150c','#7a2c18','#b2532f')),l=(('#4d4420','#8f8048'),('#5f6b4c','#a3ab86'),('#6e2f12','#bb6530')),b='#8a3416')
 IV=dict(r=(('#cfd0c0','#f6f4e8','#ffffff'),('#d8d2bb','#f9f3df','#fffef6'),('#c3c9b6','#eef0e2','#ffffff'),('#d9d4c2','#fbf7ea','#ffffff')),l=(('#0f2a1a','#355c3c'),('#1a3a24','#4a7350'),('#12301f','#3d6446')),b='#dfe6cf')
+# ชุดสีของสิบเอ็ดธีม (p9): มรกต (e) ล็อกเก็ตไวน์ (l) มอคค่า (m) กรมท่า (n)
+EM=dict(r=(('#cfcdb8','#f7f4e6','#ffffff'),('#02120c','#0a3324','#1f6148'),('#d6d2bd','#faf6e8','#ffffff'),('#03170f','#0f3d2b','#2a7558')),l=(('#04140c','#143a28'),('#0a2016','#24523a'),('#06180f','#1b4530')),b='#d9d2ae')
+LK_=dict(r=(('#170005','#6a0a1f','#a81d35'),('#100003','#470714','#7f1226'),('#22020a','#7d1128','#bb2b43'),('#140004','#58091a','#951a2f')),l=(('#1c0a0a','#4a1f1f'),('#23100c','#5a2b22'),('#170707','#3d1818')),b='#e9dccb')
+MO=dict(r=(('#7d5c55','#bd9a8f','#ecd8cd'),('#4c3128','#8a6354','#bf9a88'),('#cfc2b2','#f4ebde','#ffffff'),('#6b4a48','#a67f7a','#d8b8b0')),l=(('#4a4334','#8a8068'),('#5c4a36','#a08a6c'),('#6b6250','#a59c84')),b='#c9a24e')
+NV=dict(r=(('#050b1c','#152a55','#38558f'),('#d3d3cf','#f8f6ef','#ffffff'),('#cfd2d2','#f7f5ef','#ffffff'),('#04091a','#0f2146','#2b477d')),l=(('#22303a','#5d7480'),('#1a2836','#4a6276'),('#3a4a50','#7f949a')),b='#c9a24e')
 def kit(P,n=40):
-    R=[bake(rose('r%d'%i,(deep if P is WN and i!=2 else (lambda m:m))(petalmat('m%d'%i,*c)),i+2,openness=[1,.92,1.08,.8][i],n=n if not LOW else 24,nu=13,nv=13)) for i,c in enumerate(P['r'])]
+    R=[bake(rose('r%d'%i,(deep if (P is WN and i!=2) or P is LK_ or (P in(EM,NV) and i in((1,3) if P is EM else (0,3))) else (lambda m:m))(petalmat('m%d'%i,*c)),i+2,openness=[1,.92,1.08,.8][i],n=n if not LOW else 24,nu=13,nv=13)) for i,c in enumerate(P['r'])]
     L=[bake(sprig('s%d'%i,leafmat('l%d'%(i%3),*P['l'][i%3]),i+4,n=8,size=.46)) for i in range(6)]
     return R,L
 def deep(m,sat=1.0,val=.34):
@@ -47,19 +52,19 @@ def clump(x,y,r,n,lf,R,L,big=None,sc=(.30,.50),dirs=None,an=None,ber=None,wt=Non
         t=(i/n)**.55; a=i*2.39996+.6; s=(big or r*.62)*.92 if i==0 else r*rd.uniform(*sc)*(1.15-.4*t); v=Vector((math.cos(a)*t,math.sin(a)*t,0)); p=Vector((x,y,0))+v*r*.86+Vector((0,0,.42*r*(1-t*t)+.12+(.25*r if i==0 else 0))); f=Vector((0,0,1))+v*.7
         if an and i in an[1]: put_anem(an[0],p+Vector((0,0,.12)),s*1.15,f); continue
         o=put(R[(wt or [0,2,1,2,3,0,2,1])[i%8]],p,s); orient(o,f); 
-PK=dict(b=BL,w=WN,g=GT,r=RS,f=FL,i=IV); P=lambda: PK[W[0]]
+PK=dict(b=BL,w=WN,g=GT,r=RS,f=FL,i=IV,e=EM,l=LK_,m=MO,n=NV); P=lambda: PK[W[0]]
 if W[1:]=='_corner':
-    clear(); p=P(); R,L=kit(p); A=anem(p) if p is BL else None; B=ball(mat('be',lin(p['b']),.25,Coat_Weight=.6)); 
+    clear(); p=P(); R,L=kit(p); A=anem(p) if p in(BL,NV) else None; B=ball(mat('be',lin(p['b']),.25,Coat_Weight=.6)); 
     clump(1.5,1.5,2.0,11,20,R,L,1.45,ber=B,an=(A,(2,)) if A else None,dirs=[2.6,3.3,3.9,4.5,5.2]); clump(3.9,-.9,1.15,6,10,R,L,ber=B,dirs=[3.6,4.3,4.9]); clump(-1.1,4.0,1.15,6,10,R,L,ber=B,dirs=[2.8,3.4,4.0])
     top(W,1000,1000,9.4,cx=.4,cy=.7,ex=.35)
 if W[1:]=='_posy':
-    clear(); p=P(); R,L=kit(p); A=anem(p) if p is BL else None; B=ball(mat('be',lin(p['b']),.25,Coat_Weight=.6)); clump(0,0,2.1,16,26,R,L,1.25,ber=B,an=(A,(2,7)) if A else None); top(W,900,900,8.6,ex=.35)
+    clear(); p=P(); R,L=kit(p); A=anem(p) if p in(BL,NV) else None; B=ball(mat('be',lin(p['b']),.25,Coat_Weight=.6)); clump(0,0,2.1,16,26,R,L,1.25,ber=B,an=(A,(2,7)) if A else None); top(W,900,900,8.6,ex=.35)
 if W[1:]=='_band':
-    clear(); p=P(); R,L=kit(p); B=ball(mat('be',lin(p['b']),.25,Coat_Weight=.6)); A=anem(p) if p is BL else None
+    clear(); p=P(); R,L=kit(p); B=ball(mat('be',lin(p['b']),.25,Coat_Weight=.6)); A=anem(p) if p in(BL,NV) else None
     for i,x in enumerate((-6.6,-4.5,-2.4,-.2,2.2,4.4,6.6)): r=[1.75,1.25,1.05,1.75,1.1,1.3,1.8][i]; clump(x,[.15,-.25,-.35,.1,-.4,-.2,.2][i],r,[10,6,5,11,5,7,10][i],12,R,L,r*.80,ber=B,dirs=[.4,1.2,1.9,2.7,3.6,5.9],an=(A,(1,)) if A and i%2 else None,wt=[[0,2,1,2,3,0,2,1],[2,0,3,2,1,2,0,2]][i%2])
     top(W,1400,620,14.6,ex=.35,cy=.15)
 if W[1:]=='_bouquet':
-    clear(); p=P(); R,L=kit(p); B=ball(mat('be',lin(p['b']),.25,Coat_Weight=.6)); A=anem(p) if p is BL else None; st=mat('stm',lin('#46603c'),.6); rb=satinm('rb','#f7efe2' if p is WN else '#dfe8f3',.3)
+    clear(); p=P(); R,L=kit(p); B=ball(mat('be',lin(p['b']),.25,Coat_Weight=.6)); A=anem(p) if p in(BL,NV) else None; st=mat('stm',lin('#46603c'),.6); rb=satinm('rb','#f7efe2' if p is WN else '#dfe8f3',.3)
     for i in range(26): a=rd.uniform(-1,1); tube([(a*.9,-.2,-.6),(a*.26,-2.3,-.3),(a*.62,-4.7+rd.uniform(-.3,.3),-.3+rd.uniform(-.3,.3))],[.05,.045,.05],st,7)
     clump(0,.6,2.35,24,30,R,L,1.05,ber=B,an=(A,(3,9)) if A else None,dirs=[.1,.6,1.1,1.57,2.1,2.6,3.05],sc=(.26,.42)); GL.lin=lin
     from sala import turned
@@ -119,7 +124,7 @@ if W=='doors':
         line(f([(.055,-9.9),(.055,9.9)]),.05,.03)
     top('doors',1080,2340,9,ex=.2,film=False,key=(-7,9,9),k=.9,amb=.5,s=48)
 if W[1:] in('_gb','_gf'):
-    clear(); c,li,ac={'b':('#7d9bbf','#f3efe6','#4d739f'),'w':('#5c1020','#efe0cb','#e7d3b8'),'g':('#0d4433','#d9ab56','#d9ab56'),'r':('#efe2d6','#f8efe6','#d9b09f'),'f':('#a5512e','#f3e4cf','#d9b06a'),'i':('#1c4633','#f7f3e4','#dfe6cf')}[W[0]]; pm=paper('pp',c,.7,.45,30,.12); lm=goldm('gl',li,.3) if W[0]=='g' else satinm('ll',li,.4); 
+    clear(); c,li,ac={'b':('#7d9bbf','#f3efe6','#4d739f'),'w':('#5c1020','#efe0cb','#e7d3b8'),'g':('#0d4433','#d9ab56','#d9ab56'),'r':('#efe2d6','#f8efe6','#d9b09f'),'f':('#a5512e','#f3e4cf','#d9b06a'),'i':('#1c4633','#f7f3e4','#dfe6cf'),'p':('#cfcfcf','#efefef','#dcdcdc')}[W[0]]; pm=paper('pp',c,.7,.45,30,.12); lm=goldm('gl',li,.3) if W[0]=='g' else satinm('ll',li,.4); 
     def pl(Pt,z,mm,th=.05): o=mesh('p',np.array([(x,y,z) for x,y in Pt]),np.arange(len(Pt)),np.array([len(Pt)]),smooth=False); o.data.materials.append(mm); s=o.modifiers.new('s','SOLIDIFY'); s.thickness=th; b=o.modifiers.new('b','BEVEL'); b.width=.03; b.segments=3; return o
     HW=4.58
     if W[2:]=='gb':
@@ -141,8 +146,8 @@ if W[1:] in('_gb','_gf'):
             for i in range(11): a=math.pi*(.5+(i-5)*.095); pl([(0.08*math.cos(a),-1.5+.08*math.sin(a)),(1.5*math.cos(a-.05),-1.5+1.5*math.sin(a-.05)),(1.62*math.cos(a),-1.5+1.62*math.sin(a)),(1.5*math.cos(a+.05),-1.5+1.5*math.sin(a+.05))],.08,g)
             put(b,(0,-1.5,.15),.26)
         else:
-            tube([(float(x),float(y)-.10,.07) for x,y in zip(xs,yt)],[.022]*n,goldm('gd','#d9b06a' if W[0]=='w' else '#dfe6ee',.25),6); R,L=kit(P())
-            for sg in(-1,1): clump(sg*4.0,-2.6,1.15,8,12,R,L,1.0,dirs=[1.57-sg*1.1,1.57,1.57+sg*.9]); clump(sg*2.7,-3.05,.7,4,6,R,L)
+            tube([(float(x),float(y)-.10,.07) for x,y in zip(xs,yt)],[.022]*n,goldm('gd','#d9b06a' if W[0]=='w' else '#dfe6ee',.25),6); R,L=kit(P()) if W[0]!='p' else (0,0)  # p = ซองเปล่าสีกลาง เอาไปย้อมสีกับแปะดอกไม้ใน p9pack.py
+            for sg in(-1,1) if W[0]!='p' else (): clump(sg*4.0,-2.6,1.15,8,12,R,L,1.0,dirs=[1.57-sg*1.1,1.57,1.57+sg*.9]); clump(sg*2.7,-3.05,.7,4,6,R,L)
         top(W,1040,750,10.4,ex=.25,cy=-.25)
 if W[1:]=='_pet':
     clear(); C=P()

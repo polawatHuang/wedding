@@ -1,0 +1,65 @@
+/* ================= โครงร่วมของธีมรูปถ่ายรุ่นใหม่ (html[data-neo]) =================
+   หน้าแรกเรียงตามลำดับ order ของแต่ละธีม แต่ละส่วนรับสีจาก --bg --ink --soft --eye --line ธีมจึงเขียนเฉพาะสิ่งที่ต่าง */
+[data-neo]{--torn:var(--tear) 0 0/100% 34px no-repeat,linear-gradient(#000 0 0) 0 33px/100% calc(100% - 66px) no-repeat,var(--cutm) 0 100%/100% 34px no-repeat;--gold:#b98a36;--card:none;--join:0px;--pin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 190 14'%3E%3Cpath d='M0 6.500h84v1H0zM106 6.500h84v1h-84zM95 13c-5-4-7.500-6-7.500-8.500a3.700 3.700 0 017.500-1 3.700 3.700 0 017.500 1c0 2.500-2.500 4.500-7.500 8.500z'/%3E%3C/svg%3E")}
+[data-neo] .hero{align-content:start;grid-auto-rows:auto}
+[data-neo] :is(.hero,.hero-text)>:where(:not(#petals)){grid-row:auto;grid-column:1}[data-neo] .hero .when .quote{grid-row:auto;grid-column:1}
+[data-neo] .hero h1.act{color:var(--ink);line-height:1.12;margin:0;padding:0 7%}[data-neo]:lang(th) .hero h1.act{line-height:1.36;font-weight:var(--hw,700)}
+[data-neo] .hero h1.act.row{display:flex;flex-flow:row wrap;justify-content:center;align-items:baseline;column-gap:.28em}
+[data-neo] .hero .amp{color:var(--eye)}
+[data-neo] .hero .act.req{padding:0 11%;color:var(--soft)}[data-neo] .hero .when .quote{margin:0;padding:0 12%;color:var(--soft);z-index:3}
+[data-neo] .hero .eyebrow{font:500 var(--t2)/1.5 var(--serif);color:var(--soft);padding:0 8%}
+[data-neo] .hero .lead{height:calc(var(--w)*1.24)}[data-neo] .hero .lead img{object-position:50% 34%}
+[data-neo] .hero .cal{padding:0 9%;color:var(--ink)}[data-neo] .cal .wk:empty{display:none}
+/* วันที่แบบบรรทัดเดียว และแบบเลขวันตัวใหญ่ขนาบด้วยเดือนกับปี */
+[data-neo] .hero .cal p{display:flex;justify-content:center;flex-wrap:wrap;column-gap:.34em;margin:0}[data-neo] .hero .cal .dd{order:-1}
+[data-neo] .cal.big p,[data-big] .hero .cal p{display:grid!important}
+[data-neo] :is(.ph1,.ph2){position:relative;margin:0;z-index:2}[data-neo] :is(.ph1,.ph2) img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 26%}
+[data-neo] .d8{position:relative;z-index:3;font:500 calc(var(--w)*.075)/1.3 var(--serif);font-variant-numeric:lining-nums;color:var(--ink)}[data-neo] .d8 span+span::before{content:var(--dot,".");margin:0 .12em}
+[data-neo] .letters{position:relative;font-family:var(--show);font-weight:400;color:var(--ink);font-size:calc(var(--w)*.24);line-height:1.2}[data-neo] .letters i{display:inline-block;background:currentColor;width:1.5px;height:.8em;margin:0 .2em;opacity:.6}
+.keys{position:relative;z-index:3;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 9%}
+.keys button{padding:0;border:0;background:none;cursor:pointer;font:500 var(--t0)/1.4 var(--serif);color:var(--ink)}
+.keys svg{display:block;width:62px;height:62px;margin:0 auto 9px;padding:17px;box-sizing:border-box;border-radius:20px;fill:none;stroke:#fff;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;background:var(--ink);transition:scale .4s cubic-bezier(.2,1.6,.4,1)}.keys button:active svg{scale:.9}
+
+/* ---------- เนื้อหา ---------- */
+[data-neo] .content>section{padding:66px var(--pad) 74px}
+[data-neo] .content>section>*{position:relative;z-index:2}
+[data-neo] .content h2::after{content:"";display:block;width:172px;height:14px;margin:12px auto 2px;background:var(--gold);-webkit-mask:var(--pin) center/contain no-repeat;mask:var(--pin) center/contain no-repeat}
+[data-neo] .content h3{font-family:var(--serif)}
+[data-neo] :is(.place .pin,.plan .ico){display:none}
+[data-neo] .place .barn{order:1;margin:20px 0 14px!important;width:100%!important}[data-neo] .place>:is(h3,p,.map){order:2}
+[data-neo] .btn,[data-neo] .content .map{border-radius:var(--round,40px);background:var(--fill,var(--ink));color:var(--onfill,var(--bg));border:0;--soft:var(--onfill,var(--bg))}
+[data-neo] .content .map{padding:9px 28px;box-shadow:none}[data-neo] .map small{opacity:.86}
+[data-neo] #dlg .btn{background:var(--wine);color:#fff}[data-neo] #thanks .btn{background:var(--thanks,#fffaf0);color:var(--rose)}
+[data-neo] .reel{--p:calc(var(--w)*.72);height:calc(var(--p)*1.42)}
+[data-neo] .reel figure{padding:0;aspect-ratio:7/9.6;background:none;box-shadow:0 16px 34px #0005;transform:translateX(calc(var(--at)*104%)) scale(calc(1 - min(var(--away),1)*.10));opacity:calc(1.8 - var(--away)*.9)}
+[data-neo] .reel figure::before{display:none}
+[data-neo] .clock{padding:16px 6px}[data-neo] .clock div+div{border-left:1px solid var(--line)}
+/* กำหนดการแบบไอคอน เส้น ข้อความ */
+[data-neo] #plan{margin-top:34px}[data-neo] #plan::before,[data-neo] #plan::after{left:104px;background:var(--line)}[data-neo] #plan::after{background:var(--eye)}
+[data-neo] #plan li,[data-neo] #plan li:nth-child(even){width:100%;min-height:92px;margin:0;padding:0 0 26px 134px;text-align:left}
+[data-neo] #plan li::before,[data-neo] #plan li:nth-child(even)::before{left:99px;right:auto;top:14px;width:9px;height:9px;background:var(--bg);border:1.5px solid var(--eye)}
+[data-neo] #plan svg,[data-neo] #plan li:nth-child(even) svg{position:absolute;left:8px;top:-4px;width:72px;margin:0;stroke-width:1.15;color:var(--eye)}
+[data-neo] #plan time{display:block;color:var(--eye)}
+[data-neo] #plan b{color:var(--ink)}
+/* ชุดสี่ตัว */
+[data-neo] .wear{display:block!important;margin:22px 0 8px}.looks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:end}.looks span{display:block;cursor:pointer;transition:translate .4s}.looks span:hover{translate:0 -4px}.looks svg{display:block;width:100%;filter:drop-shadow(0 5px 6px #0003)}.looks .cloth{transition:fill .9s;stroke:var(--line);stroke-width:.6}
+[data-neo] .swatch button::before{width:58px;height:58px}
+[data-neo] .content .table{width:var(--w);margin:36px calc(var(--pad)*-1) 0;-webkit-mask:linear-gradient(#0000,#000 14% 86%,#0000);mask:linear-gradient(#0000,#000 14% 86%,#0000)}
+[data-neo] .menu h3{color:var(--eye)}
+[data-neo] .rsvp{padding-bottom:0!important}
+[data-neo] .coda{order:2;width:var(--w);height:calc(var(--w)*1.2);margin:54px calc(var(--pad)*-1) 0}[data-neo] .coda img{object-position:50% 34%}
+[data-neo] .coda::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 46%,color-mix(in srgb,var(--dark) 82%,#0000) 80%,var(--dark))}
+[data-neo] .rsvp .sign{position:relative;z-index:4;order:3;opacity:1;transform:none;margin:-124px 0 0;padding-bottom:44px;font-size:clamp(32px,calc(var(--w)*.1),50px)!important;color:#fffaf0!important;text-shadow:0 2px 14px var(--dark)}
+[data-neo] .made{background:var(--dark)}
+/* ขอบกระดาษฉีกบนล่าง ใช้กับชิ้นที่มี --bg */
+[data-torn] .content>section::before,.tornup::before{content:"";position:absolute;z-index:1;left:0;right:0;top:-33px;height:35px;background:var(--bg);-webkit-mask:var(--tear) 0 0/100% 100%;mask:var(--tear) 0 0/100% 100%;pointer-events:none}
+[data-neo] .play{width:min(100%,calc(var(--w)*.84));aspect-ratio:1/1.04;margin-top:18px}
+.cn{position:absolute;z-index:4;pointer-events:none;filter:drop-shadow(0 8px 10px #0003)}
+.sheet{display:block}
+
+/* ---------- ฉากเปิด ---------- */
+[data-neo] #gate{overflow:hidden}[data-neo] #gate canvas{z-index:8;pointer-events:none}
+.grain{background-image:url(assets/print/grain.webp);background-size:210px;background-blend-mode:multiply}
+
+/* ซองของสามธีมนี้มีชื่อบ่าวสาวอยู่บนหน้าซอง จึงใช้ฉากจริงแทนภาพนิ่งตั้งแต่แรก */
+:is([data-theme=mocha],[data-theme=meadow],[data-theme=navy]) #envelope:not(.gone) #gate{visibility:visible}

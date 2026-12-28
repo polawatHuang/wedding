@@ -1,0 +1,115 @@
+"""ช่อดอกไม้จากภาพถ่ายจริงของธีมรูปถ่ายรุ่นใหม่ : python p10flora.py <โฟลเดอร์ cut> <โฟลเดอร์ pr> <ปลายทาง> [ธีม ...]
+cut/<รหัสรูป Pexels>.png = ดอกที่ตัดฉากหลังแล้ว   pr/<nn>-<nn>.png = ดอกไม้ทับแห้งแยกดอก  (ดาวน์โหลดและตัดเอง ไม่ commit)"""
+import cv2,numpy as np,sys,os,math
+C,P,O=[a.rstrip('/')+'/' for a in sys.argv[1:4]]; ONLY=sys.argv[4:]
+hx=lambda s:np.array([int(s[i:i+2],16) for i in(5,3,1)],'f4')
+rng=np.random.default_rng(3)
+def trim(a): ys,xs=np.where(a[...,3]>20); return a[ys.min():ys.max()+1,xs.min():xs.max()+1]
+def rd(n,box=None,keep=None):
+    a=cv2.imread((C+n if '-' not in n else P+n)+'.png',-1).astype('f4')
+    if box: h,w=a.shape[:2]; x,y,X,Y=box; a=a[int(y*h):int(Y*h),int(x*w):int(X*w)]
+    if keep:
+        m=cv2.GaussianBlur((keep(a[...,0],a[...,1],a[...,2])).astype('f4'),(0,0),1.2); m=cv2.morphologyEx((m>.5).astype('u1'),cv2.MORPH_CLOSE,np.ones((25,25))); n_,lb,st,_=cv2.connectedComponentsWithStats(m); b=1+st[1:,4].argmax(); m=(lb==b).astype('u1'); m=cv2.morphologyEx(m,cv2.MORPH_OPEN,np.ones((13,13))); a[...,3]*=cv2.GaussianBlur(m.astype('f4'),(0,0),1.6)
+    return trim(a)
+red=lambda b,g,r:r>g*1.35
+SRC={'rose':lambda:rd('6492289'),'tea':lambda:rd('17993346',(.2,0,1,.5),red),'cream':lambda:rd('11673712',(.48,0,1,.265),lambda b,g,r:(r+g+b)>230),'old':lambda:rd('7291987',(.1,0,1,.5),red),'peony':lambda:rd('17568255',(0,0,1,.63),lambda b,g,r:b>g*.72),'ruff':lambda:rd('15169359'),'anem':lambda:rd('8606752'),'mag':lambda:rd('15843081',(0,0,1,.66)),'hyd':lambda:rd('10013405',(.30,0,.74,.34),lambda b,g,r:b>r*1.06),
+ 'leaf':lambda:rd('11673712',(.1,.18,.82,.82),lambda b,g,r:(r+g+b)<330),'soft':lambda:rd('17993346',(0,.25,1,1),lambda b,g,r:g>r*1.02),'euca':lambda:rd('40317045'),'fern':lambda:rd('15-11'),'spray':lambda:rd('15-03'),'round':lambda:rd('15-08'),'bough':lambda:rd('15-01'),'stem':lambda:rd('15-05'),'yar':lambda:rd('15-09'),'umb':lambda:rd('15-15')}
+_c={}
+def src(n):
+    if n not in _c: _c[n]=SRC[n]()
+    return _c[n].copy()
+lum=lambda a:(a[...,:3]@np.array([.11,.59,.3],'f4'))/255
+def dye(a,dark,mid,hi,g=1.,lo=2,up=98):
+    """ย้อมทั้งดอกเป็นไล่สามสี เก็บแสงเงาของกลีบจริงไว้ครบ"""
+    l=lum(a); q=l[a[...,3]>200]; s=np.clip((l-np.percentile(q,lo))/(np.percentile(q,up)-np.percentile(q,lo)),0,1.05)**g; s=s[...,None]; D,M,H=map(hx,(dark,mid,hi)); a[...,:3]=np.where(s<.5,D+(M-D)*s*2,M+(H-M)*(s*2-1)); return a
+def warm(a,col,k):
+    """แต้มสีที่ใจกลางดอก ดอกขาวจึงไม่ดูเป็นปูน"""
+    h,w=a.shape[:2]; y,x=np.mgrid[:h,:w]; m=np.clip(1-np.hypot((x-w/2)/(w*.34),(y-h*.48)/(h*.34)),0,1)[...,None]*k; a[...,:3]=a[...,:3]*(1-m)+a[...,:3]*hx(col)/255*m; return a
+def gain(a,k,c=None,m=.3): a[...,:3]=np.clip(a[...,:3]*k,0,255); 
+def fit(a,w,rot=0,flip=False):
+    a=a.copy(); a[...,:3]*=a[...,3:]/255; k=w/max(a.shape[:2]); a=cv2.resize(a,None,fx=k,fy=k,interpolation=cv2.INTER_AREA if k<1 else cv2.INTER_CUBIC)
+    if flip: a=a[:,::-1]
+    if rot: h,w_=a.shape[:2]; d=int(math.hypot(h,w_))+2; M=cv2.getRotationMatrix2D((w_/2,h/2),-rot,1); M[:,2]+=[(d-w_)/2,(d-h)/2]; a=cv2.warpAffine(a,M,(d,d),flags=cv2.INTER_LINEAR)
+    return a
+class Pad:
+    def __init__(s,w,h): s.a=np.zeros((h,w,4),'f4')
+    def put(s,im,x,y,w,rot=0,flip=False,sh=.5,al=1.):
+        t=fit(im,w,rot,flip); h_,w_=t.shape[:2]; x=int(x-w_/2); y=int(y-h_/2); H,W=s.a.shape[:2]
+        def over(q,X,Y):
+            X0,Y0,X1,Y1=max(0,X),max(0,Y),min(W,X+q.shape[1]),min(H,Y+q.shape[0])
+            if X1<=X0 or Y1<=Y0: return
+            q=q[Y0-Y:Y1-Y,X0-X:X1-X]; s.a[Y0:Y1,X0:X1]=q+s.a[Y0:Y1,X0:X1]*(1-q[...,3:]/255)
+        if sh: # เงาตกเฉพาะบนดอกที่อยู่ข้างหลัง
+            b=max(3,w*.045); p=int(b*3); d=cv2.GaussianBlur(np.pad(t[...,3],p),(0,0),b)*sh; X,Y=x-p+int(w*.015),y-p+int(w*.035); X0,Y0,X1,Y1=max(0,X),max(0,Y),min(W,X+d.shape[1]),min(H,Y+d.shape[0])
+            if X1>X0 and Y1>Y0: s.a[Y0:Y1,X0:X1,:3]*=1-d[Y0-Y:Y1-Y,X0-X:X1-X,None]/255
+        over(t*al,x,y); return s
+    def out(s,n,q=84): a=s.a.copy(); a[...,:3]/=np.maximum(a[...,3:],1)/255; os.makedirs(os.path.dirname(O+n),exist_ok=True); cv2.imwrite(O+n+'.webp',np.clip(a,0,255).astype('u1'),[cv2.IMWRITE_WEBP_QUALITY,q]); return s
+def ring(p,leaves,x,y,r,n,z,a0=0,a1=360,j=14):
+    """ใบแผ่ออกรอบจุดศูนย์กลาง โคนใบซ่อนอยู่ใต้ดอก"""
+    for i in range(n):
+        a=a0+(a1-a0)*(i+.5)/n+rng.uniform(-j,j); im,base=leaves[i%len(leaves)]; w=z*rng.uniform(.82,1.14); t=math.radians(a); p.put(im,x+math.cos(t)*(r+w*.36),y+math.sin(t)*(r+w*.36),w,a-base,bool(i%2) and False,.35)
+def bunch(p,S,F): [p.put(S[k],x,y,w,r,fl,.55) for k,x,y,w,r,fl in F]
+def kit(leaf,flowers): return leaf,flowers
+# ---- ชุดสีของแต่ละธีม: ใบ (ภาพ,มุมที่ปลายใบชี้) และดอก ----
+def white(n,cen='#f2e3a8',k=.55): return warm(dye(src(n),'#8d8874','#e4dfd0','#ffffff',.72),cen,k)
+def anem(): a=src('anem'); l=lum(a); y=np.clip((a[...,2]-a[...,0]-30)/40,0,1)[...,None]; b=dye(src('anem'),'#a9a79c','#efece2','#ffffff',.8); b[...,:3]=b[...,:3]*(1-y)+a[...,:3]*np.array([.4,.62,.7])*y; return b
+def green(n,d,m,h,g=1.): return dye(src(n),d,m,h,g)
+T={
+ 'emerald':lambda:([(green('leaf','#020d09','#12362a','#5a8270'),90),(green('bough','#06150f','#1c4a39','#7d9e8c'),-60),(green('euca','#1b3a2c','#5f8470','#c4d6c4'),-90),(green('spray','#0a2418','#2f6a4d','#8fb39c'),-60)],{'a':dye(src('rose'),'#010a07','#0b2c22','#336b56',1.05),'b':white('rose'),'c':dye(src('old'),'#010a07','#0a271e','#2f6450',1.),'d':white('cream'),'e':white('peony'),'y':anem()}),
+ 'navy':lambda:([(green('bough','#4a3212','#b58d45','#f3dea6'),-60),(green('leaf','#0a1430','#2a4275','#8b9fc8'),90),(green('fern','#5a3d16','#c39a4e','#f7e6b4'),-35),(green('euca','#14224a','#50689c','#c3cfe6'),-90)],{'a':dye(src('rose'),'#02050f','#142450','#5270a8',1.1),'b':white('rose'),'c':dye(src('old'),'#02050f','#12204a','#4c699f',1.05),'d':white('cream'),'e':white('peony'),'y':anem()}),
+ 'mocha':lambda:([(green('bough','#6b5648','#a58e80','#ddd0c4'),-60),(green('euca','#8a7568','#bda99c','#e9dfd5'),-90),(green('spray','#7a6456','#b39c8e','#e6dace'),-60)],{'a':dye(src('mag'),'#5a3d3c','#b79a96','#f0e4de',.9),'b':dye(src('anem'),'#7d5c5c','#c4a8a4','#f3e8e2',.8),'c':dye(src('peony'),'#5a3a3a','#a88482','#e6d3cc',1.),'d':dye(src('mag'),'#6b4c48','#c9b0a8','#f8efe8',.8),'e':dye(src('ruff'),'#4a2e2e','#92706e','#d9c2bb',1.),'y':dye(src('anem'),'#8a6a68','#d6c0ba','#fbf4ef',.8)}),
+}
+def emerald():
+    L,S=T['emerald'](); p=Pad(620,620); ring(p,L,310,310,90,13,230); bunch(p,S,[('c',210,300,230,20,0),('d',405,235,190,-20,0),('e',395,395,220,10,0),('c',235,410,200,120,0),('a',310,300,330,0,0)]); p.out('emerald/posy')
+    p=Pad(620,620); ring(p,L,310,310,90,12,220); bunch(p,S,[('a',215,360,230,60,0),('y',420,250,190,0,0),('c',400,400,220,200,0),('y',225,225,170,40,0),('b',310,305,320,0,0)]); p.out('emerald/pale')
+    # แถบกลาง: กุหลาบเขียวดอกใหญ่กลาง ขนาบด้วยขาว เหมือนกองจริงบนรอยต่อ
+    p=Pad(1400,640); [ring(p,L,x,330,60,9,250,a0,a1) for x,a0,a1 in((160,150,390),(430,180,360),(700,170,370),(970,180,360),(1240,150,390),(300,20,160),(700,20,160),(1100,20,160))]
+    bunch(p,S,[('c',70,350,250,30,0),('d',215,240,200,0,0),('y',330,450,170,20,0),('a',250,370,300,40,0),('c',560,250,230,80,0),('c',850,250,230,190,1),('b',450,350,330,-15,0),('d',1185,240,200,0,1),('y',1080,450,170,70,0),('a',1160,370,300,200,1),('c',1335,350,250,160,1),('b',955,350,330,25,1),('y',590,480,150,0,0),('y',820,485,150,50,0),('a',700,345,420,0,0)]); p.out('emerald/band',82)
+    p=Pad(420,1000); ring(p,L,120,500,40,14,260,-80,80); [ring(p,L,110,y,40,6,220,-70,70) for y in(190,810)]; bunch(p,S,[('c',90,170,200,10,0),('d',150,300,190,0,0),('a',80,480,330,30,0),('b',150,690,250,0,0),('c',70,850,210,80,0),('y',210,560,130,0,0)]); p.out('emerald/side')
+    p=Pad(900,900); ring(p,L,610,290,60,10,260,90,280); ring(p,L,300,140,40,7,220,90,280); ring(p,L,760,600,40,7,220,60,250); bunch(p,S,[('c',250,110,200,0,0),('d',390,170,210,0,0),('c',800,500,250,90,0),('y',730,640,170,0,0),('b',520,170,290,0,0),('e',780,350,250,40,0),('a',650,250,400,0,0)]); p.out('emerald/corner')
+def navy():
+    L,S=T['navy'](); p=Pad(620,620); ring(p,L,310,310,90,14,240); bunch(p,S,[('c',205,320,220,20,0),('b',400,225,190,-20,0),('y',410,390,210,10,0),('y',225,425,180,60,0),('a',305,295,310,0,0)]); p.out('navy/posy')
+    p=Pad(900,900); ring(p,L,620,280,60,12,280,80,290); ring(p,L,300,130,40,8,240,90,280); ring(p,L,770,600,40,8,240,60,250); bunch(p,S,[('c',250,110,190,0,0),('y',390,170,230,0,0),('c',800,520,240,90,0),('y',740,660,190,0,0),('b',500,150,220,0,0),('y',760,360,290,30,0),('a',640,220,370,0,0)]); p.out('navy/corner')
+    # ผนังกุหลาบกรมท่าเต็มผืน ต่อขอบได้ทั้งสองทาง
+    W,H=900,1200; p=Pad(W,H); p.a[...,3]=255; p.a[...,:3]=hx('#030817'); 
+    F=[(k,x,y,w,rng.uniform(0,360)) for k,x,y,w in [('c',90,80,330),('a',370,170,390),('c',690,90,340),('a',820,340,360),('c',560,400,330),('a',240,470,380),('c',30,380,300),('a',720,660,400),('c',430,720,350),('a',120,800,390),('c',870,930,320),('a',560,1010,390),('c',270,1070,330),('a',30,1130,300)]]
+    for k,x,y,w,r in F:
+        for dx in(-W,0,W):
+            for dy in(-H,0,H):
+                if -w<x+dx<W+w and -w<y+dy<H+w: p.put(S[k],x+dx,y+dy,w,r,False,.8)
+    p.a[...,:3]*=.80; os.makedirs(O+'navy',exist_ok=True); cv2.imwrite(O+'navy/satin.webp',np.clip(p.a[...,:3],0,255).astype('u1'),[cv2.IMWRITE_WEBP_QUALITY,66])
+def mocha():
+    L,S=T['mocha']()
+    def wc(p): # ให้ซึมเหมือนสีน้ำ: ขอบจาง ๆ มีคราบสีรอบช่อ
+        a=p.a; b=cv2.GaussianBlur(a[...,3],(0,0),60)*.42; h,w=b.shape; n=cv2.resize(rng.random((h//60+2,w//60+2)).astype('f4'),(w,h),interpolation=cv2.INTER_CUBIC); b*=np.clip(.35+n,0,1.2); base=np.dstack([np.ones((h,w,3),'f4')*hx('#c9ad94')*(b/255)[...,None],b]); a*=.90; p.a=a+base*(1-a[...,3:]/255); return p
+    p=Pad(900,900); ring(p,L,640,240,40,10,330,90,280); ring(p,L,360,130,20,6,250,100,270); ring(p,L,780,560,20,7,280,70,230); bunch(p,S,[('c',800,160,300,0,0),('b',480,130,210,0,0),('y',330,150,150,30,0),('e',790,420,260,40,0),('b',800,610,190,50,0),('a',640,240,330,20,0),('y',560,370,150,0,0)]); wc(p).out('mocha/corner')
+    p=Pad(620,620); ring(p,L,310,310,50,12,250); bunch(p,S,[('c',250,250,220,0,0),('e',390,370,210,0,0),('b',400,230,170,0,0),('y',230,400,160,0,0),('a',310,310,250,0,0)]); wc(p).out('mocha/posy')
+def meadow():
+    """ดอกไม้ทับแห้งจริง เปลี่ยนม่วงกับแดงเป็นไวน์และกุหลาบแห้ง เจ็ดต้นสำหรับงอกทีละต้น แถบล่าง และแถบห้อยบน"""
+    def ink(n,k=1.):
+        a=cv2.imread(P+n+'.png',-1).astype('f4'); b,g,r=a[...,0],a[...,1],a[...,2]; hs=cv2.cvtColor(np.clip(a[...,:3],0,255).astype('u1'),cv2.COLOR_BGR2HSV).astype('f4'); H=hs[...,0]*2; Sx=hs[...,1]/255; l=lum(a)[...,None]
+        m1=np.clip((Sx-.18)/.1,0,1)*((H>210)&(H<340)); m2=np.clip((Sx-.32)/.1,0,1)*((H<17)|(H>=340)); m3=np.clip((Sx-.4)/.1,0,1)*((H>=20)&(H<55)&(l[...,0]>.38))
+        for m,d,h in((m1,'#3a0c1a','#a8586a'),(m2,'#6d2a36','#e0a49c'),(m3,'#8c5a50','#ecc9b4')): m=cv2.GaussianBlur(m.astype('f4'),(0,0),1)[...,None]; t=hx(d)+(hx(h)-hx(d))*np.clip(l*1.7-.2,0,1); a[...,:3]=a[...,:3]*(1-m)+t*m
+        a[...,:3]=np.clip(a[...,:3]*1.08+6,0,255); return a
+    def line(p,pts,c,w=2.2):
+        m=np.zeros((p.a.shape[0]*2,p.a.shape[1]*2),'f4'); cv2.polylines(m,[(np.array(pts)*2*8).astype(int)],False,1.,max(1,round(w*2)),cv2.LINE_AA,3); m=cv2.resize(m,p.a.shape[1::-1],interpolation=cv2.INTER_AREA)[...,None]; p.a=p.a*(1-m)+np.dstack([np.ones(m.shape[:2]+(3,),'f4')*hx(c),np.full(m.shape[:2],255.,'f4')])*m
+    def stalk(p,x,y0,y1,b=0,c='#66704a',w=2.2): line(p,[[x+b*math.sin(t*math.pi),y0+(y1-y0)*t] for t in np.linspace(0,1,40)],c,w)
+    N=170; p=Pad(N*7,620)
+    def plant(i,top,w,b,extra,head_y): 
+        x=i*N+85; stalk(p,x,head_y,612,b); [line(p,[[x+dx*(1-t)**1.6,y+(ww*.42+34)*t] for t in np.linspace(0,1,24)],'#717a54',1.8) for n,dx,y,ww,r,f in extra if abs(dx)>22]; [p.put(ink(n),x+dx,y,ww,r,f,0) for n,dx,y,ww,r,f in extra]; p.put(ink(top),x,head_y-6,w,0,False,0)
+    plant(0,'37-01',150,14,[('15-03',-26,470,250,-8,0),('37-11',26,430,190,12,0)],110)
+    plant(1,'15-12',128,-12,[('37-13',18,440,150,0,0),('15-13',-46,250,84,20,0),('37-12',46,300,120,14,0),('15-05',-20,500,190,-8,0)],96)
+    plant(2,'37-06',150,8,[('15-11',14,430,240,-50,0),('37-10',-14,270,150,-6,0)],100)
+    plant(3,'15-09',160,0,[('15-08',-20,450,200,-6,0),('37-14',30,310,170,10,0)],104)
+    plant(4,'37-00',156,-16,[('37-03',10,440,160,0,0),('37-02',44,270,130,22,0)],120)
+    plant(5,'15-15',130,10,[('15-00',16,430,300,8,0),('37-20',-40,280,150,-14,0)],96)
+    plant(6,'37-07',138,-8,[('37-08',12,380,170,0,0),('15-14',-22,500,170,-10,0)],110); p.out('meadow/plants')
+    r=np.random.default_rng(12); names=['37-01','15-12','37-06','15-09','37-00','15-15','37-07','37-08','37-10','37-11','37-14','15-03','15-11','15-08','37-02','15-13','37-12','37-20','37-22','15-05']
+    def row(fl,W=1200,H=420):
+        q=Pad(W,H); soft=['15-03','15-05','15-11','15-14','15-01','37-13']
+        for z in range(4):
+            for i in range(17):
+                n=names[int(r.integers(0,20))] if z else soft[int(r.integers(0,6))]; x=(i+.5+r.uniform(-.45,.45))*W/17; e=abs(x/W-.5)*2; w=r.uniform(64,112)*(.72+.5*e)*(1.35 if n in soft else 1); h=(96+190*e**1.6+r.uniform(-40,70))*(1.12-.2*z); y=H-h; b=r.uniform(-12,12); stalk(q,x,y,H+10,b,['#8c9470','#66704a','#7f8560','#58623f'][z],1.7); q.put(ink(n),x,y+(w*.06 if n[0]=='3' else 0),w,r.uniform(-24,24),bool(r.integers(0,2)),.10)
+        q.a=q.a[::-1] if fl else q.a; q.out('meadow/'+('hang' if fl else 'fringe'),80)
+    row(0); row(1)
+for t in ONLY or ['emerald','navy','mocha','meadow']: globals()[t](); print(t,flush=True)

@@ -27,7 +27,7 @@
   const leaf = (c, x, y, a, s, fill) => { c.save(); c.translate(x, y); c.rotate(a); c.fillStyle = fill; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(s * .32, -s * .5, 0, -s); c.quadraticCurveTo(-s * .32, -s * .5, 0, 0); c.fill(); c.restore(); };
   const off = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) });
   const fitCv = cv => { const d = Math.min(devicePixelRatio || 1, 1.75), w = cv.clientWidth, h = cv.clientHeight; cv.width = w * d; cv.height = h * d; const c = cv.getContext('2d'); c.scale(d, d); return [c, w, h, d]; };
-  const loop = (sec, draw) => new Promise(done => { const t0 = performance.now(); let last = t0; const f = t => { const s = (t - t0) / 1000, q = Math.min(.04, (t - last) / 1000); last = t; draw(s, q); s < sec ? requestAnimationFrame(f) : done(); }; requestAnimationFrame(f); });
+  const loop = (sec, draw) => new Promise(done => { const t0 = performance.now(); let last = t0; const f = t => { const s = Math.max(0, t - t0) / 1000, q = Math.max(0, Math.min(.04, (t - last) / 1000)); last = t; draw(s, q); s < sec ? requestAnimationFrame(f) : done(); }; requestAnimationFrame(f); });
 
   /* ================= ฉากเปิด: สวนซุ้มโค้ง กระดาษตัดสามชั้นเจาะหัวใจ ================= */
   const HX = 450, HY = 985; // จุดกลางหัวใจบนภาพ 900x1950 ต้องตรงกับ tools/render3d/p6art.js

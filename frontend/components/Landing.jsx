@@ -12,6 +12,9 @@ import Couple from './Couple.jsx';
 import { Foot, Icon, Menu, pages } from './Site.jsx';
 import { Sky, Storm } from './fx.jsx';
 
+// หน้าขายโชว์ 18 ใบ: ชุดใหม่สุดสิบสองใบ ตามด้วยหกใบแรกของร้าน ที่เหลือดูในหน้าเลือกธีม
+const NEWEST = THEMES.slice(6).slice(-12).reverse();
+const WALL = [...NEWEST, ...THEMES.slice(0, 6)];
 const ask = ([q, x]) => <details key={q}><summary>{q}</summary><p>{x}</p></details>;
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
@@ -51,7 +54,7 @@ export default function Landing({ price, free, ask: first, contact, line, signin
       <Tale n1={n1} n2={n2} cta={cta} go={() => go()} />
 
       <section className="themes" id="themes"><div className="head"><h2>ธีมการ์ดแต่งงาน 3D ไม่มีฉากไหนซ้ำกัน</h2><p>แต่ละธีมมีวิธีเปิด นาฬิกานับถอยหลัง และลูกเล่นตอบรับเป็นของตัวเอง <span>เปลี่ยนธีมทีหลังได้ ข้อความกับรูปไม่หาย</span></p><a className="all" href="/create#themes">ดูธีมทั้งหมด</a></div>
-        <div className="worldrow">{[[0, 6], [6, 12], [12, 18]].map(([k, e]) => <div className="worlds" key={k}>{THEMES.slice(k, e).map((t) => (<article key={t.id} className={`t-${t.id}`}><img {...pic(art(t.id, 'palms').slice(0, -5), 560, 900, '560px')} alt={`การ์ดแต่งงาน ธีม${t.name}`} loading="lazy" />{!t.flat && <Couple t={t} className="pair" />}
+        <div className="worldrow">{[0, 6, 12].map((k) => <div className="worlds" key={k}>{WALL.slice(k, k + 6).map((t) => (<article key={t.id} className={`t-${t.id}`} style={t.wash && { background: t.wash[0], '--wash': t.wash[1] }}><img {...pic(art(t.id, 'palms').slice(0, -5), 560, 900, '560px')} alt={`การ์ดแต่งงาน ธีม${t.name}`} loading="lazy" />{!t.flat && <Couple t={t} className="pair" />}
           <div><h3><a href={`/themes/${t.id}`}>ธีม{t.name}</a></h3><p>{t.line}</p><button type="button" onClick={() => see(t.id)}>{t.open}</button></div></article>))}</div>)}</div>
       </section>
 

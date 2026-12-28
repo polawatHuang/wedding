@@ -24,6 +24,8 @@ export async function cardPage({ card, title, description, image, url, guest, de
   h = h.replace(/<title>.*?<\/title>\s*<meta name="claude:search"[^>]*>/s, () => head);
   // ผู้ช่วยอยู่เฉพาะหน้าทำการ์ด ไม่ขึ้นบนการ์ดของแขก
   if (!guest) h = h.replace('</body>', () => '<script src="chat.js" defer></script></body>');
+  // ไฟล์ของธีมรุ่นใหม่แยกเป็นชุด แขกโหลดเฉพาะชุดที่มีธีมของการ์ดใบนั้น ส่วนหน้าทำการ์ดโหลดครบเพราะสลับธีมได้
+  if (guest) { const packs = [...h.matchAll(/data-pack="([^"]+)"/g)].flatMap((m) => m[1].split(' ')); const mine = packs.includes(card.draft.skin); h = h.replace(/<(?:link|script)[^>]*data-pack="([^"]+)"[^>]*>(?:<\/script>)?\n?/g, (tag, ids) => (mine && ids.split(' ').some((id) => id === 'neo' || id === card.draft.skin) ? tag : '')); }
   if (guest) h = h.replace(/<link rel="stylesheet" href="edit\.css">\s*/, '').replace(/<script src="(track|cloud|edit)\.js"><\/script>\s*/g, '');
   // ตัวอย่างอยู่ในกรอบโทรศัพท์ แถบเลื่อนของ Windows จะเบียดการ์ดจนเบี้ยว เลื่อนด้วยล้อเมาส์หรือนิ้วได้ตามเดิม
   if (demo) h = h.replace('</head>', () => '<style>html{scrollbar-width:none}html::-webkit-scrollbar{display:none}</style></head>');

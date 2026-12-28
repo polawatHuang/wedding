@@ -1,0 +1,43 @@
+# ครอปและปรับสีรูปถ่ายของสิบเอ็ดธีม (mocha ... letter) อ่านจาก hi/<รหัสรูป Pexels>.jpg ที่ดาวน์โหลดเอง (ไม่ commit)
+# รัน: python p9photo.py [ธีม ...]  ออกที่ out/<ธีม>/
+import cv2,numpy as np,sys,os
+from scipy.ndimage import gaussian_filter as G
+rd=lambda p:cv2.imread('hi/'+p+'.jpg').astype('f4')[...,::-1]/255
+hx=lambda s:np.array([int(s[i:i+2],16)/255 for i in(1,3,5)],'f4')
+lum=lambda a:(a@np.array([.3,.59,.11],'f4'))[...,None]
+def cr(id,x,y,w,W,H,flip=False):
+    """ครอปเป็นสัดส่วนของรูป (x,y,w = 0..1) ความสูงคิดจาก W:H"""
+    a=rd(id); h_,w_=a.shape[:2]; cw=w*w_; ch=cw*H/W; y0=min(y*h_,max(0,h_-ch)); x0=x*w_; ch=min(ch,h_-y0); c=a[int(y0):int(y0+ch),int(x0):int(x0+cw)]; c=cv2.resize(c,(W,H),interpolation=cv2.INTER_AREA); return c[:,::-1] if flip else c
+def sv(p,im,q=78): os.makedirs('out/'+os.path.dirname(p),exist_ok=True); cv2.imwrite('out/'+p+'.webp',(np.clip(im,0,1)*255+.5).astype('u1')[...,::-1],[cv2.IMWRITE_WEBP_QUALITY,q])
+def grade(a,sat,sh,hi,amt,con=1.,gam=1.):
+    a=np.clip(a,0,1)**gam; l=lum(a); a=l+(a-l)*sat; t=hx(sh)*(1-l)+hx(hi)*l; a=a*(1-amt)+t*amt*(.35+.9*l); return (a-.5)*con+.5
+def band(a,test,col,k=1.,g=1.):
+    """ย้อมเฉพาะช่วงสีที่ test บอก ให้ทั้งรูปอยู่ในสีของธีม"""
+    m=G(np.clip(test,0,1)[...,0],2)[...,None]*k; return a*(1-m)+lum(a)**g*hx(col)*1.6*m
+R,G_,B=lambda a:a[...,:1],lambda a:a[...,1:2],lambda a:a[...,2:]
+blue=lambda a:(B(a)-R(a)-.04)/.10; greenish=lambda a:(G_(a)-np.maximum(R(a),B(a))-.01)/.05; purple=lambda a:(np.minimum(R(a),B(a))-G_(a)-.02)/.08; skin=lambda a:np.clip((R(a)-B(a)-.10)/.18,0,1)*np.clip((R(a)-G_(a)-.03)/.08,0,1)
+W=sys.argv[1:] or 'mocha emerald folk meadow olive navy locket glass gilt euca letter'.split()
+if 'mocha' in W:
+    g=lambda c,**k:grade(c,.72,'#2c1a10','#ffeeda',.26,1.03,k.get('gam',.96)); sv('mocha/lead',g(cr('8231428',.02,.10,.96,1000,1300))); sv('mocha/coda',g(cr('3785644',.22,0,.62,1000,1080),gam=.86)); sv('mocha/barn',g(cr('713643',.18,0,.64,1000,1000),gam=.9)); sv('mocha/table',g(cr('15270073',0,.30,1,1100,880)))
+if 'emerald' in W:
+    g=lambda c,s=.6,gam=1.:grade(c,s,'#04140d','#f3efdc',.26,1.05,gam); sv('emerald/lead',g(cr('19740881',.05,.08,.92,1000,1320),.7,.86)); sv('emerald/coda',g(cr('41594788',.14,.22,.82,1000,1250),.7,.85)); sv('emerald/barn',grade(cr('752328',.10,.0,.80,1000,760),.8,'#04140d','#ffe9b8',.2,1.05,.72)); sv('emerald/table',g(cr('19869793',0,.22,1,1100,1300),.62,.92))
+if 'folk' in W:
+    g=lambda c,s=.8,gam=1.:grade(c,s,'#22170d','#f6e8cc',.22,1.04,gam); sv('folk/lead',g(cr('36002840',.22,.34,.70,1000,1180),.85,.88)); sv('folk/barn',g(cr('36752926',0,.40,1,1000,860),.5)); sv('folk/coda',g(cr('3152298',.08,.10,.84,1000,1200),.85)); sv('folk/walk',g(cr('41386887',.08,.14,.80,1000,1150),.85)); sv('folk/table',g(cr('19986468' if os.path.exists('hi/19986468.jpg') else '15283448',0,.35,1,1100,880),.7))
+if 'meadow' in W:
+    g=lambda c,s=.8,gam=1.:grade(c,s,'#2a1012','#fff1e4',.18,1.02,gam); sv('meadow/lead',g(cr('32195266',.06,.24,.90,1000,1200),.9,.8)); sv('meadow/barn',g(cr('40547630',0,.05,1,1000,1100),.35)); sv('meadow/coda',g(cr('3775266',.12,.0,.72,1000,1000),.9,.72)); sv('meadow/walk',g(cr('37907820',.0,.18,1,1000,1100),.9)); sv('meadow/table',g(cr('24896798',0,.18,1,1100,880),.6))
+if 'olive' in W:
+    g=lambda c,s=.75,gam=1.:grade(c,s,'#23260f','#fff3da',.24,1.02,gam); sv('olive/lead',g(cr('33719590',0,.0,1,1000,1480),.8,.82)); a=cr('7119194',.12,.18,.80,900,1300); sv('olive/walk',g(a,.7,.92)); sv('olive/barn',g(cr('38835089',.0,.28,1,1000,1250),.62)); sv('olive/coda',g(cr('36805028',0,.08,1,1000,1250),.6)); sv('olive/table',g(cr('9974546',0,.38,1,1100,880),.7,.8))
+if 'navy' in W:
+    bw=lambda c,gam=1.:(lum(c)**gam)*np.array([1.,.985,.955],'f4')*.97+.015
+    nv=lambda c,s=.7:grade(band(c,blue(c),'#1b2d55',.75),s,'#0a1228','#fff4e2',.18,1.04,.95)
+    sv('navy/lead',bw(cr('9932952',.0,.02,1,1000,1200),.9)); sv('navy/coda',nv(cr('16027569',.06,.35,.64,1000,1200))); sv('navy/walk',bw(cr('10360896',.30,.05,.50,900,900),.8)); sv('navy/duo',bw(cr('27530521',.12,.0,.66,900,900),.95)); c=cr('32741414',0,.16,1,1000,1100); c=band(c,purple(c),'#8f94ac',.8); sv('navy/barn',grade(band(c,blue(c),'#16264c',.92,1.1),.72,'#0a1228','#fff0d8',.2,1.05,1.)); sv('navy/table',grade(cr('19351606',.1,0,.8,1100,880),.6,'#0a1228','#fff0d8',.16,1.03))
+if 'locket' in W:
+    g=lambda c,s=.85,gam=1.:grade(c,s,'#24060c','#fff0e2',.2,1.04,gam); sv('locket/lead',g(cr('2253870',.22,.0,.62,1000,1000),.75)); a=rd('17691004'); h,w=a.shape[:2]; sv('locket/duo',g(cr('17691004',.03,.06,.54,640,640),.7)); sv('locket/walk',g(cr('17691004',.36,.17,.54,640,640),.7)); c=cr('32994470',0,.16,1,1000,1150); c=band(c,purple(c),'#6b1022',.85,1.05); c=band(c,blue(c),'#c9b8ae',.7); sv('locket/barn',grade(c,.85,'#24060c','#fff0e2',.16,1.05)); c=cr('20519804',.0,.04,1,1000,1100); sv('locket/coda',g(c,.75)); c=cr('38300106',0,.12,1,1100,880); sv('locket/table',g(c,.7))
+if 'glass' in W:
+    g=lambda c,s=.75,gam=1.:grade(c,s,'#1c2413','#fff6e2',.2,1.0,gam); sv('glass/lead',g(cr('15207230',.10,.0,.44,1000,1500),.85,.72)) if 0 else sv('glass/lead',g(cr('9055994',0,.0,1,1000,1480),.8,.62)); sv('glass/barn',g(cr('9974546',.0,.0,1,1000,1480),.7,.72)); sv('glass/walk',g(cr('19869793',.10,.30,.86,700,800),.7,.85)); sv('glass/coda',g(cr('27039598',.12,.22,.78,1000,1200),.8,.80)); sv('glass/table',g(cr('19986488',0,.35,1,1100,880),.7))
+if 'gilt' in W:
+    g=lambda c,s=.75,gam=1.:grade(c,s,'#2b2a1c','#fff0dc',.2,1.02,gam); sv('gilt/lead',g(cr('16446632',.40,.0,.56,1000,1180),.8,.9)); sv('gilt/coda',g(cr('3414048',.08,.18,.84,1000,1200),.75)); sv('gilt/barn',g(cr('39820686',.16,0,.70,1000,900),.6)); sv('gilt/table',g(cr('19351606',.1,0,.8,1100,880),.7))
+if 'euca' in W:
+    g=lambda c,s=.75,gam=1.:grade(c,s,'#1d2618','#fffaea',.16,1.0,gam); sv('euca/lead',g(cr('41537650' if os.path.exists('hi/41537650.jpg') else '20831610',.04,.24,.94,1000,1150),.8,.85)); sv('euca/coda',g(cr('37907820',.0,.28,1,1000,1100),.7)); sv('euca/barn',g(cr('17596023',0,.10,1,1000,1100),.6,.92)); sv('euca/table',g(cr('19986488',0,.35,1,1100,880),.7))
+if 'letter' in W:
+    c=cr('1777843',.10,.08,.80,1000,1150); c=band(c,blue(c)*np.clip((.50-lum(c))/.12,0,1),'#3a4f6d',.55); sv('letter/lead',grade(c,.62,'#1c2c42','#fff6ec',.14,1.0,.95)); g=lambda c,s=.6,gam=1.:grade(c,s,'#1c2c42','#fff6ec',.2,1.0,gam); sv('letter/coda',g(cr('28304535',.26,.0,.56,1000,1080),.6)); c=cr('19351606',.1,0,.8,1100,880); sv('letter/table',g(c,.35)); sv('letter/barn',g(cr('38845444',.0,.1,1,1000,1000)))
