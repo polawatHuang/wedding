@@ -3,7 +3,7 @@
    ใส่ชื่อแขกบนซองได้ด้วยลิงก์ เช่น index.html?to=คุณสมชาย */
 const CONFIG = {
   date: '2027-12-25T14:00:00+07:00',
-  mapQuery: 'White Barn Garden',   // ชื่อสถานที่หรือพิกัดสำหรับ Google Maps
+  mapQuery: 'สวนเบญจกิติ กรุงเทพฯ',   // ชื่อสถานที่หรือพิกัดสำหรับ Google Maps
   music: '',                       // ใส่ไฟล์เพลง เช่น 'song.mp3' ถ้าว่างจะเล่น Canon in D แบบกล่องดนตรี
   photos: ['photo-1', 'photo-2', 'photo-3', 'photo-4', 'photo-5', 'photo-6', 'photo-7'].map(n => `assets/${n}.webp`),  // รูปแนวตั้ง 840x1200 วางทับชื่อเดิม หรือเพิ่มลดรายการตรงนี้
   watchPhoto: 'assets/photo-5.webp', // รูปในฝานาฬิกาพก (ตัดเป็นวงกลม) ปรับตำแหน่งที่ .locket img ใน style.css
@@ -151,7 +151,10 @@ async function breeze() {
 
 /* ---------- เติมข้อมูล ---------- */
 const to = new URLSearchParams(location.search).get('to');
-$('#map').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONFIG.mapQuery);
+// ลูกค้าที่แก้ชื่อสถานที่แต่ยังไม่ตั้งแผนที่ ให้ค้นจากชื่อสถานที่ แขกจะได้ไม่ไปผิดที่ตามค่าตัวอย่าง
+const mapQ = () => CONFIG.mapQuery === BASE.config.mapQuery && TEXT.th.venue !== BASE.text.th.venue ? TEXT.th.venue.replace(/\s+/g, ' ').trim() || CONFIG.mapQuery : CONFIG.mapQuery;
+const mapHref = () => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(mapQ());
+$('#map').href = mapHref();
 const planList = cls => {
   $('#plan').innerHTML = CONFIG.plan.map((_, i) => `<li class="${cls}"><svg viewBox="0 0 48 48" aria-hidden="true"><path/></svg><time></time><b data-t="plan.${i}.0"></b><p data-t="plan.${i}.1"></p></li>`).join('');
   // ค่ามาจากลูกค้า จึงใส่ผ่าน DOM ไม่ต่อเป็น HTML
@@ -581,6 +584,19 @@ async function setSkin(id) {
   if (id === skin && moved) { Theme.enter(themeOf(id)); say(); dispatchEvent(new Event('resize')); if (started) { couple.draw(couple.n - 1); if (th().couple.loop) live(); } }
   if (id === skin) { if (moved) gallery.draw(); if (started && !calm) breeze(); windOn?.(); reel_().forEach((im, i) => swap(im, `assets/open-${i}.webp`)); }
 }
+/* ---------- แผนที่จริงในการ์ด ----------
+   โหลดเมื่อเลื่อนใกล้ถึงและเฉพาะธีมที่แสดง หน้าแรกจึงไม่ช้าลง
+   สร้าง iframe ใหม่แทนการเปลี่ยน src เพราะการเปลี่ยน src ทำให้ปุ่มย้อนกลับของแขกค้างอยู่ในแผนที่ */
+const gmap = (() => {
+  const box = $('.gmap'); let near = false, now = '', wait;
+  const put = () => {
+    if (!near || !box.offsetParent) return;
+    const u = `https://www.google.com/maps?q=${encodeURIComponent(mapQ())}&z=15&hl=${lang}&output=embed`; if (u === now) return; now = u;
+    const f = document.createElement('iframe'); f.title = lang === 'th' ? 'แผนที่สถานที่จัดงาน' : 'Map of the venue'; f.allowFullscreen = true; f.src = u; box.replaceChildren(f);
+  };
+  const draw = () => { $('#map').href = mapHref(); clearTimeout(wait); wait = setTimeout(put, 600); };
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) { near = true; put(); } }, { rootMargin: '700px 0px' }).observe(box); onLang.push(draw); return { draw };
+})();
 function layout() {
   const box = $('.content'), L = CONFIG.order || SECTIONS;
   L.forEach(k => { const e = box.querySelector('section.' + k); box.append(e); e.hidden = (CONFIG.hidden || []).includes(k); });
@@ -589,7 +605,7 @@ function applyDraft() {
   const put = (to, from) => { for (const k in to) if (!(k in from)) delete to[k]; Object.assign(to, structuredClone(from)); };
   const old = JSON.stringify(CONFIG.photos); put(CONFIG, BASE.config); put(TEXT.th, BASE.text.th); put(TEXT.en, BASE.text.en); Draft.merge(CONFIG, TEXT);
   document.documentElement.dataset.font = CONFIG.font || 'hand';
-  due = +new Date(CONFIG.date); tick(); $('#map').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(CONFIG.mapQuery);
+  due = +new Date(CONFIG.date); tick(); gmap.draw();
   planList('rv in');
   $('#qr').src = CONFIG.giftQr; $('#qr-sample').hidden = !CONFIG.giftQr.startsWith('assets/qr-sample'); $('.locket img').src = CONFIG.watchPhoto;
   if (JSON.stringify(CONFIG.photos) !== old) { gallery.rebuild(gallery.cur); for (const [im, u] of leads()) im.src = asset(u); }

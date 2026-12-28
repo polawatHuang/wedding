@@ -235,12 +235,12 @@ html:has(section.gift[hidden]) [data-to=gift],html:has(section.plan[hidden]) [da
 [data-theme=velvet] .content .cap{margin-top:8px}
 [data-theme=velvet] .clock{border:1px solid #dcc3b4;border-radius:14px;padding:16px 4px}[data-theme=velvet] .clock div+div{border-left:1px solid #dcc3b4}[data-theme=velvet] .clock b{color:#a01c39}
 /* การ์ดสถานที่กรอบเข้ม รูปสถานที่และแผนที่ต่อกันเป็นใบเดียว */
-[data-theme=velvet] .place .pin{display:none}[data-theme=velvet] .place>:is(.barn,h3,p,.map,.plot){transform:none;align-self:stretch;margin:0!important;background-color:#2c0712;color:#fff3ea;width:100%!important}
+[data-theme=velvet] .place .pin{display:none}[data-theme=velvet] .place>:is(.barn,h3,p,.map,.gmap){transform:none;align-self:stretch;margin:0!important;background-color:#2c0712;color:#fff3ea;width:100%!important}
 [data-theme=velvet] .place .barn{margin-top:26px!important;padding:14px 14px 0;object-fit:cover}
 [data-theme=velvet] .place h3{padding:18px 22px 2px;text-align:left;color:#fff3ea}[data-theme=velvet] .place h3 br{display:none}
 [data-theme=velvet] .place p{padding:0 22px 6px;text-align:left;color:#ecd3ca}
 [data-theme=velvet] .place .map{display:flex;border:0;padding:8px 22px 14px;--soft:#ecd3ca}
-[data-theme=velvet] .plot{padding:0 14px 14px;border:0;cursor:pointer}.plot svg{width:100%;background:#eef0ee}
+[data-theme=velvet] .content .gmap{padding:0 14px 14px}
 /* ช่อกุหลาบคร่อมรอยฉีก */
 [data-theme=velvet] .content>:is(.plan,.dress,.gift)::after{content:"";position:absolute;z-index:2;left:-6%;right:-6%;top:calc(var(--w)*-.29);aspect-ratio:1100/487;background:url(assets/velvet/band.webp) center/contain no-repeat;filter:drop-shadow(0 8px 10px #25060f66);pointer-events:none}
 [data-theme=velvet] .content>:is(.plan,.dress,.gift){padding-top:calc(var(--w)*.30)}[data-theme=velvet] .content>:is(.count,.place,.menu,.gallery,.plan){padding-bottom:calc(var(--w)*.36)}

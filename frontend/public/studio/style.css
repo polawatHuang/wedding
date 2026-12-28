@@ -327,3 +327,5 @@ form .btn{margin-top:16px}
 /* ฟอนต์อังกฤษของการ์ดวาดเลข 1 เหมือนเลขโรมัน I คำสั่ง font: ในแต่ละจุดล้างค่านี้ทิ้ง จึงต้องบังคับทุกตัว */
 *,::before,::after{font-variant-numeric:lining-nums!important}
 #dlg .pdpa{font-size:15px;line-height:1.6;margin:0}#dlg .pdpa a{color:inherit;text-underline-offset:4px}
+/* แผนที่จริงของ Google: ตอนแก้การ์ดไม่รับการแตะ เพื่อให้แตะเลือกส่วนนี้ได้ */
+.gmap{width:100%}.gmap iframe{display:block;width:100%;height:calc(var(--w)*.72);border:0;background:#e9e4da}.editing:not(.preview) .gmap{pointer-events:none}
