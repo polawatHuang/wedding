@@ -164,19 +164,19 @@
       const sw = (k, name, list, own) => el('div', { className: 'field' }, el('span', {}, name), el('div', { className: 'dots', role: 'group', 'aria-label': name }, ...list.map(([c, n]) => { const b = el('button', { type: 'button', 'aria-label': n, title: n, 'aria-pressed': String(r[k] === c), onclick: () => setDoll(k, c) }); b.style.setProperty('--c', c); return b; }),
         own ? el('label', { className: 'own', title: 'เลือกสีเอง' }, el('input', { type: 'color', value: r[k], 'aria-label': `${name} เลือกสีเอง`, onchange: e => setDoll(k, e.target.value) })) : null));
       const cloth = DOLL.cloth[w], def = Doll.SETS[theme][w];
-      // ค่าเริ่มต้นคือภาพวาดประจำธีม ใครอยากใช้รูปตัวเองหรือตุ๊กตาค่อยเปิด แล้วจึงเห็นที่แต่งตัว
-      // หลังบ้านรุ่นเก่ายังไม่รู้จัก pair จึงซ่อนปุ่มรูปของเราไว้ก่อน ไม่อย่างนั้นการ์ดจะบันทึกไม่ได้
-      const mode = CONFIG.dolls ? 'doll' : CONFIG.pair === 'photo' ? 'photo' : 'art', ways = [['ภาพวาด', 'art'], ...(!Cloud.on || Cloud.config.pair ? [['รูปของเรา', 'photo']] : []), ['ตุ๊กตา 3D', 'doll']];
-      const pick = el('div', { className: 'whose', role: 'group', 'aria-label': 'ใครอยู่หน้าแรก' }, ...ways.map(([n, m]) => el('button', { type: 'button', 'aria-pressed': String(mode === m), onclick: () => { if (mode === m) return; change('doll-use', dr => { delete dr.dolls; delete dr.pair; if (m === 'photo') dr.pair = 'photo'; if (m === 'doll') dr.dolls = Object.fromEntries(['f', 'g'].map(k => [k, { hair: Doll.full(theme)[k].hair }])); }); sheets.doll(); } }, n)));
-      pick.style.gridTemplateColumns = `repeat(${ways.length}, 1fr)`;
-      if (mode === 'art') { open('คู่บ่าวสาวหน้าแรก', { kind: 'doll' }, pick, el('p', { className: 'tip' }, 'ภาพวาดประจำธีมนี้ เปลี่ยนธีมแล้วท่าและชุดเปลี่ยนตาม อยากเป็นคุณสองคนจริง ๆ เลือก' + (ways.length > 2 ? 'รูปของเรา หรือ' : '') + 'ตุ๊กตา 3D ที่แต่งทรงผมและชุดได้')); return; }
+      // ค่าเริ่มต้นคือตุ๊กตา 3D ใครอยากได้ภาพวาดหรือรูปตัวเองค่อยเปลี่ยน ลุคตุ๊กตาที่แต่งไว้ยังเก็บอยู่ เปลี่ยนกลับมาก็ไม่หาย
+      // หลังบ้านรุ่นเก่ายังไม่รู้จัก pair จึงซ่อนทางเลือกไว้ก่อน ไม่อย่างนั้นการ์ดจะบันทึกไม่ได้
+      const mode = CONFIG.pair || 'doll', ways = [['ตุ๊กตา 3D', 'doll'], ['ภาพวาด', 'art'], ['รูปของเรา', 'photo']], more = !Cloud.on || Cloud.config.pair === 2 || mode !== 'doll';
+      const pick = el('div', { className: 'whose', role: 'group', 'aria-label': 'ใครอยู่หน้าแรก', hidden: !more }, ...ways.map(([n, m]) => el('button', { type: 'button', 'aria-pressed': String(mode === m), onclick: () => { if (mode === m) return; change('doll-use', dr => { if (m === 'doll') delete dr.pair; else dr.pair = m; }); sheets.doll(); } }, n)));
+      if (more) pick.style.gridTemplateColumns = 'repeat(3, 1fr)'; else pick.style.display = 'none';
+      if (mode === 'art') { open('คู่บ่าวสาวหน้าแรก', { kind: 'doll' }, pick, el('p', { className: 'tip' }, 'ภาพวาดประจำธีมนี้ เปลี่ยนธีมแล้วท่าและชุดเปลี่ยนตาม')); return; }
       if (mode === 'photo') { open('คู่บ่าวสาวหน้าแรก', { kind: 'doll' }, pick, el('p', { className: 'tip' }, 'ใช้รูปแรกในอัลบั้มของคุณ ใส่ในกรอบของธีมนี้ อยากเปลี่ยนรูปหรือสลับลำดับ กดปุ่มด้านล่าง'), el('button', { type: 'button', className: 'quiet', onclick: () => sheets.photos() }, 'เลือกรูปของเรา')); return; }
       open('แต่งตุ๊กตาให้เหมือนคุณ', { kind: 'doll' }, pick, stage.box,
         el('div', { className: 'whose', role: 'group', 'aria-label': 'แต่งใคร' }, ...[['f', 'เจ้าสาว'], ['g', 'เจ้าบ่าว']].map(([k, n]) => el('button', { type: 'button', 'aria-pressed': String(k === w), onclick: () => { who = k; sheets.doll(); } }, n))),
         el('div', { className: 'field' }, el('span', {}, 'ทรงผม'), el('div', { className: 'hairs', role: 'group', 'aria-label': 'ทรงผม' }, ...Doll.HAIR[w].map(id => { const cv = el('canvas', { width: 144, height: 144 }); thumbs.push([cv, id]); return el('button', { type: 'button', 'data-hair': id, 'aria-pressed': String(r.hair === id), onclick: () => setDoll('hair', id) }, cv, el('span', {}, DOLL.hair[id])); }))),
         sw('tint', 'สีผม', DOLL.tint), sw('skin', 'สีผิว', DOLL.skin),
         sw('cloth', theme === 'lotus' ? (w === 'g' ? 'สีโจงกระเบน' : 'สีสไบและผ้านุ่ง') : w === 'g' ? 'สีสูท' : 'สีชุดเจ้าสาว', cloth.some(x => x[0] === def) ? cloth : [[def, 'สีของธีม'], ...cloth.slice(0, 5)], true),
-        el('p', { className: 'tip' }, 'ปัดที่ตุ๊กตาเพื่อหมุนดูรอบตัว เปลี่ยนธีมแล้วลุคนี้ตามไปด้วย'));
+        CONFIG.dolls ? el('button', { type: 'button', className: 'quiet', onclick: () => { change('doll-reset', dr => delete dr.dolls); sheets.doll(); } }, 'กลับเป็นตุ๊กตาแบบเดิม') : el('p', { className: 'tip' }, 'ปัดที่ตุ๊กตาเพื่อหมุนดูรอบตัว เปลี่ยนธีมแล้วลุคนี้ตามไปด้วย'));
       stage.set(CONFIG.dolls); thumbs.forEach(([cv, id]) => hairThumb(cv, theme, w, id));
     },
     text(key) { Acts.show(key); open('แก้ข้อความ', { kind: 'text', arg: key }, ...two(key), el('p', { className: 'tip' }, 'กด Enter เพื่อขึ้นบรรทัดใหม่ ลบจนว่างเพื่อซ่อน')); },

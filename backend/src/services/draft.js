@@ -24,7 +24,7 @@ export const draftSchema = z.strictObject({
   plan: z.array(z.tuple([z.string().regex(/^\d\d:\d\d$/), z.string().max(600).regex(/^[MmLlHhVvCcSsQqTtAaZz0-9 ,.\-]+$/)])).min(1).max(10).optional(),
   dress: z.array(hex).length(3).optional(),
   dolls: z.strictObject({ g: doll(['slick', 'side', 'messy', 'curly']), f: doll(['bun', 'long', 'pony', 'bob']) }).optional(),
-  pair: z.literal('photo').optional(), // ใช้รูปของคู่แทนภาพวาดประจำธีมในหน้าแรก ไม่มีคือภาพวาด
+  pair: z.enum(['art', 'photo']).optional(), // หน้าแรกเป็นภาพวาดหรือรูปของคู่ ไม่มีคือตุ๊กตา 3D
   ownDress: z.boolean().optional(),
   credit: z.boolean().optional(), // false = ไม่แสดงลิงก์ของเราท้ายการ์ด
   order: z.array(section).length(8).refine((a) => new Set(a).size === 8).optional(),

@@ -198,7 +198,7 @@ say();
 const SKINNED = /assets\/([\w-]+)\.webp$/, th = () => THEMES[themeOf(skin)];
 let skin = CONFIG.skin || 'rose'; document.documentElement.dataset.skin = skin;
 const asset = s => { const n = s.match(SKINNED)?.[1]; return skin !== 'rose' && n && (n.startsWith('open-') || th().own.includes(n)) ? s.replace('assets/', `assets/${skin}/`) : s; };
-Object.assign(couple, th().couple); document.documentElement.dataset.theme = themeOf(skin); document.documentElement.toggleAttribute('data-print', !!th().print); document.documentElement.toggleAttribute('data-pose', !th().print && !CONFIG.dolls); document.documentElement.toggleAttribute('data-drawn', !th().print && !CONFIG.dolls && CONFIG.pair !== 'photo');
+Object.assign(couple, th().couple); document.documentElement.dataset.theme = themeOf(skin); document.documentElement.toggleAttribute('data-print', !!th().print); document.documentElement.toggleAttribute('data-pose', !th().print && !!CONFIG.pair); document.documentElement.toggleAttribute('data-drawn', !th().print && CONFIG.pair === 'art');
 const reel_ = () => film.slice(0, th().film); // แต่ละธีมมีจำนวนแผ่นฟิล์มไม่เท่ากัน ธีมคืนดาวไม่มีเลย
 const film = Array.from({ length: 12 }, () => new Image()), PER = 8;
 // ลองใหม่เมื่อเน็ตสะดุด ภาพไหนโหลดไม่ได้จริง ๆ ก็ข้าม ไม่ให้แขกค้างที่ซอง
@@ -212,11 +212,10 @@ async function load(im, src, tries = 3) {
 const own = e => [e, e.dataset.src], mine_ = e => !(th().print && e.closest('.frame,.wist,.spray,.scene')) && (!e.closest('[data-only]') || e.closest('[data-only]').dataset.only.split(' ').includes(themeOf(skin))), lidOn = () => themeOf(skin) === 'rose';
 /* ธีมกระดาษ: รูปแรกของคู่ขึ้นเต็มหน้าแรก รูปสุดท้ายปิดท้าย ยังไม่ใส่รูปของตัวเองก็ใช้รูปตัวอย่างที่เข้ากับธีม */
 const sample = s => /^assets\/photo-/.test(s), leads = () => { if (!th().print) return []; const L = CONFIG.photos, a = L[0], z = L[L.length - 1], pickP = (s, n) => sample(s) ? `assets/${n}.webp` : s; return [[$('#lead'), pickP(a, 'lead')], ...(skin === 'seal' ? [] : [[$('#coda'), skin === 'gatsby' ? 'assets/coda.webp' : pickP(z, 'coda')]]), ...(th().pics || []).map(([id, i, n]) => [$('#' + id), pickP(L[Math.min(i, L.length - 1)], n)])]; };
-/* คู่บ่าวสาวหน้าแรกมีสามแบบ: ภาพวาด 2D ประจำธีม (ค่าเริ่มต้น) รูปของคู่ในกรอบ (pair: 'photo') และตุ๊กตา 3D (มี dolls)
-   ลูกค้าติว่าตุ๊กตาดูแข็ง ส่วนรูปถ่ายดูคนละงานกับฉาก ภาพวาดจึงมาก่อน การ์ดที่เคยแต่งตุ๊กตาไว้ยังเป็นตุ๊กตาเหมือนเดิม */
-const POSE = { rose: 5, lotus: 2, night: 3, sky: 7, villa: 2, palace: 1, vine: 6, coast: 7, forest: 5, fair: 2, space: 3, zoo: 1 }, posed = () => !th().print && !CONFIG.dolls, poseIm = $('#pose img'), duoIm = $('#duo'), drawn = () => posed() && CONFIG.pair !== 'photo';
+/* คู่บ่าวสาวหน้าแรกมีสามแบบ: ตุ๊กตา 3D (ค่าเริ่มต้น เจ้าของร้านเลือกเอง) ภาพวาด 2D ประจำธีม (pair: 'art') และรูปของคู่ในกรอบ (pair: 'photo') */
+const POSE = { rose: 5, lotus: 2, night: 3, sky: 7, villa: 2, palace: 1, vine: 6, coast: 7, forest: 5, fair: 2, space: 3, zoo: 1 }, posed = () => !th().print && !!CONFIG.pair, poseIm = $('#pose img'), duoIm = $('#duo'), drawn = () => posed() && CONFIG.pair === 'art';
 const pose = () => { if (drawn()) return [duoIm, `assets/${skin === 'rose' ? '' : skin + '/'}paint.webp`]; const s = CONFIG.photos[0]; return [poseIm, !s || sample(s) ? `assets/photo-${POSE[themeOf(skin)]}.webp` : s]; };
-const first = [...(calm ? [] : [...reel_().map((im, i) => [im, `assets/open-${i}.webp`]), [petal, 'assets/petals.webp']]), ...(posed() ? [pose()] : []), ...leads().slice(0, 1), ...$$('.still, .scene>img[data-src]').filter(mine_).map(own)];
+const first = [...(calm ? [] : [...reel_().map((im, i) => [im, `assets/open-${i}.webp`]), [petal, 'assets/petals.webp']]), ...(posed() ? [pose()] : CONFIG.dolls || th().print ? [] : [[couple.im, couple.src]]), ...leads().slice(0, 1), ...$$('.still, .scene>img[data-src]').filter(mine_).map(own)];
 const later = [...$$('[data-src]:not(.still, .scene>img)').filter(mine_).map(own), ...leads().slice(1), ...(th().print || posed() ? [] : [[dance.im, dance.src], [dye.mask, 'assets/dance-mask.webp']]), ...(lidOn() ? [[lid.im, lid.src]] : [])];
 let got = 0; const tap = $('.tap'), total = first.length + later.length;
 const tell = () => { tap.textContent = env.classList.contains('ready') ? T('tap') : `${T('preparing')} ${Math.round(got / total * 100)}%`; };
