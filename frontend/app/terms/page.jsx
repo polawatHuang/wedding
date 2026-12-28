@@ -1,12 +1,13 @@
-import { Copyright } from '../../components/Site.jsx';
+import Legal from '../../components/Legal.jsx';
 import { LEGAL, NAME, OWNER, SITE, lineUrl, shop, tel } from '../../lib/site.js';
 
 export const revalidate = 300;
+export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#f6d3c7' };
 export const metadata = { metadataBase: new URL(SITE), title: 'ข้อกำหนดการใช้บริการ (Terms) | JQ Wedding สมุทรปราการ', description: 'สิ่งที่ได้ ราคา อายุการ์ด การคืนเงิน และสิ่งที่ใส่ในการ์ดได้', robots: { index: true }, alternates: { canonical: '/terms' }, openGraph: { type: 'website', locale: 'th_TH', siteName: NAME, url: '/terms', images: ['/home.jpg'] } };
 export default async function Page() {
   const { price, free, contact, line, seller, ask } = await shop();
   return (
-    <main className="host about"><h1>ข้อกำหนดการใช้บริการ</h1><p>เมื่อกดชำระเงินหรือสร้างลิงก์ให้แขก ถือว่าคุณอ่านและยอมรับข้อกำหนดนี้ เริ่มใช้ {LEGAL}</p>
+    <Legal at="/terms" title="ข้อกำหนดการใช้บริการ" lead={<>เมื่อกดชำระเงินหรือสร้างลิงก์ให้แขก ถือว่าคุณอ่านและยอมรับข้อกำหนดนี้ เริ่มใช้ {LEGAL}</>}>
       <h2>ผู้ให้บริการ</h2><p>{NAME} โดย {OWNER.name}{seller && ` ${seller}`} โทร {tel(OWNER.phone)} อีเมล {OWNER.email} LINE {line}</p>
       <h2>สิ่งที่คุณได้</h2>
       <ul><li>การ์ดแต่งงานออนไลน์ 1 ใบ สำหรับ 1 งาน พร้อมทุกธีมและเกมวันงานทั้ง 3 เกม</li><li>ใช้ได้ทันทีหลังสร้างลิงก์ ไม่มีของส่งทางไปรษณีย์</li><li>แก้การ์ดได้ทั้งก่อนและหลังส่งแขก ยกเว้นชื่อลิงก์ที่เปลี่ยนไม่ได้หลังสร้าง</li><li>แขกเปิดการ์ดได้ถึง 1 ปีหลังวันงาน</li></ul>
@@ -25,6 +26,6 @@ export default async function Page() {
       <ul><li>แจ้งเราทันทีที่การ์ดเปิดไม่ได้หรือแสดงผิด เราจะแก้ให้เร็วที่สุด</li><li>ระบบอาจหยุดชั่วคราวเพื่อปรับปรุง หรือเพราะอินเทอร์เน็ตหรือบริการภายนอกขัดข้อง</li><li>ผู้ช่วย AI อาจตอบพลาด ถ้าขัดกับหน้านี้ ให้ยึดหน้านี้</li><li>เรารับผิดต่อความเสียหายที่เกิดจากเราตามกฎหมาย ข้อกำหนดนี้ไม่ยกเว้นหรือจำกัดความรับผิดที่กฎหมายห้ามไว้</li></ul>
       <h2>ถ้าข้อกำหนดเปลี่ยน</h2><p>เราจะแก้วันที่ด้านบน การ์ดที่จ่ายเงินหรือสร้างลิงก์ไปแล้ว ใช้ข้อกำหนดเดิมในวันที่ทำรายการ ยกเว้นข้อใหม่ที่เป็นประโยชน์กับคุณหรือกฎหมายบังคับ</p>
       <h2>กฎหมายและการร้องเรียน</h2><p>ใช้กฎหมายไทย ข้อกำหนดนี้ไม่ตัดสิทธิ์ที่กฎหมายคุ้มครองผู้บริโภคให้คุณไว้ มีปัญหาคุยกับเราก่อนได้ หรือร้องเรียนสำนักงานคณะกรรมการคุ้มครองผู้บริโภค (สคบ.) สายด่วน 1166</p>
-      {line ? <p><a className="main" href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a></p> : contact && <p>ติดต่อ {contact}</p>}
-      <p><a href="/privacy">นโยบายความเป็นส่วนตัว</a> · <a href="/refund">เงื่อนไขคืนเงิน</a> · <a href="/">กลับหน้าแรก</a></p><Copyright /></main>);
+      {line ? <p><a className="go big" href={lineUrl(line)} target="_blank" rel="noopener">ทัก LINE {line}</a></p> : contact && <p>ติดต่อ {contact}</p>}
+      <p><a href="/privacy">นโยบายความเป็นส่วนตัว</a> · <a href="/refund">เงื่อนไขคืนเงิน</a></p></Legal>);
 }
