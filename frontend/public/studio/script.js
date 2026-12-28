@@ -198,7 +198,7 @@ say();
 
 /* ---------- โหลดภาพให้ครบก่อนเปิดซอง ---------- */
 // ชุดสี: รูปที่มีโทนกุหลาบถูกอบแยกไว้ใน assets/<ชุดสี>/ รูปอื่นใช้ร่วมกัน
-const SKINNED = /assets\/([\w-]+)\.webp$/, th = () => THEMES[themeOf(skin)];
+const SKINNED = /assets\/([\w-]+)\.webp(?:\?v=\d+)?$/, th = () => THEMES[themeOf(skin)];
 let skin = CONFIG.skin || 'rose'; document.documentElement.dataset.skin = skin;
 const asset = s => { const n = s.match(SKINNED)?.[1]; return skin !== 'rose' && n && (n.startsWith('open-') || th().own.includes(n)) ? s.replace('assets/', `assets/${skin}/`) : s; };
 Object.assign(couple, th().couple); document.documentElement.dataset.theme = themeOf(skin); document.documentElement.toggleAttribute('data-print', !!th().print); document.documentElement.toggleAttribute('data-pose', !th().print && !!CONFIG.pair); document.documentElement.toggleAttribute('data-drawn', !th().print && CONFIG.pair === 'art');
@@ -221,7 +221,7 @@ const POSE = { rose: 5, lotus: 2, night: 3, sky: 7, villa: 2, palace: 1, vine: 6
 const pose = () => { if (drawn()) return [duoIm, `assets/${skin === 'rose' ? '' : skin + '/'}paint.webp`]; const s = CONFIG.photos[0]; return [poseIm, !s || sample(s) ? `assets/photo-${POSE[themeOf(skin)]}.webp` : s]; };
 /* ชุดแรก: ทุกอย่างบนซองและหน้าแรก รวมรูปพื้นหลังใน CSS (PRE มาจาก lib/hints.json) แขกจึงไม่เห็นของตกแต่งโผล่ทีละชิ้น */
 const heroic = e => !!e.closest('.hero,.frame,#envelope'), pre = (Array.isArray(window.PRE) ? window.PRE : window.PRE?.[skin] || []).filter(u => !(posed() && /couple/.test(u))).map(u => [new Image(), u]);
-const reel = () => calm ? [] : reel_().map((im, i) => { im.fetchPriority = i < 2 ? 'high' : 'auto'; return [im, `assets/open-${i}.webp`]; });
+const reel = () => calm ? [] : reel_().map((im, i) => { im.fetchPriority = i < 2 ? 'high' : 'auto'; return [im, `assets/open-${i}.webp?v=2`]; });
 const still_ = $$('[data-src]').filter(mine_), top_ = e => e.matches('.still, .scene>img') || heroic(e);
 const first = [...pre, ...(calm ? [] : [[petal, 'assets/petals.webp']]), ...(posed() ? [pose()] : CONFIG.dolls || th().print ? [] : [[couple.im, couple.src]]), ...leads().filter(([im], i) => !i || heroic(im)), ...still_.filter(top_).map(own)];
 const later = [...still_.filter(e => !top_(e)).map(own), ...leads().filter(([im], i) => i && !heroic(im)), ...(th().print || posed() ? [] : [[dance.im, dance.src], [dye.mask, 'assets/dance-mask.webp']]), ...(lidOn() ? [[lid.im, lid.src]] : [])];
@@ -239,10 +239,10 @@ async function dressDolls() {
   if (me !== dollNo) return; const { w, h } = Doll.SETS[theme]; couple.doll = ok ? { theme, o, w, h } : null; couple.draw(Math.min(couple.at ?? 0, couple.n - 1));
 }
 /* แผ่นฟิล์มโหลดตามลำดับทีละสองแผ่น พอประเมินจากความเร็วเน็ตจริงแล้วว่าแผ่นที่เหลือมาทันระหว่างเล่น ก็ให้เปิดซองได้เลย ไม่ต้องรอครบ
-   เน็ตช้าใช้แผ่นเล็ก (-s) ภาพเคลื่อนไหวเร็วจึงแทบไม่เห็นความต่าง */
+   ใช้แผ่นคมชัดเต็มขนาดเสมอ แม้เน็ตช้า (?v= เปลี่ยนเมื่อเปลี่ยนไฟล์ เพราะเบราว์เซอร์จำรูปไว้ 30 วัน) */
 function roll() {
-  const L = reel(), N = L.length, t0 = performance.now(), net = navigator.connection; let slow = !!net && (net.saveData || net.downlink < 2.5), next = 0, done = 0, go; const enough = new Promise(r => { go = r; }); if (!N) go();
-  const work = async () => { while (next < N) { const [im, u] = L[next++]; await load(im, slow ? asset(u).replace('.webp', '-s.webp') : asset(u)); done++; got++; tell(); const each = (performance.now() - t0) / done; if (N * each > 6000) slow = true; if (done === N || (done > 1 && L[0][0].ok && L[1][0].ok && (N - done) * each < done * PER / th().fps * 750)) go(); } };
+  const L = reel(), N = L.length, t0 = performance.now(); let next = 0, done = 0, go; const enough = new Promise(r => { go = r; }); if (!N) go();
+  const work = async () => { while (next < N) { const [im, u] = L[next++]; await load(im, asset(u)); done++; got++; tell(); const each = (performance.now() - t0) / done; if (done === N || (done > 1 && L[0][0].ok && L[1][0].ok && (N - done) * each < done * PER / th().fps * 750)) go(); } };
   return { enough, all: Promise.all([work(), work()]) };
 }
 /* หน้าเลือกธีมบังการ์ดอยู่ และเลือกเสร็จหน้าจะโหลดใหม่ จึงไม่โหลดรูปการ์ดมาแย่งเน็ตกับรูปธีม (wake ใช้เมื่อต้องทำต่อในหน้าเดิม) */
@@ -597,7 +597,7 @@ async function setSkin(id) {
   const swap = (im, src) => { const u = asset(src); return im.getAttribute('src') === u ? 0 : load(im, u); };
   await Promise.all([...new Set([...$$('[data-src]').filter(mine_), $('.still', env)])].filter(e => /^assets\/[\w/-]+\.webp$/.test(e.dataset.src) && !/photo-/.test(e.dataset.src)).map(e => swap(e, e.dataset.src)).concat(swap(petal, 'assets/petals.webp'), ...(th().print ? leads().map(([im, u]) => swap(im, u)) : posed() ? [] : [swap(dance.im, dance.src), swap(dye.mask, 'assets/dance-mask.webp')]), dressDolls(), lidOn() ? swap(lid.im, lid.src) : 0));
   if (id === skin && moved) { Theme.enter(themeOf(id)); say(); dispatchEvent(new Event('resize')); if (started) { couple.draw(couple.n - 1); if (th().couple.loop) live(); } }
-  if (id === skin) { if (moved) gallery.draw(); if (started && !calm) breeze(); windOn?.(); reel_().forEach((im, i) => swap(im, `assets/open-${i}.webp`)); }
+  if (id === skin) { if (moved) gallery.draw(); if (started && !calm) breeze(); windOn?.(); reel_().forEach((im, i) => swap(im, `assets/open-${i}.webp?v=2`)); }
 }
 /* ---------- แผนที่จริงในการ์ด ----------
    โหลดเมื่อเลื่อนใกล้ถึงและเฉพาะธีมที่แสดง หน้าแรกจึงไม่ช้าลง

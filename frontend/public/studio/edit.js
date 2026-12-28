@@ -568,7 +568,7 @@
     const start = el('div', { id: 'start' });
     const turn = to => { page = to; start.replaceChildren(to); start.classList.toggle('choosing', to === pick); start.scrollTop = 0; seat(); };
     // ระหว่างที่ลูกค้าพิมพ์ชื่อ โหลดซองของธีมที่เลือกไว้ก่อน กดแล้วจึงเปิดได้ทันที
-    const warm = id => { const n = calm ? 0 : THEMES[themeOf(id)].film, dir = id === 'rose' ? 'assets/' : `assets/${id}/`; for (const u of [...(window.PRE?.[id] || []), ...(n ? [0, 1, 2].map(i => `${dir}open-${i}.webp`) : [])]) new Image().src = u; };
+    const warm = id => { const n = calm ? 0 : THEMES[themeOf(id)].film, dir = id === 'rose' ? 'assets/' : `assets/${id}/`; for (const u of [...(window.PRE?.[id] || []), ...(n ? [0, 1, 2].map(i => `${dir}open-${i}.webp?v=2`) : [])]) new Image().src = u; };
     const step2 = () => { warm(wish.skin || 'rose'); chose.replaceChildren(`ธีม${wish.skin === 'rose' ? 'สวนกุหลาบ' : SKINS[wish.skin].name} `, el('button', { type: 'button', onclick: () => { wish.a = a.value.trim(); wish.b = b.value.trim(); turn(pick); } }, 'เปลี่ยนธีม')); turn(form); if (matchMedia('(pointer:fine)').matches) (a.value ? b : a).focus(); };
     // โหลดหน้าใหม่ด้วยธีมที่เลือก ซองของธีมนั้นจึงมาครบตั้งแต่ภาพแรก
     function begin() {
