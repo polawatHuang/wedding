@@ -478,3 +478,14 @@ test('ลบบัญชี LINE: ต้องลบการ์ดก่อน 
   assert.equal((await bye(t)).body.error.code, 'has_cards'); assert.equal((await call(`/api/cards/${c.id}`, { method: 'DELETE', key: c.key })).status, 200);
   assert.equal((await bye(t)).status, 200); assert.equal((await bye(t2)).status, 401); assert.equal((await pool.query("SELECT COUNT(*) n FROM users WHERE line_sub = 'Uleave'"))[0][0].n, 0);
 });
+
+test('ป้าย HOT: นับจากการ์ดที่ส่งแขกจริง ยอดน้อยไม่ติด และร้านเลือกเองได้', async () => {
+  const t = await boss('boss', MY); const settings = await import('../src/services/settings.js'); const hot = async () => (await call('/api/config')).body.hot; const put = (v) => settings.save({ hot: v });
+  assert.equal((await as(t, '/settings', 'PUT', { hot: 'zoo,seal' })).status, 200); assert.deepEqual(await hot(), ['zoo', 'seal']); assert.equal((await as(t, '/overview')).body.settings.hot, 'zoo,seal');
+  for (const bad of ['zoo,zoo', 'nope', 'zoo,', 'rose,lotus,night,sky,villa,palace,vine', '<b>']) await assert.rejects(settings.save({ hot: bad }), (e) => e.status === 400, bad); assert.deepEqual(await hot(), ['zoo', 'seal']);
+  assert.deepEqual((await call('/api/config')).body.popular.slice(0, 2), ['zoo', 'seal'], 'ธีมที่ร้านเลือกขึ้นก่อน'); await put(''); assert.deepEqual(await hot(), []);
+  const ids = []; const add = async (skin, i, live) => { const id = `hot${skin}${i}`.padEnd(16, 'x').slice(0, 16); ids.push(id); await pool.query('INSERT INTO cards (id, edit_hash, slug, draft, published_at) VALUES (?, ?, ?, ?, ?)', [id, 'a'.repeat(64), live ? `hot-${skin}-${i}` : null, JSON.stringify({ skin }), live ? new Date() : null]); };
+  for (let i = 0; i < 40; i += 1) await add('palace', i, true); await add('vine', 1, true); for (let i = 0; i < 50; i += 1) await add('coast', i, false);
+  const { skinsUsed, forWeb } = await import(`../src/services/settings.js?fresh=${Date.now()}`); await put('auto'); const web = await forWeb(); const list = web.hot; assert.equal(web.popular[0], 'palace'); assert.ok(web.popular.includes('vine')); assert.ok(!web.popular.includes('coast')); assert.equal(list[0], 'palace'); assert.ok(!list.includes('vine'), 'ใบเดียวไม่เรียกว่ามาแรง'); assert.ok(!list.includes('coast'), 'ฉบับร่างไม่นับ'); assert.ok(list.length <= 3); assert.equal((await skinsUsed()).find((r) => r.skin === 'palace').n, 40);
+  await pool.query('DELETE FROM cards WHERE id IN (?)', [ids]); await settings.save({ hot: 'auto' }, async () => {});
+});

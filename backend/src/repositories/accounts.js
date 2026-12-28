@@ -27,6 +27,8 @@ export const addSession = async (s) => { await query('DELETE FROM sessions WHERE
 export const session = (hash, kind) => one('SELECT owner_id, challenge FROM sessions WHERE token_hash = :hash AND kind = :kind AND expires_at > UTC_TIMESTAMP()', { hash, kind });
 export const dropSession = async (hash) => (await query('DELETE FROM sessions WHERE token_hash = :hash', { hash })).affectedRows === 1;
 export const dropAdminSessions = (owner, keep = '') => query("DELETE FROM sessions WHERE kind = 'admin' AND owner_id = :owner AND token_hash <> :keep", { owner, keep });
+/** ธีมที่คู่บ่าวสาวสร้างลิงก์ส่งแขกจริงใน 90 วัน ฉบับร่างที่ลองเล่นไม่นับ */
+export const usedSkins = () => query("SELECT IF(JSON_VALID(draft), COALESCE(JSON_UNQUOTE(JSON_EXTRACT(draft, '$.skin')), 'rose'), 'rose') skin, COUNT(*) n FROM cards WHERE published_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 90 DAY) GROUP BY skin ORDER BY n DESC, skin");
 export const settings = () => query('SELECT name, value FROM settings');
 export const setSetting = (name, value) => query('INSERT INTO settings (name, value) VALUES (:name, :value) ON DUPLICATE KEY UPDATE value = :value', { name, value });
 export const audit = (admin_, action, target = '') => query('INSERT INTO audits (admin_id, actor, action, target) VALUES (:admin, COALESCE((SELECT username FROM admins WHERE id = :admin), \'\'), :action, :target)', { admin: admin_, action, target: String(target).slice(0, 255) });

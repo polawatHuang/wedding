@@ -226,6 +226,12 @@ body.loading::after{content:"กำลังเปิดการ์ดของ
 #start .find input::-webkit-search-cancel-button{-webkit-appearance:none;width:28px;height:28px;margin-right:-6px;border-radius:50%;cursor:pointer;background:#f3dcd3 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c1420' stroke-width='2.200' stroke-linecap='round'%3E%3Cpath d='M8 8l8 8M16 8l-8 8'/%3E%3C/svg%3E") center/22px no-repeat}
 #start .kinds{display:flex;gap:8px;justify-content:safe center;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:2px 14px}#start .kinds::-webkit-scrollbar{display:none}
 #start .kinds button,#start .pages button{flex:none;min-height:44px;padding:0 18px;border:1px solid #b98f88;border-radius:99px;background:#fffdfa;color:#5c1420;font:600 16px/1.2 'Anuphan',sans-serif;cursor:pointer}#start .kinds [aria-pressed=true],#start .pages [aria-current]{background:#5c1420;border-color:#5c1420;color:#fff}
+/* ป้าย HOT กับ NEW เกาะขอบบนของการ์ด โผล่พ้นปก จึงไม่บังวันที่หรือชื่อบนภาพ */
+#start .badges{position:absolute;left:10px;top:-17px;display:flex;gap:5px;z-index:1}#start .shelf .themes6{row-gap:32px;padding-top:12px}#start .shelf .themes6 article{position:relative;overflow:visible}#start .themes6 .shot{border-radius:20px 20px 0 0}
+#start .badge{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 10px;border-radius:99px;font:800 14px/1 'Anuphan',sans-serif;letter-spacing:.03em;box-shadow:0 3px 10px #2a08105c,0 0 0 1.5px #fffdfa}
+#start .badge.new{background:linear-gradient(#ffe9ae,#f6c961);color:#4b1420}#start .badge.hot{background:linear-gradient(#e2372f,#b8152b);color:#fff;padding-left:7px}#start .badge svg{width:15px;height:15px;fill:#ffd98a}
+#start .kinds .tag{font-weight:800;letter-spacing:.03em}#start .kinds .tag.new:not([aria-pressed=true]){background:#ffedbf;border-color:#d9a23c}#start .kinds .tag.pop{display:inline-flex;align-items:center;gap:5px;letter-spacing:0;padding:0 16px 0 12px}#start .kinds .tag.pop svg{width:18px;height:18px;fill:#d6283a}#start .kinds .tag.pop[aria-pressed=true] svg{fill:#ffd98a}#start .kinds .tag.pop:not([aria-pressed=true]){background:#fde2dd;border-color:#c5404a;color:#a01228}
+#start .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #start .found{margin:0;min-height:24px;font-size:16px;color:#5a3a3c;outline:0}
 #start .themes6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;align-items:start}
 #start .themes6 article{display:grid;border-radius:20px;background:#fffdfa;overflow:hidden;box-shadow:0 8px 24px -8px #4a1a1c55;padding-bottom:12px;color:#3a1218}#start .themes6 .shot{display:block;overflow:hidden;background:var(--paper)}
@@ -238,7 +244,7 @@ body.loading::after{content:"กำลังเปิดการ์ดของ
 @media(max-width:1023px){#start .themes6{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:599px){#start .themes6{grid-template-columns:1fr 1fr;gap:14px}#start.choosing{padding:12px 14px 40px}#start .pages{gap:6px}#start .pages .step{order:1;flex:0 0 42%}#start .pages button{padding:0 10px}}
 @media(prefers-reduced-motion:reduce){#start .themes6 img,#start .shelf .themes6{transition:none}}
-@media(min-width:1100px){#start .shelf{grid-template-columns:340px minmax(0,1fr);align-items:center}#start .shelf>:nth-child(n+3){grid-column:1/-1}#start .find{width:100%}#start .kinds{justify-content:safe flex-start;margin:0;padding:2px 0}#start .found{text-align:left}}
+@media(min-width:1100px){#start .shelf{grid-template-columns:250px minmax(0,1fr);align-items:center}#start .shelf>:nth-child(n+3){grid-column:1/-1}#start .find{width:100%}#start .kinds{flex-wrap:wrap;justify-content:safe flex-start;margin:0;padding:2px 0}#start .found{text-align:left}}
 /* การแจ้งเตือนอยู่ใต้แถบบนของหน้าแก้การ์ด */
 :root.editing{--toast-top:76px}
 /* มีการ์ดค้างอยู่ แล้วกลับมาเลือกธีม */

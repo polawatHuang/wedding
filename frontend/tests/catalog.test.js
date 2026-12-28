@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { CATALOG, CATS, PER, browse, related } from '../lib/catalog.js';
+import { CATALOG, CATS, PER, browse, fresh, latest, related } from '../lib/catalog.js';
 import { split, steps } from '../lib/pages.js';
 import { THEMES } from '../lib/themes.js';
 
@@ -35,4 +35,14 @@ test('ทุกธีมในคลังใช้ได้จริง: มี
 test('บทความ: เลขหน้าย่อถูก และเน้นคำค้นโดยข้อความไม่หาย', () => {
   assert.deepEqual(steps(1, 2), [1, 2]); assert.deepEqual(steps(5, 9), [1, 0, 4, 5, 6, 0, 9]); assert.deepEqual(steps(3, 5), [1, 2, 3, 4, 5]); assert.deepEqual(steps(4, 6), [1, 2, 3, 4, 5, 6]);
   const t = 'สินสอด (คือ) E-Card'; const x = split(t, ['e-card', '(คือ)']); assert.equal(x.map((p) => p.s).join(''), t); assert.deepEqual(x.filter((p) => p.on).map((p) => p.s), ['(คือ)', 'E-Card']); assert.deepEqual(split(t, []), [{ s: t }]);
+});
+
+test('ใหม่สุดขึ้นก่อน วันเดียวกันดูลำดับที่เพิ่ม และทุกธีมมีวันที่', () => {
+  for (const t of THEMES) assert.match(t.added, /^20\d\d-\d\d-\d\d$/, t.id); const list = browse(CATALOG).list; assert.equal(list[0].id, THEMES.at(-1).id);
+  const d = latest(THEMES).map((t) => t.added); assert.deepEqual(d, [...d].sort().reverse()); assert.deepEqual(latest([{ id: 'a', added: '2026-01-02' }, { id: 'b' }, { id: 'c', added: '2026-01-02' }]).map((t) => t.id), ['c', 'a', 'b']);
+});
+test('ป้าย NEW หมดเองใน 30 วันและไม่ติดทั้งหน้า ป้าย HOT กรองได้ ธีมที่ไม่มีจริงไม่พัง', () => {
+  const day = Date.parse(`${CATALOG[0].added}T12:00:00+07:00`); assert.deepEqual(fresh(CATALOG, day), CATALOG.slice(0, 4).map((t) => t.id), 'ป้าย NEW ต้องอยู่ที่ธีมบนสุดของหน้า'); assert.deepEqual(browse(CATALOG, { now: day }).list.map((t) => t.tags.includes('new')), CATALOG.slice(0, PER).map((_, i) => i < 4)); assert.equal(fresh(CATALOG, day + 31 * 864e5).length, 0);
+  const o = { hot: ['zoo', 'ghost'], now: day }; const r = browse(CATALOG, { ...o, cat: 'pop' }); assert.deepEqual(r.list.map((t) => t.id), ['zoo']); assert.deepEqual(browse(CATALOG, { ...o, popular: ['zoo', 'rose', 'ghost', 'velvet'], cat: 'pop' }).list.map((t) => t.id), ['zoo', 'rose', 'velvet'], 'เรียงตามความนิยม ไม่ใช่วันที่'); assert.deepEqual(r.list[0].tags, ['hot', 'new']); assert.equal(browse(CATALOG, { ...o, cat: 'new' }).total, 4);
+  const none = browse(CATALOG, { cat: 'pop', now: day + 31 * 864e5 }); assert.equal(none.total, THEMES.length, 'ไม่มีป้ายแล้วลิงก์เก่าต้องเห็นทั้งหมด'); assert.deepEqual(none.tags, []);
 });

@@ -1,4 +1,6 @@
 'use client';
+import { fresh, latest } from '../lib/catalog.js';
+import { THEMES } from '../lib/themes.js';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import QRCode from 'qrcode';
 import { oops, toast } from '../lib/toast.js';
@@ -33,8 +35,8 @@ function Panel({ ask, api, token, out }) {
     <main className="host admin"><header><b>ผู้ดูแลระบบ</b><button type="button" className="soft" onClick={() => out()}>ออกจากระบบ</button></header>
       {o && <dl><div><dt>รอตรวจสลิป</dt><dd>{o.totals.review}</dd></div><div><dt>ส่งแขกแล้ว</dt><dd>{o.totals.published}</dd></div><div><dt>การ์ดทั้งหมด</dt><dd>{o.totals.cards}</dd></div><div><dt>รายรับ (บาท)</dt><dd>{Number(o.totals.income).toLocaleString()}</dd></div></dl>}
       {o && <Beta ask={ask} on={o.settings.free} ready={Boolean(o.settings.promptpay)} changed={load} />}
-      <nav>{[['pay', 'การชำระเงิน'], ['stats', 'สถิติ'], ['codes', 'โค้ด'], ['cards', 'การ์ด'], ['news', 'บทความ'], ['praise', 'รีวิว'], ['set', 'ตั้งค่า'], ['team', 'ผู้ดูแล'], ['log', 'ประวัติ']].map(([k, n]) => <button type="button" key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</nav>
-      {tab === 'pay' && <Pay ask={ask} api={api} token={token} changed={load} />}{tab === 'stats' && <Stats ask={ask} />}{tab === 'codes' && <Codes ask={ask} />}{tab === 'cards' && <Cards ask={ask} changed={load} />}{tab === 'news' && <News ask={ask} api={api} token={token} />}{tab === 'praise' && <Praise ask={ask} />}{tab === 'set' && o && <Settings ask={ask} api={api} o={o} changed={load} />}{tab === 'team' && <Team ask={ask} />}{tab === 'log' && <Log ask={ask} />}
+      <nav>{[['pay', 'การชำระเงิน'], ['stats', 'สถิติ'], ['codes', 'โค้ด'], ['cards', 'การ์ด'], ['hot', 'ธีม'], ['news', 'บทความ'], ['praise', 'รีวิว'], ['set', 'ตั้งค่า'], ['team', 'ผู้ดูแล'], ['log', 'ประวัติ']].map(([k, n]) => <button type="button" key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</nav>
+      {tab === 'pay' && <Pay ask={ask} api={api} token={token} changed={load} />}{tab === 'stats' && <Stats ask={ask} />}{tab === 'codes' && <Codes ask={ask} />}{tab === 'cards' && <Cards ask={ask} changed={load} />}{tab === 'hot' && o && <Hot ask={ask} o={o} changed={load} />}{tab === 'news' && <News ask={ask} api={api} token={token} />}{tab === 'praise' && <Praise ask={ask} />}{tab === 'set' && o && <Settings ask={ask} api={api} o={o} changed={load} />}{tab === 'team' && <Team ask={ask} />}{tab === 'log' && <Log ask={ask} />}
     </main>);
 }
 const SAY = { review: 'รอตรวจ', checking: 'รอตรวจ', paid: 'จ่ายแล้ว', rejected: 'ไม่ผ่าน', refunded: 'คืนเงินแล้ว' };
@@ -106,6 +108,21 @@ function Settings({ ask, api, o, changed }) {
     <fieldset><legend>ผู้ช่วย AI มุมขวาล่าง (MiniMax)</legend><p className="tip">ไม่ใส่ key ผู้ช่วยยังตอบคำถามที่พบบ่อยได้ แต่พิมพ์ถามเองไม่ได้ หน้าเว็บเปลี่ยนตามใน 5 นาที</p>{S({ n: 'minimax_key', label: 'API key' })}{F({ n: 'chat_model', label: 'ชื่อโมเดล', required: true, autoCapitalize: 'none', spellCheck: false })}{F({ n: 'chat_daily', label: 'ตอบได้สูงสุดต่อวัน (ข้อความ)', type: 'number', min: 0, max: 100000, required: true, tip: `วันนี้ใช้ไป ${o.chatToday} ข้อความ ใส่ 0 เพื่อปิด AI` })}<button type="button" className="soft" disabled={trying} onClick={tryChat}>ทดสอบค่าที่บันทึกไว้</button></fieldset>
     {ask2 && <fieldset><legend>ยืนยันว่าเป็นคุณ</legend><label htmlFor="set-c">รหัสผ่านปัจจุบันของคุณ</label><input id="set-c" name="confirm" type="password" autoComplete="current-password" autoFocus required aria-describedby="set-ct" /><p className="tip" id="set-ct">ใช้ตอนเปลี่ยนบัญชีรับเงิน Slip2Go หรือ LINE กันคนอื่นย้ายเงินไปที่อื่น</p></fieldset>}
     <button className="main">{ask2 ? 'ยืนยันและบันทึก' : 'บันทึก'}</button></form>);
+}
+/** ป้าย HOT: ให้ระบบนับจากการ์ดที่ลูกค้าส่งแขกจริง หรือร้านเลือกเองสูงสุด 6 ธีม */
+const LIVE = latest(THEMES);
+function Hot({ ask, o, changed }) {
+  const old = o.settings.hot; const used = Object.fromEntries((o.used || []).map((r) => [r.skin, r.n])); const [auto, setAuto] = useState(old === 'auto'); const [pick, setPick] = useState(old && old !== 'auto' ? old.split(',') : []); const [busy, setBusy] = useState(false);
+  if (old === undefined) return <section><h2>ป้ายธีม</h2><p>ใช้ได้หลังอัปเดตหลังบ้าน เข้า Plesk กด Pull แล้ว Restart App</p></section>;
+  const next = auto ? 'auto' : pick.join(','); const isNew = new Set(fresh(LIVE)); const top = (o.used || []).filter((r) => r.n >= 3).slice(0, 3).map((r) => THEMES.find((t) => t.id === r.skin)?.name).filter(Boolean);
+  const flip = (id) => { if (pick.includes(id)) setPick(pick.filter((x) => x !== id)); else if (pick.length >= 6) toast.bad('เลือกได้สูงสุด 6 ธีม เอาออกก่อนหนึ่งธีม'); else setPick([...pick, id]); };
+  const save = async () => { setBusy(true); try { await ask('/settings', { method: 'PUT', body: { hot: next } }); await changed(); toast.ok('บันทึกแล้ว หน้าเลือกธีมเปลี่ยนใน 5 นาที'); } catch (e) { oops(e); } setBusy(false); };
+  return (<section className="hotpick"><h2>ป้าย HOT และปุ่มยอดนิยม</h2><p className="tip">ธีมที่ติด HOT ขึ้นก่อนเมื่อลูกค้ากด “ยอดนิยม” ถัดไปเรียงตามจำนวนการ์ดที่ส่งแขกใน 90 วัน</p>
+    <div className="two" role="radiogroup" aria-label="วิธีติดป้าย HOT"><label><input type="radio" name="hot" checked={auto} onChange={() => setAuto(true)} />ระบบเลือกให้</label><label><input type="radio" name="hot" checked={!auto} onChange={() => setAuto(false)} />เลือกเอง</label></div>
+    {auto ? <p>{top.length ? `ตอนนี้ติดที่ ${top.join(', ')} นับจากการ์ดที่ส่งแขกใน 90 วัน` : 'ยังไม่มีธีมไหนถูกส่งแขกครบ 3 ใบใน 90 วัน จึงยังไม่ติดป้าย อยากติดตอนนี้ให้กด “เลือกเอง”'}</p>
+      : <><p>แตะตามลำดับที่อยากให้ขึ้นก่อน เลือกแล้ว {pick.length} จาก 6</p><ul>{LIVE.map((t) => <li key={t.id}><button type="button" aria-pressed={pick.includes(t.id)} onClick={() => flip(t.id)}><img src={`/shots/${t.id}-hero.webp`} alt="" width="585" height="1266" loading="lazy" /><b>{t.name}</b><small>ส่งแขกแล้ว {used[t.id] || 0} ใบ</small></button></li>)}</ul></>}
+    <button type="button" className="main" disabled={busy || next === old} onClick={save}>บันทึกป้าย HOT</button>
+    <p className="tip">ป้าย NEW ติดเองกับธีมใหม่สุด {isNew.size} ธีม และหายไปเมื่อครบ 30 วัน: {LIVE.filter((t) => isNew.has(t.id)).map((t) => t.name).join(', ') || 'ตอนนี้ไม่มี'}</p></section>);
 }
 /** สวิตช์ Open Beta อยู่บนสุดทุกแท็บ เพราะกระทบรายได้ทั้งร้าน ต้องเห็นตลอดว่าเปิดหรือปิดอยู่ */
 function Beta({ ask, on, ready, changed }) {
