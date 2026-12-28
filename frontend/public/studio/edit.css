@@ -194,7 +194,7 @@ body.loading::after{content:"กำลังเปิดการ์ดของ
 .dots .own:focus-within::before{outline:2px solid var(--wine);outline-offset:3px}
 
 /* โค้ดส่วนลด และลิงก์ท้ายการ์ด */
-#studio .price s{font-size:20px;opacity:.7;margin-right:10px}#studio .price b{font-variant-numeric:tabular-nums}
+#studio .price s{font-size:20px;opacity:.7;margin-right:10px}#studio .price b{font-variant-numeric:lining-nums tabular-nums!important}
 #studio .coupon summary{cursor:pointer;min-height:44px;display:grid;place-items:center;text-decoration:underline;text-underline-offset:4px;list-style:none}#studio .coupon summary::-webkit-details-marker{display:none}
 #studio .coupon form{display:flex;gap:8px;align-items:end;text-align:left}#studio .coupon form>:first-child{flex:1;min-width:0}#studio .coupon input{text-transform:uppercase}#studio .coupon form .main{flex:none}
 #studio .coupon.on{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 12px;border:1.5px dashed currentColor;border-radius:12px;padding:4px 14px;animation:deal .5s cubic-bezier(.3,1.6,.5,1) both}#studio .coupon.on p{margin:0}@keyframes deal{from{transform:scale(.8) rotate(-2deg);opacity:0}}
