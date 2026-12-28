@@ -13,7 +13,7 @@ test('ค้นด้วยชื่อ สี สถานที่ และ�
   assert.equal(browse(CATALOG, { q: 'ธีม' }).total, THEMES.length, 'พิมพ์แค่คำว่าธีม ต้องเห็นทั้งหมด');
 });
 test('ค้นชื่อสี ได้เฉพาะธีมที่สีนั้นเป็นสีหลัก', () => {
-  const ids = (q) => browse(CATALOG, { q }).list.map((t) => t.id); assert.deepEqual(ids('เขียว').sort(), ['emerald', 'forest', 'gatsby', 'ivy', 'olive']); assert.deepEqual(ids('สีเขียวเข้ม').sort(), ids('เขียว').sort());
+  const ids = (q) => browse(CATALOG, { q }).list.map((t) => t.id); assert.deepEqual(ids('เขียว').sort(), ['emerald', 'euca', 'forest', 'gatsby', 'gilt', 'glass', 'ivy', 'olive']); assert.deepEqual(ids('สีเขียวเข้ม').sort(), ids('เขียว').sort());
   for (const [q, h] of [['ฟ้า', 'ฟ้า'], ['สีชมพู', 'ชมพู'], ['แดง', 'แดง'], ['ม่วง', 'ม่วง'], ['ครีม', 'ครีม']]) for (const id of ids(q)) assert.ok(THEMES.find((t) => t.id === id).hues.includes(h), `${q} ได้ ${id} ทั้งที่ไม่ใช่สีหลัก`);
   for (const t of THEMES) assert.ok(t.hues?.length && t.hues.length <= 3, `${t.id} ไม่ได้บอกสีหลัก`); assert.ok(ids('สวนสีชมพู').length, 'สีคู่กับคำอื่นยังเจอ');
 });
@@ -30,7 +30,7 @@ test('1000 ธีม: แบ่งหน้าครบไม่ซ้ำ หน
   assert.equal(browse(many, { q: 'ช้างเผือก' }).list[0].id, 't777'); const t = performance.now(); for (let i = 0; i < 20; i += 1) browse(many, { q: 'หาไม่เจอแน่นอน' }); assert.ok((performance.now() - t) / 20 < 100);
 });
 test('ทุกธีมในคลังใช้ได้จริง: มีตัวการ์ด ภาพปก และเซิร์ฟเวอร์รับ', () => {
-  const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'); const code = read('../public/studio/themes.js') + read('../public/studio/worlds.js') + read('../public/studio/worlds2.js') + read('../public/studio/worlds3.js') + read('../public/studio/worlds4.js') + read('../public/studio/worlds5.js'); const allow = read('../../backend/src/services/draft.js').match(/SKINS = \[(.*?)\]/)[1];
+  const read = (f) => fs.readFileSync(new URL(f, import.meta.url), 'utf8'); const code = fs.readdirSync(new URL('../public/studio/', import.meta.url)).filter((f) => /^(themes|worlds\d*)\.js$/.test(f)).map((f) => read(`../public/studio/${f}`)).join('\n'); const allow = read('../../backend/src/services/draft.js').match(/SKINS = \[(.*?)\]/)[1];
   for (const t of THEMES) { assert.ok(new RegExp(`\\b${t.id}: \\{ (film|...flat)|neo\\('${t.id}'`).test(code), `${t.id} ไม่มีในตัวการ์ด`); assert.ok(allow.includes(`'${t.id}'`), `${t.id} เซิร์ฟเวอร์ไม่รับ`); assert.ok(fs.existsSync(new URL(`../public/shots/${t.id}-hero.webp`, import.meta.url)), `${t.id} ไม่มีภาพปก`); assert.ok(t.cats.length && t.cats.every((c) => CATS.some(([k]) => k === c)), `${t.id} หมวดผิด`); }
   assert.equal(related(THEMES[0]).length, 5);
   // ขนาดช่องภาพคู่บ่าวสาวบนหน้าขายต้องตรงกับไฟล์ ไม่งั้นตัวละครโดนตัดผิดช่อง

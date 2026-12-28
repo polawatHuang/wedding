@@ -51,4 +51,15 @@ def olive():
     f=envelope('olive','#4d5439','#f4efe0',[('olive/branch',380,270,470,.95)]); seal('olive','#7d8259'); put('olive/gift-front',lay(f,rgba(wp('olive/branch')),450,480,430,.55))
 def navy():
     f=envelope('navy','#182a52','#c9a557',None,'#e7c982'); seal('navy','#c79a45'); put('navy/front',f); f=lay(f,rgba(wp('navy/wax')),450,420,150); put('navy/gift-front',f); b=dye(rd('ribbon'),'#1c3163',.05,1.4,.93); put('navy/ribbon',fit(b,600),82)
-for t in ONLY or ['mocha','emerald','folk','meadow','olive','navy']: globals()[t]()
+def locket():
+    silk('locket','#5c0a1a','satin',.10,1.35); b=dye(rd('ribbon'),'#7a0f22',.05,1.5,.93); put('locket/bow',fit(b,560),82)
+    f=envelope('locket','#560a18','#f6efe3',[('locket/lace',380,330,760,.95)],'#c98a5e'); put('locket/gift-front',lay(f,rgba(wp('locket/wax')),450,420,170))
+def glass():
+    seal('glass','#8d9a72'); f=envelope('glass','#66754c','#f4eee2',[('glass/vines',380,190,760,.95)],'#d8cfae'); put('glass/gift-front',lay(f,rgba(wp('glass/posy')),450,450,300))
+def gilt():
+    seal('gilt','#c9a24e'); f=envelope('gilt','#4c5340','#efe9df',[('gilt/corner',430,250,820,.95)],'#c9a24e'); f=lay(f,rgba(wp('gilt/sprig')),700,470,300,.9); put('gilt/gift-front',lay(f,rgba(wp('gilt/wax')),450,420,140))
+def euca():
+    seal('euca','#8a9a78'); f=envelope('euca','#8c9b7c','#faf6ea',[('euca/top',400,260,680,.95)]); put('euca/gift-front',lay(lay(f,rgba(wp('euca/top')),330,330,620,.95),rgba(wp('euca/wax')),450,420,140))
+def letter():
+    im=seal('letter','#dcbfa6'); f=envelope('letter','#6484a6','#f3f5f6',[('letter/corner',500,260,520,.95)],'#dfe7ee'); put('letter/front',f); put('letter/gift-front',lay(f,rgba(wp('letter/wax')),450,420,150))
+for t in ONLY or ['mocha','emerald','folk','meadow','olive','navy','locket','glass','gilt','euca','letter']: globals()[t]()

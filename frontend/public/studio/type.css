@@ -10,7 +10,7 @@
 :root:lang(th)[data-font=classic]{--serif:'Noto Serif Thai','Cormorant Garamond',serif;--script:'Srisakdi','Great Vibes',cursive}
 :root:lang(th)[data-font=modern]{--serif:'Noto Serif Thai','Cormorant Garamond',serif;--script:'Noto Serif Thai','Italiana',serif}
 /* ธีมที่ชื่อเป็นตัวพิมพ์ ใช้ฟอนต์เดียวทั้งการ์ด (ลูกค้าเปลี่ยนแบบอักษรเองได้เหมือนเดิม) */
-:root:is([data-theme=seal],[data-theme=velvet],[data-theme=emerald],[data-theme=folk]):not([data-font=classic],[data-font=modern]){--show:var(--serif)}
+:root:is([data-theme=seal],[data-theme=velvet],[data-theme=emerald],[data-theme=folk],[data-theme=glass],[data-theme=gilt]):not([data-font=classic],[data-font=modern]){--show:var(--serif)}
 :root{--head:var(--show)!important;--fine:var(--serif)!important}
 
 #card,#envelope,#thanks,#gate{font-style:normal}

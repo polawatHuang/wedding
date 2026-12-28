@@ -42,7 +42,12 @@
     folk: { name: 'ผ้าทอทุ่งหญ้า', dots: ['#5b432e', '#f3dfb4', '#b5533c'], dress: [['#6d4e36', 'น้ำตาลไม้', 'Wood brown'], ['#c79a63', 'น้ำผึ้ง', 'Honey'], ['#8a8a5c', 'เขียวหญ้าแห้ง', 'Dry grass']] },
     meadow: { name: 'ดอกไม้ป่าสีไวน์', dots: ['#6d1a2b', '#fdf7ea', '#d98a5a'], dress: [['#6d1a2b', 'แดงไวน์', 'Wine'], ['#d99a94', 'ชมพูดอกไม้', 'Petal pink'], ['#8d9468', 'เขียวใบไม้แห้ง', 'Pressed leaf']] },
     olive: { name: 'ริมทะเลสาบมะกอก', dots: ['#5a6142', '#f4f0e2', '#b0b58c'], dress: [['#5a6142', 'เขียวมะกอก', 'Olive'], ['#a3a883', 'เขียวหญ้าอ่อน', 'Soft olive'], ['#d8cfb4', 'ครีมลินิน', 'Linen']] },
-    navy: { name: 'จดหมายกรมท่า', dots: ['#1b2f5c', '#fcfbf6', '#c79a45'], dress: [['#1b2f5c', 'กรมท่า', 'Navy'], ['#8fa3c4', 'ฟ้าหม่น', 'Dusty blue'], ['#d2b98a', 'ทองแชมเปญ', 'Champagne']] }
+    navy: { name: 'จดหมายกรมท่า', dots: ['#1b2f5c', '#fcfbf6', '#c79a45'], dress: [['#1b2f5c', 'กรมท่า', 'Navy'], ['#8fa3c4', 'ฟ้าหม่น', 'Dusty blue'], ['#d2b98a', 'ทองแชมเปญ', 'Champagne']] },
+    locket: { name: 'ล็อกเก็ตลูกไม้แดง', dots: ['#5c0a1a', '#f6efe3', '#e9c1b0'], dress: [['#7a1226', 'แดงไวน์', 'Wine'], ['#174a36', 'เขียวมรกต', 'Emerald'], ['#c9a45c', 'ทองเก่า', 'Old gold']] },
+    glass: { name: 'เรือนกระจก', dots: ['#5f7146', '#f3ede0', '#c9c8ae'], dress: [['#6f8258', 'เขียวใบไม้', 'Leaf green'], ['#b4bd9a', 'เขียวเสจ', 'Sage'], ['#dccdaa', 'ครีมทราย', 'Sand']] },
+    gilt: { name: 'ใบไม้เส้นทอง', dots: ['#4c5340', '#f1ebe0', '#b98a36'], dress: [['#4c5340', 'เขียวมะกอกเข้ม', 'Deep olive'], ['#8d957f', 'เขียวเสจ', 'Sage'], ['#cdb68c', 'เบจทอง', 'Golden beige']] },
+    euca: { name: 'ยูคาลิปตัสสีน้ำ', dots: ['#8a9a78', '#faf6ea', '#34422e'], dress: [['#7f9470', 'เขียวยูคาลิปตัส', 'Eucalyptus'], ['#b9c5aa', 'เขียวอ่อน', 'Soft green'], ['#e0d5bd', 'ครีมงาช้าง', 'Ivory']] },
+    letter: { name: 'จดหมายรักสีฟ้า', dots: ['#5a799c', '#ffffff', '#dcbfa6'], dress: [['#6484a6', 'ฟ้าหม่น', 'Dusty blue'], ['#b9cadb', 'ฟ้าอ่อน', 'Pale blue'], ['#d9c4b0', 'แชมเปญ', 'Champagne']] }
   };
   const FONTS = { hand: 'ลายมืออ่อนหวาน', classic: 'หรูคลาสสิก', modern: 'เรียบโมเดิร์น' };
   const NAMES = { gallery: 'รูปของเรา', count: 'นับถอยหลัง', place: 'สถานที่', plan: 'กำหนดการ', dress: 'การแต่งกาย', menu: 'เมนูอาหาร', gift: 'ซองของขวัญ', rsvp: 'ตอบรับคำเชิญ' };

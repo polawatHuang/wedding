@@ -13,7 +13,7 @@ def rd(n,box=None,keep=None):
     return trim(a)
 red=lambda b,g,r:r>g*1.35
 SRC={'rose':lambda:rd('6492289'),'tea':lambda:rd('17993346',(.2,0,1,.5),red),'cream':lambda:rd('11673712',(.48,0,1,.265),lambda b,g,r:(r+g+b)>230),'old':lambda:rd('7291987',(.1,0,1,.5),red),'peony':lambda:rd('17568255',(0,0,1,.63),lambda b,g,r:b>g*.72),'ruff':lambda:rd('15169359'),'anem':lambda:rd('8606752'),'mag':lambda:rd('15843081',(0,0,1,.66)),'hyd':lambda:rd('10013405',(.30,0,.74,.34),lambda b,g,r:b>r*1.06),
- 'leaf':lambda:rd('11673712',(.1,.18,.82,.82),lambda b,g,r:(r+g+b)<330),'soft':lambda:rd('17993346',(0,.25,1,1),lambda b,g,r:g>r*1.02),'euca':lambda:rd('40317045'),'fern':lambda:rd('15-11'),'spray':lambda:rd('15-03'),'round':lambda:rd('15-08'),'bough':lambda:rd('15-01'),'stem':lambda:rd('15-05'),'yar':lambda:rd('15-09'),'umb':lambda:rd('15-15')}
+ 'leaf':lambda:rd('11673712',(.1,.18,.82,.82),lambda b,g,r:(r+g+b)<330),'soft':lambda:rd('17993346',(0,.25,1,1),lambda b,g,r:g>r*1.02),'euca':lambda:rd('40317045'),'fern':lambda:rd('15-11'),'spray':lambda:rd('15-03'),'round':lambda:rd('15-08'),'bough':lambda:rd('15-01'),'stem':lambda:rd('15-05'),'yar':lambda:rd('15-09'),'umb':lambda:rd('15-15'),'ball':lambda:rd('38527561'),'moon':lambda:rd('9859692'),'gyp':lambda:rd('20304136',(.0,.42,.85,1)),'bud':lambda:rd('5878459')}
 _c={}
 def src(n):
     if n not in _c: _c[n]=SRC[n]()
@@ -59,6 +59,33 @@ T={
  'navy':lambda:([(green('bough','#4a3212','#b58d45','#f3dea6'),-60),(green('leaf','#0a1430','#2a4275','#8b9fc8'),90),(green('fern','#5a3d16','#c39a4e','#f7e6b4'),-35),(green('euca','#14224a','#50689c','#c3cfe6'),-90)],{'a':dye(src('rose'),'#02050f','#142450','#5270a8',1.1),'b':white('rose'),'c':dye(src('old'),'#02050f','#12204a','#4c699f',1.05),'d':white('cream'),'e':white('peony'),'y':anem()}),
  'mocha':lambda:([(green('bough','#6b5648','#a58e80','#ddd0c4'),-60),(green('euca','#8a7568','#bda99c','#e9dfd5'),-90),(green('spray','#7a6456','#b39c8e','#e6dace'),-60)],{'a':dye(src('mag'),'#5a3d3c','#b79a96','#f0e4de',.9),'b':dye(src('anem'),'#7d5c5c','#c4a8a4','#f3e8e2',.8),'c':dye(src('peony'),'#5a3a3a','#a88482','#e6d3cc',1.),'d':dye(src('mag'),'#6b4c48','#c9b0a8','#f8efe8',.8),'e':dye(src('ruff'),'#4a2e2e','#92706e','#d9c2bb',1.),'y':dye(src('anem'),'#8a6a68','#d6c0ba','#fbf4ef',.8)}),
 }
+def cool(n,k=1.): a=src(n); l=lum(a)[...,None]*255; a[...,:3]=np.clip((l+(a[...,:3]-l)*.5)*k+hx('#f6f8fb')*.0,0,255); return a
+T.update({
+ 'locket':lambda:([(green('bough','#1c0207','#5a0f1c','#a8505a'),-60),(green('leaf','#120105','#470914','#8f3a44'),90),(green('euca','#2a0509','#6d1a28','#b8666c'),-90)],{'a':dye(src('anem'),'#1c0207','#6b0f22','#c65a66',1.15),'b':dye(src('ruff'),'#150105','#5a0a1b','#b0404e',1.05),'c':dye(src('old'),'#150105','#520917','#a83a48',1.05),'m':dye(src('mag'),'#240308','#6f1125','#c8636c',1.),'g':dye(src('gyp'),'#8a7a66','#ddd0bd','#fffaf0',.7)}),
+ 'glass':lambda:([(green('leaf','#0f1a0a','#46603a','#9db488'),90),(green('soft','#26351b','#6b8455','#b9c9a2'),-60),(green('bough','#1f2e17','#5d7549','#a9bb92'),-60),(green('euca','#4a5c3c','#8fa07a','#d3dcc2'),-90)],{'a':white('rose'),'h':dye(src('ball'),'#9aa184','#e8e6d4','#ffffff',.8),'c':white('cream'),'e':white('peony'),'b':white('bud'),'y':anem()}),
+ 'letter':lambda:([(green('leaf','#1a2a3a','#4c6a86','#a9bfd4'),90),(green('euca','#3f5870','#88a2bb','#d5e1ec'),-90),(green('bough','#33495e','#7590ab','#c5d4e2'),-60)],{'h':dye(src('ball'),'#294668','#6f92b8','#d3e2f1',1.05),'k':dye(src('ball'),'#5f7d9f','#a9c0d8','#f0f6fc',.9),'w':dye(src('ball'),'#9aa8b8','#e4eaf0','#ffffff',.8),'y':anem(),'g':dye(src('gyp'),'#7f8ea0','#dbe4ee','#ffffff',.7)}),
+})
+def locket():
+    L,S=T['locket'](); p=Pad(900,900); [p.put(S['g'],x,y,w,r,f,.2) for x,y,w,r,f in((300,250,330,-30,0),(640,620,330,60,1))]; ring(p,L,640,250,60,11,270,80,290); bunch(p,S,[('c',800,520,230,60,0),('m',430,150,330,-20,0),('a',780,390,330,40,0),('b',800,120,300,0,0),('a',610,260,440,8,0)]); p.out('locket/corner')
+    p=Pad(1400,640); [ring(p,L,x,330,60,8,230,a0,a1) for x,a0,a1 in((220,150,400),(1160,150,400),(700,20,160))]; [p.put(S['g'],x,y,300,r,f,.2) for x,y,r,f in((480,300,0,0),(900,330,180,1),(60,200,-40,0),(1330,480,30,1))]
+    bunch(p,S,[('c',70,430,230,20,0),('m',420,430,280,30,0),('b',1330,250,260,60,0),('m',900,430,300,190,0),('a',1050,250,300,60,0),('a',230,290,480,0,0),('a',1180,380,440,150,0)]); p.out('locket/band',82)
+    p=Pad(620,620); ring(p,L,310,310,80,11,210); [p.put(S['g'],310+math.cos(a)*190,310+math.sin(a)*190,220,a*57+90,False,.2) for a in(.4,2.3,4.4)]; bunch(p,S,[('c',430,400,210,0,0),('m',190,370,240,60,0),('b',400,190,210,0,0),('a',300,300,390,0,0)]); p.out('locket/posy')
+def glass():
+    L,S=T['glass'](); p=Pad(900,900); ring(p,L,640,260,60,14,300,80,290); ring(p,L,330,140,30,8,240,90,280); ring(p,L,790,620,30,8,250,60,250); bunch(p,S,[('e',300,120,210,0,0),('y',420,190,170,0,0),('a',800,540,250,60,0),('y',720,660,150,30,0),('h',500,150,300,0,0),('h',790,330,330,40,0),('a',650,240,350,0,0)]); p.out('glass/corner')
+    p=Pad(620,620); ring(p,L,310,310,80,14,240); bunch(p,S,[('h',210,340,260,0,0),('e',410,230,210,0,0),('y',400,410,190,0,0),('y',250,200,150,40,0),('a',320,300,290,0,0)]); p.out('glass/posy')
+    # เถาวัลย์ห้อยจากขอบบน
+    p=Pad(1200,620); r=np.random.default_rng(6)
+    for i in range(46): x=r.uniform(-40,1240); e=abs(x/1200-.62)*2; im,b=L[int(r.integers(0,4))]; w=r.uniform(170,300); p.put(im,x,r.uniform(-60,20)+min(e,1.2)**1.6*r.uniform(40,260),w,r.uniform(120,240)-b-90,False,.4)
+    p.out('glass/vines',78)
+def letter():
+    L,S=T['letter'](); p=Pad(900,900); ring(p,L,640,260,60,12,260,80,290); ring(p,L,790,620,30,7,220,60,250); [p.put(S['g'],x,y,w,q,f,.2) for x,y,w,q,f in((250,150,300,-30,0),(660,700,300,60,1))]; bunch(p,S,[('y',330,130,190,0,0),('w',450,130,260,0,0),('k',800,560,300,60,0),('y',690,640,170,0,0),('y',520,330,170,40,0),('h',800,300,400,40,0),('h',620,200,440,0,0)]); p.out('letter/corner')
+    p=Pad(620,620); ring(p,L,310,310,80,12,230); bunch(p,S,[('w',200,340,240,0,0),('k',420,220,240,0,0),('y',410,430,170,0,0),('y',230,190,150,40,0),('h',320,310,340,0,0)]); p.out('letter/posy')
+    # ฉากหลังดอกไม้เบลอกับแสงเทียน
+    W,H=720,1500; r=np.random.default_rng(8); p=Pad(W,H); p.a[...,3]=255; yy=np.linspace(0,1,H)[:,None,None]; p.a[...,:3]=hx('#3d556f')*(1-yy)+hx('#5d7894')*yy
+    for i in range(80): k='hkwyk'[i%5]; x=r.uniform(-60,W+60); y=r.uniform(-60,H+60); e=abs(x/W-.5)*2; w=r.uniform(130,330)*(.4+.7*e); p.put(S[k],x,y,w,r.uniform(0,360),False,.5,.75)
+    a=cv2.GaussianBlur(p.a[...,:3],(0,0),13); Y,X=np.mgrid[:H,:W]
+    for i in range(16): x,y,z=r.uniform(0,W),r.uniform(H*.1,H),r.uniform(14,40); d=np.hypot(X-x,Y-y); a+=(np.clip(1-(d/z)**6,0,1)*.30+np.exp(-(d/z/2)**2)*.25)[...,None]*hx('#ffd9a0')*r.uniform(.3,.8)
+    a=a*.86+hx('#4d6b8e')*.12; os.makedirs(O+'letter',exist_ok=True); cv2.imwrite(O+'letter/bokeh.webp',np.clip(a,0,255).astype('u1'),[cv2.IMWRITE_WEBP_QUALITY,58])
 def emerald():
     L,S=T['emerald'](); p=Pad(620,620); ring(p,L,310,310,90,13,230); bunch(p,S,[('c',210,300,230,20,0),('d',405,235,190,-20,0),('e',395,395,220,10,0),('c',235,410,200,120,0),('a',310,300,330,0,0)]); p.out('emerald/posy')
     p=Pad(620,620); ring(p,L,310,310,90,12,220); bunch(p,S,[('a',215,360,230,60,0),('y',420,250,190,0,0),('c',400,400,220,200,0),('y',225,225,170,40,0),('b',310,305,320,0,0)]); p.out('emerald/pale')

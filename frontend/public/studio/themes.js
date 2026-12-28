@@ -176,7 +176,7 @@ const Theme = (() => {
   // ธีมใน worlds.js มาลงชื่อเพิ่มที่นี่
   const words = () => { const th = document.documentElement.dataset.theme; $('#near').textContent = th === 'rose' ? '' : W('left')[th](daysLeft()); for (const k in make) $('#' + k)?.setAttribute('aria-label', W(k)); if (th !== 'rose' && env.isConnected && env.classList.contains('ready')) $('.tap', env).textContent = W('tap')[th]; };
   // เรียกเมื่อเริ่มหรือเปลี่ยนธีม ของธีมอื่นไม่ถูกโหลดเลย
-  function enter(id) { document.documentElement.dataset.theme = id; document.documentElement.toggleAttribute('data-print', !!THEMES[id].print); document.documentElement.toggleAttribute('data-neo', !!THEMES[id].neo); for (const k of THEMES[id].parts) make[k]?.(); if (id === 'night') stars(); gates[id]?.set(); }
+  function enter(id) { document.documentElement.dataset.theme = id; document.documentElement.toggleAttribute('data-print', !!THEMES[id].print); document.documentElement.toggleAttribute('data-neo', !!THEMES[id].neo); document.documentElement.toggleAttribute('data-curve', !!THEMES[id].curve); for (const k of THEMES[id].parts) make[k]?.(); if (id === 'night') stars(); gates[id]?.set(); }
   const id_ = () => document.documentElement.dataset.theme, reset = () => gates[id_()] ? gates[id_()].set() : stars();
   return { /* ตัวหนังสือบนผืนผ้าใบต้องเป็นฟอนต์เดียวกับข้อความในการ์ด */ type: () => /classic|modern/.test(document.documentElement.dataset.font) ? "'Noto Serif Thai','Trirong',serif" : "'Trirong','Noto Serif Thai',serif", kit: { stage, near, once, img, clamp, ease, TAU, make, fin, gates }, enter, words, thanks, end, opening: async () => { if (gates[id_()]) return gates[id_()].run(); stars(); await night0.run(); }, reset };
 })();
