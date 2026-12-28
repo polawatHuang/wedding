@@ -7,7 +7,8 @@ export const bySlug = (slug) => one('SELECT * FROM cards WHERE slug = :slug AND 
 // บันทึกเฉพาะเมื่อ rev ตรงกัน กันสองเครื่องแก้ทับกันโดยไม่รู้ตัว
 export const save = async (id, rev, draft) => (await query('UPDATE cards SET draft = :draft, rev = rev + 1 WHERE id = :id AND rev = :rev', { id, rev, draft })).affectedRows === 1;
 // ตรวจว่าจ่ายแล้วซ้ำใน SQL เดียวกัน กันลิงก์หลุดออกมาตอนแอดมินกำลังบันทึกคืนเงิน
-export const publish = async (id, slug, free) => (await query('UPDATE cards SET slug = :slug, published_at = COALESCE(published_at, UTC_TIMESTAMP()) WHERE id = :id AND (:free = 1 OR paid_at IS NOT NULL)', { id, slug, free: free ? 1 : 0 })).affectedRows === 1;
+export const publish = async (id, slug, free, owes) => (await query('UPDATE cards SET slug = :slug, owes_review = IF(published_at IS NULL, :owes, owes_review), published_at = COALESCE(published_at, UTC_TIMESTAMP()) WHERE id = :id AND (:free = 1 OR paid_at IS NOT NULL)', { id, slug, free: free ? 1 : 0, owes: owes ? 1 : 0 })).affectedRows === 1;
+export const reviewed = (id) => query('UPDATE cards SET owes_review = 0 WHERE id = :id', { id });
 export const countRsvps = async (id) => (await one('SELECT COUNT(*) n FROM rsvps WHERE card_id = :id', { id })).n;
 export const hasRsvp = (id, key) => one('SELECT id FROM rsvps WHERE card_id = :id AND client_key = :key', { id, key });
 export const putRsvp = (r) => query(`INSERT INTO rsvps (card_id, client_key, name, going, guests, note) VALUES (:id, :key, :name, :going, :guests, :note)

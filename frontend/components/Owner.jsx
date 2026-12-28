@@ -42,7 +42,7 @@ export function RoomForm({ o, host, start }) {
     try {
       if (!Draft.data) { Draft.data = Draft.named(a.trim(), b.trim()); if (!Draft.write()) throw new Error('เบราว์เซอร์นี้เก็บข้อมูลไม่ได้ ปิดโหมดส่วนตัวแล้วลองใหม่'); try { localStorage.removeItem('wedding-start'); } catch { /* ไม่กระทบการเปิดห้อง */ } }
       if (!free) { await Cloud.save(); location.href = '/create#share'; return; }
-      await Cloud.publish(value); location.href = '/live'; if (location.pathname === '/live') location.reload();
+      await Cloud.publish(value, true); location.href = '/live'; if (location.pathname === '/live') location.reload();
     } catch (x) { if (x.code === 'unpaid') { location.href = '/create#share'; return; } // ชื่อคู่ซ้ำกันได้บ่อย เติมท้ายให้เลย ลูกค้ากดปุ่มเดิมอีกครั้งก็ผ่าน
       if (x.code === 'slug_taken') setSlug(`${value.slice(0, 35).replace(/-+$/, '')}-${spare().slice(-4)}`); t.bad(x.code === 'slug_taken' ? 'ชื่อลิงก์นี้มีคนใช้แล้ว ตั้งชื่อใหม่ให้แล้ว กดเปิดห้องเกมอีกครั้ง' : x.message); setBusy(false); }
   };

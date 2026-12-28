@@ -48,7 +48,7 @@ const Cloud = (() => {
   return {
     get on() { return !!CARD.api; }, get me() { return me; }, get state() { return state; }, listen: f => hear.push(f), save,
     later() { if (me && this.on && state !== 'conflict') { edits += 1; if (!me.dirty) { me.dirty = true; keep(); } tell('saving'); clearTimeout(timer); timer = setTimeout(() => save().catch(() => {}), 1800); } },
-    async publish(slug) { await save(); const r = await call(`/cards/${me.id}/publish`, { method: 'POST', body: { slug } }); me.slug = r.slug; keep(); return r; },
+    async publish(slug, room) { await save(); const r = await call(`/cards/${me.id}/publish`, { method: 'POST', body: { slug, ...(room && { room }) } }); me.slug = r.slug; me.due = !!r.due; keep(); return r; },
     get user() { return who; }, get config() { return cfg; }, get ready() { return ready; },
     async signIn(back = '/my') { const v = [...crypto.getRandomValues(new Uint8Array(32))].map(b => b.toString(16).padStart(2, '0')).join(''); if (Draft.data) await save().catch(e => { if (!me || me.key) throw e; }); // การ์ดที่เปิดผ่านบัญชีบันทึกไม่ได้เมื่อหมดเวลาเข้าสู่ระบบ ร่างอยู่ในเครื่อง บันทึกต่อหลังเข้าใหม่
       localStorage['wedding-login'] = v; localStorage['wedding-back'] = back; location.href = `${CARD.api}/api/auth/line/start?web=${encodeURIComponent(location.origin)}&c=${await hex(v)}`; },
@@ -75,7 +75,7 @@ const Cloud = (() => {
     async newKey() { me.key = (await call(`/cards/${me.id}/key`, { method: 'POST' })).key; keep(); },
     replies: () => call(`/cards/${me.id}/rsvps`),
     arrivals: (method = 'GET', at = '', body) => call(`/cards/${me.id}/checkins${at}`, { method, body }),
-    review: (method = 'GET', body) => call(`/cards/${me.id}/review`, { method, body }),
+    async review(method = 'GET', body) { const r = await call(`/cards/${me.id}/review`, { method, body }); if (method === 'PUT') { me.due = false; keep(); } return r; },
     editLink: () => `${location.origin}/create#edit=${me.id}.${me.key}`,
     guestLink: to => `${location.origin}/w/${me.slug}${to ? '?to=' + encodeURIComponent(to) : ''}`,
     // เปิดจากลิงก์แก้ไข หรือเครื่องนี้ถือฉบับเก่ากว่าเซิร์ฟเวอร์: ดึงฉบับล่าสุดมาก่อน
@@ -86,7 +86,7 @@ const Cloud = (() => {
       if (m) { history.replaceState(null, '', location.pathname); if (me?.id !== m[1]) me = { id: m[1], key: m[2], rev: 0 }; }
       if (!me) return say;
       try {
-        const c = await fetchCard(); me.mine = c.mine; me.paid = c.paid; me.slug = c.published ? c.slug : null; if (c.rev <= me.rev) { keep(); if (me.dirty || (L && !me.key)) this.later(); return say; } // ครั้งก่อนปิดหน้าไปก่อนส่งเสร็จ ส่งต่อให้ครบ
+        const c = await fetchCard(); me.mine = c.mine; me.paid = c.paid; me.slug = c.published ? c.slug : null; me.due = !!c.due; if (c.rev <= me.rev) { keep(); if (me.dirty || (L && !me.key)) this.later(); return say; } // ครั้งก่อนปิดหน้าไปก่อนส่งเสร็จ ส่งต่อให้ครบ
         delete me.dirty;
         if (was?.id !== me.id && localStorage[Draft.key]) localStorage['wedding-draft-old'] = localStorage[Draft.key]; // กันร่างเดิมในเครื่องหาย
         me.rev = c.rev; keep(); Draft.data = Draft.full(c.draft); Draft.write(); location.reload(); // ต้องเปลี่ยนใน Draft ด้วย เพราะหน้านี้เขียนร่างอีกครั้งตอนปิด

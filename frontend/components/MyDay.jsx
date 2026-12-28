@@ -44,17 +44,17 @@ export function Checkins({ card }) {
 }
 
 const FEEL = ['', 'ยังไม่โอเค', 'พอใช้', 'ดี', 'ดีมาก', 'ชอบที่สุด'];
-export function Review({ card }) {
+export function Review({ card, due, onSent }) {
   const [old, setOld] = useState(undefined); const [f, setF] = useState({ name: `${card.a} & ${card.b}`, rating: 0, body: '' }); const [open, setOpen] = useState(false); const [busy, setBusy] = useState(false); const [sure, setSure] = useState(false); const box = useRef(null);
   useEffect(() => { window.Cloud.review().then(({ review: r }) => { setOld(r); if (r) setF({ name: r.name, rating: r.rating, body: r.body }); setOpen(!r); }).catch(() => setOld(null)); }, []);
   useEffect(() => { if (old !== undefined && location.hash === '#review') box.current?.scrollIntoView({ block: 'start' }); }, [old]);
   if (old === undefined) return null;
-  const send = async (e) => { e.preventDefault(); if (!f.rating) { toast.bad('แตะเลือกจำนวนดาวก่อน'); return; } setBusy(true); try { const { review } = await window.Cloud.review('PUT', { ...f, name: f.name.trim(), body: f.body.trim() }); setOld(review); setOpen(false); toast.ok('ขอบคุณมาก ส่งรีวิวแล้ว ร้านตรวจแล้วจะขึ้นหน้าเว็บ'); } catch (x) { oops(x); } setBusy(false); };
+  const send = async (e) => { e.preventDefault(); if (!f.rating) { toast.bad('แตะเลือกจำนวนดาวก่อน'); return; } setBusy(true); try { const { review } = await window.Cloud.review('PUT', { ...f, name: f.name.trim(), body: f.body.trim() }); setOld(review); setOpen(false); toast.ok(due ? 'ขอบคุณมาก คัดลอกลิงก์ส่งแขกได้แล้ว' : 'ขอบคุณมาก ส่งรีวิวแล้ว ร้านตรวจแล้วจะขึ้นหน้าเว็บ'); onSent?.(); } catch (x) { oops(x); } setBusy(false); };
   const drop = async () => { if (!sure) { setSure(true); return; } try { await window.Cloud.review('DELETE'); setOld(null); setSure(false); setF((o) => ({ ...o, rating: 0, body: '' })); setOpen(true); toast.ok('ลบรีวิวแล้ว'); } catch (x) { oops(x); } };
   return (<article className="do rate" id="review" ref={box}><h2>{old ? 'รีวิวของคุณ' : 'ใช้แล้วเป็นอย่างไรบ้าง'}</h2>
     {old && !open ? <><p>{'★'.repeat(old.rating)} <b>{old.name}</b></p><q>{old.body}</q><p>{{ wait: 'รอร้านตรวจก่อนขึ้นหน้าเว็บ', live: 'ขึ้นหน้าเว็บแล้ว', hidden: 'ตอนนี้ไม่ได้แสดงบนหน้าเว็บ' }[old.status]}</p><div className="btns"><button type="button" className="see" onClick={() => setOpen(true)}>แก้รีวิว</button><button type="button" className="see" onClick={drop}>{sure ? 'กดอีกครั้งเพื่อลบ' : 'ลบรีวิว'}</button></div></>
       : <form onSubmit={send}><fieldset><legend>ให้กี่ดาว</legend><div className="pickstar">{[1, 2, 3, 4, 5].map((n) => <label key={n} className={n <= f.rating ? 'on' : ''}><input type="radio" name="rating" value={n} checked={f.rating === n} onChange={() => setF({ ...f, rating: n })} aria-label={`${n} ดาว ${FEEL[n]}`} /><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.600l2.900 6 6.600.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z" /></svg></label>)}<span aria-live="polite">{FEEL[f.rating]}</span></div></fieldset>
         <label htmlFor="rv-b">เล่าให้คู่อื่นฟัง</label><textarea id="rv-b" rows={4} value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} minLength={10} maxLength={600} required placeholder="แขกว่าอย่างไร ชอบตรงไหน อยากให้ปรับตรงไหน" />
         <label htmlFor="rv-n">ชื่อที่จะแสดง</label><input id="rv-n" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} maxLength={80} required />
-        <p className="tip">ชื่อ ดาว และข้อความนี้จะแสดงบนหน้าเว็บของเราหลังร้านตรวจ แก้หรือลบเองได้ทุกเมื่อ</p><div className="btns"><button className="go big" disabled={busy}>ส่งรีวิว</button>{old && <button type="button" className="see" onClick={() => setOpen(false)}>ยกเลิก</button>}</div></form>}</article>);
+        <p className="tip">ชื่อ ดาว และข้อความนี้จะแสดงบนหน้าเว็บของเราหลังร้านตรวจ แก้หรือลบเองได้ทุกเมื่อ</p><div className="btns"><button className="go big" disabled={busy}>{due ? 'ส่งรีวิวแล้วรับลิงก์' : 'ส่งรีวิว'}</button>{old && <button type="button" className="see" onClick={() => setOpen(false)}>ยกเลิก</button>}</div></form>}</article>);
 }

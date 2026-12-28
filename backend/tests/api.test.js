@@ -15,7 +15,10 @@ async function call(p, { method = 'GET', body, key, type = 'application/json', h
 }
 const make = async (draft = { v: 1, text }) => { const r = await call('/api/cards', { method: 'POST', body: { draft } }); assert.equal(r.status, 201); return r.body; };
 const put = (c, draft, rev = c.rev) => call(`/api/cards/${c.id}`, { method: 'PUT', key: c.key, body: { rev, draft } });
-const publish = (c, slug) => call(`/api/cards/${c.id}/publish`, { method: 'POST', key: c.key, body: { slug } });
+const publishNow = (c, slug, extra) => call(`/api/cards/${c.id}/publish`, { method: 'POST', key: c.key, body: { slug, ...extra } });
+const reviewIt = (c, b) => call(`/api/cards/${c.id}/review`, { method: 'PUT', key: c.key, body: { name: 'ภูมิ & มะลิ', rating: 3, body: 'ทำง่ายกว่าที่คิดไว้', ...b } });
+// ช่วงทดลองต้องรีวิวก่อนได้ลิงก์ ทำเหมือนลูกค้าจริง: ระบบขอเมื่อไร รีวิวแล้วกดใหม่
+const publish = async (c, slug) => { const r = await publishNow(c, slug); if (r.body?.error?.code !== 'review_first') return r; await reviewIt(c); return publishNow(c, slug); };
 
 before(async () => {
   db = await createDB({ dbName: 'wedding', logLevel: 'ERROR' });
@@ -432,7 +435,7 @@ test('บทความ: ร่างไม่หลุดออกหน้า
 test('รีวิว: ตัวอย่างหายเมื่อมีรีวิวจริง ลูกค้าเขียนได้หลังส่งการ์ด และขึ้นเว็บเมื่อผู้ดูแลอนุมัติ', async () => {
   const t = await boss('boss', MY); let pub = (await call('/api/reviews')).body; assert.equal(pub.sample, true); assert.ok(pub.list.length >= 3 && pub.list.every((r) => r.sample));
   const c = await make({ v: 1, skin: 'zoo', text }); const mine = (method, body) => call(`/api/cards/${c.id}/review`, { method, body, key: c.key }); const ok = { name: 'ภูมิ & มะลิ', rating: 5, body: 'แขกชอบมาก เปิดดูกันทั้งบ้าน' };
-  assert.equal((await mine('PUT', ok)).status, 409, 'ยังไม่ส่งการ์ด'); await publish(c, 'review-card'); assert.equal((await call(`/api/cards/${c.id}/review`, { method: 'PUT', body: ok })).status, 403);
+  await as(t, '/settings', 'PUT', { free: false }); assert.equal((await mine('PUT', ok)).status, 409, 'ยังไม่ส่งการ์ด'); await as(t, '/settings', 'PUT', { free: true }); await publish(c, 'review-card'); assert.equal((await call(`/api/cards/${c.id}/review`, { method: 'PUT', body: ok })).status, 403);
   for (const bad of [{ ...ok, rating: 6 }, { ...ok, body: 'ดี' }, { ...ok, status: 'live' }]) assert.equal((await mine('PUT', bad)).status, 400);
   assert.equal((await mine('PUT', ok)).body.review.status, 'wait'); assert.equal((await call('/api/reviews')).body.sample, true, 'ยังไม่อนุมัติ ห้ามขึ้น');
   assert.equal((await call('/api/admin/reviews')).status, 401); const row = (await as(t, '/reviews')).body.list[0]; assert.equal(row.customer, true); assert.equal(row.skin, 'zoo'); assert.equal(row.card_id, undefined);
@@ -441,4 +444,15 @@ test('รีวิว: ตัวอย่างหายเมื่อมีร
   await mine('PUT', { ...ok, body: 'แก้ข้อความใหม่อีกครั้ง' }); assert.equal((await call('/api/reviews')).body.sample, true, 'แก้แล้วต้องรอตรวจใหม่');
   const n = (await as(t, '/reviews', 'POST', { ...set, name: 'รีวิวจาก LINE' })).body; assert.equal((await call('/api/reviews')).body.list[0].name, 'รีวิวจาก LINE'); assert.equal((await as(t, `/reviews/${n.id}`, 'DELETE')).status, 200);
   assert.ok((await as(t, '/history')).body.list.some((x) => x.action === 'review.delete')); assert.equal((await mine('DELETE')).body.review, null);
+});
+
+test('ช่วงทดลอง: ต้องรีวิวก่อนได้ลิงก์ กี่ดาวก็ผ่าน ห้องเกมเปิดได้แต่ติดรีวิวไว้', async () => {
+  const t = await boss('boss', MY); const settings = await import('../src/services/settings.js'); const mode = (free) => settings.save({ free }, async () => {}); await mode(true); assert.equal((await call('/api/config')).body.review_first, true); const read = async (x) => (await call(`/api/cards/${x.id}`, { key: x.key })).body;
+  const c = await make(); let r = await publishNow(c, 'first-review'); assert.deepEqual([r.status, r.body.error.code], [409, 'review_first']); assert.equal((await call('/api/public/first-review')).status, 404);
+  assert.equal((await reviewIt(c, { rating: 0 })).status, 400); assert.equal((await reviewIt(c, { rating: 1, body: 'ยังไม่ค่อยชอบสีของธีม' })).status, 200, 'ดาวเดียวก็ต้องผ่าน');
+  r = await publishNow(c, 'first-review'); assert.deepEqual([r.status, r.body.due], [200, false]); assert.equal((await as(t, '/reviews')).body.list.find((x) => x.body === 'ยังไม่ค่อยชอบสีของธีม').trial, true);
+  const g = await make(); r = await publishNow(g, 'room-first', { room: true }); assert.deepEqual([r.status, r.body.due, (await read(g)).due], [200, true, true]);
+  await mode(false); assert.equal((await read(g)).due, false, 'ปิดช่วงทดลองแล้วไม่บังคับ'); assert.equal((await call('/api/config')).body.review_first, false); await mode(true);
+  await reviewIt(g); assert.equal((await read(g)).due, false); await call(`/api/cards/${g.id}/review`, { method: 'DELETE', key: g.key }); assert.equal((await read(g)).due, false, 'ลบรีวิวทีหลังแล้วไม่ล็อกย้อนหลัง');
+  assert.equal((await publishNow(g, 'room-first')).status, 200, 'การ์ดที่มีลิงก์แล้วไม่ถูกบังคับซ้ำ');
 });

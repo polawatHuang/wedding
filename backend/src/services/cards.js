@@ -6,6 +6,7 @@ import { env } from '../env.js';
 import { AppError } from '../errors.js';
 import { keep } from '../integrations/images.js';
 import * as repo from '../repositories/cards.js';
+import { byCard as reviewOf } from '../repositories/reviews.js';
 import { dropSlips, names, slipFiles } from './payments.js';
 import { isFree } from './settings.js';
 import { tryOpen } from './codes.js';
@@ -32,7 +33,8 @@ export async function own(id, key, user) {
   if (!c || !key || !crypto.timingSafeEqual(Buffer.from(c.edit_hash), Buffer.from(hash(String(key))))) throw new AppError(403, 'no_access', 'เปิดการ์ดใบนี้ไม่ได้ ใช้ลิงก์แก้ไขที่บันทึกไว้');
   return c;
 }
-export const read = (c) => view(c);
+// ติดรีวิวไว้เฉพาะช่วงทดลอง ปิดโหมดหรือจ่ายเงินแล้วต้องแชร์ได้ทันที
+export const read = async (c) => ({ ...view(c), due: Boolean(c.owes_review && !c.paid_at && await isFree()) });
 
 export async function save(c, { rev, draft }) {
   if (!Number.isInteger(rev) || !await repo.save(c.id, rev, asDraft(draft))) throw new AppError(409, 'conflict', 'การ์ดถูกแก้จากเครื่องอื่นแล้ว โหลดหน้าใหม่เพื่อดูฉบับล่าสุด');
@@ -45,14 +47,17 @@ export async function addImage(c, buf) {
 }
 
 export async function publish(c, body) {
-  const { slug } = parse(z.object({ slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]([a-z0-9-]{1,38})[a-z0-9]$/) }), body, 'ชื่อลิงก์ใช้ได้เฉพาะ a-z 0-9 และขีดกลาง 3–40 ตัว');
+  const { slug, room } = parse(z.object({ room: z.boolean().optional(), slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]([a-z0-9-]{1,38})[a-z0-9]$/) }), body, 'ชื่อลิงก์ใช้ได้เฉพาะ a-z 0-9 และขีดกลาง 3–40 ตัว');
   if (RESERVED.has(slug)) throw new AppError(409, 'slug_taken', 'ชื่อลิงก์นี้มีคนใช้แล้ว ลองชื่ออื่น');
   const free = await isFree(); const unpaid = new AppError(402, 'unpaid', 'ชำระเงินก่อน แล้วลิงก์จะพร้อมส่งให้แขกทันที');
   if (!c.paid_at && !free) throw unpaid;
   // เผยแพร่แล้วห้ามเปลี่ยนลิงก์ เพราะแขกถือลิงก์เดิมอยู่
   if (c.published_at && c.slug !== slug) throw new AppError(409, 'slug_locked', 'ส่งลิงก์ให้แขกไปแล้ว จึงเปลี่ยนชื่อลิงก์ไม่ได้');
-  try { if (!await repo.publish(c.id, slug, free)) throw unpaid; } catch (err) { if (err.code === 'ER_DUP_ENTRY') throw new AppError(409, 'slug_taken', 'ชื่อลิงก์นี้มีคนใช้แล้ว ลองชื่ออื่น'); throw err; }
-  fresh(slug); return { slug, published: true };
+  // ช่วงทดลอง ขอรีวิวก่อนได้ลิงก์ กี่ดาวก็ผ่าน การ์ดที่ส่งแขกไปแล้วไม่ย้อนมาบังคับ คนที่เปิดแค่ห้องเกมค่อยรีวิวตอนจะแชร์การ์ด
+  const owes = free && !c.paid_at && !c.published_at && !await reviewOf(c.id);
+  if (owes && !room) throw new AppError(409, 'review_first', 'ช่วงทดลอง ให้ดาวและเล่าสั้น ๆ ก่อน แล้วรับลิงก์ได้เลย');
+  try { if (!await repo.publish(c.id, slug, free, owes)) throw unpaid; } catch (err) { if (err.code === 'ER_DUP_ENTRY') throw new AppError(409, 'slug_taken', 'ชื่อลิงก์นี้มีคนใช้แล้ว ลองชื่ออื่น'); throw err; }
+  fresh(slug); return { slug, published: true, due: owes };
 }
 
 export async function claim(c, user) { if (!await repo.claim(c.id, user)) throw new AppError(409, 'claimed', 'การ์ดใบนี้ผูกกับบัญชี LINE อื่นอยู่แล้ว'); return { ok: true }; }

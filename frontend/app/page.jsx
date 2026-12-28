@@ -1,4 +1,5 @@
 import './landing.css';
+import './sell.css';
 import Script from 'next/script';
 import Landing from '../components/Landing.jsx';
 import { api } from '../lib/page.js';

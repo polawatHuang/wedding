@@ -5,7 +5,7 @@ import * as reviews from '../services/reviews.js';
 
 export const requireOwner = async (req, res, next) => { req.card = await cards.own(req.params.id, req.get('x-edit-key'), await whoami(req.get('authorization'), 'user')); next(); };
 export const create = async (req, res) => res.status(201).json(await cards.create(req.body));
-export const read = (req, res) => res.json(cards.read(req.card));
+export const read = async (req, res) => res.json(await cards.read(req.card));
 export const save = async (req, res) => res.json(await cards.save(req.card, req.body ?? {}));
 export const remove = async (req, res) => res.json(await cards.removeOwn(req.card));
 export const addImage = async (req, res) => res.status(201).json(await cards.addImage(req.card, req.body));
