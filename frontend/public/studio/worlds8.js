@@ -16,7 +16,7 @@
   const pearl = (c, x, y, r, a = 1) => { c.save(); c.globalAlpha *= a; c.fillStyle = '#6b594433'; c.beginPath(); c.ellipse(x + r * .35, y + r * .75, r * 1.05, r * .7, 0, 0, TAU); c.fill(); c.drawImage(PEARL, x - r, y - r, r * 2, r * 2); c.restore(); };
 
   /* ================= 1. ซุ้มปูนมะลิขาว ================= */
-  neo('arch', { a: 'pearls', b: 'plaster', own: ['frame', 'plaster', 'corner', 'side', 'posy', 'hyd', 'tulle', 'wax'], names: [.115, .072], use: [],
+  neo('arch', { a: 'pearls', b: 'plaster', own: ['frame', 'plaster', 'corner', 'side', 'posy', 'hyd', 'tulle', 'wax'], names: [.165, .085], use: [],
     hero: '<i class="afr"></i><img class="cn a rise" data-src="assets/side.webp" alt=""/><img class="cn b rise" data-src="assets/corner.webp" alt=""/><b class="mga rise"><b class="m1"></b><b class="m2"></b></b><i class="prl rise"></i><b class="d8 rise"></b><i class="atl rise"></i><i class="arb rise"></i><i class="awx rise"><img data-src="assets/wax.webp" alt=""/><b class="mga"><b class="m1"></b><b class="m2"></b></b></i><img class="cn c rise" data-src="assets/posy.webp" alt=""/><i class="aft"></i><b class="adg rise"></b><i class="asp rise"></i>',
     th: { a: 'แตะให้ไข่มุกร้อยเป็นวง', b: 'แตะเพื่อปั๊มชื่อบนปูน', tap: 'แตะตราเขียวเพื่อเปิด', eye: 'งานแต่งงานของเรา' }, en: { a: 'Tap to string the pearls', b: 'Tap to press our names', tap: 'Tap the green seal to open', eye: 'Our wedding' } });
   say([['.adg', 'ถึงแขกคนสำคัญ', 'Dear guests!']]);

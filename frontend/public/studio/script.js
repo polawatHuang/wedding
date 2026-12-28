@@ -200,7 +200,7 @@ say();
 // ชุดสี: รูปที่มีโทนกุหลาบถูกอบแยกไว้ใน assets/<ชุดสี>/ รูปอื่นใช้ร่วมกัน
 const SKINNED = /assets\/([\w-]+)\.webp(?:\?v=\d+)?$/, th = () => THEMES[themeOf(skin)];
 let skin = CONFIG.skin || 'rose'; document.documentElement.dataset.skin = skin;
-const asset = s => { const n = s.match(SKINNED)?.[1]; return skin !== 'rose' && n && (n.startsWith('open-') || th().own.includes(n)) ? s.replace('assets/', `assets/${skin}/`) : s; };
+const asset = s => { const n = s.match(SKINNED)?.[1]; return skin !== 'rose' && n && (n.startsWith('open-') || th().own.includes(n)) ? s.replace('assets/', `assets/${skin}/`) + (th().v ? `?v=${th().v}` : '') : s; }; // v: เปลี่ยนรูปในชื่อเดิมแล้วเพิ่มเลข แขกที่เคยเปิดจะได้รูปใหม่
 Object.assign(couple, th().couple); document.documentElement.dataset.theme = themeOf(skin); document.documentElement.toggleAttribute('data-print', !!th().print); document.documentElement.toggleAttribute('data-pose', !th().print && !!CONFIG.pair); document.documentElement.toggleAttribute('data-drawn', !th().print && CONFIG.pair === 'art');
 const reel_ = () => film.slice(0, th().film); // แต่ละธีมมีจำนวนแผ่นฟิล์มไม่เท่ากัน ธีมคืนดาวไม่มีเลย
 const film = Array.from({ length: 12 }, () => new Image()), PER = 8;
@@ -415,13 +415,14 @@ function tick() {
   }
 }
 tick(); setInterval(tick, 1000);
-// บล็อกวันงานและตัวย่อชื่อของธีมกระดาษ คำนวณจากวันจริงกับชื่อจริง ลูกค้าไม่ต้องพิมพ์ซ้ำ
-const mono = k => { const s = T(k).trim(), th_ = s.match(/[ก-ฮ]/); return th_ && /[\u0e00-\u0e7f]/.test(s[0]) ? th_[0] : (s[0] || '').toUpperCase(); };
+// บล็อกวันงานและชื่อเต็มของธีมกระดาษ คำนวณจากวันจริงกับชื่อจริง ลูกค้าไม่ต้องพิมพ์ซ้ำ
+// ป้ายชื่อบนของตกแต่งใช้ชื่อเต็มเสมอ แขกอ่านอักษรย่อแล้วไม่รู้ว่าใคร
+const mono = k => T(k).trim();
 function cal() {
   const d = new Date(CONFIG.date), f = o => new Intl.DateTimeFormat(lang === 'th' ? 'th-TH-u-nu-latn' : 'en-GB', { timeZone: 'Asia/Bangkok', ...o }), year = f({ year: 'numeric' }).formatToParts(d).find(p => p.type === 'year')?.value;
   const hm = new Intl.DateTimeFormat(lang === 'th' ? 'en-GB' : 'en-US', { timeZone: 'Asia/Bangkok', hour: lang === 'th' ? '2-digit' : 'numeric', minute: '2-digit' }).format(d);
   for (const [k, v] of [['.wk', f({ weekday: 'long' }).format(d)], ['.mo', f({ month: 'long' }).format(d)], ['.dd', f({ day: 'numeric' }).format(d)], ['.yr', year], ['.hr', lang === 'th' ? `เวลา ${hm} น.` : `at ${hm}`]]) $('.cal ' + k).textContent = v;
-  $$('.mono').forEach(e => e.replaceChildren(mono('name1'), document.createElement('i'), mono('name2'))); globalThis.onCal?.(d, f);
+  $$('.sum .mono').forEach(e => { e.replaceChildren(mono('name1'), document.createElement('i'), mono('name2')); e.style.setProperty('--n', (mono('name1') + mono('name2')).replace(/\p{M}/gu, '').length); }); globalThis.onCal?.(d, f);
 }
 cal(); onLang.push(cal);
 

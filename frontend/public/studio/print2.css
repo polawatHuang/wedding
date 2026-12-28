@@ -96,19 +96,22 @@
 [data-theme=pearl] .flap-text{inset:13% 13% auto;padding:18px 14px 20px;background:#fbf3e6f2;border-radius:4px;box-shadow:0 10px 26px #4a262a66;text-shadow:none;--flap:#6b4245;color:#6b4245}[data-theme=pearl] .flap-text *{color:#6b4245}
 [data-theme=pearl] .ring{top:54.8%;width:26%;border-color:#fff7ee;box-shadow:0 0 0 2px #fff7eeaa,0 0 30px 8px #ffe9dc77}
 [data-theme=pearl] #card{background:#b98a89 url(assets/pearl/lace.webp) 0 0/100% auto}
-[data-theme=pearl] .hero{grid-template-rows:auto calc(var(--w)*1.24) auto auto auto auto;background:linear-gradient(#fbf3e6 0 calc(var(--w)*1.1),#fbf3e600 calc(var(--w)*1.1));padding-bottom:36px}
-[data-theme=pearl] h1.act{grid-row:1;grid-column:1;padding:calc(34px + env(safe-area-inset-top,0px)) 58px 4px 20px;color:#6b4245;rotate:-5deg;line-height:1.02;--late:.5s}[data-theme=pearl]:lang(th) h1.act{line-height:1.28;font-weight:700}
-[data-theme=pearl] h1 .ln:first-child{padding-right:12%}[data-theme=pearl] h1 .ln:last-child{padding-left:18%}[data-theme=pearl] .amp{color:#b9807a}
-.drape{grid-row:1;grid-column:1;z-index:5;position:absolute;right:-4%;top:-5%;width:52%;scale:-1 1;filter:drop-shadow(0 5px 5px #6b424555);-webkit-mask:linear-gradient(90deg,#000 55%,#0000 96%);mask:linear-gradient(90deg,#000 55%,#0000 96%);--late:.3s;pointer-events:none}
-[data-theme=pearl] .lead{grid-row:2/4;grid-column:1;height:calc(var(--w)*1.46);margin-top:-14px;-webkit-mask:linear-gradient(#0000,#000 13% 91%,#0000);mask:linear-gradient(#0000,#000 13% 91%,#0000)}
-[data-theme=pearl] .lead img{object-position:50% 40%}
+[data-theme=pearl] .hero{grid-template-rows:calc(var(--w)*1.19) repeat(5,auto);background:radial-gradient(70% 34% at 50% 14%,#e9c6bd99,#e9c6bd00);padding-bottom:36px}
+[data-theme=pearl] .hero h1.act{grid-row:2;grid-column:1;z-index:5;padding:calc(var(--w)*.13) 8% calc(var(--w)*.05);color:#6b4245;line-height:1.1;text-align:center;--late:.7s}[data-theme=pearl]:lang(th) .hero h1.act{line-height:1.36;font-weight:700}[data-theme=pearl] .hero h1.act.row{display:flex;flex-flow:row nowrap;white-space:nowrap;justify-content:center;align-items:baseline;column-gap:.24em}
+[data-theme=pearl] .amp{color:#b9807a}
+/* ซุ้มมุก (วาดใน worlds4.js) ครอบรูปคู่ ยอดซุ้มมีระย้ามุก ฐานมีหอยมุกกับกุหลาบ */
+.nacre{position:absolute;left:0;width:100%;overflow:visible;pointer-events:none}[data-theme=pearl] .hero .nacre{grid-row:1;grid-column:1;z-index:1;top:calc(var(--w)*.035);filter:drop-shadow(0 12px 16px #4a262a55);--late:.1s}
+@media(prefers-reduced-motion:no-preference){.nacre .bd{transform-box:fill-box;transform-origin:center}[data-theme=pearl] .go .hero .bd,[data-theme=pearl] .coda.in .bd{animation:bead .55s calc(.5s + var(--i)*28ms) cubic-bezier(.3,1.6,.5,1) both}}@keyframes bead{from{opacity:0;transform:translateY(-16px) scale(.3)}}
+.venus{position:relative;grid-row:1;grid-column:1;z-index:5;align-self:end;justify-self:center;width:34%;margin-bottom:calc(var(--w)*-.075);filter:drop-shadow(0 8px 8px #4a262a66);--late:1.3s}.venus img{display:block;width:100%}.venus img+img{position:absolute;width:31%;left:34.5%;bottom:13%;filter:drop-shadow(0 3px 4px #6b3b3a88)}
+[data-theme=pearl] .lead{grid-row:1;grid-column:1;z-index:2;position:absolute;left:16.200%;width:67.600%;top:calc(var(--w)*.175);height:calc(var(--w)*1.0);border-radius:calc(var(--w)*.338) calc(var(--w)*.338) 0 0}
+[data-theme=pearl] .lead img{object-position:50% 30%}
 .sprig{z-index:3;grid-column:1;pointer-events:none;filter:drop-shadow(0 8px 10px #4a262a44)}
-[data-theme=pearl] .sprig{grid-row:3;position:absolute;width:50%;bottom:-6%}[data-theme=pearl] .sprig.a{left:-19%;top:calc(var(--w)*-.38);bottom:auto;rotate:60deg;--late:.9s}[data-theme=pearl] .sprig.b{right:-19%;top:calc(var(--w)*-.34);bottom:auto;scale:-1 1;rotate:-58deg;--late:1s}
-/* กระดาษโน้ตขอบฉีก เอียงนิดเดียว */
-.scrap{display:block;grid-row:3/5;grid-column:1;z-index:3;margin:14px 9% 0;rotate:-2.4deg;filter:drop-shadow(0 10px 14px #4a262a66);--late:1.05s}.scrap::before{content:"";position:absolute;inset:0;background:#fffaf1;-webkit-mask:url(assets/print/torn-a.webp) 0 0/100% 34px no-repeat,linear-gradient(#000 0 0) 0 33px/100% calc(100% - 66px) no-repeat;mask:url(assets/print/torn-a.webp) 0 0/100% 34px no-repeat,linear-gradient(#000 0 0) 0 33px/100% calc(100% - 66px) no-repeat}.scrap::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:#fffaf1;-webkit-mask:url(assets/print/torn-a.webp) 0 0/100% 34px no-repeat;mask:url(assets/print/torn-a.webp) 0 0/100% 34px no-repeat;scale:-1 -1}
-[data-theme=pearl] .act.req{grid-row:3;grid-column:1;z-index:4;padding:64px 16% 0;font:500 21px/1.6 var(--serif);color:#6b4245;rotate:-2.4deg;--late:1.15s}
+[data-theme=pearl] .sprig{grid-row:1;position:absolute;z-index:4;width:44%;bottom:auto;top:calc(var(--w)*.80)}[data-theme=pearl] .sprig.a{left:-7%;rotate:46deg;--late:.9s}[data-theme=pearl] .sprig.b{right:-7%;scale:-1 1;rotate:-46deg;--late:1s}
+/* แผ่นครีมขอบลูกไม้หยักรับชื่อและคำเชิญ */
+.scrap{display:block;position:relative;grid-row:2/5;grid-column:1;z-index:3;margin:calc(var(--w)*.0) 0 0;--late:.4s;filter:drop-shadow(0 -4px 10px #4a262a33)}.scrap::before{content:"";position:absolute;inset:-14px 0 0;background:radial-gradient(circle at 50% 50%,#d9aea6 0 3px,#0000 3.600px) 50% 5px/28px 28px repeat-x,#fbf3e6;-webkit-mask:radial-gradient(circle at 50% 15px,#000 13.500px,#0000 14px) 50% 0/28px 28px repeat-x,linear-gradient(#000 0 0) 0 14px/100% calc(100% - 28px) no-repeat,radial-gradient(circle at 50% 13px,#000 13.500px,#0000 14px) 50% 100%/28px 28px repeat-x;mask:radial-gradient(circle at 50% 15px,#000 13.500px,#0000 14px) 50% 0/28px 28px repeat-x,linear-gradient(#000 0 0) 0 14px/100% calc(100% - 28px) no-repeat,radial-gradient(circle at 50% 13px,#000 13.500px,#0000 14px) 50% 100%/28px 28px repeat-x}
+[data-theme=pearl] .act.req{grid-row:3;grid-column:1;z-index:4;padding:10px 12% 0;font:500 21px/1.6 var(--serif);color:#6b4245;--late:.9s}
 [data-theme=pearl] .act.req::after,.month .head::after,[data-theme=pearl] .content h2::after{content:"";display:block;width:132px;height:15px;margin:14px auto 0;background:#b9807a;-webkit-mask:var(--hd) center/contain no-repeat;mask:var(--hd) center/contain no-repeat;--hd:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 15' fill='none' stroke='%23000' stroke-width='1.3'%3E%3Cpath d='M0 7.500h52M80 7.500h52M66 14c-5-4-8-6-8-9a4 4 0 018-1 4 4 0 018 1c0 3-3 5-8 9z'/%3E%3C/svg%3E")}
-[data-theme=pearl] .when .quote{grid-row:4;grid-column:1;z-index:4;margin:0;padding:8px 16% 66px;font:400 calc(var(--w)*.07)/1.45 var(--script);text-transform:none;letter-spacing:0;color:#6b4245;rotate:-2.4deg;--late:1.25s}
+[data-theme=pearl] .when .quote{grid-row:4;grid-column:1;z-index:4;margin:0;padding:12px 12% 44px;font:400 calc(var(--w)*.07)/1.45 var(--script);text-transform:none;letter-spacing:0;color:#6b4245;--late:1s}
 /* ปฏิทินเต็มเดือน หัวใจล้อมวันงาน */
 .month{grid-row:5;grid-column:1;z-index:3;margin:34px 14px 0;padding:34px 20px 8px;background:#fbf3e6;box-shadow:0 10px 26px #4a262a44;--late:1.35s}
 .month .head{margin:0 0 14px;font:400 calc(var(--w)*.11)/1.25 var(--script);color:#6b4245}:lang(th) .month .head{font-weight:700;font-size:calc(var(--w)*.09)}.month .head b{font-weight:inherit;margin-right:.3em}.month .head span{font:500 .8em/1 var(--serif)}
@@ -149,7 +152,7 @@
 [data-theme=pearl] .content .table{width:100%;margin:34px 0 0;border-radius:26px;-webkit-mask:none;mask:none;box-shadow:0 10px 22px #4a262a40}
 [data-theme=pearl] .menu h3{color:#a2605c}
 .pearl-2{width:100%;aspect-ratio:1/.92;margin-bottom:14px}
-[data-theme=pearl] .rsvp{padding-bottom:30px!important}[data-theme=pearl] .coda{order:2;width:calc(100% + 44px);aspect-ratio:1/.93;margin:44px -22px 0;-webkit-mask:linear-gradient(#0000,#000 16% 84%,#0000);mask:linear-gradient(#0000,#000 16% 84%,#0000)}[data-theme=pearl] .coda img{object-position:50% 40%}
+[data-theme=pearl] .rsvp{padding-bottom:30px!important}[data-theme=pearl] .coda{order:2;width:calc(100% + 24px);aspect-ratio:390/452;margin:44px -12px 0;overflow:visible}[data-theme=pearl] .coda .nacre{top:0;filter:drop-shadow(0 10px 14px #4a262a44)}[data-theme=pearl] .coda img{position:absolute;left:16.200%;width:67.600%;top:12%;height:87.200%;border-radius:999px 999px 0 0;object-position:50% 40%}
 [data-theme=pearl] .rsvp .sign{order:3;margin-top:4px;font-size:clamp(34px,calc(var(--w)*.105),52px)!important}[data-theme=pearl]:lang(th) .rsvp .sign{font-size:clamp(28px,calc(var(--w)*.085),42px)!important;font-weight:700}
 [data-theme=pearl] .made{padding-top:0}
 
@@ -161,17 +164,18 @@
 [data-theme=autumn] .flap-text{inset:38% 18% auto;text-shadow:0 0 8px #f3eadf,0 0 14px #f3eadf}[data-theme=autumn] .flap-text .script{color:#8a3a1f}
 [data-theme=autumn] .ring{top:58%;width:22%;border-color:#a4492a;box-shadow:0 0 0 2px #a4492a88,0 0 26px 6px #d98a5a77}
 [data-theme=autumn] :is(.hero,.content){background:url(assets/autumn/paper.webp) 0 0/100% auto}
-[data-theme=autumn] .hero{grid-template-rows:auto auto auto calc(var(--w)*1.36) repeat(6,auto);background-color:#f3eadf}
-[data-theme=autumn] .sprig.a{position:absolute;left:-16%;top:calc(var(--w)*-.15);width:66%;scale:-1 1;--late:.4s}
-[data-theme=autumn] .when .quote{grid-row:1;padding:calc(38px + env(safe-area-inset-top,0px)) 22px 0 42%;font:500 calc(var(--w)*.056)/1.55 var(--serif);text-transform:none;letter-spacing:0;text-align:center;color:#6d4b3a;margin:0;min-height:calc(var(--w)*.40);--late:.5s}[data-theme=autumn] .when .quote::before{content:"“";display:block;height:.5em;margin-bottom:.12em;font:400 2.2em/1 var(--serif);color:#a4492a}
-.letters{grid-row:2;grid-column:1;--late:.6s}[data-theme=autumn] .letters{position:relative;font-family:var(--fine);font-weight:400;font-size:calc(var(--w)*.34);line-height:1.1;color:#4a2a1c}[data-theme=autumn] .letters i{flex:none;width:2px;height:.92em;margin:0 .26em;opacity:.6;background:#4a2a1c}[data-theme=autumn]:lang(th) .letters{font-weight:400;font-size:calc(var(--w)*.27);line-height:1.35}
-[data-theme=autumn] .eyebrow{grid-row:3;grid-column:1;padding:8px 20px 0;font:500 calc(var(--w)*.057)/1.4 var(--serif);letter-spacing:.05em;color:#4a2a1c;--late:.7s}[data-theme=autumn]:not(:lang(th)) .eyebrow{text-transform:uppercase}
-[data-theme=autumn] .lead{grid-row:4;height:calc(var(--w)*1.36);margin-top:-6px;-webkit-mask:linear-gradient(#0000,#000 17%) 0 0/100% calc(100% - 44px) no-repeat,var(--torn2) 0 100%/100% 45px no-repeat;mask:linear-gradient(#0000,#000 17%) 0 0/100% calc(100% - 44px) no-repeat,var(--torn2) 0 100%/100% 45px no-repeat;--torn2:var(--cutb)}
+[data-theme=autumn] .hero{grid-template-rows:calc(var(--w)*1.24) repeat(8,auto);background-color:#f3eadf}
+/* รูปเต็มจอขึ้นก่อน กระดาษขอบฉีกรับชื่อเต็มของทั้งคู่ ดอกไม้เกาะรอยต่อ */
+[data-theme=autumn] .sprig{z-index:4}[data-theme=autumn] .sprig.a{position:absolute;left:-15%;top:calc(var(--w)*.76);width:54%;scale:-1 1;rotate:-52deg;--late:.4s}
+[data-theme=autumn] .when .quote{grid-row:4;padding:12px 12% 0;font:500 calc(var(--w)*.056)/1.55 var(--serif);text-transform:none;letter-spacing:0;text-align:center;color:#6d4b3a;margin:0;--late:.9s}
+
+[data-theme=autumn] .eyebrow{grid-row:2;grid-column:1;padding:22px 20% 0;z-index:3;position:relative;font:500 calc(var(--w)*.057)/1.4 var(--serif);letter-spacing:.05em;color:#4a2a1c;--late:.7s}[data-theme=autumn]:not(:lang(th)) .eyebrow{text-transform:uppercase}
+[data-theme=autumn] .lead{grid-row:1;height:calc(var(--w)*1.24);margin:0}[data-theme=autumn] .eyebrow::before{content:"";position:absolute;left:0;right:0;top:-32px;height:35px;background:#f2e8dc;-webkit-mask:var(--tear) 0 0/100% 100%;mask:var(--tear) 0 0/100% 100%}[data-theme=autumn] .lead::after{content:"";position:absolute;inset:0;background:linear-gradient(#2a120a40,#2a120a00 22%)}
 [data-theme=autumn]{--cutb:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 45' preserveAspectRatio='none'%3E%3Cpath d='M0 0H400V21L392 24 385 20 376 27 366 24 357 30 349 27 338 33 329 28 318 34 309 31 297 37 288 33 277 38 268 35 256 40 246 36 235 41 224 37 214 41 203 38 192 42 181 37 171 41 160 36 149 39 139 34 128 37 117 31 107 34 96 28 86 31 75 25 65 28 54 21 44 25 33 18 22 21 11 15 0 18z'/%3E%3C/svg%3E")}
 [data-theme=autumn] .lead img{object-position:50% 30%}
 [data-theme=autumn] .act.req{grid-row:5;grid-column:1;padding:26px 11% 0;font:500 21px/1.65 var(--serif);color:#6d4b3a;--late:.4s}
-[data-theme=autumn] h1.act{grid-row:6;grid-column:1;font-family:var(--script);color:#4a2a1c;padding:22px 20% 0;line-height:1.06;--late:.5s}[data-theme=autumn]:lang(th) h1.act{font-weight:700;line-height:1.34}[data-theme=autumn] .amp{color:#a4492a}
-[data-theme=autumn] .sprig.b{grid-row:6;position:absolute;right:-22%;top:-4%;width:50%;rotate:74deg;--late:.7s}
+[data-theme=autumn] .hero h1.act{grid-row:3;grid-column:1;z-index:5;font-family:var(--script);color:#4a2a1c;padding:calc(var(--w)*.05) 8% calc(var(--w)*.05);line-height:1.1;text-align:center;--late:.6s}[data-theme=autumn]:lang(th) .hero h1.act{font-weight:700;line-height:1.36}[data-theme=autumn] .hero h1.act.row{display:flex;flex-flow:row nowrap;white-space:nowrap;justify-content:center;align-items:baseline;column-gap:.24em}[data-theme=autumn] .amp{color:#a4492a}
+[data-theme=autumn] .sprig.b{position:absolute;right:-15%;top:calc(var(--w)*.76);width:54%;rotate:52deg;--late:.5s}
 [data-theme=autumn] .cal{grid-row:7;grid-column:1;padding:30px 7% 0;color:#4a2a1c;--late:.6s}
 [data-theme=autumn] .cal p{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;margin:4px 0;font:500 21px/1.4 var(--serif)}[data-theme=autumn] .cal p span{padding:9px 0;border:solid #4a2a1c88;border-width:1px 0}
 [data-theme=autumn] .cal .dd{padding:0 20px;font:500 calc(var(--w)*.17)/1 var(--serif);font-variant-numeric:lining-nums}[data-theme=autumn] .cal :is(.wk,.hr){font:500 20px/1.6 var(--serif);color:#6d4b3a}
@@ -207,3 +211,8 @@
 [data-theme=autumn] .rsvp .sign{position:relative;z-index:4;order:3;margin:-128px 0 0;padding-bottom:46px;font-family:var(--script);font-size:clamp(34px,calc(var(--w)*.105),52px)!important;color:#fff6ea;text-shadow:0 2px 12px #2a120a}[data-theme=autumn]:lang(th) .rsvp .sign{font-size:clamp(28px,calc(var(--w)*.085),42px)!important;font-weight:700}
 [data-theme=autumn] .made{background:#2a120a}
 [data-theme=pearl] #thanks .btn{background:#fff7ee;color:#6b4245}
+/* ชื่อเต็มในสมการรักของสวนซุ้มโค้ง ยิ่งยาวยิ่งเล็ก (--n = จำนวนตัวอักษร) */
+.sum .mono{font-size:calc(var(--w)*min(.115,1.35/var(--n,8)))!important;white-space:nowrap}.sum::before,.sum::after{display:none!important}.sum{margin-top:14px!important}
+[data-theme=pearl] .coda::after{content:"";position:absolute;z-index:2;left:33%;width:34%;aspect-ratio:1;bottom:-8%;background:url(assets/pearl/posy.webp) center/contain no-repeat;filter:drop-shadow(0 7px 8px #4a262a55)}[data-theme=pearl] .rsvp .sign.sign{margin-top:calc(var(--w)*.10)}
+html[data-theme=ivy] .hero h1.act.row{width:72%;justify-self:center}
+[data-theme=autumn] .hero h1.act{margin-top:calc(var(--w)*.035)}

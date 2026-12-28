@@ -82,3 +82,14 @@
 [data-curve] #plan li::after{content:"";position:absolute;z-index:-1;left:9%;right:9%;top:50%;height:100%;background:var(--eye);-webkit-mask:var(--curve) 0 0/100% 100%;mask:var(--curve) 0 0/100% 100%}[data-curve] #plan li:nth-child(even)::after{scale:-1 1}[data-curve] #plan li:last-child::after{display:none}
 [data-curve] #plan li::before,[data-curve] #plan li:nth-child(even)::before{left:calc(9% - 11px);top:calc(50% - 11px);width:22px;height:22px;border:0;border-radius:0;background:var(--eye);-webkit-mask:var(--hrt) center/contain no-repeat;mask:var(--hrt) center/contain no-repeat}[data-curve] #plan li:nth-child(even)::before{left:auto;right:calc(9% - 11px)}
 [data-curve] #plan svg,[data-curve] #plan li:nth-child(even) svg{position:static;grid-column:1;grid-row:1/4;align-self:center;display:block;width:54px;margin:0}[data-curve] #plan li:nth-child(even) svg{grid-column:2}
+/* ป้ายที่เคยเป็นอักษรย่อ: ซองใช้ชื่อเต็ม ตราเล็กใช้หัวใจดวงเดียวกลางตรา */
+[data-theme]:not([data-theme=navy]) .hero .letters,html[data-theme=arch] .hero>.mga.mga{display:none!important}
+:is(.ovl,.jmo,.gop .mgr,.awx .mga,#gate .wx .mga,.vwx,[data-theme=vellum] #gate .wx) .m2,.jmo i{display:none!important}
+:is(.jmo,.gop .mgr,.awx .mga,#gate .wx .mga){grid-template-columns:1fr!important;place-items:center}:is(.jmo,.awx .mga,#gate .wx .mga) .m1{translate:none!important}
+:is(.vwx,[data-theme=vellum] #gate .wx)::after{display:none!important}:is(.vwx,[data-theme=vellum] #gate .wx)>.m1.m1{left:0;right:0;width:100%;translate:none!important;font-size:calc(var(--w)*.10)}
+.ovl .m1{font-size:calc(var(--w)*.14)!important;color:#b98a36!important}
+html[data-theme=mocha] #gate .mg{top:31.5%;font-size:calc(var(--w)*.15)}
+html #gate .rj{flex-direction:column;gap:0;inset:37% 0 auto}html #gate .rj b{font-size:calc(var(--w)*.19);line-height:1.4}html #gate .rj i{width:calc(var(--w)*.24);height:1.6px;margin:.4em 0}
+html[data-theme=garden] #gate>.mgr{grid-template-columns:1fr;left:29%;width:42%;aspect-ratio:1.5;top:10%;row-gap:0}html[data-theme=garden] #gate>.mgr .m2{margin:0;border-top:1.2px solid #7b895688}
+html[data-theme=mocha] .hero .eyebrow.eyebrow{margin-top:calc(var(--w)*.17 + env(safe-area-inset-top,0px))}html[data-theme=euca] .hero h1.act.act{order:3;margin-top:calc(var(--w)*.05)}html[data-theme=arch] .hero h1.act.act{margin-top:calc(var(--w)*.40);padding:0 15% 0 22%;z-index:5}
+:is(.m1,.m2,#gate .mg,#gate .wm){white-space:nowrap}html[data-theme=mocha] .hero .eyebrow.eyebrow{position:relative;z-index:5}html[data-theme=mocha] .hero .cn.a.a{width:43%}html[data-theme=mocha] .hero .cn.b.b{top:calc(var(--w)*1.32)}

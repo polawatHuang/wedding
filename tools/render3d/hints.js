@@ -3,7 +3,7 @@
 const { chromium } = require('playwright'), fs = require('fs'), F = __dirname + '/../../frontend/lib/hints.json';
 const ALL = [...fs.readFileSync(__dirname + '/../../frontend/lib/themes.js', 'utf8').matchAll(/\bid: '([a-z]+)'/g)].map(m => m[1]).concat('lavender', 'blue', 'sage');
 const look = () => { // รูปของทุกชิ้นที่อยู่ในจอแรก ไล่ตามลำดับในหน้า
-  const out = [], put = u => { const p = u && new URL(u, location.href).pathname; if (p?.startsWith('/studio/assets/') && !/photo-\d|qr-sample|open-\d/.test(p)) out.push(p.slice(8)); };
+  const out = [], put = u => { const p = u && (x => x.pathname + x.search)(new URL(u, location.href)); if (p?.startsWith('/studio/assets/') && !/photo-\d|qr-sample|open-\d/.test(p)) out.push(p.slice(8)); };
   for (const e of document.querySelectorAll('body *')) { const b = e.getBoundingClientRect(); if (!e.getClientRects().length || b.top > innerHeight || b.bottom < 0) continue;
     if (e.tagName === 'IMG') put(e.currentSrc || e.src);
     for (const s of [null, '::before', '::after']) { const c = getComputedStyle(e, s); if (s && (c.content === 'none' || c.content === 'normal')) continue; for (const k of ['backgroundImage', 'maskImage', 'borderImageSource']) for (const m of (c[k] || '').matchAll(/url\("([^"]+)"\)/g)) put(m[1]); } }

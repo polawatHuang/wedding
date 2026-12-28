@@ -4,8 +4,8 @@
   const { stage, once, img, clamp, ease, TAU, make, fin, gates, greet, at, pic, glow, write, hearts, heartAt, box_, back, out, face, drift, run, gate, im_, div, behind, W3, days, base, flat, wears } = Theme.kit, R = Math.random;
   Object.assign(THEMES, {
     ivy: { ...flat, line: true, own: [...base, 'coda', 'corner', 'walk', 'duo'], parts: ['sew', 'harp'], pics: [['duo1', 1, 'walk'], ['duo2', 2, 'duo']] },
-    pearl: { ...flat, names: [.205, .10], own: [...base, 'coda', 'corner'], parts: ['string', 'shell'] },
-    autumn: { ...flat, names: [.175, .09], own: [...base, 'coda', 'corner', 'walk'], parts: ['leafnum', 'carve'], pics: [['walk', 1, 'walk']] }
+    pearl: { ...flat, names: [.165, .10], line: .185, lineMin: .125, v: 2, own: [...base, 'coda', 'corner'], parts: ['string', 'shell'] },
+    autumn: { ...flat, names: [.165, .10], line: .185, lineMin: .125, v: 2, own: [...base, 'coda', 'corner', 'walk'], parts: ['leafnum', 'carve'], pics: [['walk', 1, 'walk']] }
   });
   const say = { th: {
     sew: 'แตะเพื่อปักด้ายใหม่', harp: 'ลากนิ้วดีดสายพิณ', string: 'แตะเพื่อร้อยมุก', shell: 'แตะเพื่อเปิดหอยมุก', leafnum: 'แตะเพื่อให้ลมพัดใบไม้', carve: 'แตะเพื่อสลักชื่อบนไม้',
@@ -49,6 +49,18 @@
   });
 
   /* ================= ฉากเปิด: มุกกุหลาบ ม่านลูกไม้กับสายมุก ================= */
+  /* ซุ้มมุก: ลูกไม้หยัก มุกเม็ดจริงเรียงตามโค้ง ร้อยขึ้นจากฐานสองข้างไปเจอกันที่ยอด แล้วมีแสงวิ่งรอบซุ้ม ใช้ทั้งหน้าแรกและรูปปิดท้าย */
+  {
+    const along = (r, y0, y1, gap) => { const L = Math.PI * r / 2, H = y1 - y0, n = Math.round((L + H) / gap), O = []; for (let i = 0; i <= n; i++) { const d = (L + H) * i / n, a = Math.min(d / r, Math.PI / 2), x = r * Math.sin(a), y = d < L ? y0 - r * Math.cos(a) : y0 + d - L; O.push([195 - x, y, n - i]); if (i) O.push([195 + x, y, n - i]); } return O; };
+    const f = n => +n.toFixed(1), dots = (L, r, fill, cls = '') => L.map(([x, y, i]) => `<circle${cls ? ` class="${cls}" style="--i:${i}"` : ''} cx="${f(x)}" cy="${f(y)}" r="${r}" fill="${fill}"/>`).join('');
+    // สายมุกห้อยเป็นระย้าสองข้าง ปลายซ่อนนอกขอบบน
+    const swag = (x0, y0, cx, cy, x1, y1, gap) => { const O = []; let px = x0, py = y0, go = gap; for (let k = 0; k <= 200; k++) { const v = k / 200, x = x0 * (1 - v) ** 2 + 2 * cx * v * (1 - v) + x1 * v * v, y = y0 * (1 - v) ** 2 + 2 * cy * v * (1 - v) + y1 * v * v; go += Math.hypot(x - px, y - py); px = x; py = y; if (go >= gap) { go = 0; O.push([x, y, O.length]); } } return O; };
+    const defs = k => `<defs><radialGradient id="pg${k}" cx=".36" cy=".30" r=".78"><stop offset="0" stop-color="#fff"/><stop offset=".22" stop-color="#fffaf4"/><stop offset=".62" stop-color="#f0dad0"/><stop offset=".9" stop-color="#c79c94"/><stop offset="1" stop-color="#e2c1b6"/></radialGradient><radialGradient id="pl${k}"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#fff8"/><stop offset="1" stop-color="#fff0"/></radialGradient></defs>`;
+    const body = (k, top) => { const O = along(151, 190, 446, 13.3), lace = along(163, 190, 446, 17), U = `url(#pg${k})`, S = top ? [swag(-6, 34, 60, 150, 172, 34, 8.4), swag(396, 34, 330, 150, 218, 34, 8.4), swag(-6, 96, 34, 176, 62, 92, 7.6), swag(396, 96, 356, 176, 328, 92, 7.6)] : [];
+      return `${defs(k)}${S.map(s => `<g transform="translate(1.500 5)" opacity=".26">${dots(s, 3.9, '#4a262a')}</g>${dots(s, 4.1, U, 'bd')}`).join('')}<g>${dots(lace, 11, '#fff6ec')}${dots(lace, 6.6, '#e6c5bb')}${dots(lace, 5, '#fff6ec')}</g><path d="M37 448V190a158 158 0 01316 0V448Z" fill="#fff6ec"/><path d="M60 448V190a135 135 0 01270 0V448Z" fill="none" stroke="#c9995e" stroke-width="1.6"/><g transform="translate(1.500 4)" opacity=".34">${dots(O, 6.7, '#6b3b3a')}</g>${dots(O, 6.7, U, 'bd')}${matchMedia('(prefers-reduced-motion:reduce)').matches ? '' : `<circle r="17" fill="url(#pl${k})"><animateMotion dur="7s" repeatCount="indefinite" calcMode="linear" path="M44 446V190a151 151 0 01302 0V446"/></circle>`}`; };
+    const arc = document.querySelector('.hero .nacre'), end = document.querySelector('#coda').parentNode; arc.innerHTML = body('a', true);
+    end.insertAdjacentHTML('afterbegin', `<svg class="nacre" data-only="pearl" viewBox="0 0 390 460" aria-hidden="true">${body('b', false)}</svg>`);
+  }
   gate('pearl', () => { const cv = Object.assign(document.createElement('canvas'), { className: 'full' }), a = im_('pearl/curtain'), b = im_('pearl/ball'), w = im_('pearl/wax'); for (const e of [a, b, w]) e.hidden = true; return [cv, a, b, w]; }, async g => {
     const [cv, cur, ball, wax] = g.children, [c, w, h, d] = fitCv(cv), fl = drift(petal), P = [], S = w * .215, wx = w / 2, wy = h * .548;
     // สายมุกสามเส้นหย่อนไม่เท่ากัน พาดจากขอบซ้ายไปขอบขวา
