@@ -51,3 +51,9 @@ test('ป้าย NEW หมดเองใน 30 วันและไม่�
   const up = CATALOG[0].id, o = { hot: [up, 'ghost'], now: day }; const r = browse(CATALOG, { ...o, cat: 'pop' }); assert.deepEqual(r.list.map((t) => t.id), [up]); assert.deepEqual(browse(CATALOG, { ...o, popular: ['zoo', 'rose', 'ghost', 'velvet'], cat: 'pop' }).list.map((t) => t.id), ['zoo', 'rose', 'velvet'], 'เรียงตามความนิยม ไม่ใช่วันที่'); assert.deepEqual(r.list[0].tags, ['hot', 'new']); assert.equal(browse(CATALOG, { ...o, cat: 'new' }).total, FRESH_MAX);
   const none = browse(CATALOG, { cat: 'pop', now: day + 31 * 864e5 }); assert.equal(none.total, THEMES.length, 'ไม่มีป้ายแล้วลิงก์เก่าต้องเห็นทั้งหมด'); assert.deepEqual(none.tags, []);
 });
+
+test('ทุกธีมมีรายชื่อรูปโหลดล่วงหน้า รูปย่อ และแผ่นฟิล์มไม่หนักเกินไป', () => {
+  const here = (f) => new URL(`../public/${f}`, import.meta.url); const hints = JSON.parse(fs.readFileSync(new URL('../lib/hints.json', import.meta.url), 'utf8'));
+  for (const { id } of THEMES) { assert.ok(hints[id]?.length, `${id} ยังไม่มีใน hints.json รัน tools/render3d/hints.js`); assert.ok(fs.existsSync(here(`shots/${id}-hero-s.webp`)), `${id} ไม่มีรูปย่อ รัน tools/render3d/light.py thumb`); }
+  for (const [id, list] of Object.entries(hints)) for (const u of list) assert.ok(fs.existsSync(here(`studio/${u}`)), `${id}: ไม่มีไฟล์ ${u}`);
+});

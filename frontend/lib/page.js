@@ -1,5 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import HINTS from './hints.json' with { type: 'json' };
 
 /* ตัวการ์ดเป็น HTML/CSS/JS ล้วนใน public/studio เพื่อให้แขกเปิดได้เร็ว ไม่ต้องโหลด React
    Next.js ทำหน้าที่ประกอบหน้า: ใส่ข้อมูลการ์ด ชื่อคู่บ่าวสาว และภาพพรีวิวตอนแชร์ใน LINE */
@@ -25,8 +26,17 @@ export async function cardPage({ card, title, description, image, url, guest, de
   // ผู้ช่วยอยู่เฉพาะหน้าทำการ์ด ไม่ขึ้นบนการ์ดของแขก
   if (!guest) h = h.replace('</body>', () => '<script src="chat.js" defer></script></body>');
   // ไฟล์ของธีมรุ่นใหม่แยกเป็นชุด แขกโหลดเฉพาะชุดที่มีธีมของการ์ดใบนั้น ส่วนหน้าทำการ์ดโหลดครบเพราะสลับธีมได้
-  if (guest) { const packs = [...h.matchAll(/data-pack="([^"]+)"/g)].flatMap((m) => m[1].split(' ')); const mine = packs.includes(card.draft.skin); h = h.replace(/<(?:link|script)[^>]*data-pack="([^"]+)"[^>]*>(?:<\/script>)?\n?/g, (tag, ids) => (mine && ids.split(' ').some((id) => id === 'neo' || id === card.draft.skin) ? tag : '')); }
+  const skin = card.draft?.skin || 'rose';
+  if (guest) { const neo = [...h.matchAll(/print[5-9]\.css" data-pack="([^"]+)"/g)].some((m) => m[1].split(' ').includes(skin)); h = h.replace(/<(?:link|script)[^>]*data-pack="([^"]+)"[^>]*>(?:<\/script>)?\n?/g, (tag, ids) => (ids.split(' ').some((id) => (id === 'neo' ? neo : id === skin)) ? tag : '')); }
   if (guest) h = h.replace(/<link rel="stylesheet" href="edit\.css">\s*/, '').replace(/<script src="(track|cloud|edit)\.js"><\/script>\s*/g, '');
+  /* บอกเบราว์เซอร์ตั้งแต่ต้นว่าซองและหน้าแรกของธีมนี้ใช้รูปไหน รูปจึงมาพร้อมโค้ด ไม่ต้องรอโค้ดทำงานก่อน
+     ใส่รูปของตัวเองแล้วไม่ต้องโหลดรูปตัวอย่าง */
+  if (guest) {
+    const pre = (HINTS[skin] || []).filter((u) => !(card.draft?.photos?.length && /\/(lead|coda|ph\d)\.webp/.test(u)) && !((card.draft?.pair || card.draft?.dolls) && /couple/.test(u)));
+    h = h.replace('</title>', () => `</title>\n${pre.map((u, i) => `<link rel="preload" as="image" href="/studio/${u}"${i ? '' : ' fetchpriority="high"'}>`).join('')}<script>window.PRE=${safeJson(pre)}</script>`);
+  } else h = h.replace('</title>', () => `</title>\n<script>window.PRE=${safeJson(HINTS)}</script>`);
+  // ชื่อไฟล์มีเลขรุ่น เบราว์เซอร์จึงจำไว้ได้ยาว เปิดครั้งต่อไปไม่ต้องถามเซิร์ฟเวอร์ทีละไฟล์
+  if (process.env.STUDIO_V) h = h.replace(/((?:href|src)=")([\w-]+\.(?:css|js))"/g, (_, k, f) => `${k}${f}?v=${process.env.STUDIO_V}"`);
   // ตัวอย่างอยู่ในกรอบโทรศัพท์ แถบเลื่อนของ Windows จะเบียดการ์ดจนเบี้ยว เลื่อนด้วยล้อเมาส์หรือนิ้วได้ตามเดิม
   if (demo) h = h.replace('</head>', () => '<style>html{scrollbar-width:none}html::-webkit-scrollbar{display:none}</style></head>');
   if (guest && !demo) {

@@ -544,7 +544,7 @@
       const badge = k => el('b', { className: 'badge ' + k }, ...(k === 'hot' ? [icon(I.flame)] : []), k === 'hot' ? 'HOT' : 'NEW');
       const empty = (t, label, fn) => el('div', { className: 'none' }, el('p', {}, t), el('button', { type: 'button', onclick: fn }, label));
       const card = t => { const href = `/preview/${t.id}${wish.a && wish.b ? '?' + new URLSearchParams({ a: wish.a, b: wish.b }) : ''}`, see = (p, ...k) => el('a', { href, target: '_blank', rel: 'opener', ...p }, ...k);
-        return el('article', {}, see({ className: 'shot', tabIndex: -1, 'aria-hidden': 'true' }, el('img', { src: `/shots/${t.id}-hero.webp`, width: 585, height: 1266, alt: '', loading: 'lazy' })), t.tags?.length ? el('span', { className: 'badges', 'aria-hidden': 'true' }, ...t.tags.map(k => badge(k))) : null, el('h2', {}, t.name, ...(t.tags || []).map(k => el('span', { className: 'sr' }, k === 'hot' ? ' มาแรง' : ' ธีมใหม่'))), el('p', {}, t.kind),
+        return el('article', {}, see({ className: 'shot', tabIndex: -1, 'aria-hidden': 'true' }, el('img', { src: `/shots/${t.id}-hero-s.webp`, width: 585, height: 1266, alt: '', loading: 'lazy' })), t.tags?.length ? el('span', { className: 'badges', 'aria-hidden': 'true' }, ...t.tags.map(k => badge(k))) : null, el('h2', {}, t.name, ...(t.tags || []).map(k => el('span', { className: 'sr' }, k === 'hot' ? ' มาแรง' : ' ธีมใหม่'))), el('p', {}, t.kind),
           see({ className: 'see', 'aria-label': `ดูตัวอย่างธีม${t.name} เปิดแท็บใหม่` }, 'ดูตัวอย่าง', icon(I.out)), el('button', { type: 'button', 'data-pick': t.id, 'aria-label': `เลือกธีม${t.name}`, onclick: () => choose(t.id) }, 'เลือกธีมนี้')); };
       function draw(r) {
         kinds.replaceChildren(...[{ id: '', name: 'ทั้งหมด' }, ...(r.tags || []), ...r.cats].map(c => el('button', { type: 'button', 'data-cat': c.id, ...(c.id === 'new' ? { className: 'tag new', 'aria-label': 'ธีมใหม่' } : c.id === 'pop' ? { className: 'tag pop' } : {}), 'aria-pressed': String(r.cat === c.id), onclick: () => go({ cat: c.id, page: 1 }) }, ...(c.id === 'pop' ? [icon(I.flame)] : []), c.name)));
@@ -567,12 +567,14 @@
       acct.replaceChildren(...(Cloud.user ? [el('p', {}, `สวัสดี ${Cloud.user.name || 'คุณ'}`), myList('ยังไม่มีการ์ด เลือกธีมเพื่อเริ่มใบแรก', kept && Cloud.me?.id), el('button', { type: 'button', className: 'quiet', onclick: () => Cloud.signOut() }, 'ออกจากระบบ')] : now ? [el('p', {}, 'เคยทำการ์ดไว้แล้ว'), lineIn('เข้าด้วย LINE')] : [])); };
     const start = el('div', { id: 'start' });
     const turn = to => { page = to; start.replaceChildren(to); start.classList.toggle('choosing', to === pick); start.scrollTop = 0; seat(); };
-    const step2 = () => { chose.replaceChildren(`ธีม${wish.skin === 'rose' ? 'สวนกุหลาบ' : SKINS[wish.skin].name} `, el('button', { type: 'button', onclick: () => { wish.a = a.value.trim(); wish.b = b.value.trim(); turn(pick); } }, 'เปลี่ยนธีม')); turn(form); if (matchMedia('(pointer:fine)').matches) (a.value ? b : a).focus(); };
+    // ระหว่างที่ลูกค้าพิมพ์ชื่อ โหลดซองของธีมที่เลือกไว้ก่อน กดแล้วจึงเปิดได้ทันที
+    const warm = id => { const n = calm ? 0 : THEMES[themeOf(id)].film, dir = id === 'rose' ? 'assets/' : `assets/${id}/`; for (const u of [...(window.PRE?.[id] || []), ...(n ? [0, 1, 2].map(i => `${dir}open-${i}.webp`) : [])]) new Image().src = u; };
+    const step2 = () => { warm(wish.skin || 'rose'); chose.replaceChildren(`ธีม${wish.skin === 'rose' ? 'สวนกุหลาบ' : SKINS[wish.skin].name} `, el('button', { type: 'button', onclick: () => { wish.a = a.value.trim(); wish.b = b.value.trim(); turn(pick); } }, 'เปลี่ยนธีม')); turn(form); if (matchMedia('(pointer:fine)').matches) (a.value ? b : a).focus(); };
     // โหลดหน้าใหม่ด้วยธีมที่เลือก ซองของธีมนั้นจึงมาครบตั้งแต่ภาพแรก
     function begin() {
       if (!usable(wish.skin || 'rose')) return turn(pick);
       try { localStorage['wedding-start'] = JSON.stringify(wish); sessionStorage['wedding-env'] = '1'; chosen(); location.reload(); }
-      catch { Draft.data = Draft.named(wish.a, wish.b); if (wish.skin !== 'rose') Draft.data.skin = wish.skin; applyDraft(); env.inert = false; start.remove(); chosen(); } // เบราว์เซอร์ปิดที่เก็บข้อมูล ทำต่อได้ในหน้านี้
+      catch { Draft.data = Draft.named(wish.a, wish.b); if (wish.skin !== 'rose') Draft.data.skin = wish.skin; applyDraft(); wake?.(); env.inert = false; start.remove(); chosen(); } // เบราว์เซอร์ปิดที่เก็บข้อมูล ทำต่อได้ในหน้านี้
     }
     form.onsubmit = e => { e.preventDefault(); wish.a = a.value.trim(); wish.b = b.value.trim(); if (!wish.a || !wish.b) return (wish.a ? b : a).focus(); begin(); };
     document.body.append(start); env.inert = true; wish.skin ? (kept ? swap() : step2()) : turn(pick); door(); Cloud.listen(() => { if (!start.isConnected) return; door(); trials.forEach(t => { t.hidden = !Cloud.config.free; }); });

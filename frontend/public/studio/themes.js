@@ -17,7 +17,7 @@ const WORDS = {
 
 const Theme = (() => {
   const R = Math.random, TAU = 6.2832, W = k => WORDS[lang][k], ease = k => k * k * (3 - 2 * k), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-  const dpr = Math.min(devicePixelRatio || 1, 2), img = n => { const im = new Image(); im.src = `assets/${n}.webp`; return im; };
+  const dpr = Math.min(devicePixelRatio || 1, 2), img = n => { const im = new Image(); im.fetchPriority = 'low'; const go = () => { im.src = `assets/${n}.webp`; }; /* ธีมที่มีฟิล์มเปิดซอง: ของเล่นอยู่ด้านล่าง ให้ซองมาครบก่อน */ if (THEMES[document.documentElement.dataset.theme]?.film) isReady.then(go); else go(); return im; };
   // ผ้าใบที่วาดเฉพาะตอนอยู่ในจอ เบราว์เซอร์มือถือจะได้ไม่ร้อน
   function stage(cv, draw, { always = false } = {}) {
     const c = cv.getContext('2d'); let w = 0, h = 0, on = false, run = 0, last = 0;

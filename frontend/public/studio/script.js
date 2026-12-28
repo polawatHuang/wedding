@@ -206,8 +206,9 @@ const reel_ = () => film.slice(0, th().film); // แต่ละธีมมี�
 const film = Array.from({ length: 12 }, () => new Image()), PER = 8;
 // ลองใหม่เมื่อเน็ตสะดุด ภาพไหนโหลดไม่ได้จริง ๆ ก็ข้าม ไม่ให้แขกค้างที่ซอง
 async function load(im, src, tries = 3) {
+  im.ok = false;
   for (let i = 0; i < tries; i++) {
-    try { await new Promise((ok, no) => { im.addEventListener('load', ok, { once: true }); im.addEventListener('error', no, { once: true }); im.src = i && !src.startsWith('data:') ? src + '?r=' + i : src; }); await im.decode?.().catch(() => {}); return; }
+    try { await new Promise((ok, no) => { im.addEventListener('load', ok, { once: true }); im.addEventListener('error', no, { once: true }); im.src = i && !src.startsWith('data:') ? src + '?r=' + i : src; }); await im.decode?.().catch(() => {}); im.ok = true; return; }
     catch { await wait(500 * (i + 1)); }
   }
 }
@@ -218,12 +219,16 @@ const sample = s => /^assets\/photo-/.test(s), leads = () => { if (!th().print) 
 /* คู่บ่าวสาวหน้าแรกมีสามแบบ: ตุ๊กตา 3D (ค่าเริ่มต้น เจ้าของร้านเลือกเอง) ภาพวาด 2D ประจำธีม (pair: 'art') และรูปของคู่ในกรอบ (pair: 'photo') */
 const POSE = { rose: 5, lotus: 2, night: 3, sky: 7, villa: 2, palace: 1, vine: 6, coast: 7, forest: 5, fair: 2, space: 3, zoo: 1 }, posed = () => !th().print && !!CONFIG.pair, poseIm = $('#pose img'), duoIm = $('#duo'), drawn = () => posed() && CONFIG.pair === 'art';
 const pose = () => { if (drawn()) return [duoIm, `assets/${skin === 'rose' ? '' : skin + '/'}paint.webp`]; const s = CONFIG.photos[0]; return [poseIm, !s || sample(s) ? `assets/photo-${POSE[themeOf(skin)]}.webp` : s]; };
-const first = [...(calm ? [] : [...reel_().map((im, i) => [im, `assets/open-${i}.webp`]), [petal, 'assets/petals.webp']]), ...(posed() ? [pose()] : CONFIG.dolls || th().print ? [] : [[couple.im, couple.src]]), ...leads().slice(0, 1), ...$$('.still, .scene>img[data-src]').filter(mine_).map(own)];
-const later = [...$$('[data-src]:not(.still, .scene>img)').filter(mine_).map(own), ...leads().slice(1), ...(th().print || posed() ? [] : [[dance.im, dance.src], [dye.mask, 'assets/dance-mask.webp']]), ...(lidOn() ? [[lid.im, lid.src]] : [])];
-let got = 0; const tap = $('.tap'), total = first.length + later.length;
+/* ชุดแรก: ทุกอย่างบนซองและหน้าแรก รวมรูปพื้นหลังใน CSS (PRE มาจาก lib/hints.json) แขกจึงไม่เห็นของตกแต่งโผล่ทีละชิ้น */
+const heroic = e => !!e.closest('.hero,.frame,#envelope'), pre = (Array.isArray(window.PRE) ? window.PRE : window.PRE?.[skin] || []).filter(u => !(posed() && /couple/.test(u))).map(u => [new Image(), u]);
+const reel = () => calm ? [] : reel_().map((im, i) => { im.fetchPriority = i < 2 ? 'high' : 'auto'; return [im, `assets/open-${i}.webp`]; });
+const still_ = $$('[data-src]').filter(mine_), top_ = e => e.matches('.still, .scene>img') || heroic(e);
+const first = [...pre, ...(calm ? [] : [[petal, 'assets/petals.webp']]), ...(posed() ? [pose()] : CONFIG.dolls || th().print ? [] : [[couple.im, couple.src]]), ...leads().filter(([im], i) => !i || heroic(im)), ...still_.filter(top_).map(own)];
+const later = [...still_.filter(e => !top_(e)).map(own), ...leads().filter(([im], i) => i && !heroic(im)), ...(th().print || posed() ? [] : [[dance.im, dance.src], [dye.mask, 'assets/dance-mask.webp']]), ...(lidOn() ? [[lid.im, lid.src]] : [])];
+let got = 0; const tap = $('.tap'), total = first.length + (calm ? 0 : th().film);
 const tell = () => { tap.textContent = env.classList.contains('ready') ? T('tap') : `${T('preparing')} ${Math.round(got / total * 100)}%`; };
 onLang.push(tell); tell();
-const track = l => Promise.all(l.map(([im, src]) => load(im, asset(src)).then(() => { got++; tell(); })));
+const track = l => Promise.all(l.map(([im, src]) => load(im, asset(src)).then(() => { if (l !== later) { got++; tell(); } })));
 // ตุ๊กตาที่ลูกค้าแต่งเองใช้ชุดภาพแยกชั้น ถ้าไม่เคยแต่งใช้ภาพสำเร็จเดิม เปลี่ยนให้เห็นเมื่อภาพมาครบแล้วเท่านั้น
 let dollNo = 0;
 async function dressDolls() {
@@ -233,18 +238,28 @@ async function dressDolls() {
   if (!ok && couple.im.getAttribute('src') !== u) await load(couple.im, u);
   if (me !== dollNo) return; const { w, h } = Doll.SETS[theme]; couple.doll = ok ? { theme, o, w, h } : null; couple.draw(Math.min(couple.at ?? 0, couple.n - 1));
 }
-const core = Promise.all([track(first), CONFIG.dolls && dressDolls()]), all = core.then(() => track(later));
-// ภาพชุดหลังช้าเกิน 12 วินาทีก็เปิดได้เลย เพราะแขกยังไม่เห็นส่วนนั้น และมันโหลดต่อเบื้องหลังได้
-const isReady = Promise.race([all, core.then(() => wait(12000))]).then(() => { env.classList.add('ready'); tell(); });
+/* แผ่นฟิล์มโหลดตามลำดับทีละสองแผ่น พอประเมินจากความเร็วเน็ตจริงแล้วว่าแผ่นที่เหลือมาทันระหว่างเล่น ก็ให้เปิดซองได้เลย ไม่ต้องรอครบ
+   เน็ตช้าใช้แผ่นเล็ก (-s) ภาพเคลื่อนไหวเร็วจึงแทบไม่เห็นความต่าง */
+function roll() {
+  const L = reel(), N = L.length, t0 = performance.now(), net = navigator.connection; let slow = !!net && (net.saveData || net.downlink < 2.5), next = 0, done = 0, go; const enough = new Promise(r => { go = r; }); if (!N) go();
+  const work = async () => { while (next < N) { const [im, u] = L[next++]; await load(im, slow ? asset(u).replace('.webp', '-s.webp') : asset(u)); done++; got++; tell(); const each = (performance.now() - t0) / done; if (N * each > 6000) slow = true; if (done === N || (done > 1 && L[0][0].ok && L[1][0].ok && (N - done) * each < done * PER / th().fps * 750)) go(); } };
+  return { enough, all: Promise.all([work(), work()]) };
+}
+/* หน้าเลือกธีมบังการ์ดอยู่ และเลือกเสร็จหน้าจะโหลดใหม่ จึงไม่โหลดรูปการ์ดมาแย่งเน็ตกับรูปธีม (wake ใช้เมื่อต้องทำต่อในหน้าเดิม) */
+let wake; const shelved = CARD.mode === 'edit' && (!Draft.data || (location.hash === '#themes' && !Draft.fresh)), awake = shelved ? new Promise(r => { wake = r; }) : Promise.resolve();
+let core; const isReady = awake.then(() => { const film_ = roll(), front = track(first); core = Promise.all([front, CONFIG.dolls && dressDolls()]); Promise.all([core, film_.all]).then(() => track(later)); return Promise.all([core, film_.enough]); }).then(() => { env.classList.add('ready'); tell(); });
 
 /* ---------- เปิดซอง ---------- */
 // วาดทีละเฟรมบน canvas ไม่ใช้ <video> เพราะมือถือบางเครื่อง (เช่นโหมดประหยัดแบต) ไม่ยอมเล่นเองและโชว์ปุ่มเล่นสีเทาทับ
 function playFilm() {
   return new Promise(done => {
-    const cv = $('#film'), c = cv.getContext('2d'), film = reel_(), FPS = th().fps, n = film.length * PER; let t = 0, last = 0, shown = -1;
+    const cv = $('#film'), c = cv.getContext('2d'), film = reel_(), FPS = th().fps, n = film.length * PER; let t = 0, last = 0, shown = -1, stuck = 0;
     const f = now => {
-      t += last ? Math.min(now - last, 90) : 0; last = now;
-      const i = Math.min(n - 1, Math.floor(t / 1000 * FPS)), k = Math.floor(i / PER), im = film[k];
+      const step = last ? Math.min(now - last, 90) : 0; last = now;
+      const i = Math.min(n - 1, Math.floor((t + step) / 1000 * FPS)), k = Math.floor(i / PER), im = film[k];
+      // เน็ตสะดุดกลางเรื่อง: ค้างภาพล่าสุดรอแผ่นถัดไป ถ้านานเกินไปก็เข้าการ์ดเลย
+      if (!im.ok) { stuck += step; return stuck < 4000 ? requestAnimationFrame(f) : done(); }
+      t += step;
       if (i !== shown) {
         const w = im.naturalWidth / 4, h = im.naturalHeight / 2;
         c.drawImage(im, i % 4 * w, Math.floor(i % PER / 4) * h, w, h, 0, 0, cv.width, cv.height);
@@ -261,7 +276,7 @@ async function open() {
   if (env.classList.contains('opening')) return;
   env.classList.add('opening'); document.body.classList.add('film'); $('#open').disabled = true; Music.start(); // เพลงต้องเริ่มในจังหวะแตะ ไม่งั้นมือถือบล็อกเสียง
   await isReady; scrollTo(0, 0);
-  if (!th().film) await Theme.opening(); else if (!calm && reel_().every(im => im.naturalWidth)) await playFilm();
+  if (!th().film) await Theme.opening(); else if (!calm && film[0].ok) await playFilm();
   document.body.classList.remove('locked'); card.inert = false; card.classList.add('go');
   if (calm) couple.draw(couple.n - 1); else { if (!started) petals(); wait(900).then(live); }
   const fade = env.animate([{ opacity: 1 }, { opacity: 0 }], { duration: calm ? 300 : 1300, easing: 'ease-in-out', fill: 'both' }); await fade.finished;
@@ -286,7 +301,7 @@ function replay() {
 }
 async function skip() {
   env.classList.add('opening'); await core; document.body.classList.remove('locked'); card.inert = false; card.classList.add('go'); couple.draw(couple.n - 1); if (th().couple.loop) live(); env.remove(); $('#sound').classList.add('show');
-  if (!calm && !started) petals(); if (!calm) all.then(breeze); started = true; dispatchEvent(new Event('card-open'));
+  if (!calm && !started) petals(); if (!calm) core.then(breeze); started = true; dispatchEvent(new Event('card-open'));
 }
 
 /* ---------- ข้อความหน้าแรก: ขึ้นทีละช่วง ตัวใหญ่สุดเท่าที่ที่ว่างของภาพรับได้ ---------- */
