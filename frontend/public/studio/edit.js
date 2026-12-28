@@ -164,9 +164,13 @@
       const sw = (k, name, list, own) => el('div', { className: 'field' }, el('span', {}, name), el('div', { className: 'dots', role: 'group', 'aria-label': name }, ...list.map(([c, n]) => { const b = el('button', { type: 'button', 'aria-label': n, title: n, 'aria-pressed': String(r[k] === c), onclick: () => setDoll(k, c) }); b.style.setProperty('--c', c); return b; }),
         own ? el('label', { className: 'own', title: 'เลือกสีเอง' }, el('input', { type: 'color', value: r[k], 'aria-label': `${name} เลือกสีเอง`, onchange: e => setDoll(k, e.target.value) })) : null));
       const cloth = DOLL.cloth[w], def = Doll.SETS[theme][w];
-      // ค่าเริ่มต้นคือรูปจริงของคู่ในกรอบ ใครชอบตุ๊กตาค่อยเปิดใช้ แล้วจึงเห็นที่แต่งตัว
-      const pick = el('div', { className: 'whose', role: 'group', 'aria-label': 'ใครอยู่หน้าแรก' }, ...[['รูปของเรา', false], ['ตุ๊กตา', true]].map(([n, on]) => el('button', { type: 'button', 'aria-pressed': String(!!CONFIG.dolls === on), onclick: () => { if (!!CONFIG.dolls === on) return; change('doll-use', dr => { if (on) dr.dolls = Object.fromEntries(['f', 'g'].map(k => [k, { hair: Doll.full(theme)[k].hair }])); else delete dr.dolls; }); sheets.doll(); } }, n)));
-      if (!CONFIG.dolls) { open('คู่บ่าวสาวหน้าแรก', { kind: 'doll' }, pick, el('p', { className: 'tip' }, 'ใช้รูปแรกในอัลบั้มของคุณ ใส่ในกรอบของธีมนี้ อยากเปลี่ยนรูปหรือสลับลำดับ กดปุ่มด้านล่าง'), el('button', { type: 'button', className: 'quiet', onclick: () => sheets.photos() }, 'เลือกรูปของเรา')); return; }
+      // ค่าเริ่มต้นคือภาพวาดประจำธีม ใครอยากใช้รูปตัวเองหรือตุ๊กตาค่อยเปิด แล้วจึงเห็นที่แต่งตัว
+      // หลังบ้านรุ่นเก่ายังไม่รู้จัก pair จึงซ่อนปุ่มรูปของเราไว้ก่อน ไม่อย่างนั้นการ์ดจะบันทึกไม่ได้
+      const mode = CONFIG.dolls ? 'doll' : CONFIG.pair === 'photo' ? 'photo' : 'art', ways = [['ภาพวาด', 'art'], ...(!Cloud.on || Cloud.config.pair ? [['รูปของเรา', 'photo']] : []), ['ตุ๊กตา 3D', 'doll']];
+      const pick = el('div', { className: 'whose', role: 'group', 'aria-label': 'ใครอยู่หน้าแรก' }, ...ways.map(([n, m]) => el('button', { type: 'button', 'aria-pressed': String(mode === m), onclick: () => { if (mode === m) return; change('doll-use', dr => { delete dr.dolls; delete dr.pair; if (m === 'photo') dr.pair = 'photo'; if (m === 'doll') dr.dolls = Object.fromEntries(['f', 'g'].map(k => [k, { hair: Doll.full(theme)[k].hair }])); }); sheets.doll(); } }, n)));
+      pick.style.gridTemplateColumns = `repeat(${ways.length}, 1fr)`;
+      if (mode === 'art') { open('คู่บ่าวสาวหน้าแรก', { kind: 'doll' }, pick, el('p', { className: 'tip' }, 'ภาพวาดประจำธีมนี้ เปลี่ยนธีมแล้วท่าและชุดเปลี่ยนตาม อยากเป็นคุณสองคนจริง ๆ เลือก' + (ways.length > 2 ? 'รูปของเรา หรือ' : '') + 'ตุ๊กตา 3D ที่แต่งทรงผมและชุดได้')); return; }
+      if (mode === 'photo') { open('คู่บ่าวสาวหน้าแรก', { kind: 'doll' }, pick, el('p', { className: 'tip' }, 'ใช้รูปแรกในอัลบั้มของคุณ ใส่ในกรอบของธีมนี้ อยากเปลี่ยนรูปหรือสลับลำดับ กดปุ่มด้านล่าง'), el('button', { type: 'button', className: 'quiet', onclick: () => sheets.photos() }, 'เลือกรูปของเรา')); return; }
       open('แต่งตุ๊กตาให้เหมือนคุณ', { kind: 'doll' }, pick, stage.box,
         el('div', { className: 'whose', role: 'group', 'aria-label': 'แต่งใคร' }, ...[['f', 'เจ้าสาว'], ['g', 'เจ้าบ่าว']].map(([k, n]) => el('button', { type: 'button', 'aria-pressed': String(k === w), onclick: () => { who = k; sheets.doll(); } }, n))),
         el('div', { className: 'field' }, el('span', {}, 'ทรงผม'), el('div', { className: 'hairs', role: 'group', 'aria-label': 'ทรงผม' }, ...Doll.HAIR[w].map(id => { const cv = el('canvas', { width: 144, height: 144 }); thumbs.push([cv, id]); return el('button', { type: 'button', 'data-hair': id, 'aria-pressed': String(r.hair === id), onclick: () => setDoll('hair', id) }, cv, el('span', {}, DOLL.hair[id])); }))),
@@ -432,7 +436,7 @@
     else if (m = hit('#map')) fn = () => sheets.map();
     else if (m = hit('.lead')) fn = () => sheets.photos(0);
     else if (m = hit('.coda')) fn = () => sheets.photos(CONFIG.photos.length - 1);
-    else if (m = hit('#couple, #pose')) { mark(null); sheets.doll(); return; }
+    else if (m = hit('#couple, #pose, #duo')) { mark(null); sheets.doll(); return; }
     else if (m = hit('.clock b, .date, .cal')) fn = () => sheets.info();
     else if (m = hit('[data-t]') || $('[data-t]', hit('#rsvp') || document.createElement('i'))) { const k = m.dataset.t; fn = () => sheets.text(k); }
     e.preventDefault(); e.stopPropagation(); if (!fn) return shut();

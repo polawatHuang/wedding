@@ -48,6 +48,7 @@ test('แก้จากสองเครื่อง เครื่องท�
 test('บันทึกตุ๊กตาที่แต่งแล้วได้ แต่ไม่รับทรงผมหรือสีที่ไม่รู้จัก', async () => {
   const c = await make(); const dolls = { g: { hair: 'messy', cloth: '#24365f' }, f: { hair: 'long', tint: '#4a2c22', skin: '#c58a63' } };
   const r = await put(c, { v: 1, dolls, text }); assert.equal(r.status, 200); c.rev = r.body.rev;
+  assert.equal((await put(c, { v: 1, pair: 'doll', text })).status, 400); const q = await put(c, { v: 1, pair: 'photo', text }); assert.equal(q.status, 200); c.rev = q.body.rev;
   for (const bad of [{ f: { hair: 'slick' } }, { g: { cloth: 'red;}' } }, { x: {} }, { g: { hat: 'a' } }]) assert.equal((await put(c, { v: 1, dolls: bad, text })).status, 400, JSON.stringify(bad));
 });
 test('บันทึกได้ทุกธีม แต่ไม่รับธีมที่ไม่มีอยู่', async () => {

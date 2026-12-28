@@ -50,7 +50,7 @@ export default function Landing({ price, free, ask: first, contact, line, signin
       <Tale n1={n1} n2={n2} cta={cta} go={() => go()} />
 
       <section className="themes" id="themes"><div className="head"><h2>ธีมการ์ดแต่งงาน 3D ไม่มีฉากไหนซ้ำกัน</h2><p>แต่ละธีมมีวิธีเปิด นาฬิกานับถอยหลัง และลูกเล่นตอบรับเป็นของตัวเอง <span>เปลี่ยนธีมทีหลังได้ ข้อความกับรูปไม่หาย</span></p><a className="all" href="/create#themes">ดูธีมทั้งหมด</a></div>
-        <div className="worldrow">{[[0, 6], [6, 12], [12, 18]].map(([k, e]) => <div className="worlds" key={k}>{THEMES.slice(k, e).map((t) => (<article key={t.id} className={`t-${t.id}`}><img {...pic(art(t.id, 'palms').slice(0, -5), 560, 900, '560px')} alt={`การ์ดแต่งงาน ธีม${t.name}`} loading="lazy" />{!t.flat && <img className="pair" src={art(t.id, 'pose')} alt="" loading="lazy" />}
+        <div className="worldrow">{[[0, 6], [6, 12], [12, 18]].map(([k, e]) => <div className="worlds" key={k}>{THEMES.slice(k, e).map((t) => (<article key={t.id} className={`t-${t.id}`}><img {...pic(art(t.id, 'palms').slice(0, -5), 560, 900, '560px')} alt={`การ์ดแต่งงาน ธีม${t.name}`} loading="lazy" />{!t.flat && <img className="pair" src={art(t.id, 'paint')} alt="" loading="lazy" />}
           <div><h3><a href={`/themes/${t.id}`}>ธีม{t.name}</a></h3><p>{t.line}</p><button type="button" onClick={() => see(t.id)}>{t.open}</button></div></article>))}</div>)}</div>
       </section>
 
@@ -81,8 +81,8 @@ function Ending({ n1, n2, go, cta }) {
 }
 
 const SKINS = [['rose', 'กุหลาบ', '#d98b84'], ['lavender', 'ลาเวนเดอร์', '#a88bd0'], ['blue', 'ฟ้าคราม', '#7ba6d1'], ['sage', 'ใบเสจ', '#a9ab84']];
-// รูปตัวอย่างให้ลองสลับ ของจริงลูกค้าใส่รูปตัวเองในหน้าทำการ์ด
-const PHOTOS = [[5, 'จูงมือในสวนสน'], [2, 'เต้นรำ'], [7, 'ริมทะเล']];
+// เลข 0 คือภาพวาด 2D ที่เปลี่ยนตามชุดสี ที่เหลือเป็นรูปตัวอย่าง ของจริงลูกค้าใส่รูปตัวเองในหน้าทำการ์ด
+const PHOTOS = [[0, 'ภาพวาดประจำธีม'], [2, 'รูปเต้นรำ'], [7, 'รูปริมทะเล']];
 function Editor({ n1, n2, setA, setB, a, b, go }) {
   const [photo, setPhoto] = useState(PHOTOS[0][0]);
   const [skin, setSkin] = useState('rose'); const [next, setNext] = useState(null); const box = useRef(null); const busy = useRef(false);
@@ -94,14 +94,14 @@ function Editor({ n1, n2, setA, setB, a, b, go }) {
     setNext({ id, x: q.left + q.width / 2 - r.left, y: q.top + q.height / 2 - r.top }); setTimeout(() => { setSkin(id); setNext(null); busy.current = false; }, 900);
   };
   const Scene = (id, s, k) => <div className={`scene ${k}`} style={s} aria-hidden="true"><img src={art(id, 'palms')} alt="ฉากการ์ดแต่งงานที่กำลังแต่ง" loading="lazy" /><img className="fr" src={art(id, 'frame-bottom')} alt="ดอกไม้ประดับการ์ด" loading="lazy" /></div>;
-  return (<section className="edit" id="edit"><div className="say"><h2>ทำการ์ดแต่งงานเอง แตะตรงไหน แก้ตรงนั้น</h2><p>ลองเลย แตะชื่อบนการ์ดแล้วพิมพ์ เปลี่ยนสีทั้งสวน แล้วสลับรูปคู่ในกรอบ</p>
+  return (<section className="edit" id="edit"><div className="say"><h2>ทำการ์ดแต่งงานเอง แตะตรงไหน แก้ตรงนั้น</h2><p>ลองเลย แตะชื่อบนการ์ดแล้วพิมพ์ เปลี่ยนสีทั้งสวน แล้วเลือกว่าจะใช้ภาพวาดหรือรูปของคุณ</p>
     <fieldset><legend>ชุดสี</legend>{SKINS.map(([id, n, c]) => <button type="button" key={id} aria-pressed={(next?.id ?? skin) === id} onClick={(e) => paint(id, e)}><i style={{ background: c }} />{n}</button>)}</fieldset>
-    <fieldset className="wear pics"><legend>รูปคู่</legend>{PHOTOS.map(([n, name]) => <button type="button" key={n} aria-label={name} aria-pressed={photo === n} onClick={() => setPhoto(n)}><img src={`${A}photo-${n}.webp`} alt="" loading="lazy" /></button>)}</fieldset>
+    <fieldset className="wear pics"><legend>รูปคู่</legend>{PHOTOS.map(([n, name]) => <button type="button" key={n} aria-label={name} aria-pressed={photo === n} onClick={() => setPhoto(n)}><img src={n ? `${A}photo-${n}.webp` : art(skin, 'paint')} className={n ? undefined : 'art'} alt="" loading="lazy" /></button>)}</fieldset>
     <p>ส่งแขกไปแล้วก็ยังแก้ได้ เปลี่ยนเวลาหรือสถานที่ แขกเปิดลิงก์เดิมเห็นของใหม่ทันที</p>
     <button type="button" className="go big" onClick={() => go(skin)}>แก้การ์ดจริงต่อ</button></div>
     <div className={`ecard f-script s-${next?.id ?? skin}`} ref={box}>{Scene(skin, undefined, 'now')}{next && Scene(next.id, { '--x': `${next.x}px`, '--y': `${next.y}px` }, 'new')}
       <div className="txt"><input aria-label="ชื่อบนการ์ด คนแรก" value={a} placeholder={n1} onChange={setA} maxLength={40} autoComplete="off" /><b>&amp;</b><input aria-label="ชื่อบนการ์ด คนที่สอง" value={b} placeholder={n2} onChange={setB} maxLength={40} autoComplete="off" /><p>ขอเรียนเชิญร่วมงาน<br />ฉลองมงคลสมรส</p></div>
-      <figure className="pair arch"><img key={photo} src={`${A}photo-${photo}.webp`} alt="" loading="lazy" /></figure></div></section>);
+      {photo ? <figure className="pair arch"><img key={photo} src={`${A}photo-${photo}.webp`} alt="" loading="lazy" /></figure> : <img className="pair" src={art(next?.id ?? skin, 'paint')} alt="ภาพวาดคู่บ่าวสาวบนการ์ดแต่งงานออนไลน์" loading="lazy" />}</div></section>);
 }
 
 const baht = (n) => n.toLocaleString('en-US');

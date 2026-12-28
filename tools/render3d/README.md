@@ -19,5 +19,5 @@
 - ภาพหน้าขาย: `shots.js [ธีม]` ถ่ายการ์ดจริงลง `public/shots` · `home.js` ภาพแชร์ `home.jpg` ใช้ภาพจาก `shots.js` (เพิ่มไฟล์แล้วต้องเปิดเว็บใหม่ก่อนรัน `home.js`)
 
 - สวนซุ้มโค้ง มุกกุหลาบ ใบไม้ร่วง: `p6art.js` ลายเส้นและซุ้ม · `p6photo.py` รูปถ่าย · `p6pack.py` ย่อและย้อมชิ้นสามมิติ · `p6still.js` ภาพหน้าซองกับภาพใบเล็ก · กระดาษของ autumn ต่อกันเนียนด้วย `convert paper.webp ( +clone -flip ) -append`
-- รูปคู่ในกรอบ: `pose.js [ธีม]` ถ่ายกรอบจากการ์ดจริงเป็น `assets/<ธีม>/pose.webp` รันหลังแก้ทรงกรอบ แล้วรัน `og.js` ต่อ
+- คู่บ่าวสาวแบบภาพวาด 2D (`assets/<ธีม>/paint.webp`): ดู `tools/paint/README.md` เปลี่ยนแล้วรัน `og.js` `shots.js` ต่อ
 - หนังหน้าแรก: `film.js <ธีม> 9 13` ถ่ายการ์ดจริงแบบช้า แล้ว `cut.sh` ตัดเป็น `public/film` รันหลังแก้หน้าแรกของ rose lotus space zoo palace

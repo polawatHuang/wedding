@@ -6,13 +6,20 @@
 
 /* ---------- รูปคู่ในกรอบหน้าแรก แทนตุ๊กตา ---------- */
 figure.pose{--p:min(calc(var(--w)*.47),21svh)!important;display:none;z-index:1;left:50%;top:auto!important;bottom:9.5%;margin-bottom:0!important}
-[data-pose] figure.pose{display:block;overflow:visible!important}[data-pose] #couple{display:none!important}[data-pose] .scene::after{display:none}
+[data-pose] figure.pose{display:block;overflow:visible!important}[data-pose] #couple{display:none!important}[data-pose]:not([data-drawn]) .scene::after{display:none}
+/* ภาพวาด 2D: แผ่นกระดาษตัดขอบ ยืนบนพื้นของฉาก เท้าตรงกับเงาที่ตุ๊กตาเคยยืน */
+.cover.scene>img.duo{inset:auto;opacity:1;transform:none;margin:0;display:none;position:absolute;z-index:1;left:var(--dl,50%);bottom:var(--db,15%);height:var(--dh,33%);width:auto;max-width:92%;object-fit:contain;object-position:50% 100%;translate:-50% 0;transform-origin:50% 100%;filter:drop-shadow(0 2px 2px #2a1a2233) drop-shadow(0 10px 12px #2a1a2238)}
+[data-drawn] .cover.scene>img.duo{display:block}[data-drawn] figure.pose{display:none!important}
+.go .cover.scene>img.duo{animation:duo 1.5s .25s cubic-bezier(.2,.9,.25,1.05) both,sway 7s 2s ease-in-out infinite alternate}@keyframes duo{from{opacity:0;scale:.86;transform:perspective(900px) rotateX(-38deg)}}
+[data-theme=rose]{--dh:29.5%;--db:14%}[data-theme=lotus]{--dh:39%;--db:12.4%}[data-theme=night]{--dh:38%;--db:10%}[data-theme=sky]{--dh:36%;--db:9%}[data-theme=villa]{--dh:36%;--db:4.6%}[data-theme=palace]{--dh:32%;--db:7.6%}
+[data-theme=vine]{--dh:37%;--db:5.4%}[data-theme=coast]{--dh:37%;--db:4.6%}[data-theme=forest]{--dh:38%;--db:5%}[data-theme=fair]{--dh:36%;--db:5%}[data-theme=space]{--dh:41%;--db:4.4%}[data-theme=zoo]{--dh:35%;--db:8.4%}
+@keyframes sway{from{rotate:-.7deg}to{rotate:.7deg}}
 .pose>span>img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
 .pose>.spray{position:absolute;z-index:3;width:46%;height:auto;left:-20%;top:auto;bottom:-9%;rotate:-80deg;filter:drop-shadow(0 4px 5px #2a1a2255)}.pose>.spray.two{left:auto;right:-20%;scale:-1 1;rotate:80deg}
 .go .pose{animation:pose 1.5s .25s cubic-bezier(.2,.8,.2,1) both}@keyframes pose{from{opacity:0;translate:0 46px;scale:.9}}
 [data-theme=night] figure.pose{bottom:15%;animation:none;transform-origin:50% -120%}
 [data-theme=night] .pose>.spray{rotate:none;bottom:-14%;left:-26%;width:56%}[data-theme=night] .pose>.spray.two{rotate:none;left:auto;right:-26%}
-@media(prefers-reduced-motion:reduce){.go .pose{animation:none}}
+@media(prefers-reduced-motion:reduce){.go .pose,.go .cover.scene>img.duo{animation:none}}
 
 /* ชุดแขก: ไม่มีกลุ่มตุ๊กตาเต้นรำแล้ว เหลือซุ้มดอกไม้กับชุดตัวอย่างที่ย้อมสีตามที่เลือก */
 :where(:root:not([data-print])) .wear{display:none}[data-pose] .wear{display:flex!important;justify-content:center;gap:9%;margin:6px 0 22px}.wear svg{overflow:visible}
