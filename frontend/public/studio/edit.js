@@ -47,7 +47,13 @@
     glass: { name: 'เรือนกระจก', dots: ['#5f7146', '#f3ede0', '#c9c8ae'], dress: [['#6f8258', 'เขียวใบไม้', 'Leaf green'], ['#b4bd9a', 'เขียวเสจ', 'Sage'], ['#dccdaa', 'ครีมทราย', 'Sand']] },
     gilt: { name: 'ใบไม้เส้นทอง', dots: ['#4c5340', '#f1ebe0', '#b98a36'], dress: [['#4c5340', 'เขียวมะกอกเข้ม', 'Deep olive'], ['#8d957f', 'เขียวเสจ', 'Sage'], ['#cdb68c', 'เบจทอง', 'Golden beige']] },
     euca: { name: 'ยูคาลิปตัสสีน้ำ', dots: ['#8a9a78', '#faf6ea', '#34422e'], dress: [['#7f9470', 'เขียวยูคาลิปตัส', 'Eucalyptus'], ['#b9c5aa', 'เขียวอ่อน', 'Soft green'], ['#e0d5bd', 'ครีมงาช้าง', 'Ivory']] },
-    letter: { name: 'จดหมายรักสีฟ้า', dots: ['#5a799c', '#ffffff', '#dcbfa6'], dress: [['#6484a6', 'ฟ้าหม่น', 'Dusty blue'], ['#b9cadb', 'ฟ้าอ่อน', 'Pale blue'], ['#d9c4b0', 'แชมเปญ', 'Champagne']] }
+    letter: { name: 'จดหมายรักสีฟ้า', dots: ['#5a799c', '#ffffff', '#dcbfa6'], dress: [['#6484a6', 'ฟ้าหม่น', 'Dusty blue'], ['#b9cadb', 'ฟ้าอ่อน', 'Pale blue'], ['#d9c4b0', 'แชมเปญ', 'Champagne']] },
+    mauve: { name: 'แมกโนเลียม่วงหม่น', dots: ['#8a6672', '#f9f3f1', '#c49a52'], dress: [['#8a6672', 'ม่วงหม่น', 'Dusty mauve'], ['#d8bcc0', 'ชมพูกลีบบัว', 'Soft pink'], ['#e9dccb', 'ครีมงาช้าง', 'Ivory']] },
+    terra: { name: 'ซองอิฐใบเมเปิล', dots: ['#a9482b', '#fcf5ea', '#e89a6c'], dress: [['#a9482b', 'ส้มอิฐ', 'Terracotta'], ['#dc9a68', 'พีชอบอุ่น', 'Warm peach'], ['#8b8a54', 'เขียวมะกอกอ่อน', 'Soft olive']] },
+    dusk: { name: 'โพล้เพล้ไฮเดรนเยีย', dots: ['#34496b', '#f4e9dc', '#7391c0'], dress: [['#34496b', 'น้ำเงินหม่น', 'Dusty navy'], ['#7f95b5', 'ฟ้าหม่น', 'Dusty blue'], ['#efe2cd', 'ครีมอุ่น', 'Warm cream']] },
+    garden: { name: 'ซองขาวสวนเสจ', dots: ['#76834c', '#fdfdfa', '#c0d0bf'], dress: [['#76834c', 'เขียวมะกอก', 'Olive'], ['#a9b38a', 'เขียวเสจ', 'Sage'], ['#d9d29a', 'เหลืองนวล', 'Pale yellow']] },
+    toile: { name: 'ภาพพิมพ์วิลล่าไวน์', dots: ['#4a0c18', '#ece3d3', '#b98d3c'], dress: [['#5a1220', 'ไวน์เบอร์กันดี', 'Burgundy'], ['#d8b798', 'เบจแชมเปญ', 'Champagne'], ['#8a5560', 'กุหลาบแห้ง', 'Dusty rose']] },
+    relief: { name: 'กระดาษฉลุโบตั๋น', dots: ['#6d1524', '#f6e6db', '#c4525a'], dress: [['#6d1524', 'แดงเบอร์กันดี', 'Burgundy'], ['#b5595f', 'กุหลาบเข้ม', 'Deep rose'], ['#dcb398', 'เบจพีช', 'Peach beige']] }
   };
   const FONTS = { hand: 'ลายมืออ่อนหวาน', classic: 'หรูคลาสสิก', modern: 'เรียบโมเดิร์น' };
   const NAMES = { gallery: 'รูปของเรา', count: 'นับถอยหลัง', place: 'สถานที่', plan: 'กำหนดการ', dress: 'การแต่งกาย', menu: 'เมนูอาหาร', gift: 'ซองของขวัญ', rsvp: 'ตอบรับคำเชิญ' };

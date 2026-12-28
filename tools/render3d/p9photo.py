@@ -16,7 +16,7 @@ def band(a,test,col,k=1.,g=1.):
     m=G(np.clip(test,0,1)[...,0],2)[...,None]*k; return a*(1-m)+lum(a)**g*hx(col)*1.6*m
 R,G_,B=lambda a:a[...,:1],lambda a:a[...,1:2],lambda a:a[...,2:]
 blue=lambda a:(B(a)-R(a)-.04)/.10; greenish=lambda a:(G_(a)-np.maximum(R(a),B(a))-.01)/.05; purple=lambda a:(np.minimum(R(a),B(a))-G_(a)-.02)/.08; skin=lambda a:np.clip((R(a)-B(a)-.10)/.18,0,1)*np.clip((R(a)-G_(a)-.03)/.08,0,1)
-W=sys.argv[1:] or 'mocha emerald folk meadow olive navy locket glass gilt euca letter'.split()
+W=sys.argv[1:] or 'mocha emerald folk meadow olive navy locket glass gilt euca letter mauve terra dusk garden toile relief'.split()
 if 'mocha' in W:
     g=lambda c,**k:grade(c,.72,'#2c1a10','#ffeeda',.26,1.03,k.get('gam',.96)); sv('mocha/lead',g(cr('8231428',.02,.10,.96,1000,1300))); sv('mocha/coda',g(cr('3785644',.22,0,.62,1000,1080),gam=.86)); sv('mocha/barn',g(cr('713643',.18,0,.64,1000,1000),gam=.9)); sv('mocha/table',g(cr('15270073',0,.30,1,1100,880)))
 if 'emerald' in W:
@@ -41,3 +41,16 @@ if 'euca' in W:
     g=lambda c,s=.75,gam=1.:grade(c,s,'#1d2618','#fffaea',.16,1.0,gam); sv('euca/lead',g(cr('41537650' if os.path.exists('hi/41537650.jpg') else '20831610',.04,.24,.94,1000,1150),.8,.85)); sv('euca/coda',g(cr('37907820',.0,.28,1,1000,1100),.7)); sv('euca/barn',g(cr('17596023',0,.10,1,1000,1100),.6,.92)); sv('euca/table',g(cr('19986488',0,.35,1,1100,880),.7))
 if 'letter' in W:
     c=cr('1777843',.10,.08,.80,1000,1150); c=band(c,blue(c)*np.clip((.50-lum(c))/.12,0,1),'#3a4f6d',.55); sv('letter/lead',grade(c,.62,'#1c2c42','#fff6ec',.14,1.0,.95)); g=lambda c,s=.6,gam=1.:grade(c,s,'#1c2c42','#fff6ec',.2,1.0,gam); sv('letter/coda',g(cr('28304535',.26,.0,.56,1000,1080),.6)); c=cr('19351606',.1,0,.8,1100,880); sv('letter/table',g(c,.35)); sv('letter/barn',g(cr('38845444',.0,.1,1,1000,1000)))
+if 'mauve' in W:
+    g=lambda c,s=.7,gam=1.:grade(c,s,'#33232a','#fff2ec',.26,1.0,gam); c=cr('2340872',.12,.02,.52,1000,1240); c=band(c,purple(c),'#b79aa6',.55,.9); sv('mauve/lead',g(c,.75,.95)); sv('mauve/walk',g(cr('34525884',.0,.02,1,1000,900),.62)); sv('mauve/barn',g(cr('3036354',.0,.0,1,1000,760),.55,.72)); sv('mauve/coda',g(cr('9252721',.22,.0,.60,1000,1200),.8)); sv('mauve/table',g(cr('11985351',0,.0,1,1100,820),.55))
+if 'terra' in W:
+    g=lambda c,s=.85,gam=1.:grade(c,s,'#2a130a','#ffe9cf',.24,1.02,gam); sv('terra/lead',g(cr('13066383',.0,.24,1,1000,900),.85,.85)); sv('terra/coda',g(cr('15865466',.30,.0,.62,1000,1200),.8,.9)); sv('terra/walk',g(cr('15865458',.24,.0,.62,1000,1000),.8,.9)); sv('terra/barn',g(cr('28374832',.12,.06,.80,1000,800),.7,.85)); sv('terra/table',g(cr('31985705',0,.0,1,1100,820),.8,.85))
+if 'dusk' in W:
+    g=lambda c,s=.8,gam=1.:grade(c,s,'#16233b','#ffe9d2',.24,1.0,gam); sv('dusk/lead',g(cr('13267140',.02,.10,.96,1000,1320),.82,.92)); sv('dusk/duo',g(cr('18112492',.05,.2,.9,900,900),.8)); sv('dusk/walk',g(cr('1630855',.22,.28,.42,800,900),.75)); sv('dusk/barn',g(cr('7201409',.18,.0,.70,1000,820),.6)); sv('dusk/table',g(cr('36496717',0,.22,1,1100,900),.8)); sv('dusk/party',g(cr('37376164',0,.3,1,1000,760),.8)); sv('dusk/coda',g(cr('14600071',.20,.0,.60,1000,1200),.75))
+if 'garden' in W:
+    g=lambda c,s=.75,gam=1.:grade(c,s,'#20281a','#fffaf0',.16,1.0,gam); sv('garden/lead',g(cr('7945026',.12,.0,.62,900,960),.8,.85)); sv('garden/walk',g(cr('9999264',.20,.0,.62,900,900),.75)); sv('garden/barn',g(cr('38545968',.0,.0,1,1000,700),.8,.8)); sv('garden/coda',g(cr('14283862',.0,.24,1,1000,1220),.8,.9)); sv('garden/table',g(cr('29040932',0,.0,1,1100,820),.7,.85))
+if 'toile' in W:
+    g=lambda c,s=.55,gam=1.:grade(c,s,'#211410','#f6e8d2',.34,1.02,gam); sv('toile/lead',g(cr('32552696',.24,.36,.52,1000,1000),.5,.85)); sv('toile/coda',g(cr('4169604',.24,.28,.76,1000,1200),.6,.8)); sv('toile/table',g(cr('34241958',0,.3,1,1100,880),.7,.85))
+if 'relief' in W:
+    g=lambda c,s=.75,gam=1.:grade(c,s,'#2b0c12','#ffeadb',.26,1.02,gam); sv('relief/lead',g(cr('38621540',.24,.36,.56,1000,1240),.8,.72)); sv('relief/coda',g(cr('8289296',.0,.12,1,1000,1250),.8)); sv('relief/table',g(cr('39820687',0,.3,1,1100,880),.7,.85))
+    sv('relief/fab1',grade(cr('8465948',.0,.0,.6,420,560),0,'#1d0208','#c0384c',1.0,1.25,2.6)); sv('relief/fab2',grade(cr('1545348',.28,.04,.46,420,560),.25,'#2b1710','#d9b698',.8,1.05,.62)); sv('relief/fab3',grade(cr('8465948',.3,.1,.6,420,560),.2,'#8d5044','#f3cdbb',.9,1.1,1.3))
