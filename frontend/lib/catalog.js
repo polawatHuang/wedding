@@ -8,9 +8,9 @@ export const CATS = [['garden', 'สวนดอกไม้'], ['thai', 'พิ
 export const TAGS = [['hot', 'HOT'], ['new', 'NEW']];
 const FRESH = 30; export const FRESH_MAX = 6;
 export const latest = (list) => list.map((t, i) => [t, i]).sort(([a, i], [b, j]) => (b.added ?? '').localeCompare(a.added ?? '') || j - i).map(([t]) => t);
-/* ลำดับที่ลูกค้าเห็นก่อน: ใบที่สวยสะดุดตาและเห็นคู่บ่าวสาวขึ้นหน้าแรก สลับสีไม่ให้ใบข้างกันโทนเดียว ตามด้วยฉาก 3D แล้วการ์ดซองจดหมาย
+/* ลำดับที่ลูกค้าเห็นก่อน: ใบที่สวยสะดุดตาและเห็นคู่บ่าวสาวขึ้นหน้าแรก สลับสีไม่ให้ใบข้างกันโทนเดียว ตามด้วยการ์ดซองจดหมาย ธีมตัวละคร 3D อยู่ท้ายสุดเสมอ
    ธีมใหม่ที่ยังไม่ได้จัดลำดับต่อท้ายหน้าแรกให้เอง จะได้ไม่หายไปท้ายสุด */
-export const PRETTY = 'velvet mauve gatsby dusk pearl emerald autumn navy ivy locket euca seal night palace coast lotus fair vine folk sky mocha villa rose forest jade podere garden terra vellum etch arch relief glass letter space zoo olive gilt meadow toile'.split(' ');
+export const PRETTY = 'velvet mauve gatsby dusk pearl emerald autumn navy ivy locket euca seal mocha folk garden toile terra jade vellum arch podere letter etch glass relief olive gilt meadow night palace coast lotus fair vine sky villa rose forest space zoo'.split(' ');
 const place = (t) => { const i = PRETTY.indexOf(t.id); return i < 0 ? PER - 0.5 : i; };
 export const pretty = (list) => [...list].sort((a, b) => place(a) - place(b));
 /** list ต้องเรียงด้วย latest มาแล้ว เรียงซ้ำจะสลับลำดับของวันเดียวกัน */

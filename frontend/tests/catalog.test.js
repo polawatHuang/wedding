@@ -45,6 +45,7 @@ test('บทความ: เลขหน้าย่อถูก และเ�
 test('ธีมสวยที่สุดขึ้นก่อนทั้งหน้าแรกและในหมวด ธีมที่ยังไม่จัดลำดับตามหลังหน้าแรก', () => {
   assert.deepEqual([...PRETTY].sort(), THEMES.map((t) => t.id).sort(), 'ลำดับต้องมีครบทุกธีม ไม่ซ้ำ'); assert.deepEqual(ids({}), PRETTY.slice(0, PER)); assert.deepEqual(ids({ page: 2 }), PRETTY.slice(PER, PER * 2));
   for (const [k] of CATS) { const got = ids({ cat: k }); assert.deepEqual(got, PRETTY.filter((id) => got.includes(id)), k); }
+  const doll = THEMES.filter((t) => t.n).map((t) => t.id); assert.ok(doll.length); assert.deepEqual(PRETTY.slice(-doll.length).sort(), doll.sort(), 'ธีมตัวละคร 3D ต้องอยู่หลังธีมรูปคนทั้งหมด');
   assert.equal(pretty([{ id: 'brandnew' }, ...CATALOG])[PER].id, 'brandnew');
 });
 test('ปุ่ม NEW ใหม่สุดขึ้นก่อน วันเดียวกันดูลำดับที่เพิ่ม และทุกธีมมีวันที่', () => {
