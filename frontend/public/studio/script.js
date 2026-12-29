@@ -318,7 +318,8 @@ const Acts = (() => {
   const size = (a, max, min = 13) => { let px = max; while (px > min && !fits(a, px)) px -= px > 40 ? 2 : 1; return px; };
   // บรรทัดที่ตั้งใจแบ่งไว้ไม่ควรขาดกลาง (1 พฤษภาคม / 2570) ยอมเล็กลงนิดก่อน ยาวเกินจริงค่อยตัดบรรทัด
   const lines = (a, max, min) => { a.classList.add('flat'); size(a, max, min); if (!fits(a, parseFloat(a.style.fontSize))) { a.classList.remove('flat'); size(a, max); } };
-  function fit() {
+  const fit = () => { Type.paint(); base(); Type.size(acts, fits); };
+  function base() {
     const w = Math.min(innerWidth, 500), [names, req, when] = acts; if (!box.clientHeight && !th().print) return;
     if (th().print) { const [big, small] = th().names || [.165, .08]; names.classList.remove('row'); if (th().line) { const k = [w * (th().line > 0 && th().line !== true ? th().line : .115), w * (th().lineMin || .06)]; names.classList.add('row'); if (size(names, ...k) > k[1] || fits(names, k[1])) { req.style.fontSize = when.style.fontSize = ''; return; } names.classList.remove('row'); } lines(names, w * big, w * small); req.style.fontSize = when.style.fontSize = ''; return; } names.classList.remove('row'); const tall = size(names, w * .2); names.classList.add('row');
     if (tall >= size(names, w * .2) * .92) { names.classList.remove('row'); size(names, w * .2); }
@@ -343,7 +344,7 @@ const Acts = (() => {
   new MutationObserver(soon).observe(box, { childList: true, characterData: true, subtree: true }); new MutationObserver(soon).observe(root, { attributeFilter: ['data-theme', 'data-font', 'lang'] });
   new ResizeObserver(soon).observe(box); addEventListener('resize', soon); document.fonts?.ready.then(soon); document.fonts?.addEventListener('loadingdone', soon);
   addEventListener('card-open', () => go(at));
-  return { go, show(key) { const i = acts.findIndex(a => $(`[data-t="${key}"]`, a)); if (i >= 0 && i !== at) go(i); }, reset() { acts[0].classList.add('first'); go(0); clearTimeout(timer); } };
+  return { go, fit, show(key) { const i = acts.findIndex(a => $(`[data-t="${key}"]`, a)); if (i >= 0 && i !== at) go(i); }, reset() { acts[0].classList.add('first'); go(0); clearTimeout(timer); } };
 })();
 
 /* ---------- เลื่อนหน้า ---------- */
@@ -621,7 +622,7 @@ function applyDraft() {
   const put = (to, from) => { for (const k in to) if (!(k in from)) delete to[k]; Object.assign(to, structuredClone(from)); };
   const old = JSON.stringify(CONFIG.photos); put(CONFIG, BASE.config); put(TEXT.th, BASE.text.th); put(TEXT.en, BASE.text.en); Draft.merge(CONFIG, TEXT);
   document.documentElement.dataset.font = CONFIG.font || 'hand';
-  due = +new Date(CONFIG.date); tick(); gmap.draw();
+  Acts.fit(); due = +new Date(CONFIG.date); tick(); gmap.draw();
   planList('rv in');
   $('#qr').src = CONFIG.giftQr; $('#qr-sample').hidden = !CONFIG.giftQr.startsWith('assets/qr-sample'); $('.locket img').src = CONFIG.watchPhoto;
   if (JSON.stringify(CONFIG.photos) !== old) { gallery.rebuild(gallery.cur); for (const [im, u] of leads()) im.src = asset(u); }

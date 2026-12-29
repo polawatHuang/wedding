@@ -10,12 +10,18 @@ const section = z.enum(['gallery', 'count', 'place', 'plan', 'dress', 'menu', 'g
 const words = z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9]{0,30}$/), z.union([text(400), z.array(z.union([text(300), z.array(text(300)).max(2)])).max(12)]));
 
 const hex = z.string().regex(/^#[0-9a-f]{6}$/i);
+// ตัวหนังสือที่ลูกค้าแต่งเอง: รหัสฟอนต์เป็นชื่อสั้นเท่านั้น หน้าเว็บเทียบกับรายชื่อของเราอีกชั้น ค่าแปลกปลอมจึงไปไม่ถึงหน้าแขก
+const face = z.string().regex(/^[a-z][a-z0-9-]{1,30}$/); const percent = z.number().int().min(40).max(250);
+const look = z.strictObject({ f: face.optional(), s: percent.optional(), c: hex.optional(), b: z.boolean().optional() });
 const doll = (hair) => z.strictObject({ hair: z.enum(hair).optional(), tint: hex.optional(), skin: hex.optional(), cloth: hex.optional() }).optional();
 
 export const draftSchema = z.strictObject({
   v: z.literal(1),
   skin: z.enum(SKINS).optional(),
   font: z.enum(['hand', 'classic', 'modern']).optional(),
+  fonts: z.strictObject({ head: face.optional(), text: face.optional() }).optional(),
+  size: z.strictObject({ head: percent.optional(), text: percent.optional() }).optional(),
+  style: z.record(z.string().regex(/^[a-zA-Z][a-zA-Z0-9]{0,30}$/), look).refine((o) => Object.keys(o).length <= 80).optional(),
   date: z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:00\+07:00$/).refine((s) => !Number.isNaN(Date.parse(s))).optional(),
   mapQuery: text(200).optional(),
   photos: z.array(image).min(1).max(12).optional(),

@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import HINTS from './hints.json' with { type: 'json' };
+import FONTS from './fonts.json' with { type: 'json' };
 
 /* ตัวการ์ดเป็น HTML/CSS/JS ล้วนใน public/studio เพื่อให้แขกเปิดได้เร็ว ไม่ต้องโหลด React
    Next.js ทำหน้าที่ประกอบหน้า: ใส่ข้อมูลการ์ด ชื่อคู่บ่าวสาว และภาพพรีวิวตอนแชร์ใน LINE */
@@ -35,6 +36,9 @@ export async function cardPage({ card, title, description, image, url, guest, de
     const pre = (HINTS[skin] || []).filter((u) => !(card.draft?.photos?.length && /\/(lead|coda|ph\d)\.webp/.test(u)) && !((card.draft?.pair || card.draft?.dolls) && /couple/.test(u)));
     h = h.replace('</title>', () => `</title>\n${pre.map((u, i) => `<link rel="preload" as="image" href="/studio/${u}"${i ? '' : ' fetchpriority="high"'}>`).join('')}<script>window.PRE=${safeJson(pre)}</script>`);
   } else h = h.replace('</title>', () => `</title>\n<script>window.PRE=${safeJson(HINTS)}</script>`);
+  // ฟอนต์ที่ลูกค้าเลือกเอง: หน้าแขกขอเฉพาะแบบที่การ์ดใบนี้ใช้ตั้งแต่หัวเอกสาร ตัวหนังสือจะได้ไม่กระพริบเปลี่ยน ส่วนหน้าทำการ์ดได้รายชื่อครบ
+  const D = card.draft || {}; const used = new Set([D.fonts?.head, D.fonts?.text, ...Object.values(D.style || {}).map((s) => s?.f)]); const faces = FONTS.filter((f) => used.has(f.id));
+  h = h.replace('</head>', () => `${faces.map((f) => `<link rel="stylesheet" data-face="${f.id}" href="https://fonts.googleapis.com/css2?family=${f.name.replaceAll(' ', '+')}:wght@${f.w.join(';')}&amp;display=swap">`).join('')}<script>window.FONTS=${safeJson(guest ? faces : FONTS)}</script></head>`);
   // ชื่อไฟล์มีเลขรุ่น เบราว์เซอร์จึงจำไว้ได้ยาว เปิดครั้งต่อไปไม่ต้องถามเซิร์ฟเวอร์ทีละไฟล์
   if (process.env.STUDIO_V) h = h.replace(/((?:href|src)=")([\w-]+\.(?:css|js))"/g, (_, k, f) => `${k}${f}?v=${process.env.STUDIO_V}"`);
   // ตัวอย่างอยู่ในกรอบโทรศัพท์ แถบเลื่อนของ Windows จะเบียดการ์ดจนเบี้ยว เลื่อนด้วยล้อเมาส์หรือนิ้วได้ตามเดิม

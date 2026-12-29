@@ -370,6 +370,13 @@ test('โค้ดส่วนลด: ยอดใน QR และสลิป�
   k = await of(); assert.deepEqual([k.due, k.waiting, k.paid_out], [0, 0, 150]); assert.equal((await as(t, '/history')).body.list[0].target, 'NID100 150 บาท'); env.freePublish = true;
 });
 
+test('ตัวหนังสือที่แต่งเองเก็บได้ครบ และไม่รับค่าที่แทรกโค้ดได้', async () => {
+  const c = await make(); const look = { fonts: { head: 'charm', text: 'maitree' }, size: { text: 110 }, style: { names: { f: 'sriracha', s: 140, c: '#7a1730', b: true }, location: { s: 80 } } };
+  const r = await put(c, { v: 1, text, ...look }); assert.equal(r.status, 200); const d = (await call(`/api/cards/${c.id}`, { key: c.key })).body.draft; for (const k in look) assert.deepEqual(d[k], look[k]);
+  for (const bad of [{ fonts: { head: "x';}body{" } }, { style: { names: { c: 'red;x' } } }, { style: { names: { s: 9999 } } }, { style: { 'a"]': { s: 90 } } }, { style: { names: { z: 1 } } }, { size: { head: 1 } }]) assert.equal((await put(c, { v: 1, text, ...bad }, r.body.rev)).status, 400);
+  assert.equal((await call('/api/config')).body.type, 1);
+});
+
 test('สถิติ: นับยอดรวมตามที่มาและยอดขายตามวันไทย ไม่รับค่าที่ไม่รู้จัก', async () => {
   const t = await boss('boss', MY); const hit = (step, source) => call('/api/hit', { method: 'POST', body: { step, source } }); const s0 = (await as(t, '/stats?days=7')).body;
   assert.equal((await hit('visit', 'tiktok')).status, 204); await hit('visit', 'tiktok'); await hit('start', 'tiktok'); assert.equal((await hit('visit', 'evil')).status, 400); assert.equal((await hit('paid', 'direct')).status, 400);

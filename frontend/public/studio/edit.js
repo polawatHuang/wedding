@@ -61,6 +61,9 @@
     vellum: { name: 'ซองไวน์กระดาษไข', dots: ['#5c1523', '#f6e7dc', '#c49a5a'], dress: [['#5c1523', 'ไวน์เบอร์กันดี', 'Burgundy'], ['#d3a08f', 'ชมพูนู้ด', 'Nude blush'], ['#c9a873', 'แชมเปญทอง', 'Champagne gold']] }
   };
   const FONTS = { hand: 'ลายมืออ่อนหวาน', classic: 'หรูคลาสสิก', modern: 'เรียบโมเดิร์น' };
+  // ชุดฟอนต์ที่จับคู่มาแล้ว: [ชื่อ, แบบเดิมของระบบ หรือ ฟอนต์หัวข้อ, ฟอนต์เนื้อหา]
+  const PAIRS = [['ของธีมนี้', 'hand'], ['หรูคลาสสิก', 'classic'], ['เรียบโมเดิร์น', 'modern'], ['หวานละมุน', 'charm', 'maitree'], ['โรแมนติก', 'srisakdi', 'taviraj'], ['นิตยสาร', 'fahkwang', 'krub'], ['พิธีการ', 'chonburi', 'sarabun'], ['อบอุ่น', 'sriracha', 'niramit'], ['น่ารัก', 'mali', 'mali'], ['มินิมอล', 'anuphan', 'anuphan']];
+  const KINDS = { '': 'ทั้งหมด', hand: 'ลายมือ', elegant: 'หรูหรา', read: 'อ่านง่าย', modern: 'โมเดิร์น', fun: 'สนุก' };
   const NAMES = { gallery: 'รูปของเรา', count: 'นับถอยหลัง', place: 'สถานที่', plan: 'กำหนดการ', dress: 'การแต่งกาย', menu: 'เมนูอาหาร', gift: 'ซองของขวัญ', rsvp: 'ตอบรับคำเชิญ' };
   const PLAN_ICONS = [...BASE.config.plan.map(p => p[1]),
     'M24 42c-12-9-17-15-17-22a9 9 0 0117-4 9 9 0 0117 4c0 7-5 13-17 22z', 'M6 15h9l3-5h12l3 5h9v24H6zM24 19a7.500 7.500 0 100 15 7.500 7.500 0 000-15z',
@@ -125,9 +128,9 @@
   const field = (label, input, extra) => el('label', { className: 'field' }, el('span', {}, label), input, extra);
   function open(name, v, ...kids) {
     const same = view && view.kind === v.kind && view.arg === v.arg, top = body.scrollTop; view = v; title.textContent = name; body.replaceChildren(...kids.filter(Boolean)); body.scrollTop = same ? top : 0;
-    sheet.hidden = false; root.classList.add('sheet-open'); root.classList.toggle('cropping', v.kind === 'crop'); bar();
+    sheet.hidden = false; frame(); root.classList.add('sheet-open'); root.classList.toggle('cropping', v.kind === 'crop'); bar();
   }
-  function shut() { view = null; sheet.hidden = true; root.classList.remove('sheet-open', 'cropping'); mark(null); bar(); }
+  function shut() { view = null; frame(); sheet.hidden = true; root.classList.remove('sheet-open', 'cropping'); mark(null); bar(); }
   function mark(e) { marked?.classList.remove('picked'); marked = e; e?.classList.add('picked'); }
   // เลื่อนให้สิ่งที่กำลังแก้พ้นแผ่นเครื่องมือ จะได้เห็นผลทันทีที่พิมพ์
   function reveal(e) { requestAnimationFrame(() => { const r = e.getBoundingClientRect(), room = innerWidth >= 1000 ? innerHeight : (sheet.hidden ? innerHeight : sheet.getBoundingClientRect().top); if (r.top < 70 || r.bottom > room - 16) scrollBy({ top: r.top - Math.max(76, (room - r.height) / 2), behavior: calm ? 'instant' : 'smooth' }); }); }
@@ -135,6 +138,84 @@
   const area = (l, key, id) => { const v = words(l, key) ?? '', t = el('textarea', { id, value: v, rows: Math.max(1, v.split('\n').length), lang: l, maxLength: 220 }); t.oninput = () => { t.rows = Math.max(1, t.value.split('\n').length); change(`${l}.${key}`, dr => put(dr, l, key, t.value), liveText(l, key)); }; return t; };
   const two = key => [lang, lang === 'th' ? 'en' : 'th'].map((l, i) => field(l === 'th' ? 'ภาษาไทย' : 'ภาษาอังกฤษ', area(l, key, 'ed-t' + i)));
   const move = (list, i, by) => { const a = [...list], [x] = a.splice(i, 1); a.splice(i + by, 0, x); return a; };
+
+  /* ---------- แต่งตัวหนังสือ: ฟอนต์ ขนาด สี หนา ----------
+     ช่องที่ขึ้นต้นด้วย @ คือทั้งการ์ด (@head หัวข้อกับชื่อ, @text ข้อความที่เหลือ) นอกนั้นคือเฉพาะจุดที่แตะ */
+  let planPart = 'planName', dotsOpen = false, listFrom = null;
+  // หลังบ้านรุ่นเก่ายังเก็บค่าพวกนี้ไม่ได้ ถ้าเปิดให้ใช้ การ์ดจะบันทึกไม่ผ่าน
+  const canStyle = () => !('price' in Cloud.config) || Cloud.config.type >= 1;
+  const look = k => k[0] === '@' ? { f: d().fonts?.[k.slice(1)], s: d().size?.[k.slice(1)] } : d().style?.[k] || {};
+  const relook = () => { for (const k of ['fonts', 'size', 'style']) { if (d()[k]) CONFIG[k] = copy(d()[k]); else delete CONFIG[k]; } Acts.fit(); };
+  function setLook(k, o, key = 'look') {
+    change(`${key}.${k}`, dr => {
+      const drop = (a, b) => { if (!Object.keys(a[b]).length) delete a[b]; };
+      if (k[0] === '@') { const w = k.slice(1); for (const [p, v] of Object.entries(o)) { const t = p === 'f' ? 'fonts' : 'size'; dr[t] = { ...dr[t] }; if (v == null || p === 's' && v === 100) delete dr[t][w]; else dr[t][w] = v; drop(dr, t); } return; }
+      const n = { ...dr.style?.[k], ...o }; for (const p in n) if (n[p] == null || p === 's' && n[p] === 100) delete n[p]; dr.style = { ...dr.style, [k]: n }; if (!Object.keys(n).length) delete dr.style[k]; drop(dr, 'style');
+    }, relook);
+  }
+  const clampSize = s => Math.max(50, Math.min(220, Math.round(s)));
+  const faceName = k => { const own = look(k).f; if (own) return Type.FACES[own]?.name || own; if (k[0] === '@') return 'ฟอนต์ของธีม'; const b = Type.blocks(k)[0], g = CONFIG.fonts?.[b && Type.isHead(k, b) ? 'head' : 'text']; return Type.FACES[g]?.name || Type.now(k)?.font || 'ฟอนต์ของธีม'; };
+  function styler(k) {
+    if (!k || !canStyle()) return null; const all = k[0] === '@', L = look(k), now = all ? null : Type.now(k); if (!all && !now) return null;
+    const s = () => look(k).s || 100, unit = now ? now.px / (s() * now.part) : 1; let full = false;
+    const box = el('input', { type: 'text', inputMode: 'numeric', 'aria-label': all ? 'ขนาดเป็นเปอร์เซ็นต์' : 'ขนาดตัวหนังสือ', maxLength: 4 });
+    const show = () => { const n = all ? s() : Type.now(k)?.px || 0; box.value = Math.round(n) + (all ? '%' : ''); minus.disabled = s() <= 50; plus.disabled = s() >= 220; };
+    // ชนขอบการ์ดแล้วเก็บเท่าที่พอดีจริง กดลดครั้งต่อไปจะได้เห็นผลทันที
+    const to = v => { const want = clampSize(v); setLook(k, { s: want }, 'size'); const r = all ? 1 : Type.now(k)?.part ?? 1; if (r < .995) { setLook(k, { s: clampSize(Math.max(Math.min(want, 100), want * r)) }, 'size'); if (!full) toast.ok('ใหญ่สุดเท่าที่พื้นที่ตรงนี้มีแล้ว'); full = true; } else full = false; show(); };
+    const by = n => n > 0 && !all && Type.now(k).part < .995 ? toast.ok('ใหญ่สุดเท่าที่พื้นที่ตรงนี้มีแล้ว') : all ? to(s() + n * 5) : to((Math.round(Type.now(k).px) + n) / unit);
+    const hold = (b, n) => { let t = 0; const stop = () => { clearTimeout(t); t = 0; }; b.onpointerdown = () => { const go = w => t = setTimeout(() => { if (b.disabled) return; by(n); go(70); }, w); go(420); }; b.onpointerup = b.onpointerleave = b.onpointercancel = stop; b.onclick = () => by(n); };
+    const minus = el('button', { type: 'button', 'aria-label': 'เล็กลง' }, '−'), plus = el('button', { type: 'button', 'aria-label': 'ใหญ่ขึ้น' }, '+'); hold(minus, -1); hold(plus, 1);
+    box.onfocus = () => box.select(); box.onkeydown = e => { if (e.key === 'Enter') box.blur(); if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); by(e.key === 'ArrowUp' ? 1 : -1); } };
+    box.onchange = () => { const n = parseFloat(box.value.replace(/[^\d.]/g, '')); if (n) to(all ? n : n / unit); else show(); };
+    const fb = el('button', { type: 'button', className: 'face', 'aria-label': `ฟอนต์ ${faceName(k)} แตะเพื่อเปลี่ยน`, onclick: () => { listFrom = view; sheets.face(k); } }, el('span', {}, faceName(k)), icon(I.down)); const f = Type.load(L.f); if (f) fb.firstChild.style.fontFamily = Type.css(f);
+    const row = el('div', { className: 'styler', role: 'toolbar', 'aria-label': 'แต่งตัวหนังสือ' }, fb, el('div', { className: 'size' + (all ? ' pc' : '') }, minus, box, plus)); const wrap = el('div', { className: 'stylebox' }, row); wrap.fresh = show; show(); if (all) return wrap;
+    const again = () => { const n = styler(k); wrap.replaceWith(n); };
+    const one = Type.FACES[L.f]?.w.length === 1; if (k !== 'date') row.append(el('button', { type: 'button', className: 'bold', 'aria-label': 'ตัวหนา', 'aria-pressed': String(now.bold && !one), disabled: one, onclick: () => { setLook(k, { b: !now.bold }, 'bold'); again(); } }, 'B'));
+    const tint = el('button', { type: 'button', className: 'tint', 'aria-label': 'สีตัวหนังสือ', 'aria-expanded': String(dotsOpen), onclick: () => { dotsOpen = !dotsOpen; again(); const b = target(); if (b) reveal(b); } }, 'A'); tint.style.setProperty('--c', now.color); row.append(tint);
+    if (dotsOpen) {
+      const sk = SKINS[CONFIG.skin || 'rose'], cols = [...new Set([...[...sk.dots, ...(sk.dress || []).map(x => x[0])].slice(0, 5), '#2d2427', '#ffffff', '#b98a36', '#7a1730'].map(c => c.toLowerCase()))];
+      const pickC = c => { setLook(k, { c }, 'tint'); tint.style.setProperty('--c', c || Type.now(k).color); $$('button', dots).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === (c || '')))); };
+      const own = el('input', { type: 'color', value: L.c || '#8a4a50', 'aria-label': 'เลือกสีเอง', oninput: e => pickC(e.target.value) });
+      const dots = el('div', { className: 'dots', role: 'group', 'aria-label': 'สีตัวหนังสือ' }, el('button', { type: 'button', className: 'auto', 'data-c': '', 'aria-pressed': String(!L.c), onclick: () => { pickC(null); again(); } }, 'สีของธีม'), ...cols.map(c => { const b = el('button', { type: 'button', 'data-c': c, 'aria-label': 'สี ' + c, 'aria-pressed': String(L.c === c), onclick: () => pickC(c) }); b.style.setProperty('--c', c); return b; }), el('label', { className: 'own', title: 'เลือกสีเอง' }, own)); wrap.append(dots);
+    }
+    if (d().style?.[k]) wrap.append(el('button', { type: 'button', className: 'undo1', onclick: () => { setLook(k, { f: null, s: null, c: null, b: null }, 'reset'); again(); } }, 'กลับเป็นแบบของธีม'));
+    return wrap;
+  }
+  /** รายการฟอนต์ เห็นข้อความจริงของตัวเองในทุกแบบ โหลดไฟล์ฟอนต์เฉพาะแถวที่เลื่อนมาถึง */
+  let kind = '';
+  function fontList(k) {
+    const all = k[0] === '@', b = all ? null : Type.blocks(k)[0], names = `${words(lang, 'name1')} & ${words(lang, 'name2')}`;
+    const sample = (k === '@text' ? words(lang, 'quote1') + ' ' + words(lang, 'quote2').split('\n')[0] : all || k === 'names' || k === 'sign' ? names : k === 'date' ? words(lang, 'date') : (b?.innerText || names).split('\n').find(x => x.trim()) || names).slice(0, 34);
+    const see = new IntersectionObserver(E => { for (const e of E) if (e.isIntersecting) { const f = Type.load(e.target.dataset.face); if (f) e.target.firstChild.style.fontFamily = Type.css(f); see.unobserve(e.target); } }, { root: body, rootMargin: '160px 0px' });
+    const row = (id, text, label) => el('button', { type: 'button', 'data-face': id, 'aria-pressed': String((look(k).f || '') === id), onclick: () => { setLook(k, { f: id || null }, 'face'); $$('.faces button', body).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.face === id))); } }, el('b', {}, text), el('span', {}, label));
+    const rows = el('div', { className: 'faces', role: 'group', 'aria-label': 'ฟอนต์' }), draw = () => { see.disconnect(); rows.replaceChildren(...(kind ? [] : [row('', 'ฟอนต์ของธีม', 'แบบที่ธีมนี้ออกแบบมา')]), ...Object.values(Type.FACES).filter(f => !kind || f.kind === kind).map(f => row(f.id, sample, f.name))); $$('[data-face]:not([data-face=""])', rows).forEach(e => see.observe(e)); $$('button', chips).forEach(c => c.setAttribute('aria-pressed', String(c.dataset.kind === kind))); };
+    const chips = el('div', { className: 'chips', role: 'group', 'aria-label': 'แนวฟอนต์' }, ...Object.entries(KINDS).map(([id, n]) => el('button', { type: 'button', 'data-kind': id, onclick: () => { kind = id; draw(); body.scrollTop = 0; } }, n)));
+    const from = listFrom, prev = el('button', { type: 'button', className: 'prev', onclick: () => from && sheets[from.kind] ? sheets[from.kind](from.arg) : sheets.font() }, icon(I.left), 'กลับ');
+    open('เลือกฟอนต์', { kind: 'face', arg: k }, el('div', { className: 'facetop' }, prev, chips), rows); draw(); requestAnimationFrame(() => { const on = $('.faces [aria-pressed=true]', body); if (on?.dataset.face) on.scrollIntoView({ block: 'center' }); });
+  }
+  function fontHome() {
+    const now = d().fonts, old = CONFIG.font || 'hand', set = ([, h, t]) => { change('pair', dr => { if (t) dr.fonts = { head: h, text: t }; else { delete dr.fonts; dr.font = h; } }); fontHome(); };
+    const [TS, TB] = Type.theme(), cards = el('div', { className: 'pairs', role: 'group', 'aria-label': 'ชุดฟอนต์' }, ...PAIRS.map(p => { const [n, h, t] = p, H = t && Type.load(h), B = t && Type.load(t); const b = el('b', t ? {} : { className: 'script' }, `${words(lang, 'name1')} & ${words(lang, 'name2')}`), s = el('i', {}, words(lang, 'quote1')); if (h === 'hand') { b.style.fontFamily = TS; s.style.fontFamily = TB; } if (H) b.style.fontFamily = Type.css(H); if (B) s.style.fontFamily = Type.css(B); return el('button', { type: 'button', ...(t ? {} : { 'data-font': h }), 'aria-pressed': String(t ? now?.head === h && now?.text === t : !now && old === h), onclick: () => set(p) }, b, s, el('span', {}, n)); }));
+    const any = d().fonts || d().size || d().style;
+    open('ตัวอักษร', { kind: 'font' }, el('p', { className: 'tip' }, 'แตะข้อความบนการ์ดเพื่อแต่งเฉพาะจุด หรือเปลี่ยนทั้งการ์ดที่นี่'), cards, el('h3', {}, 'ชื่อและหัวข้อ ทั้งการ์ด'), styler('@head'), el('h3', {}, 'ข้อความ ทั้งการ์ด'), styler('@text'),
+      any && el('button', { type: 'button', className: 'quiet', onclick: () => { change('look-reset', dr => { delete dr.fonts; delete dr.size; delete dr.style; delete dr.font; }); fontHome(); } }, 'ล้างที่แต่งไว้ กลับเป็นของธีม'));
+  }
+  /* กรอบรอบข้อความที่เลือก ลากจุดมุมขวาล่างเพื่อย่อขยายได้เหมือนโปรแกรมออกแบบ */
+  const grip = el('button', { type: 'button', 'aria-label': 'ลากเพื่อย่อหรือขยายข้อความ' }), tag = el('output', {}), pick = el('div', { id: 'edpick', hidden: true }, el('i', {}), el('i', {}), el('i', {}), grip, tag);
+  let held = null, wait = 0;
+  const slotNow = () => view?.kind === 'text' || view?.kind === 'face' || view?.kind === 'info' && view.arg === 'date' || view?.kind === 'plan' && view.arg != null || view?.kind === 'photos' && view.arg != null ? (view.kind === 'face' ? view.arg : view.kind === 'plan' ? planPart : view.kind === 'photos' ? 'cap' : view.kind === 'info' ? 'date' : marked && Type.slotOf(marked)) : null;
+  const target = () => { const k = slotNow(); if (!k || k[0] === '@' || !canStyle()) return null; const L = Type.blocks(k).filter(b => b.getClientRects().length); return L.find(b => marked && (b === marked || b.contains(marked) || marked.contains(b))) || L[0]; };
+  function place() {
+    const b = target(); pick.hidden = !b; root.classList.toggle('framed', !!b); if (!b) return; // วันที่บางธีมแยกเป็นหลายชิ้นติดกัน กรอบเดียวคลุมให้ครบ
+    const me = Type.box(b), R = [me, ...(slotNow() === 'date' ? Type.blocks('date').filter(e => e !== b && e.getClientRects().length).map(Type.box).filter(r => r.top < me.bottom + 60 && r.bottom > me.top - 60) : [])], q = { left: Math.min(...R.map(r => r.left)), top: Math.min(...R.map(r => r.top)), right: Math.max(...R.map(r => r.right)), bottom: Math.max(...R.map(r => r.bottom)) }; q.height = q.bottom - q.top;
+    const c = $('#card').getBoundingClientRect(), x = Math.max(c.left + 4, q.left - 9), y = q.top - 5, w = Math.min(c.right - 4, q.right + 9) - x; Object.assign(pick.style, { left: x + scrollX + 'px', top: y + scrollY + 'px', width: w + 'px', height: q.height + 10 + 'px' });
+  }
+  const frame = () => { cancelAnimationFrame(wait); wait = requestAnimationFrame(() => { place(); setTimeout(place, 450); }); };
+  Type.hear.push(() => { frame(); if (!held) $$('.stylebox', body).forEach(e => e.fresh?.()); });
+  grip.onpointerdown = e => { const k = slotNow(), n = Type.now(k); if (!n) return; e.preventDefault(); grip.setPointerCapture(e.pointerId); const r = pick.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2; held = { k, cx, cy, s: look(k).s || 100, far: Math.hypot(e.clientX - cx, e.clientY - cy) || 1 }; pick.classList.add('held'); };
+  grip.onpointermove = e => { if (!held) return; const s = clampSize(held.s * Math.hypot(e.clientX - held.cx, e.clientY - held.cy) / held.far); if (s === (look(held.k).s || 100)) return; setLook(held.k, { s }, 'grip'); tag.value = Math.round(Type.now(held.k)?.px || 0); };
+  grip.onpointerup = grip.onpointercancel = () => { if (!held) return; const { k } = held, p = Type.now(k)?.part ?? 1; held = null; pick.classList.remove('held'); if (p < .995) setLook(k, { s: clampSize(Math.max(100, (look(k).s || 100) * p)) }, 'grip'); $$('.stylebox', body).forEach(x => x.fresh?.()); };
+  grip.onkeydown = e => { const n = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5 }[e.key]; if (!n) return; e.preventDefault(); const k = slotNow(); setLook(k, { s: clampSize((look(k).s || 100) + n) }, 'grip'); };
 
   /* ---------- ตุ๊กตาคู่บ่าวสาว ---------- */
   const DOLL = {
@@ -201,10 +282,10 @@
         CONFIG.dolls ? el('button', { type: 'button', className: 'quiet', onclick: () => { change('doll-reset', dr => delete dr.dolls); sheets.doll(); } }, 'กลับเป็นตุ๊กตาแบบเดิม') : el('p', { className: 'tip' }, 'ปัดที่ตุ๊กตาเพื่อหมุนดูรอบตัว เปลี่ยนธีมแล้วลุคนี้ตามไปด้วย'));
       stage.set(CONFIG.dolls); thumbs.forEach(([cv, id]) => hairThumb(cv, theme, w, id));
     },
-    text(key) { Acts.show(key); open('แก้ข้อความ', { kind: 'text', arg: key }, ...two(key), el('p', { className: 'tip' }, 'กด Enter เพื่อขึ้นบรรทัดใหม่ ลบจนว่างเพื่อซ่อน')); },
-    info() {
+    text(key) { Acts.show(key); const e = marked?.dataset.t === key ? marked : $(`#card [data-t="${key}"]`); open('แก้ข้อความ', { kind: 'text', arg: key }, e && styler(Type.slotOf(e)), ...two(key), el('p', { className: 'tip' }, 'กด Enter เพื่อขึ้นบรรทัดใหม่ ลบจนว่างเพื่อซ่อน')); },
+    info(from) {
       const [day, time] = parts(), name = (l, k, label) => field(label, el('input', { id: `ed-${k}-${l}`, value: words(l, k), maxLength: 40, lang: l, oninput: e => change(`${l}.${k}`, dr => put(dr, l, k, e.target.value), liveText(l, k)) }));
-      open('ข้อมูลงาน', { kind: 'info' },
+      open('ข้อมูลงาน', { kind: 'info', arg: from }, from === 'date' && styler('date'),
         el('div', { className: 'pair' }, name('th', 'name1', 'ชื่อคนแรก'), name('th', 'name2', 'ชื่อคนที่สอง')),
         el('div', { className: 'pair' }, name('en', 'name1', 'ชื่ออังกฤษคนแรก'), name('en', 'name2', 'ชื่ออังกฤษคนที่สอง')),
         el('div', { className: 'pair' }, field('วันแต่งงาน', el('input', { type: 'date', id: 'ed-day', value: day, onchange: e => e.target.value && setDate(e.target.value, parts()[1]) })), field('เวลาเริ่ม', el('input', { type: 'time', id: 'ed-time', value: time, onchange: e => e.target.value && setDate(parts()[0], e.target.value) }))),
@@ -220,7 +301,8 @@
         el('img', { src: `assets/${id === 'rose' ? '' : id + '/'}gift-front.webp`, alt: '' }), el('i', {}, ...s.dots.map(c => { const b = el('b'); b.style.background = c; return b; })), el('span', {}, s.name)))),
         el('p', { className: 'tip' }, 'ดอกไม้ ซอง ฉาก และสีชุดเปลี่ยนให้เข้ากันทั้งใบ'));
     },
-    font() { open('แบบอักษร', { kind: 'font' }, el('div', { className: 'cards fonts', role: 'group', 'aria-label': 'แบบอักษร' }, ...Object.entries(FONTS).map(([id, n]) => el('button', { type: 'button', 'data-font': id, 'aria-pressed': String((CONFIG.font || 'hand') === id), onclick: () => { change('font', dr => dr.font = id); sheets.font(); } }, el('b', { className: 'script' }, `${words(lang, 'name1')} & ${words(lang, 'name2')}`), el('span', {}, n))))); },
+    face(k) { fontList(k); },
+    font() { if (canStyle()) return fontHome(); open('แบบอักษร', { kind: 'font' }, el('div', { className: 'cards fonts', role: 'group', 'aria-label': 'แบบอักษร' }, ...Object.entries(FONTS).map(([id, n]) => el('button', { type: 'button', 'data-font': id, 'aria-pressed': String((CONFIG.font || 'hand') === id), onclick: () => { change('font', dr => dr.font = id); sheets.font(); } }, el('b', { className: 'script' }, `${words(lang, 'name1')} & ${words(lang, 'name2')}`), el('span', {}, n))))); },
     photos(i) {
       const n = CONFIG.photos.length; i = i == null ? null : Math.min(i, n - 1);
       const set = (key, fn, at) => { change(key, dr => { const p = [...CONFIG.photos], caps = { th: [...TEXT.th.photos], en: [...TEXT.en.photos] }; for (const l in caps) while (caps[l].length < p.length) caps[l].push(''); fn(p, caps); dr.photos = p; for (const l in caps) dr.text[l].photos = caps[l].slice(0, p.length); }); gallery.rebuild(at ?? 0); sheets.photos(at); };
@@ -231,7 +313,7 @@
         i > 0 ? btn('ย้ายไปก่อนหน้า', I.left, () => set('photo-move', (p, c) => { for (const a of [p, c.th, c.en]) a.splice(0, a.length, ...move(a, i, -1)); }, i - 1)) : null,
         i < n - 1 ? btn('ย้ายไปถัดไป', I.right, () => set('photo-move', (p, c) => { for (const a of [p, c.th, c.en]) a.splice(0, a.length, ...move(a, i, 1)); }, i + 1)) : null,
         n > 3 ? btn('ลบรูปนี้', I.bin, () => set('photo-del', (p, c) => { for (const a of [p, c.th, c.en]) a.splice(i, 1); }, Math.max(0, i - 1))) : null);
-      open('รูปของเรา', { kind: 'photos', arg: i }, grid, tools, ...(i == null ? [] : two('photos.' + i).map(f => (f.firstChild.textContent = 'คำใต้รูป ' + f.firstChild.textContent, f))));
+      open('รูปของเรา', { kind: 'photos', arg: i }, grid, tools, ...(i == null ? [] : [styler('cap')]), ...(i == null ? [] : two('photos.' + i).map(f => (f.firstChild.textContent = 'คำใต้รูป ' + f.firstChild.textContent, f))));
     },
     watch() { open('รูปในนาฬิกา', { kind: 'watch' }, el('div', { className: 'row' }, el('img', { className: 'thumb round', src: CONFIG.watchPhoto, alt: '' }), el('button', { type: 'button', className: 'main', onclick: () => crop(480, 480, u => change('watchPhoto', dr => dr.watchPhoto = u), true) }, 'เปลี่ยนรูปนี้'))); },
     qr() {
@@ -243,7 +325,8 @@
       const L = dye.cols;
       open('สีชุดของแขก', { kind: 'dress', arg: i }, field('สีนี้', el('input', { type: 'color', id: 'ed-color', value: L[i], oninput: e => { change('dress' + i, dr => { dr.dress = [...dye.cols]; dr.dress[i] = e.target.value; dr.ownDress = true; }, () => { CONFIG.dress = d().dress; dye.recolor(CONFIG.dress); }); } })), el('p', { className: 'tip' }, THEMES[themeOf(d().skin || 'rose')]?.print ? 'ชุดตัวอย่างในการ์ดเปลี่ยนสีตามทันที' : 'ชุดของตุ๊กตาทุกตัวเปลี่ยนตามทันที'), ...two('color' + (i + 1)));
     },
-    plan(i) {
+    plan(i, part = planPart) {
+      planPart = part;
       const rows = CONFIG.plan, set = (key, fn, at) => { change(key, dr => { const p = copy(CONFIG.plan), t = { th: copy(TEXT.th.plan), en: copy(TEXT.en.plan) }; fn(p, t); dr.plan = p; dr.text.th.plan = t.th; dr.text.en.plan = t.en; }); sheets.plan(at); };
       const list = el('div', { className: 'list' }, ...rows.map(([t], k) => el('div', { className: 'item' + (k === i ? ' on' : '') }, el('button', { type: 'button', className: 'name', onclick: () => sheets.plan(k) }, el('b', {}, t), ' ' + (words(lang, `plan.${k}.0`) || '')),
         k ? btn('เลื่อนขึ้น', I.up, () => set('plan-move', (p, t) => { for (const a of [p, t.th, t.en]) a.splice(0, a.length, ...move(a, k, -1)); }, k - 1)) : null, rows.length > 1 ? btn('ลบช่วงนี้', I.bin, () => set('plan-del', (p, t) => { for (const a of [p, t.th, t.en]) a.splice(k, 1); }, null)) : null)));
@@ -251,7 +334,8 @@
       if (i == null || !rows[i]) return open('กำหนดการ', { kind: 'plan' }, list, add);
       const icons = el('div', { className: 'icons', role: 'group', 'aria-label': 'ไอคอน' }, ...PLAN_ICONS.map((p, k) => { const b = btn(`ไอคอนแบบที่ ${k + 1}`, p, () => set('plan-icon' + i, q => q[i][1] = p, i)); b.firstChild.setAttribute('viewBox', '0 0 48 48'); b.setAttribute('aria-pressed', String(rows[i][1] === p)); return b; }));
       const det = two(`plan.${i}.1`).map((f, k) => (f.lastChild.id = 'ed-p' + k, f.firstChild.textContent = 'รายละเอียด ' + f.firstChild.textContent, f));
-      open('กำหนดการ', { kind: 'plan', arg: i }, field('เวลา', el('input', { type: 'time', id: 'ed-ptime', value: rows[i][0], onchange: e => e.target.value && set('plan-time' + i, p => p[i][0] = e.target.value, i) })), ...two(`plan.${i}.0`), ...det, icons, list, add);
+      const which = canStyle() && el('div', { className: 'whose three', role: 'group', 'aria-label': 'แต่งตัวหนังสือส่วนไหน' }, ...[['planTime', 'เวลา'], ['planName', 'ชื่อช่วง'], ['planNote', 'รายละเอียด']].map(([k, n]) => el('button', { type: 'button', 'aria-pressed': String(part === k), onclick: () => sheets.plan(i, k) }, n)));
+      open('กำหนดการ', { kind: 'plan', arg: i }, which, styler(part), which && el('p', { className: 'tip' }, 'แบบตัวหนังสือใช้เหมือนกันทุกช่วงเวลา'), field('เวลา', el('input', { type: 'time', id: 'ed-ptime', value: rows[i][0], onchange: e => e.target.value && set('plan-time' + i, p => p[i][0] = e.target.value, i) })), ...two(`plan.${i}.0`), ...det, icons, list, add);
     },
     parts() {
       const L = CONFIG.order || SECTIONS, off = CONFIG.hidden || [];
@@ -417,6 +501,8 @@
     const own = d().ownDress, n = SKINS[id].dress;
     const done = change('skin', dr => {
       dr.skin = id; if (!own) dressUp(dr, n);
+      // สีที่เลือกไว้เข้ากับพื้นของธีมเดิม พื้นใหม่อาจกลืนจนอ่านไม่ออก จึงกลับไปใช้สีของธีม ฟอนต์กับขนาดยังอยู่
+      for (const k in dr.style || {}) { delete dr.style[k].c; if (!Object.keys(dr.style[k]).length) delete dr.style[k]; }
     });
     sheets.skin(); await done; root.classList.remove('busy');
   }
@@ -438,7 +524,7 @@
   const TOOLS = [['info', 'ข้อมูลงาน', I.info], ['skin', 'ธีม', I.color], ['doll', 'คู่รัก', I.doll], ['font', 'ตัวอักษร', I.font], ['photos', 'รูป', I.photo], ['parts', 'จัดส่วน', I.list], ...(Cloud.on ? [['share', 'ส่งการ์ด', I.send]] : [])];
   const tools = el('nav', { id: 'edbar', 'aria-label': 'เครื่องมือแก้การ์ด' }, ...TOOLS.map(([k, n, i]) => el('button', { type: 'button', 'data-tool': k, onclick: () => { if (view?.kind === k) return shut(); mark(null); sheets[k](); if (k === 'photos') go('gallery'); } }, icon(i), el('span', {}, n))));
   const back = el('button', { type: 'button', id: 'edback', className: 'main', onclick: resume }, 'กลับไปแก้ต่อ');
-  const ui = el('div', { id: 'studio' }, topbar, tools, sheet, back);
+  const ui = el('div', { id: 'studio' }, topbar, tools, sheet, back, pick);
   function bar() { undo.disabled = !past.length; redo.disabled = !future.length; $$('button', tools).forEach(b => b.setAttribute('aria-pressed', String(view?.kind === b.dataset.tool))); }
   // คีย์บอร์ดมือถือบังส่วนล่างของจอ ยกแผ่นเครื่องมือขึ้นพ้น
   if (window.visualViewport) visualViewport.addEventListener('resize', () => { root.style.setProperty('--kb', Math.max(0, innerHeight - visualViewport.height - visualViewport.offsetTop) + 'px'); if (marked) reveal(marked); });
@@ -452,17 +538,18 @@
     if (hit('.reel')) return;
     if (m = hit('#cap')) fn = () => sheets.photos(gallery.cur);
     else if (m = hit('#swatch button')) { const i = $$('#swatch button').indexOf(m); mark(m); sheets.dress(i); reveal(m); return; }
-    else if (m = hit('#plan li')) { const i = $$('#plan li').indexOf(m); fn = () => sheets.plan(i); }
+    else if (m = hit('#plan li')) { const i = $$('#plan li').indexOf(m); const p = Type.slotOf(t); fn = () => sheets.plan(i, /^plan/.test(p) ? p : 'planName'); }
     else if (m = hit('.qr')) fn = () => sheets.qr();
     else if (m = hit('#watch')) fn = () => { m.classList.add('open'); sheets.watch(); };
     else if (m = hit('#map')) fn = () => sheets.map();
     else if (m = hit('.lead')) fn = () => sheets.photos(0);
     else if (m = hit('.coda')) fn = () => sheets.photos(CONFIG.photos.length - 1);
     else if (m = hit('#couple, #pose, #duo')) { mark(null); sheets.doll(); return; }
-    else if (m = hit('.clock b, .date, .cal')) fn = () => sheets.info();
+    else if (m = hit('.date, .cal, .d8:not(.gho)')) fn = () => sheets.info('date');
+    else if (m = hit('.clock b')) fn = () => sheets.info();
     else if (m = hit('[data-t]') || $('[data-t]', hit('#rsvp') || document.createElement('i'))) { const k = m.dataset.t; fn = () => sheets.text(k); }
     e.preventDefault(); e.stopPropagation(); if (!fn) return shut();
-    mark(m); fn(); reveal(m); if (view.kind === 'text' && matchMedia('(pointer:fine)').matches) $('#ed-t0').focus();
+    mark(m); fn(); reveal(target() || m); if (view.kind === 'text' && matchMedia('(pointer:fine)').matches) $('#ed-t0').focus();
   }, true);
   window.onPhoto = i => { if (!editing()) return false; mark(null); sheets.photos(i); reveal($('#reel')); return true; };
   addEventListener('keydown', e => {
