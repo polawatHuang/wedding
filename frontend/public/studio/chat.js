@@ -86,6 +86,8 @@
 
   /* ---------- ไม่บังเนื้อหา: หลบขณะเลื่อนลง กลับมาเมื่อหยุดหรือเลื่อนขึ้น ---------- */
   let y = scrollY, back = 0; addEventListener('scroll', () => { const d = scrollY - y; y = scrollY; if (d > 4) fab.classList.add('tuck'); else if (d < -4) fab.classList.remove('tuck'); clearTimeout(back); back = setTimeout(() => fab.classList.remove('tuck'), 900); }, { passive: true });
+  // จอเล็กเนื้อหาเต็มความกว้าง ปุ่มเต็มวงจึงบังตัวหนังสือเสมอ ให้โผล่มาทักก่อนแล้วแง้มอยู่ขอบจอ แตะได้ตลอด
+  setTimeout(() => fab.classList.add('peek'), create ? 0 : 3500);
 
   const css = el('link', { rel: 'stylesheet', href: '/studio/chat.css' }); css.onload = () => { document.body.append(fab, box); setTimeout(() => act([...TURN, ...WAI]), 600); }; document.head.append(css);
   // ทักครั้งเดียวต่อการเข้าชม ตอนลูกค้าดูราคา ซึ่งเป็นจุดที่ลังเลที่สุด

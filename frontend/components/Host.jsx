@@ -13,6 +13,12 @@ export default function Host({ api, host }) {
 }
 const GAMES = [['quiz', 'ตอบคำถาม', 'ทีมบ่าวแข่งทีมสาว'], ['draw', 'สุ่มผู้โชคดี', 'ชื่อแขกในพายุกลีบกุหลาบ'], ['bingo', 'บิงโก', 'กระดานรูปของคุณสองคน']];
 
+const ICON = {
+  quiz: <path d="M4 5h16v11h-8l-5 4v-4H4zM9.500 9a2.500 2.500 0 114 2c-1 .6-1.500 1-1.500 2M12 14.200h.01" />,
+  draw: <path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13M12 7C9 7 7 6 7 4.600 7 2.600 11 3 12 7c1-4 5-4.400 5-2.400C17 6 15 7 12 7z" />,
+  bingo: <path d="M4 4h16v16H4zM4 9.300h16M4 14.700h16M9.300 4v16M14.700 4v16" />,
+};
+
 function Panel({ api, own }) {
   const { state: s, lost, now, refresh } = useRoom(`${api}/api/public/${own.slug}/game`, 900); const [tab, setTab] = useState('live'); const [setup, setSetup] = useState(null); const [busy, setBusy] = useState(false); const [everyone, setEveryone] = useState(false); const [sure, setSure] = useState('');
   useTick(300, s?.phase === 'ask' || s?.phase === 'spin');
@@ -26,11 +32,10 @@ function Panel({ api, own }) {
   const Btn = ({ a, more, children, ...p }) => <button type="button" className="main" disabled={busy} onClick={() => act(a, more)} {...p}>{children}</button>;
   return (
     <main className="host">
-      <header><a href="/my">งานของฉัน</a><b>เกมของ {own.a} &amp; {own.b}</b></header>
+      <div className="stagetop"><header><a href="/my">งานของฉัน</a><span>คุมเกม</span></header><h1>เกมของ <b>{own.a} &amp; {own.b}</b></h1>{s && <p className="stat"><b>{s.players}</b> คนในห้อง <span>ทีม{own.a} {s.teams.a} · ทีม{own.b} {s.teams.b}</span>{s.arrived > 0 && <span>เช็กอินหน้างาน {s.arrived} ชื่อ</span>}</p>}</div>
       <nav>{[['live', 'คุมเกม'], ['quiz', 'คำถาม'], ['bingo', 'คำบิงโก']].map(([k, n]) => <button type="button" key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{n}</button>)}</nav>
       {tab === 'live' && s && <>
-        <p className="stat"><b>{s.players}</b> คนในห้อง <span>ทีม{own.a} {s.teams.a} · ทีม{own.b} {s.teams.b}</span>{s.arrived > 0 && <span>เช็กอินหน้างาน {s.arrived} ชื่อ</span>}</p>
-        {!s.kind && <><Guide slug={own.slug} go={setTab} open={!s.players} /><h2>เลือกเกมที่จะเล่น</h2><div className="games">{GAMES.map(([k, n, d]) => <button type="button" key={k} disabled={busy} onClick={() => act(`${k}.open`)}><b>{n}</b><small>{d}</small></button>)}</div></>}
+        {!s.kind && <><Guide slug={own.slug} go={setTab} open={!s.players} /><h2>เลือกเกมที่จะเล่น</h2><div className="games">{GAMES.map(([k, n, d]) => <button type="button" key={k} disabled={busy} onClick={() => act(`${k}.open`)}><svg viewBox="0 0 24 24" aria-hidden="true">{ICON[k]}</svg><b>{n}</b><small>{d}</small></button>)}</div></>}
         {s.kind === 'quiz' && <div className="step">
           {s.phase === 'lobby' && <><h2>รอแขกเข้าห้อง</h2><p>พร้อมแล้วกดเริ่มข้อแรก มี {s.n} ข้อ</p><Btn a="quiz.next" more={{ i: s.i }}>เริ่มข้อแรก</Btn></>}
           {s.phase === 'ask' && <><h2>ข้อ {s.i + 1}: {s.q}</h2><p>ตอบแล้ว {s.answered} จาก {s.players} คน เหลือ {Math.max(0, Math.ceil((s.endsAt - now()) / 1000))} วินาที</p><Btn a="quiz.show">เปิดเฉลยเลย</Btn></>}

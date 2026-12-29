@@ -5,7 +5,7 @@ import Landing from '../components/Landing.jsx';
 import { api } from '../lib/page.js';
 import { NAME, SITE, faq, org, shop } from '../lib/site.js';
 import { reviews } from '../lib/reviews.js';
-import { THEMES } from '../lib/themes.js';
+import { STORY, THEMES } from '../lib/themes.js';
 
 export const revalidate = 300;
 const title = 'การ์ดแต่งงานออนไลน์ การ์ดเชิญงานแต่ง 3D ลองฟรี | JQ Wedding';
@@ -33,7 +33,7 @@ export default async function Page() {
     {/* ลิงก์แก้ไขและขากลับจาก LINE Login รุ่นเดิมชี้มาหน้าแรก ต้องส่งต่อก่อนหน้านี้วาด */}
     <script dangerouslySetInnerHTML={{ __html: "(function(h){if(/^#edit=/.test(h))location.replace('/create'+h);else if(/^#login=/.test(h)){var b='';try{b=localStorage['wedding-back']||''}catch(e){}location.replace((/^\\/(create|games|live|my)$/.test(b)?b:'/my')+h)}})(location.hash)" }} />
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
-    <Landing {...s} qa={qa} praise={praise} />
+    <Landing {...s} tones={Object.fromEntries(THEMES.map((t) => [t.id, STORY[t.id]?.tone]))} qa={qa} praise={praise} />
     <Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" />
     <Script src="/studio/chat.js" strategy="lazyOnload" />
   </>);

@@ -56,7 +56,8 @@ export async function cardPage({ card, title, description, image, url, guest, de
 
 // edge = ให้ Vercel จำหน้าไว้กี่วินาที คนกด F5 รัว ๆ จะได้หน้าจากเครือข่ายหน้าบ้าน ไม่ถึงเซิร์ฟเวอร์ ส่วนเบราว์เซอร์ไม่จำ จึงเห็นของใหม่เสมอ
 export const html = (body, status = 200, edge = 0) => new Response(body, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', ...(edge && { 'Vercel-CDN-Cache-Control': `max-age=${edge}` }) } });
-export const notice = (title, text, status) => html(`<!DOCTYPE html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><style>body{margin:0;min-height:100dvh;display:grid;place-content:center;text-align:center;padding:24px;background:#f4cfc0;color:#5c1420;font:500 17px/1.6 system-ui,sans-serif}h1{font-size:26px;margin:0 0 6px}p{margin:0}a{display:inline-block;margin-top:18px;padding:12px;color:inherit;text-underline-offset:4px}</style><h1>${esc(title)}</h1><p>${esc(text)}</p><a href="/">ไปหน้าแรก JQ Wedding</a></html>`, status);
+// แขกพิมพ์ลิงก์ผิดจะเห็นหน้านี้เป็นหน้าแรกของร้าน หน้าตาชุดเดียวกับ components/Lost.jsx
+export const notice = (title, text, status) => html(`<!DOCTYPE html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><link rel="stylesheet" href="/lost.css"><main class="lost"><i></i><img src="/studio/assets/gift-front.webp" width="1040" height="750" alt=""><h1>${esc(title)}</h1><p>${esc(text)}</p><div>${status >= 500 ? '<a href="">ลองใหม่</a>' : ''}<a class="alt" href="/">ไปหน้าแรก</a></div></main></html>`, status);
 export function origin(req) {
   const h = req.headers; return `${h.get('x-forwarded-proto')?.split(',')[0] || 'http'}://${h.get('x-forwarded-host') || h.get('host')}`;
 }

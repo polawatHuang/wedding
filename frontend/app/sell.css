@@ -51,7 +51,7 @@
   .show{height:clamp(400px,56svh,560px);min-height:0;border-radius:26px}.play .cap{display:block;min-height:132px;padding-top:16px;animation:sl-in .5s both}.cap small{font-size:16px;font-weight:600;color:var(--red)}.cap b{display:block;font-size:24px;line-height:1.35}.cap p{margin-top:4px}
   .lp .tale>.link .go{width:100%}
   /* ธีมทั้งหมดอยู่แถวเดียว ปัดดูได้ต่อเนื่อง ราคาจึงไม่อยู่ไกลเกินไป */
-  .worldrow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:14px;padding:0 var(--pad) 52px;scroll-padding-inline:var(--pad)}.worldrow::-webkit-scrollbar{display:none}.worldrow .worlds{display:contents}.worldrow article{flex:0 0 78vw;max-width:360px;height:560px;scroll-snap-align:start;border-radius:26px}
+  .worldrow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:14px;padding:0 var(--pad) 52px;scroll-padding-inline:var(--pad)}.worldrow::-webkit-scrollbar{display:none}.worldrow .worlds{display:contents}.worldrow article{flex:0 0 62vw;max-width:270px;scroll-snap-align:start}
 }
 
 .lp .edit fieldset{margin:20px 0}

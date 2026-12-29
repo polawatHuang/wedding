@@ -14,13 +14,14 @@ import { Sky, Storm } from './fx.jsx';
 
 // หน้าขายโชว์ 18 ใบ: ชุดใหม่สุดสิบสองใบ ตามด้วยหกใบแรกของร้าน ที่เหลือดูในหน้าเลือกธีม
 const NEWEST = THEMES.slice(6).slice(-12).reverse();
-const WALL = [...NEWEST, ...THEMES.slice(0, 6)];
+// สลับใบใหม่สองใบกับฉากของร้านหนึ่งใบ สีในแถวเดียวกันจึงไม่กลืนกันเป็นครีมทั้งแถว
+const WALL = THEMES.slice(0, 6).flatMap((t, i) => [NEWEST[i * 2], t, NEWEST[i * 2 + 1]]);
 const ask = ([q, x]) => <details key={q}><summary>{q}</summary><p>{x}</p></details>;
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /** ภาพสองขนาด จอธรรมดาโหลดใบเล็ก จอคมชัดได้ใบเต็ม สร้างใบเล็กด้วย tools/render3d/small.sh */
 const pic = (p, a, b, sizes) => ({ src: `${p}.webp`, srcSet: `${p}-s.webp ${a}w, ${p}.webp ${b}w`, sizes });
-export default function Landing({ price, free, ask: first, contact, line, signin, qa, social, news, praise }) {
+export default function Landing({ price, free, ask: first, contact, line, signin, qa, social, news, praise, tones }) {
   const [a, setA] = useState(''); const [b, setB] = useState(''); const [film, setFilm] = useState(0);
   const [show, setShow] = useState(null); const [member, setMember] = useState(false); const dlg = useRef(null);
   const [n1, n2] = [a.trim() || 'ภูมิ', b.trim() || 'มะลิ']; const both = Boolean(a.trim() && b.trim());
@@ -54,8 +55,8 @@ export default function Landing({ price, free, ask: first, contact, line, signin
       <Tale n1={n1} n2={n2} cta={cta} go={() => go()} />
 
       <section className="themes" id="themes"><div className="head"><h2>ธีมการ์ดแต่งงาน 3D ไม่มีฉากไหนซ้ำกัน</h2><p>แต่ละธีมมีวิธีเปิด นาฬิกานับถอยหลัง และลูกเล่นตอบรับเป็นของตัวเอง <span>เปลี่ยนธีมทีหลังได้ ข้อความกับรูปไม่หาย</span></p><a className="all" href="/create#themes">ดูธีมทั้งหมด</a></div>
-        <div className="worldrow">{[0, 6, 12].map((k) => <div className="worlds" key={k}>{WALL.slice(k, k + 6).map((t) => (<article key={t.id} className={`t-${t.id}`} style={t.wash && { background: t.wash[0], '--wash': t.wash[1] }}><img {...pic(art(t.id, 'palms').slice(0, -5), 560, 900, '560px')} alt={`การ์ดแต่งงาน ธีม${t.name}`} loading="lazy" />{!t.flat && <Couple t={t} className="pair" />}
-          <div><h3><a href={`/themes/${t.id}`}>ธีม{t.name}</a></h3><p>{t.line}</p><button type="button" onClick={() => see(t.id)}>{t.open}</button></div></article>))}</div>)}</div>
+        <div className="worldrow">{[0, 6, 12].map((k) => <div className="worlds" key={k}>{WALL.slice(k, k + 6).map((t) => (<article key={t.id} className={`t-${t.id}`}><img src={`/shots/${t.id}-hero.webp?v=2`} width="585" height="1266" alt={`การ์ดแต่งงาน ธีม${t.name}`} loading="lazy" />
+          <h3><a href={`/themes/${t.id}`}>ธีม{t.name}</a></h3><p>{tones[t.id]}</p><button type="button" onClick={() => see(t.id)} aria-label={`เปิดการ์ด ธีม${t.name}`}>เปิดการ์ดดู</button></article>))}</div>)}</div>
       </section>
 
       <Editor n1={n1} n2={n2} setA={rename(setA)} setB={rename(setB)} a={a} b={b} go={go} dolls={dolls} setDolls={setDolls} />
