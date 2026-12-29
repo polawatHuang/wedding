@@ -63,7 +63,7 @@ export default function Landing({ price, free: trial, until, ask: first, contact
       <section className="themes" id="themes"><div className="head"><h2>ธีมการ์ดแต่งงาน 3D ไม่มีฉากไหนซ้ำกัน</h2><p>แตะเปิดได้ทุกใบ <span>เปลี่ยนธีมทีหลังได้ ข้อความกับรูปไม่หาย</span></p></div>
         <div className="worldrow">{[0, 6, 12].map((k) => <div className="worlds" key={k}>{WALL.slice(k, k + 6).map((t) => (<article key={t.id} className={`t-${t.id}`}><img src={`/shots/${t.id}-hero.webp?v=5`} width="585" height="1266" alt={`การ์ดแต่งงาน ธีม${t.name}`} loading="lazy" />
           <h3><a href={`/themes/${t.id}`}>ธีม{t.name}</a></h3><p>{tones[t.id]}</p><button type="button" onClick={() => see(t.id)} aria-label={`เปิดการ์ด ธีม${t.name}`}>เปิดการ์ดดู</button></article>))}</div>)}</div>
-        <a className="all" href="/create#themes">ดูทั้ง {THEMES.length} ธีม</a>
+        <a className="all" href="/create#themes"><i aria-hidden="true">{FILMS.map((f) => <img key={f.id} src={`/film/${f.id}-dot.webp`} width="144" height="144" alt="" loading="lazy" />)}</i><b>ดูทั้ง {THEMES.length} ธีม</b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></a>
       </section>
 
       <Editor n1={n1} n2={n2} setA={rename(setA)} setB={rename(setB)} a={a} b={b} go={go} cta={cta} />
