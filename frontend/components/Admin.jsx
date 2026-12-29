@@ -145,19 +145,28 @@ function Hot({ ask, o, changed }) {
     <button type="button" className="main" disabled={busy || next === old} onClick={save}>บันทึกป้าย HOT</button>
     <p className="tip">ป้าย NEW ติดเองกับธีมใหม่สุด {isNew.size} ธีม และหายไปเมื่อครบ 30 วัน: {LIVE.filter((t) => isNew.has(t.id)).map((t) => t.name).join(', ') || 'ตอนนี้ไม่มี'}</p></section>);
 }
+/** วันที่ตามเวลาไทย นับจากวันนี้ไปอีก n วัน */
+const plus = (n) => new Date(Date.now() + 7 * 36e5 + n * 864e5).toISOString().slice(0, 10);
 /** สวิตช์ Open Beta อยู่หน้าภาพรวม ทุกหน้ามีป้ายบอกสถานะที่หัวจอ เพราะกระทบรายได้ทั้งร้าน */
 function Beta({ ask, on, until, ready, changed }) {
-  const [sure, setSure] = useState(false); const [busy, setBusy] = useState(false);
-  const go = async () => { setSure(false); setBusy(true); try { await ask('/settings', { method: 'PUT', body: on ? { free: false } : { free: true, free_until: day } }); await changed(); toast.ok(on ? 'ปิด Open Beta แล้ว เริ่มเก็บเงิน' : 'เปิด Open Beta แล้ว ลูกค้าใช้ฟรีได้เลย'); } catch (e) { oops(e); } setBusy(false); };
-  // ปิดเพราะเลยวันที่ตั้งไว้ ต้องบอกให้รู้ว่าระบบปิดเอง และไม่เอาวันเก่ามาใส่ให้ตอนเปิดใหม่
-  const over = isOver(until); const [day, setDay] = useState(over ? '' : until || ''); const today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
-  const keep = async (d) => { setBusy(true); try { await ask('/settings', { method: 'PUT', body: { free_until: d } }); setDay(d); await changed(); toast.ok(d ? `ใช้ฟรีถึงสิ้นวันที่ ${thaiDay(d)}` : 'ไม่กำหนดวันแล้ว ฟรีจนกว่าจะปิดเอง'); } catch (e) { oops(e); } setBusy(false); };
-  return (<section className={on ? 'betabox on' : 'betabox'}><div><h2 id="beta-t">Open Beta {on ? 'เปิดอยู่' : 'ปิดอยู่'}</h2><p>{on ? `ลูกค้าสร้างลิงก์ส่งแขกได้ฟรี ${until ? `ถึงสิ้นวันที่ ${thaiDay(until)}` : 'จนกว่าคุณจะปิดเอง'}` : `${over ? `ช่วงทดลองหมดเมื่อ ${thaiDay(until)} ` : ''}ลูกค้าต้องจ่ายเงินก่อนสร้างลิงก์ส่งแขก`}</p></div>
-    <button type="button" role="switch" aria-checked={on} aria-labelledby="beta-t" disabled={busy} onClick={() => setSure(!sure)}><i /></button>
-    {(on || sure) && <form className="until" onSubmit={(e) => { e.preventDefault(); if (on) keep(day); }}><label htmlFor="beta-d">ใช้ฟรีถึงสิ้นวันที่</label><input id="beta-d" type="date" value={day} min={today} onChange={(e) => setDay(e.target.value)} />
-      {on && day !== until && day && <button className="main" disabled={busy}>บันทึกวัน</button>}{day && <button type="button" className="soft" disabled={busy} onClick={() => (on && until ? keep('') : setDay(''))}>ไม่กำหนดวัน</button>}
-      <p className="tip">{day ? 'พ้นวันนี้แล้วระบบเริ่มเก็บเงินเอง การ์ดที่สร้างลิงก์ไปแล้วใช้ต่อได้ฟรี' : 'ยังไม่กำหนดวัน ฟรีจนกว่าจะปิดเอง'}</p>{on && until && !ready && <p className="note">ใส่พร้อมเพย์ในเมนู “ตั้งค่า” ก่อนวันสิ้นสุด ไม่งั้นลูกค้าใหม่จะจ่ายเงินและส่งการ์ดไม่ได้</p>}</form>}
-    {sure && <div className="ask"><p>{on ? 'ปิดแล้วเริ่มเก็บเงินทันที การ์ดที่สร้างลิงก์ไปแล้วใช้ต่อได้ฟรี' : 'เปิดแล้วทุกคนสร้างลิงก์ส่งแขกได้ฟรีทันที'} หน้าขายเปลี่ยนตามใน 5 นาที</p>{on && !ready && <p className="note">ยังไม่ได้ใส่พร้อมเพย์ในเมนู “ตั้งค่า” ถ้าปิดตอนนี้ลูกค้าจะจ่ายเงินและส่งการ์ดไม่ได้</p>}<button type="button" className="main" onClick={go}>{on ? 'ปิด Open Beta' : 'เปิด Open Beta'}</button><button type="button" className="soft" onClick={() => setSure(false)}>ยกเลิก</button></div>}
+  const [open, setOpen] = useState(''); const [busy, setBusy] = useState(false); const over = isOver(until);
+  // วันเก่าที่เลยมาแล้วไม่เอามาใส่ให้ตอนเปิดใหม่ เพราะบันทึกไม่ได้อยู่ดี
+  const saved = over ? '' : until || ''; const [day, setDay] = useState(saved); const today = plus(0);
+  const show = (k) => { setDay(saved); setOpen(open === k ? '' : k); };
+  const save = async (body, said) => { setBusy(true); try { await ask('/settings', { method: 'PUT', body }); await changed(); setOpen(''); toast.ok(said); } catch (e) { oops(e); } setBusy(false); };
+  const left = saved ? Math.round((Date.parse(saved) - Date.parse(today)) / 864e5) : 0; const part = (d, o) => new Intl.DateTimeFormat('th-TH', { ...o, timeZone: 'Asia/Bangkok' }).format(new Date(`${d}T12:00:00+07:00`));
+  const pick = (<><div className="when"><label htmlFor="beta-d">ใช้ฟรีถึงสิ้นวันที่</label><input id="beta-d" type="date" value={day} min={today} onChange={(e) => setDay(e.target.value)} /></div>
+    <div className="quick" role="group" aria-label="เลือกวันแบบเร็ว">{[['อีก 7 วัน', plus(7)], ['อีก 30 วัน', plus(30)], ['ไม่กำหนด', '']].map(([n, d]) => <button type="button" key={n} aria-pressed={day === d} onClick={() => setDay(d)}>{n}</button>)}</div></>);
+  return (<section className={on ? 'betabox on' : 'betabox'}><div><h2 id="beta-t">Open Beta</h2><p>{on ? 'ลูกค้าส่งการ์ดให้แขกได้ฟรี' : 'ลูกค้าต้องจ่ายเงินก่อนส่งการ์ด'}</p></div>
+    <button type="button" role="switch" aria-checked={on} aria-labelledby="beta-t" disabled={busy} onClick={() => show('switch')}><i /></button>
+    {(on || over) && <div className="term">{until && <time dateTime={until} aria-hidden="true"><small>{part(until, { month: 'short' })}</small><b>{part(until, { day: 'numeric' })}</b></time>}
+      <div><strong>{over ? 'ช่วงทดลองหมดแล้ว' : !until ? 'ฟรีแบบไม่กำหนดวัน' : left ? <>เหลืออีก <b>{left}</b> วัน</> : 'วันนี้วันสุดท้าย'}</strong><p>{until ? <>{over ? 'เมื่อ' : 'ถึงสิ้น'}{part(until, { weekday: 'long' })}ที่ <span>{thaiDay(until)}</span></> : 'ใช้ฟรีจนกว่าคุณจะปิดเอง'}</p></div>
+      {on && open !== 'date' && <button type="button" className="soft" onClick={() => show('date')}>{until ? 'เปลี่ยนวัน' : 'กำหนดวัน'}</button>}</div>}
+    {on && open === 'date' && <form className="ask" onSubmit={(e) => { e.preventDefault(); save({ free_until: day }, day ? `ใช้ฟรีถึงสิ้นวันที่ ${thaiDay(day)}` : 'ไม่กำหนดวันแล้ว ฟรีจนกว่าจะปิดเอง'); }}>{pick}
+      <p className="tip">{day ? `หลังวันที่ ${thaiDay(day)} ระบบเริ่มเก็บเงินเอง` : 'ระบบไม่เก็บเงินจนกว่าคุณจะปิดสวิตช์เอง'}</p><button className="main" disabled={busy || day === (until || '')}>บันทึก</button><button type="button" className="soft" onClick={() => setOpen('')}>ยกเลิก</button></form>}
+    {open === 'switch' && <form className="ask" onSubmit={(e) => { e.preventDefault(); save(on ? { free: false } : { free: true, free_until: day }, on ? 'ปิด Open Beta แล้ว เริ่มเก็บเงิน' : 'เปิด Open Beta แล้ว ลูกค้าใช้ฟรีได้เลย'); }}>{!on && pick}
+      <p>{on ? 'ปิดแล้วเริ่มเก็บเงินทันที การ์ดที่สร้างลิงก์ไปแล้วใช้ต่อได้ฟรี' : 'เปิดแล้วทุกคนสร้างลิงก์ส่งแขกได้ฟรีทันที'} หน้าขายเปลี่ยนตามใน 5 นาที</p>{on && !ready && <p className="note">ยังไม่ได้ใส่พร้อมเพย์ในเมนู “ตั้งค่า” ถ้าปิดตอนนี้ลูกค้าจะจ่ายเงินและส่งการ์ดไม่ได้</p>}<button className="main" disabled={busy}>{on ? 'ปิด Open Beta' : 'เปิด Open Beta'}</button><button type="button" className="soft" onClick={() => setOpen('')}>ยกเลิก</button></form>}
+    {on && !open && until && (ready ? <p className="tip foot">พ้นวันนี้ระบบเริ่มเก็บเงินเอง การ์ดที่ส่งแขกไปแล้วยังใช้ฟรี</p> : <p className="note foot">ใส่พร้อมเพย์ในเมนู “ตั้งค่า” ก่อนวันสิ้นสุด ไม่งั้นลูกค้าใหม่จะจ่ายเงินและส่งการ์ดไม่ได้</p>)}
     </section>);
 }
 /* ทุกอย่างในแท็บนี้ให้กรอกรหัสของตัวเองก่อน กันคนอื่นใช้เครื่องที่เปิดค้างไว้ */
