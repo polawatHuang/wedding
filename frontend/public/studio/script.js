@@ -201,7 +201,7 @@ say();
 const SKINNED = /assets\/([\w-]+)\.webp(?:\?v=\d+)?$/, th = () => THEMES[themeOf(skin)];
 let skin = CONFIG.skin || 'rose'; document.documentElement.dataset.skin = skin;
 /* รูปคู่รักและภาพปกของธีมกระดาษมีเลขรุ่นของตัวเอง ฉากซองกับ CSS ต้องใช้เลขเดียวกัน ไม่งั้นโหลดรูปเดียวสองรอบ */
-const FACE = /^(lead|coda|walk|duo|her|him|g3|g4|palms)$/, ver = n => { const v = th().print && FACE.test(n) ? 5 : th().v; return v ? `?v=${v}` : ''; };
+const FACE = /^(lead|coda|walk|duo|her|him|g3|g4|palms|barn)$/, ver = n => { const v = th().print && FACE.test(n) ? 5 : th().v; return v ? `?v=${v}` : ''; };
 const asset = s => { const n = s.match(SKINNED)?.[1]; return skin !== 'rose' && n && (n.startsWith('open-') || th().own.includes(n)) ? s.replace('assets/', `assets/${skin}/`) + ver(n) : s; }; // v: เปลี่ยนรูปในชื่อเดิมแล้วเพิ่มเลข แขกที่เคยเปิดจะได้รูปใหม่
 Object.assign(couple, th().couple); document.documentElement.dataset.theme = themeOf(skin); document.documentElement.toggleAttribute('data-print', !!th().print); document.documentElement.toggleAttribute('data-pose', !th().print && !!CONFIG.pair); document.documentElement.toggleAttribute('data-drawn', !th().print && CONFIG.pair === 'art');
 const reel_ = () => film.slice(0, th().film); // แต่ละธีมมีจำนวนแผ่นฟิล์มไม่เท่ากัน ธีมคืนดาวไม่มีเลย
