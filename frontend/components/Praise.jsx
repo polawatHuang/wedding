@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { oops, toast } from '../lib/toast.js';
+import { Badge } from './Desk.jsx';
 import { THEMES } from '../lib/themes.js';
 
 const NEW = { name: '', skin: 'rose', rating: 5, body: '', status: 'live', sample: false }; const KEYS = Object.keys(NEW);
@@ -23,6 +24,6 @@ export default function Praise({ ask }) {
     <div className="links"><button className="main" disabled={busy}>บันทึก</button><button type="button" className="soft" onClick={() => setAt(null)}>ยกเลิก</button></div></fieldset></form></section>);
   const real = (list || []).filter((r) => !r.sample && r.status === 'live').length;
   return (<section><button type="button" className="main" onClick={() => setAt({ ...NEW })}>เพิ่มรีวิว</button><p className="note">{real >= 3 ? `หน้าแรกแสดงรีวิวจริง ${real} รายการ` : `หน้าแรกยังไม่แสดงส่วนรีวิว อนุมัติรีวิวจริงครบ 3 รายการแล้วจะขึ้นเอง ตอนนี้มี ${real}`}</p>
-    {(list || []).map((r) => <article key={r.id}><h2>{r.name}</h2><p>{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)} · {r.sample ? 'ตัวอย่าง' : r.customer ? `ลูกค้าเขียนเอง${r.trial ? ' ช่วงใช้ฟรี' : ''}` : 'ร้านเพิ่มให้'} · <b>{SAY[r.status]}</b></p><p>{r.body}</p>
+    {(list || []).map((r) => <article key={r.id}><h2>{r.name}<Badge kind={{ wait: 'wait', live: 'ok' }[r.status]}>{SAY[r.status]}</Badge></h2><p><span className="stars">{'★'.repeat(r.rating)}{'☆'.repeat(5 - r.rating)}</span> · {r.sample ? 'ตัวอย่าง' : r.customer ? `ลูกค้าเขียนเอง${r.trial ? ' ช่วงใช้ฟรี' : ''}` : 'ร้านเพิ่มให้'}</p><p>{r.body}</p>
       <div className="links tri">{r.status !== 'live' ? <button type="button" className="main" disabled={busy} onClick={() => send({ ...r, status: 'live' }, 'ขึ้นหน้าแรกในไม่กี่นาที')}>แสดงบนเว็บ</button> : <button type="button" className="soft" disabled={busy} onClick={() => send({ ...r, status: 'hidden' }, 'ซ่อนแล้ว')}>ซ่อน</button>}<button type="button" className="soft" onClick={() => setAt(r)}>แก้ไข</button><button type="button" className={sure === r.id ? 'soft warn' : 'soft'} onClick={() => drop(r)}>{sure === r.id ? 'กดอีกครั้งเพื่อลบ' : 'ลบ'}</button></div></article>)}</section>);
 }

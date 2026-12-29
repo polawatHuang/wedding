@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { oops, toast } from '../lib/toast.js';
+import { Badge } from './Desk.jsx';
 import Prose from './Prose.jsx';
 
 const NEW = { title: '', slug: '', summary: '', cover: '', body: '' }; const KEEP = 'ww-news';
@@ -22,7 +23,7 @@ export default function News({ ask, api, token }) {
   const open = async (id) => { try { setNow({ ...await ask(`/articles/${id}`), saved: true }); } catch (e) { oops(e); } };
   return (<section className="news"><button type="button" className="main" onClick={() => setNow({ ...NEW })}>เขียนบทความใหม่</button>
     {list?.length === 0 && <p className="tip">ยังไม่มีบทความ</p>}
-    {(list || []).map((a) => <article key={a.id}><h2>{a.title}</h2><p className="tip">{a.status === 'live' ? `เผยแพร่ ${when(a.published_at)}` : 'ฉบับร่าง ยังไม่ขึ้นเว็บ'}</p><div className="links"><button type="button" className="soft" onClick={() => open(a.id)}>แก้ไข</button>{a.status === 'live' && <a href={`/articles/${a.slug}`} target="_blank" rel="noopener">ดูบนเว็บ</a>}</div></article>)}</section>);
+    {(list || []).map((a) => <article key={a.id}><h2>{a.title}<Badge kind={a.status === 'live' ? 'ok' : ''}>{a.status === 'live' ? 'เผยแพร่แล้ว' : 'ฉบับร่าง'}</Badge></h2><p className="tip">{a.status === 'live' ? `เผยแพร่ ${when(a.published_at)}` : 'ยังไม่ขึ้นเว็บ'}</p><div className="links"><button type="button" className="soft" onClick={() => open(a.id)}>แก้ไข</button>{a.status === 'live' && <a href={`/articles/${a.slug}`} target="_blank" rel="noopener">ดูบนเว็บ</a>}</div></article>)}</section>);
 }
 
 function Editor({ first, ask, api, token, shut }) {

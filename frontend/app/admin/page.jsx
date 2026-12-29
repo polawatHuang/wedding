@@ -1,4 +1,5 @@
 import '../articles.css';
+import './admin.css';
 import Admin from '../../components/Admin.jsx';
 import { api } from '../../lib/page.js';
 

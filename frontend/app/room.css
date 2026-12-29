@@ -92,41 +92,19 @@ button{cursor:pointer;touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){*,:before{animation:none!important;transition:none!important}}
 
 /* ผู้ดูแล และหน้าราคา */
-.admin{max-width:760px}.admin dl{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.admin dl div{background:#fff;border-radius:12px;padding:12px}.admin dt{font-size:15px;color:#6f4c50}.admin dd{margin:0;font-size:26px;font-weight:600;font-variant-numeric:tabular-nums}@media (max-width:560px){.admin dl{grid-template-columns:1fr 1fr}}
-.admin section{display:grid;gap:12px}.admin select,.find input{min-height:46px;border:1px solid #cbb0a7;border-radius:10px;padding:8px 12px;background:#fff;width:100%}.admin article{display:grid;gap:6px;background:#fff;border-radius:14px;padding:16px}.admin article h2{font-size:20px}.admin article img{max-width:min(320px,100%);border-radius:10px}.find div{display:flex;gap:8px}.find .soft{flex:none}.note{background:#fff1cf;border-radius:10px;padding:10px 14px}.admin code{overflow-wrap:anywhere}
-.admin nav{display:flex;flex-wrap:wrap}.admin nav button{flex:1 1 auto;padding:0 4px}.admin [role=status]:empty{display:none}.admin article.note{background:#fff1cf}.admin .secret{font-size:22px;user-select:all}.admin article h2{overflow-wrap:anywhere}
-.log{list-style:none;margin:0;padding:4px 16px;background:#fff;border-radius:14px}.log li{padding:12px 0;overflow-wrap:anywhere}.log li+li{border-top:1px solid #eeddd5}.log p{margin:0}
 .about ul{padding-left:1.2em;display:grid;gap:6px}.about h1{font-size:32px;text-wrap:balance}.about h2{margin-top:14px}
 
-/* สถิติการขาย */
-.funnel{list-style:none;margin:0;padding:0;display:grid;gap:10px}.funnel li{display:grid;grid-template-columns:8.5em 1fr 3.5em;gap:12px;align-items:center}.funnel i{height:18px}.funnel b{display:block;height:100%;min-width:2px;background:#8c2338;border-radius:0 4px 4px 0}.funnel strong{text-align:right;font-variant-numeric:tabular-nums}
-.bars{display:flex;align-items:flex-end;gap:2px;height:150px;border-bottom:1px solid #cbb0a7}.bars button{flex:1;min-width:0;height:100%;padding:0;border:0;background:none;display:flex;align-items:flex-end}.bars i{width:100%;max-width:26px;margin:auto;margin-bottom:0;background:#8c2338;border-radius:4px 4px 0 0}.bars button:hover,.bars button:focus-visible{background:#f7e9e3}.ends{display:flex;justify-content:space-between;font-size:15px;color:#6f4c50}
-.scroll{overflow-x:auto}.stats table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.stats :is(th,td){text-align:right;padding:9px 6px;border-bottom:1px solid #eeddd5;font-weight:400}.stats thead th{color:#6f4c50;font-size:15px}.stats :is(th:first-child){text-align:left}
-@media (max-width:560px){.admin nav{display:grid;grid-template-columns:repeat(4,auto)}}
-@media (max-width:420px){.funnel li{grid-template-columns:7.5em 1fr 2.6em;gap:8px}}
 
-.admin .betabox{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 16px;padding:14px 18px;border-radius:16px;background:#fff;border:2px solid #cbb0a7}.admin .betabox.on{background:#e9f6ea;border-color:#2c7a43}.betabox h2{font-size:20px}
-.betabox [role=switch]{width:68px;height:44px;min-height:44px;padding:4px 0;border:0;background:none;cursor:pointer}.betabox [role=switch] i{display:block;height:36px;border-radius:18px;background:#8a7b7e;position:relative;transition:background .2s}.betabox [role=switch] i:after{content:'';position:absolute;left:4px;top:4px;width:28px;height:28px;border-radius:50%;background:#fff;transition:translate .2s}.betabox [aria-checked=true] i{background:#2c7a43}.betabox [aria-checked=true] i:after{translate:32px 0}
-.betabox .ask{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:10px;border-top:1px solid #0002}.betabox .ask p{flex:1 0 100%}
-.admin .err{color:#a11d33;font-weight:600}
 
-.admin .qr2{display:block;width:220px;max-width:100%;height:auto;margin:auto}
 
-/* เขียนบทความในหน้า /admin */
-.news .cov{max-width:100%;aspect-ratio:1200/630;object-fit:cover;border-radius:12px}.news .lab{font-weight:600}.news textarea{line-height:1.7;resize:vertical}.news .links .soft{min-height:50px}.news .tools{display:flex;flex-wrap:wrap;gap:6px;position:sticky;top:0;z-index:2;background:var(--bg,#fbf3ee);padding:6px 0}.news .tools button,.news .seg button{min-height:44px;padding:0 14px;border:1px solid #cbb0a7;border-radius:10px;background:#fff}.news .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.news .seg [aria-pressed=true]{background:#8c2338;color:#fff;border-color:#8c2338;font-weight:600}
-.news .pv{background:#fff;border-radius:14px;padding:20px;min-width:0}.news .pv h1{font-size:28px;margin:0 0 18px}.pv .prose{font-size:17px}.pv .prose :is(h2,h3,p){margin:0}
 
-.links.tri{grid-template-columns:repeat(3,minmax(0,1fr))}.links.tri button{min-height:50px;padding-inline:6px;font-size:17px}
 .pdpa{font-size:15px;line-height:1.6;text-align:center;text-wrap:balance}.pdpa a{color:inherit;text-underline-offset:4px}
 
-/* เลือกธีมที่ติดป้าย HOT */
-.hotpick .two{display:flex;flex-wrap:wrap;gap:6px 24px}.hotpick .two label{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:600;cursor:pointer}.hotpick .two input{width:22px;height:22px;accent-color:#5c1420}
-.hotpick ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}.hotpick li button{display:grid;gap:2px;width:100%;height:100%;align-content:start;padding:6px 6px 10px;border:2px solid #cbb0a7;border-radius:14px;background:#fff;color:#3a1218;text-align:center;cursor:pointer}
-.hotpick li img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 30%;border-radius:9px}.hotpick li small{font-size:15px}.hotpick li [aria-pressed=true]{border-color:#b8152b;background:#fde8e4;box-shadow:0 0 0 2px #b8152b}
 
 .lost{position:relative;isolation:isolate;min-height:100dvh;display:grid;align-content:center;justify-items:center;gap:10px;text-align:center;padding:40px 24px;overflow:hidden;background:#f6d3c7;color:#5c1420;font:400 18px/1.6 Anuphan,system-ui,sans-serif}.lost>i{position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 46% at 50% 56%,#fff6f1f2,#fff6f1b3 55%,#fff6f100),url(/studio/assets/palms.webp) 50% 100%/max(100%,900px) auto no-repeat}.lost>img{width:min(300px,68vw);height:auto;margin-bottom:10px;filter:drop-shadow(0 22px 26px #5c142040)}.lost h1{margin:0;font-size:clamp(30px,4vw,44px);line-height:1.35;font-weight:700}.lost p{margin:0;max-width:26em;text-wrap:balance}.lost div{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:18px}.lost a{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;border-radius:99px;background:#8c2338;color:#fff;font-weight:600;text-decoration:none}.lost a.alt{background:#fff6f1;color:#8c2338;box-shadow:inset 0 0 0 1.5px #8c2338}
 /* หน้าของเจ้าของงาน: พื้นและปุ่มชุดเดียวกับหน้าขาย เปิดในวันงานแล้วยังเป็นเว็บเดียวกัน */
-body:has(>.host){background:linear-gradient(#f6d3c7,#fff6f1 460px) no-repeat #fff6f1}.host:not(.admin) :is(.main,.soft),.host .links a,.host .guide .links button{border-radius:99px}.host .roomform .main{border-radius:99px}
+body:has(>.host){background:linear-gradient(#f6d3c7,#fff6f1 460px) no-repeat #fff6f1}.host :is(.main,.soft),.host .links a,.host .guide .links button{border-radius:99px}.host .roomform .main{border-radius:99px}
 .stagetop{position:relative;isolation:isolate;overflow:hidden;display:grid;gap:4px;padding:10px 22px 22px;border-radius:26px;color:#ffeadf;background:radial-gradient(90% 90% at 50% 110%,#7a1f35,#2b0a14 75%);box-shadow:0 24px 44px -26px #3b0d16}.stagetop::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/studio/assets/palms.webp) 50% 92%/cover;mix-blend-mode:luminosity;opacity:.3}.host .stagetop a{color:#ffd98a;min-height:44px;display:flex;align-items:center;text-underline-offset:4px}.host .stagetop h1{font-size:24px;overflow-wrap:anywhere}.stagetop h1 b{color:#ffd98a}.stagetop .stat b{color:#fff}
 .host nav{border-radius:99px;background:#fff;box-shadow:0 6px 18px -8px #5c142040}.host nav button{border-radius:99px}.host nav [aria-pressed=true]{background:#8c2338;color:#fff}
 .games button{grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;padding:16px 20px;border-radius:22px;box-shadow:0 16px 28px -18px #5c1420}.games svg{grid-row:1/3;width:48px;height:48px;padding:11px;border-radius:50%;background:#ffffff26;fill:none;stroke:#ffe3b0;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.note{background:#fff1cf;border-radius:10px;padding:10px 14px}
