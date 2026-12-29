@@ -2,7 +2,7 @@
 [data-theme=mocha] [data-only~=mocha],[data-theme=emerald] [data-only~=emerald],[data-theme=folk] [data-only~=folk],[data-theme=meadow] [data-only~=meadow],[data-theme=olive] [data-only~=olive],[data-theme=navy] [data-only~=navy]{display:block!important}
 
 /* ================= 1. โบว์มอคค่า: กระดาษขาวบนซาตินคาราเมล ================= */
-[data-skin=mocha]{--edge:#d9c3ad;--paper:#fbf7f1;--paper2:#f0e4d6;--flap:#4a2a1e;--hero:#4a2a1e;--glow:#fbf7f1;--ink:#4a2a1e;--soft:#6f5142;--wine:#4a2a1e;--rose:#4a2a1e;--backdrop:none;--palms:url(assets/mocha/palms.webp?v=3);--night:linear-gradient(#2a140ab3,#2a140a66 45%,#2a140acc),url(assets/mocha/satin.webp) center/cover;
+[data-skin=mocha]{--edge:#d9c3ad;--paper:#fbf7f1;--paper2:#f0e4d6;--flap:#4a2a1e;--hero:#4a2a1e;--glow:#fbf7f1;--ink:#4a2a1e;--soft:#6f5142;--wine:#4a2a1e;--rose:#4a2a1e;--backdrop:none;--palms:url(assets/mocha/palms.webp?v=4);--night:linear-gradient(#2a140ab3,#2a140a66 45%,#2a140acc),url(assets/mocha/satin.webp) center/cover;
   --page:#a9743f;--slip:#4a2a1e;--made:#fff3e4;--bg:#fbf7f1;--eye:#9a6420;--line:#dcc7b1;--gold:#b98a36;--dark:#2a160d}
 [data-theme=mocha] body{background:linear-gradient(120deg,#d8b893,#efdcc4 45%,#c99f74)}
 [data-theme=mocha] #envelope{background:#e9dfd3;--cut:.5}[data-theme=mocha] .flap-text{inset:14% 14% auto;text-shadow:none}[data-theme=mocha] .flap-text *{color:#4a2a1e}[data-theme=mocha] .ring{top:50%;width:32%;box-shadow:0 0 0 2px #c79a45,0 0 30px 8px #e9c77888}
@@ -40,7 +40,7 @@
 #gate .wx{left:50%;width:25%;margin-left:-12.5%;top:50%;margin-top:-12.6%;z-index:5;filter:drop-shadow(0 6px 7px #0006)}#gate .wm{left:0;right:0;top:50%;margin-top:calc(var(--w)*-.066);text-align:center;z-index:6;font:600 calc(var(--w)*.085)/1.5 var(--script);color:#6b4614;text-shadow:0 1px 0 #ffe7a8,0 -1px 1px #5a3a0e}
 
 /* ================= 2. กุหลาบมรกต: เขียวเกือบดำสลับกระดาษเกรจฉีก กุหลาบคร่อมรอยต่อ ================= */
-[data-skin=emerald]{--edge:#c9c3b2;--paper:#ddd8cb;--paper2:#cfc8b8;--flap:#f6f2e4;--hero:#f6f2e4;--glow:#04140c;--ink:#14291f;--soft:#3d4f44;--wine:#0f3a2a;--rose:#0f3a2a;--backdrop:none;--palms:url(assets/emerald/palms.webp?v=3);--night:linear-gradient(#04140cd9,#04140c80 45%,#04140ce6),url(assets/emerald/satin.webp) center/cover;
+[data-skin=emerald]{--edge:#c9c3b2;--paper:#ddd8cb;--paper2:#cfc8b8;--flap:#f6f2e4;--hero:#f6f2e4;--glow:#04140c;--ink:#14291f;--soft:#3d4f44;--wine:#0f3a2a;--rose:#0f3a2a;--backdrop:none;--palms:url(assets/emerald/palms.webp?v=4);--night:linear-gradient(#04140cd9,#04140c80 45%,#04140ce6),url(assets/emerald/satin.webp) center/cover;
   --page:#0a1d14;--slip:#14291f;--made:#c9d3c4;--bg:#0a1d14;--eye:#d8c48a;--line:#3f5a4a;--gold:#cbb57c;--dark:#0a1d14}
 [data-theme=emerald] body{background:linear-gradient(120deg,#bdb8a8,#dcd8cc 45%,#aeb3a3)}
 [data-theme=emerald] #envelope{background:#0a1d14;--cut:.5}[data-theme=emerald] .flap-text{inset:9% 10% auto;text-shadow:0 2px 12px #04140c}[data-theme=emerald] .ring{top:50%;width:40%;box-shadow:0 0 0 2px #f6f2e4aa,0 0 34px 8px #cde0cf66}
@@ -75,7 +75,7 @@
 #gate :is(.up,.dn){left:-3%;width:106%;height:54%}#gate .up{top:-2%}#gate .dn{bottom:-2%;height:55%}#gate :is(.up,.dn) i{position:absolute;inset:0;background:#0a1d14 url(assets/emerald/satin.webp) center/cover}#gate .dn i{background:url(assets/print/grain.webp) 0 0/240px,#d6d0c2;background-blend-mode:multiply;-webkit-mask:var(--tear) 0 0/100% 44px no-repeat,linear-gradient(#000 0 0) 0 43px/100% 100% no-repeat;mask:var(--tear) 0 0/100% 44px no-repeat,linear-gradient(#000 0 0) 0 43px/100% 100% no-repeat}#gate .dn{filter:drop-shadow(0 -8px 14px #0008)}#gate .ro{filter:drop-shadow(0 12px 14px #04140c99)}
 
 /* ================= 3. ผ้าทอทุ่งหญ้า: ลินินน้ำตาลทั้งผืน ขอบลายปักสองข้าง ================= */
-[data-skin=folk]{--edge:#a98d6c;--paper:#5b432e;--paper2:#4b3624;--flap:#f3dfb4;--hero:#f3dfb4;--glow:#23160c;--ink:#f3dfb4;--soft:#e0cba4;--wine:#7b4a2a;--rose:#5b432e;--backdrop:none;--palms:url(assets/folk/palms.webp?v=3);--night:linear-gradient(#23160ccc,#23160c80 45%,#23160cdd),url(assets/print/weave.webp) 0 0/200px,#5b432e;
+[data-skin=folk]{--edge:#a98d6c;--paper:#5b432e;--paper2:#4b3624;--flap:#f3dfb4;--hero:#f3dfb4;--glow:#23160c;--ink:#f3dfb4;--soft:#e0cba4;--wine:#7b4a2a;--rose:#5b432e;--backdrop:none;--palms:url(assets/folk/palms.webp?v=4);--night:linear-gradient(#23160ccc,#23160c80 45%,#23160cdd),url(assets/print/weave.webp) 0 0/200px,#5b432e;
   --page:#5b432e;--slip:#4b3624;--made:#e0cba4;--bg:#5b432e;--eye:#ecc68a;--line:#8a6c4c;--gold:#e2cba0;--dark:#33220f;--linen:url(assets/print/weave.webp)}
 [data-theme=folk] body{background:linear-gradient(120deg,#c9b08c,#e4d3b6 45%,#b89a72)}
 [data-theme=folk] #dlg{--ink:#4b3624;--soft:#6b5138;--paper:#f6ead2;--paper2:#ecdcbe}
@@ -107,7 +107,7 @@
 #gate .sp i{position:absolute;top:0;bottom:0;width:11%;background:#4b3624 url(assets/folk/border.webp) 50% 0/84% auto repeat-y}#gate .sp .bl{left:0;border-right:2px solid #e2cba0}#gate .sp .br{right:0;border-left:2px solid #e2cba0}#gate .sp .om{left:20%;width:60%;top:35%;bottom:auto;aspect-ratio:594/638;background:url(assets/folk/orn.webp) center/contain no-repeat}
 
 /* ================= 4. ดอกไม้ป่าสีไวน์: ซองไวน์ กระดาษครีม ดอกไม้ทับแห้ง ================= */
-[data-skin=meadow]{--edge:#e3d3c0;--paper:#f4f1ea;--paper2:#f3e6d3;--flap:#fdf3e6;--hero:#fdf3e6;--glow:#2a0610;--ink:#4f1f28;--soft:#6f4648;--wine:#5a2430;--rose:#5a2430;--backdrop:none;--palms:url(assets/meadow/palms.webp?v=3);--night:linear-gradient(#2a0610,#4a0f1e 55%,#2a0610);
+[data-skin=meadow]{--edge:#e3d3c0;--paper:#f4f1ea;--paper2:#f3e6d3;--flap:#fdf3e6;--hero:#fdf3e6;--glow:#2a0610;--ink:#4f1f28;--soft:#6f4648;--wine:#5a2430;--rose:#5a2430;--backdrop:none;--palms:url(assets/meadow/palms.webp?v=4);--night:linear-gradient(#2a0610,#4a0f1e 55%,#2a0610);
   --page:#f4f1ea;--slip:#4f1f28;--made:#f3d8cf;--bg:#f4f1ea;--eye:#8a4450;--line:#dcc3b4;--gold:#8a4450;--dark:#3a0a16}
 [data-theme=meadow] body{background:linear-gradient(120deg,#d8c4b4,#efe3d4 45%,#cbb09f)}
 [data-theme=meadow] #envelope{background:#4f1f28;--cut:.5}[data-theme=meadow] .flap-text{inset:9% 15% auto;text-shadow:0 2px 8px #2a0610}[data-theme=meadow] .ring{top:55%;width:30%;box-shadow:0 0 0 2px #f3d8cfaa,0 0 30px 8px #c9606a88}
@@ -141,7 +141,7 @@
 [data-theme=meadow] #gate .wm{left:0;right:0;top:36%;margin:0;z-index:5;text-align:center;font:400 calc(var(--w)*.105)/1.5 var(--script);color:#fff6ee;text-shadow:0 2px 8px #2a0610aa}[data-theme=meadow]:lang(th) #gate .wm{font-weight:700}
 
 /* ================= 5. ริมทะเลสาบมะกอก: แผ่นครีมทรงสนามกีฬาบนมะกอก เส้นบางเส้นเดียว ================= */
-[data-skin=olive]{--edge:#cfd0b8;--paper:#f3eee4;--paper2:#e6e3cf;--flap:#f8f3e2;--hero:#f8f3e2;--glow:#262b18;--ink:#3c4230;--soft:#5f6547;--wine:#454c34;--rose:#3c4230;--backdrop:none;--palms:url(assets/olive/palms.webp?v=3);--night:linear-gradient(#262b18,#4d5436 60%,#30361f);
+[data-skin=olive]{--edge:#cfd0b8;--paper:#f3eee4;--paper2:#e6e3cf;--flap:#f8f3e2;--hero:#f8f3e2;--glow:#262b18;--ink:#3c4230;--soft:#5f6547;--wine:#454c34;--rose:#3c4230;--backdrop:none;--palms:url(assets/olive/palms.webp?v=4);--night:linear-gradient(#262b18,#4d5436 60%,#30361f);
   --page:#4c533a;--slip:#3c4230;--made:#e6e3cf;--bg:#f3eee4;--eye:#6d7346;--line:#c3c4a6;--gold:#8a9068;--dark:#30361f}
 [data-theme=olive] body{background:linear-gradient(120deg,#b9bb9c,#dfdfca 45%,#a4a886)}
 [data-theme=olive] #envelope{background:#4c533a;--cut:.5}[data-theme=olive] .flap-text{inset:13% 12% auto;text-shadow:0 1px 6px #30361f}[data-theme=olive] .ring{top:49%;width:50%;box-shadow:0 0 0 2px #f8f3e2aa,0 0 34px 8px #e6e3b066}
@@ -175,7 +175,7 @@
 
 
 /* ================= 6. จดหมายกรมท่า: สมุดภาพ กระดาษขาวบนซาตินกรมท่า ริบบิ้น โพลารอยด์ ================= */
-[data-skin=navy]{--edge:#cdd4e2;--paper:#fcfbf6;--paper2:#ebe8df;--flap:#f0d694;--hero:#17294f;--glow:#fcfbf6;--ink:#17294f;--soft:#46557a;--wine:#17294f;--rose:#17294f;--backdrop:none;--palms:url(assets/navy/palms.webp?v=3);--night:linear-gradient(#060d20b3,#0a153066 45%,#060d20cc),url(assets/navy/satin.webp) center/cover;
+[data-skin=navy]{--edge:#cdd4e2;--paper:#fcfbf6;--paper2:#ebe8df;--flap:#f0d694;--hero:#17294f;--glow:#fcfbf6;--ink:#17294f;--soft:#46557a;--wine:#17294f;--rose:#17294f;--backdrop:none;--palms:url(assets/navy/palms.webp?v=4);--night:linear-gradient(#060d20b3,#0a153066 45%,#060d20cc),url(assets/navy/satin.webp) center/cover;
   --page:#0c1838;--slip:#17294f;--made:#dbe2f2;--bg:#fcfbf6;--eye:#8f6420;--line:#d9c79a;--gold:#c79a45;--dark:#0f1c3d}
 [data-theme=navy] body{background:linear-gradient(120deg,#c2c9d8,#e6e6e2 45%,#aeb8cc)}
 [data-theme=navy] #envelope{background:#0f1c3d;--cut:.5}[data-theme=navy] .flap-text{inset:9.500% 12% auto;text-shadow:0 2px 10px #060d20}[data-theme=navy] .ring{top:59.500%;width:27%;box-shadow:0 0 0 2px #f0d694aa,0 0 30px 8px #f0d69466}

@@ -15,5 +15,5 @@ export default function Fan() {
     const tilt = matchMedia('(hover:hover)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches; if (tilt) addEventListener('pointermove', on, { passive: true });
     return () => { live = false; cancelAnimationFrame(raf); removeEventListener('pointermove', on); };
   }, []);
-  return <div className="fan" ref={ref}><div>{THEMES.slice(0, 6).map((t, i) => <a key={t.id} href={`/themes/${t.id}`} style={{ '--i': i - 2.5 }}><span><img src={`/shots/${t.id}-hero.webp?v=3`} width="585" height="1266" alt={`การ์ดแต่งงานธีม${t.name}`} /></span></a>)}</div></div>;
+  return <div className="fan" ref={ref}><div>{THEMES.slice(0, 6).map((t, i) => <a key={t.id} href={`/themes/${t.id}`} style={{ '--i': i - 2.5 }}><span><img src={`/shots/${t.id}-hero.webp?v=4`} width="585" height="1266" alt={`การ์ดแต่งงานธีม${t.name}`} /></span></a>)}</div></div>;
 }

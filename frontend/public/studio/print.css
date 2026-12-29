@@ -72,7 +72,7 @@
 [data-print] .swatch button[aria-pressed=true]::before{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--eye)}
 
 /* ================= 1. ตราครั่งสีฟ้าหม่น ================= */
-[data-skin=seal]{--edge:#d5dfea;--paper:#f8f4ef;--paper2:#dfe7f0;--flap:#fffdf8;--hero:#25405f;--glow:#f8f4ef;--ink:#2b3b50;--soft:#53647a;--wine:#33557e;--rose:#23405f;--backdrop:none;--palms:url(assets/seal/palms.webp?v=3);--night:linear-gradient(#25405f,#3f6189 60%,#2b486b);
+[data-skin=seal]{--edge:#d5dfea;--paper:#f8f4ef;--paper2:#dfe7f0;--flap:#fffdf8;--hero:#25405f;--glow:#f8f4ef;--ink:#2b3b50;--soft:#53647a;--wine:#33557e;--rose:#23405f;--backdrop:none;--palms:url(assets/seal/palms.webp?v=4);--night:linear-gradient(#25405f,#3f6189 60%,#2b486b);
   --page:#f8f4ef;--bg:#f8f4ef;--line:#b9c8d9;--eye:#4b6f9a;--slip:#2b3b50;--made:#53647a}
 [data-theme=seal] body{background:linear-gradient(120deg,#c6d3e2,#e6ecf2 45%,#b9c9db)}
 [data-theme=seal] #envelope{background:#7592b4;--cut:.5;perspective:1500px}
@@ -141,7 +141,7 @@
 html:has(section.gift[hidden]) [data-to=gift],html:has(section.plan[hidden]) [data-to=plan],html:has(section.place[hidden]) [data-to=place],html:has(section.rsvp[hidden]) [data-to=rsvp],html:has(section.gallery[hidden]) [data-to=gallery]{display:none!important}
 
 /* ================= 2. คืนแกตส์บี้ มรกตกับทอง ================= */
-[data-skin=gatsby]{--edge:#d8d0bf;--paper:#fbf7ec;--paper2:#efe6d2;--flap:#f6e6b8;--hero:#fbf3dd;--glow:#07271d;--ink:#153a2d;--soft:#4c6156;--wine:#0f4635;--rose:#0f4635;--backdrop:none;--palms:url(assets/gatsby/palms.webp?v=3);--night:radial-gradient(90% 60% at 50% 40%,#17553f,#0a3327 60%,#051d16);
+[data-skin=gatsby]{--edge:#d8d0bf;--paper:#fbf7ec;--paper2:#efe6d2;--flap:#f6e6b8;--hero:#fbf3dd;--glow:#07271d;--ink:#153a2d;--soft:#4c6156;--wine:#0f4635;--rose:#0f4635;--backdrop:none;--palms:url(assets/gatsby/palms.webp?v=4);--night:radial-gradient(90% 60% at 50% 40%,#17553f,#0a3327 60%,#051d16);
   --page:#0a3327;--slip:#153a2d;--made:#d6d5c0}
 [data-theme=gatsby] body{background:#d9d0bd url(assets/gatsby/satin.webp) center/cover fixed}
 [data-theme=gatsby] :is(.hero,.content){--bg:#0a3327;--ink:#fbf4e2;--soft:#dcdac6;--line:#c8a65c;--eye:#e8c983}
@@ -196,7 +196,7 @@ html:has(section.gift[hidden]) [data-to=gift],html:has(section.plan[hidden]) [da
 [data-theme=gatsby] #view{background:#05201af2}
 
 /* ================= 3. ไวน์กำมะหยี่ กระดาษฉีก ================= */
-[data-skin=velvet]{--edge:#e6d8c8;--paper:#fbf5ec;--paper2:#f1e3d6;--flap:#5e1226;--hero:#fff3ea;--glow:#25060f;--ink:#3f0f1c;--soft:#6e4a4e;--wine:#7a1730;--rose:#7a1730;--backdrop:none;--palms:url(assets/velvet/palms.webp?v=3);--night:linear-gradient(#25060fcc,#25060f66 40%,#25060fd9),url(assets/velvet/satin.webp) center/cover;
+[data-skin=velvet]{--edge:#e6d8c8;--paper:#fbf5ec;--paper2:#f1e3d6;--flap:#5e1226;--hero:#fff3ea;--glow:#25060f;--ink:#3f0f1c;--soft:#6e4a4e;--wine:#7a1730;--rose:#7a1730;--backdrop:none;--palms:url(assets/velvet/palms.webp?v=4);--night:linear-gradient(#25060fcc,#25060f66 40%,#25060fd9),url(assets/velvet/satin.webp) center/cover;
   --page:#2c0712;--slip:#3f0f1c;--made:#f1dcd2}
 [data-theme=velvet] body{background:linear-gradient(130deg,#efe4d6,#dcc9b6 55%,#eadccb)}
 [data-theme=velvet] #envelope{background:#f6efe5;--cut:.5}
