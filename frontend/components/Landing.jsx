@@ -32,6 +32,8 @@ export default function Landing({ price, free, ask: first, contact, line, signin
   // คนที่เคยเริ่มไว้แล้วกลับมา ต้องเจอการ์ดของตัวเองก่อน ไม่ใช่เริ่มใหม่จากศูนย์
   const [mine, setMine] = useState(null);
   useEffect(() => { try { const t = JSON.parse(localStorage['wedding-draft'] || 'null')?.text?.th; if (t?.name1 && t?.name2) setMine([t.name1, t.name2]); } catch { /* ฉบับร่างอ่านไม่ได้ ก็แสดงหน้าปกติ */ } }, []);
+  // จอแรกบนมือถือมีปุ่มเดียวเด่น ๆ ผู้ช่วยค่อยโผล่เมื่อเลื่อนลงมา จะได้ไม่ทับปุ่ม
+  useEffect(() => { const h = document.documentElement; const on = () => h.classList.toggle('atop', scrollY < innerHeight * 0.4); on(); addEventListener('scroll', on, { passive: true }); return () => { removeEventListener('scroll', on); h.classList.remove('atop'); }; }, []);
   const [dolls, setDolls] = useState(null);
   // มาจากลิงก์พาร์ตเนอร์: บอกส่วนลดตั้งแต่จอแรก
   const [deal, setDeal] = useState(null);
@@ -46,9 +48,9 @@ export default function Landing({ price, free, ask: first, contact, line, signin
   return (<div className="lp">
     <header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ"><a href="/reviews">รีวิวจากลูกค้า</a><a href="/games">เกม</a><a href="#price">ราคา</a>{pages(news).map(([u, n]) => <a key={u} href={u}>{n}</a>)}</nav><a className={signin && !member ? 'login' : 'login plain'} href={signin && !member ? '/my#line' : '/my'}>{signin && !member ? 'เข้าด้วย LINE' : <><Icon to="/my" />งานของฉัน</>}</a><button type="button" className="go" onClick={() => go()}>{cta}</button><Menu news={news} /></header>
     <main>
-      <section className={`hero w-${world}`}><i className="world" aria-hidden="true">{FILMS.map((f, k) => (k === film || k === (film + FILMS.length - 1) % FILMS.length) && <img key={f.id} className={k === film ? 'on' : ''} src={`/film/${f.id}-wide.webp`} alt="" />)}</i>
+      <section className={`hero first w-${world}`}><i className="world" aria-hidden="true">{FILMS.map((f, k) => (k === film || k === (film + FILMS.length - 1) % FILMS.length) && <img key={f.id} className={k === film ? 'on' : ''} src={`/film/${f.id}-wide.webp`} alt="" />)}</i>
         <Reel i={film} set={setFilm} n1={n1} n2={n2} open={see} hush={Boolean(show)} />
-        <div className="say">{mine && <a className="resume" href="/create"><span>การ์ดของ {mine[0]} &amp; {mine[1]}</span><b>ทำต่อ</b></a>}{free && <p className="beta">ช่วงทดลอง ฟรีทุกอย่าง</p>}<h1><span>การ์ดแต่งงานออนไลน์</span> <span>ที่แขกเปิดแล้วอยากเปิดอีก</span></h1><p>ใส่ชื่อสองคน แล้วดูชื่อคุณขึ้นไปอยู่ในฉาก 3D ทันที</p>
+        <div className="say"><div className="front">{mine && <a className="resume" href="/create"><span>การ์ดของ {mine[0]} &amp; {mine[1]}</span><b>ทำต่อ</b></a>}{free && <p className="beta">ช่วงทดลอง ฟรีทุกอย่าง</p>}<h1><span>การ์ดแต่งงานออนไลน์</span> <span>ที่แขกเปิดแล้วอยากเปิดอีก</span></h1>{!mine && <button type="button" className="go big now" onClick={() => see(world)}>เปิดการ์ดใบนี้</button>}</div><p>ใส่ชื่อสองคน แล้วดูชื่อคุณขึ้นไปอยู่ในฉาก 3D ทันที</p>
           <form onSubmit={(e) => { e.preventDefault(); document.activeElement?.blur(); see(world); }}><div className="duo wear"><label htmlFor="lp-a">ชื่อคุณ</label><input id="lp-a" value={a} onChange={rename(setA)} maxLength={40} placeholder="ภูมิ" autoComplete="off" /><b className="amp" aria-hidden="true">&amp;</b><label htmlFor="lp-b">ชื่อแฟน</label><input id="lp-b" value={b} onChange={rename(setB)} maxLength={40} placeholder="มะลิ" autoComplete="off" /></div>
             <button className="go big">เปิดการ์ดของเรา</button></form>
           <p className="small ease">ไม่ใส่ชื่อก็เปิดดูได้ ไม่ต้องสมัครสมาชิก</p>

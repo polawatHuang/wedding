@@ -12,26 +12,23 @@
 /* ในหนังใช้ตัวอักษรเดียวกับชื่อบนการ์ดจริงของธีมนั้น */
 .lens .couple-names{inset-inline:auto;left:var(--x);top:var(--y);translate:-50% 0;width:58%;font:700 min(13cqw,calc(58cqw/var(--n)))/1.5 Trirong,serif}.lens .couple-names i{font:400 1em/1 'Pinyon Script',cursive}
 /* ชื่ออยู่บนภาพที่เปลี่ยนตลอด ต้องมีเงารองให้อ่านออกทุกฉาก */
-.lens .couple-names{text-shadow:0 0 12px #fff8f0aa}.lens .couple-names.pale{text-shadow:0 1px 3px #02100c,0 0 18px #04211b}
+.lens .couple-names{text-shadow:0 0 12px #fff8f0aa}.lens .couple-names.pale{text-shadow:0 1px 3px #0009,0 0 20px var(--deep)}.lp .lens.first>img{animation:sl-near 5s cubic-bezier(.2,.6,.2,1) both}@keyframes sl-near{from{transform:scale(1.07)}}.lens .couple-names{font-family:Charmonman,cursive}.lp .front .now{display:none}@media(prefers-reduced-motion:reduce){.lp .lens.first>img{animation:none}}
 .lit .couple-names,.couple-names.in{opacity:1}.lit .couple-names>*,.couple-names.in>*{animation:sl-name 1s cubic-bezier(.2,.8,.2,1) both}.couple-names>:nth-child(2){animation-delay:.25s!important}.couple-names>:nth-child(3){animation-delay:.45s!important}
 @keyframes sl-name{from{opacity:0;transform:translateY(18px);filter:blur(6px)}}
 .tapopen{position:absolute;inset:0;z-index:3;border:0;background:none;cursor:pointer;display:grid;align-items:end;justify-items:center;padding-bottom:var(--tap,5%)}.tapopen span{background:#fff8f4;color:#5c1420;font-weight:600;font-size:16px;border-radius:99px;padding:10px 20px;box-shadow:0 6px 18px #2b061066;transition:transform .25s}.tapopen:hover span{transform:scale(1.06)}
 .worldpick{display:grid;gap:12px}.worldpick button{width:60px;height:60px;border-radius:50%;border:3px solid #fff;padding:0;overflow:hidden;cursor:pointer;background:#fff;box-shadow:0 6px 16px #2b061066;transition:transform .3s}.worldpick [aria-pressed=true]{transform:scale(1.18);border-color:#8c2338}.worldpick img{width:100%;height:100%;object-fit:cover}
 @media(max-width:899px){
   .lp .hero{grid-template-columns:minmax(0,1fr);padding:0 0 34px;gap:0;min-height:0}.world{display:none}
-  .reel{grid-area:auto;grid-template-columns:minmax(0,1fr);gap:0;position:relative;padding-bottom:58px}
-  .lens{width:100%;height:clamp(260px,40svh,460px);aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
-  /* จอเล็กเห็นหนังแค่บางส่วน กล้องจึงเลื่อนจากซองลงมาหาคู่บ่าวสาวเมื่อชื่อขึ้น */
-  .lp .lens>:is(img,video){object-position:50% 52%}.lp .lit .lens>:is(img,video){object-position:50% var(--pan)}
-  /* จางขอบล่างด้วย mask ไม่ใช่สีทับ จึงไม่มีเส้นค้างที่รอยต่อ */
-  .lens{-webkit-mask:linear-gradient(#000 calc(100% - 40px),#0000 calc(100% - 2px));mask:linear-gradient(#000 calc(100% - 40px),#0000 calc(100% - 2px))}
-  .lens .couple-names{top:var(--my);font-size:min(11cqw,calc(56cqw/var(--n)));line-height:1.4}.f-jade .couple-names,.f-podere .couple-names,.f-etch .couple-names{width:92%;grid-auto-flow:column;justify-content:center;align-items:baseline;gap:12px;font-size:min(10.5cqw,calc(38cqw/var(--n)))}
-  .tapopen{place-items:start end;align-items:start;padding:0}.tapopen span{margin:12px 14px 0 0;padding:7px 14px;font-size:15px;transition:opacity .4s}
-  /* ชวนแตะตอนซองยังปิด พอชื่อขึ้นแล้วหลบ จะได้ไม่บังชื่อ */
-  .reel.lit .tapopen span{opacity:0}
-  /* วงกลมอยู่ใต้ภาพ ไม่ทับหน้าคู่รัก */
-  .worldpick{position:absolute;inset:auto 0 6px;z-index:4;display:flex;justify-content:center;gap:10px}.worldpick button{width:48px;height:48px;border-width:2.5px}
-  .lp .hero .say{grid-area:auto;padding:12px var(--pad) 0}.lp .hero h1{font-size:clamp(27px,7.7vw,44px)}.lp .hero .say>p:not(.beta){margin-top:8px;font-size:17px}.lp .hero form{margin:14px 0 10px;gap:12px}.lp .hero .duo{width:100%}.lp .hero .duo input{height:54px}.lp .hero .go.big{min-height:56px}.lp .hero .beta{margin:0 0 8px;font-size:15px;padding:4px 14px}
+  .reel{grid-area:auto;grid-template-columns:minmax(0,1fr);gap:0;position:relative}
+  /* มือถือ: ภาพคู่บ่าวสาวเต็มจอแรก หัวข้อกับปุ่มวางบนส่วนล่างที่ไม่มีหน้าคน */
+  .lens{width:100%;height:clamp(500px,calc(100svh - 64px),860px);aspect-ratio:auto;border:0;border-radius:0;box-shadow:none;background:var(--deep)}
+  .lp .lens>:is(img,video){object-position:50% var(--pan)}
+  .lens:after{content:'';position:absolute;inset:auto 0 0;height:min(62%,430px);z-index:1;background:linear-gradient(#0000,color-mix(in srgb,var(--deep) 72%,#0000) 38%,var(--deep) 72%);pointer-events:none}
+  .lens .couple-names{top:auto;bottom:212px;left:50%;width:92%;grid-auto-flow:column;justify-content:center;align-items:baseline;gap:12px;font-size:min(13cqw,calc(46cqw/var(--n)));line-height:1.5;color:#fffaf3!important;text-shadow:0 1px 3px #0009,0 0 20px var(--deep)}
+  .tapopen span{display:none}
+  /* แถบบอกลำดับแบบสตอรี่ แตะหรือปัดเพื่อดูใบอื่น */
+  .worldpick{position:absolute;inset:0 12px auto;z-index:4;display:flex;gap:6px}.worldpick button,.worldpick [aria-pressed=true]{flex:1;width:auto;height:44px;border:0;border-radius:0;background:none;box-shadow:none;transform:none;position:relative}.worldpick img{display:none}.worldpick button:before,.worldpick button:after{content:'';position:absolute;inset:12px 0 auto;height:4px;border-radius:4px;background:#ffffff8c;box-shadow:0 0 4px #0006}.worldpick button:after{background:#fff;transform:scaleX(0);transform-origin:0 0;box-shadow:none}.worldpick .was:after{transform:none}.worldpick [aria-pressed=true]:after{transform:scaleX(var(--at,0));transition:transform .26s linear}
+  .lp .hero.first .say{grid-area:auto;width:100%;max-width:620px;margin-inline:auto;padding:0 var(--pad);z-index:5;pointer-events:none}.lp .hero.first .say>*,.lp .front>*{pointer-events:auto}.lp .front{height:204px;margin:-204px 0 22px;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:16px;pointer-events:none!important;text-align:center}.lp .front h1{color:#fffaf3;margin:0;pointer-events:none}.lp .front h1 span{display:block}.lp .front .now{display:block;order:1;margin-top:14px;background:#ffd98a;color:#4b1420;box-shadow:0 10px 30px -8px #000a}.atop #ww-fab{visibility:hidden}.lp .front .resume{order:1;margin:14px 0 0;max-width:none}.lp .hero .front .beta{order:2;align-self:center;margin:8px 0 0;padding:0;background:none;color:#ffe2a6}.lp .hero.first h1{font-size:clamp(23px,6.7vw,29px);line-height:1.3}.lp .hero .say>p:not(.beta){margin-top:8px;font-size:17px}.lp .hero form{margin:14px 0 10px;gap:12px}.lp .hero .duo{width:100%}.lp .hero .duo input{height:54px}.lp .hero .go.big{min-height:56px}.lp .hero .beta{margin:0 0 8px;font-size:15px;padding:4px 14px}
 }
 
 .lp .tale{background:linear-gradient(#fff6f1,#fbdccf)}.lp :is(.tale,.party) h2 span{display:inline-block}
