@@ -8,7 +8,7 @@ import { VOWS } from '../../lib/sell.js';
 import { NAME, OWNER, SITE, shop } from '../../lib/site.js';
 import { A } from '../../lib/themes.js';
 
-export const revalidate = 300;
+export const revalidate = 60;
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#f6d3c7' };
 export const metadata = meta(SITE, '/about', 'เกี่ยวกับเรา | JQ Wedding สมุทรปราการ การ์ดแต่งงานออนไลน์ 3D', 'เราทำการ์ดแต่งงานออนไลน์ 3D ให้คู่บ่าวสาวแต่งเองได้ทุกจุด พร้อมระบบตอบรับแขกและเกมในงาน อยู่ในลิงก์เดียว');
 const STEPS = [

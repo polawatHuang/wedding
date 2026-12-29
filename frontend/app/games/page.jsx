@@ -8,7 +8,7 @@ import { Bar, Foot, Ld, meta } from '../../components/Site.jsx';
 import { api } from '../../lib/page.js';
 import { NAME, SITE, shop } from '../../lib/site.js';
 
-export const revalidate = 300;
+export const revalidate = 60;
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#f6d3c7' };
 export const metadata = meta(SITE, '/games', 'เกมในงานแต่ง ตอบคำถาม สุ่มผู้โชคดี บิงโก | JQ Wedding', 'เปิดห้องเกมงานแต่งได้ในนาทีเดียว แขกสแกนคิวอาร์แล้วเล่นด้วยมือถือ ไม่ต้องโหลดแอป มีเกมตอบคำถามแบ่งทีม สุ่มชื่อแขก และบิงโกบนจอใหญ่');
 export default async function Page() {

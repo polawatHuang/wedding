@@ -14,10 +14,10 @@ export const socials = (s) => [['facebook', 'Facebook'], ['instagram', 'Instagra
 /** ข้อมูลร้านให้ Google จังหวัดเท่านั้น ร้านไม่มีหน้าร้านให้ลูกค้าเดินเข้า */
 export const org = (s) => ({ '@type': ['Organization', 'LocalBusiness'], '@id': `${SITE}/#org`, name: NAME, alternateName: 'JQ Wedding', url: `${SITE}/`, logo: `${SITE}/brand/avatar.png`, image: `${SITE}/home.jpg`, email: OWNER.email, telephone: `+66${OWNER.phone.slice(1)}`, priceRange: s.free ? 'ฟรีช่วงทดลอง' : `${s.price} บาท`, address: { '@type': 'PostalAddress', addressRegion: 'สมุทรปราการ', addressCountry: 'TH' }, areaServed: { '@type': 'Country', name: 'ประเทศไทย' }, contactPoint: { '@type': 'ContactPoint', contactType: 'customer service', telephone: `+66${OWNER.phone.slice(1)}`, email: OWNER.email, availableLanguage: 'th' }, sameAs: [lineUrl(s.line), ...(s.social || []).map(([, u]) => u)] });
 
-/** ราคาและช่องทางติดต่อจากหน้า /admin จำไว้ 5 นาที หน้าขายจึงเร็วแม้หลังบ้านเพิ่งตื่น */
+/** ราคาและช่องทางติดต่อจากหน้า /admin จำไว้ 1 นาที และล้างทันทีเมื่อผู้ดูแลบันทึก (app/refresh) หน้าขายจึงเร็วแม้หลังบ้านเพิ่งตื่น */
 export async function shop() {
   try {
-    const r = await fetch(`${(process.env.API_URL || '').replace(/\/$/, '')}/api/config`, { next: { revalidate: 300 }, signal: AbortSignal.timeout(8000) });
+    const r = await fetch(`${(process.env.API_URL || '').replace(/\/$/, '')}/api/config`, { next: { revalidate: 60, tags: ['shop'] }, signal: AbortSignal.timeout(8000) });
     if (!r.ok) throw new Error(`config ${r.status}`); const c = await r.json(); return { price: c.price, free: c.free && !isOver(c.free_until), until: (c.free && c.free_until) || '', contact: c.contact || `โทร ${tel(OWNER.phone)}`, line: c.line_oa || OWNER.line, seller: c.seller || '', chat: Boolean(c.chat), chatV: c.chat_v || 1, signin: Boolean(c.line), ask: Boolean(c.review_first), social: socials(c.social), news: Boolean(c.articles) };
   } catch (e) {
     // ตอน build หลังบ้านอาจยังไม่พร้อม แต่ตอนใช้งานจริงให้ล้มไปเลย Next จะเสิร์ฟหน้าเดิมที่ราคาถูกต้องต่อ

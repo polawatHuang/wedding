@@ -7,7 +7,7 @@ import { NAME, SITE, faq, org, shop } from '../lib/site.js';
 import { reviews } from '../lib/reviews.js';
 import { STORY, THEMES } from '../lib/themes.js';
 
-export const revalidate = 300;
+export const revalidate = 60;
 const title = 'การ์ดแต่งงานออนไลน์ การ์ดเชิญงานแต่ง 3D ลองฟรี | JQ Wedding';
 const about = ({ price, free }) => `ทำการ์ดเชิญงานแต่งออนไลน์ 3D เอง เลือกได้หลายธีม ใส่ชื่อแล้วเปิดซองดูได้ทันที ส่งทาง LINE แขกตอบรับในการ์ด พร้อมเกมคำถาม สุ่มชื่อแขก และบิงโก ${free ? 'ใช้ฟรีช่วงทดลอง' : `รวม ${price.toLocaleString('en-US')} บาท`}`;
 export async function generateMetadata() {

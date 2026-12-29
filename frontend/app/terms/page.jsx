@@ -2,7 +2,7 @@ import { thaiDay } from '../../lib/day.js';
 import Legal from '../../components/Legal.jsx';
 import { LEGAL, NAME, OWNER, SITE, lineUrl, shop, tel } from '../../lib/site.js';
 
-export const revalidate = 300;
+export const revalidate = 60;
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#f6d3c7' };
 export const metadata = { metadataBase: new URL(SITE), title: 'ข้อกำหนดการใช้บริการ (Terms) | JQ Wedding สมุทรปราการ', description: 'สิ่งที่ได้ ราคา อายุการ์ด การคืนเงิน และสิ่งที่ใส่ในการ์ดได้', robots: { index: true }, alternates: { canonical: '/terms' }, openGraph: { type: 'website', locale: 'th_TH', siteName: NAME, url: '/terms', images: ['/home.jpg'] } };
 export default async function Page() {

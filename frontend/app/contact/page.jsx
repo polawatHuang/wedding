@@ -7,7 +7,7 @@ import { Bar, Foot, Ld, meta } from '../../components/Site.jsx';
 import { api } from '../../lib/page.js';
 import { OWNER, SITE, lineUrl, org, shop, tel } from '../../lib/site.js';
 
-export const revalidate = 300;
+export const revalidate = 60;
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#f6d3c7' };
 export const metadata = meta(SITE, '/contact', 'ติดต่อเรา ทำการ์ดแต่งงานออนไลน์ | JQ Wedding สมุทรปราการ', `ทัก LINE ${OWNER.line} โทร ${tel(OWNER.phone)} หรืออีเมล สอบถามเรื่องการ์ดแต่งงานออนไลน์ ธีม และเกมวันงาน`);
 

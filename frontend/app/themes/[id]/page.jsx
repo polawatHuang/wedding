@@ -8,7 +8,7 @@ import { NAME, SITE, shop } from '../../../lib/site.js';
 import { related } from '../../../lib/catalog.js';
 import { STORY, THEMES } from '../../../lib/themes.js';
 
-export const revalidate = 300;
+export const revalidate = 60;
 export const dynamicParams = false;
 export const generateStaticParams = () => THEMES.map(({ id }) => ({ id }));
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#f6d3c7' };

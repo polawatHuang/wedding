@@ -1,7 +1,7 @@
 import Legal from '../../components/Legal.jsx';
 import { LEGAL, NAME, OWNER, SITE, lineUrl, shop, tel } from '../../lib/site.js';
 
-export const revalidate = 300;
+export const revalidate = 60;
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#f6d3c7' };
 export const metadata = { metadataBase: new URL(SITE), title: 'นโยบายความเป็นส่วนตัว (Privacy) | JQ Wedding สมุทรปราการ', description: 'เราเก็บข้อมูลอะไร ใช้ทำอะไร และขอลบได้อย่างไร', robots: { index: true }, alternates: { canonical: '/privacy' }, openGraph: { type: 'website', locale: 'th_TH', siteName: NAME, url: '/privacy', images: ['/home.jpg'] } };
 /* หัวข้อครบตามมาตรา 23 พ.ร.บ.คุ้มครองข้อมูลส่วนบุคคล 2562 ถ้าระบบเก็บหรือส่งข้อมูลเพิ่ม ต้องแก้หน้านี้ก่อนเปิดใช้ และเปลี่ยนวันที่ LEGAL */

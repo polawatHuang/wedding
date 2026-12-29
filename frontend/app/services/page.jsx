@@ -10,7 +10,7 @@ import { SERVICES } from '../../lib/sell.js';
 import { NAME, SITE, shop } from '../../lib/site.js';
 import { A } from '../../lib/themes.js';
 
-export const revalidate = 300;
+export const revalidate = 60;
 export const viewport = { width: 'device-width', initialScale: 1, viewportFit: 'cover', themeColor: '#f6d3c7' };
 export const metadata = meta(SITE, '/services', 'บริการของเรา การ์ดแต่งงาน ตอบรับแขก และเกมในงาน | JQ Wedding', 'การ์ดแต่งงานออนไลน์ 3D ระบบตอบรับและนับจำนวนแขก เช็กอินหน้างานด้วยคิวอาร์ เกมคำถาม สุ่มชื่อแขก และบิงโกในงานแต่ง ครบในลิงก์เดียว');
 const Shot = ({ id, alt }) => <img className="ph" src={`/shots/${id}.webp`} width="640" height="900" alt={alt} loading="lazy" />;
