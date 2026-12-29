@@ -21,7 +21,7 @@ export async function generateMetadata({ params }) {
 }
 
 export default async function Page({ params }) {
-  const a = await pick(params); const [all, s] = await Promise.all([articles(), shop()]); const url = `${SITE}/articles/${a.slug}`; const more = all.filter((x) => x.slug !== a.slug).slice(0, 3);
+  const a = await pick(params); const [all, s] = await Promise.all([articles(), shop()]); const url = `${SITE}/articles/${a.slug}`; const i = all.findIndex((x) => x.slug === a.slug); const more = [...all.slice(i + 1), ...all.slice(0, Math.max(i, 0))].slice(0, 3); // ต่อจากเรื่องนี้ไปเรื่อย ๆ ทุกบทความจึงมีคนลิงก์ถึง
   const heads = blocks(a.body).filter((b) => b.kind === 'h2'); const plain = (t) => inline(t).map((x) => (typeof x === 'string' ? x : x.b || x.a)).join('');
   return (<div className="lp">
     <Ld data={{ '@context': 'https://schema.org', '@graph': [

@@ -427,7 +427,7 @@ test('คนเยอะเกินที่เครื่องไหว: ต
 });
 
 test('บทความ: ร่างไม่หลุดออกหน้าเว็บ เผยแพร่ แก้ เอาลง และลบได้เฉพาะผู้ดูแล', async () => {
-  const t = await boss('boss', MY); const first = (await call('/api/articles')).body.list; assert.deepEqual(first.map((r) => r.slug).sort(), ['thai-wedding-tradition-origins', 'why-beautiful-wedding-ecard']); assert.equal(first[0].body, undefined);
+  const t = await boss('boss', MY); const first = (await call('/api/articles')).body.list; assert.equal(first.length, 12); for (const x of ['thai-wedding-tradition-origins', 'why-beautiful-wedding-ecard', 'wedding-planning-checklist']) assert.ok(first.some((r) => r.slug === x), x); assert.equal(first[0].body, undefined);
   assert.match((await call('/api/articles/why-beautiful-wedding-ecard')).body.body, /เช็กลิสต์/); assert.equal((await call('/api/config')).body.articles, true);
   const a = { title: 'ทดสอบ', slug: '', summary: '', cover: '', body: 'สั้น' };
   assert.equal((await call('/api/admin/articles', { method: 'POST', body: a })).status, 401); assert.equal((await call('/api/admin/articles')).status, 401);
@@ -470,10 +470,19 @@ test('ช่วงทดลอง: ต้องรีวิวก่อนได
   assert.equal((await publishNow(g, 'room-first')).status, 200, 'การ์ดที่มีลิงก์แล้วไม่ถูกบังคับซ้ำ');
 });
 
+test('บทความที่มากับระบบ: รูปมีจริง ลิงก์ข้ามบทความไม่เสีย และเผยแพร่ซ้ำได้', async () => {
+  const [rows] = await pool.query('SELECT slug, summary, cover, body FROM articles'); const slugs = new Set(rows.map((r) => r.slug)); const web = new URL('../../frontend/public', import.meta.url).pathname; const { existsSync } = await import('node:fs');
+  for (const r of rows.filter((x) => x.cover.startsWith('/articles/'))) {
+    for (const [, p] of `![](${r.cover})\n${r.body}`.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) assert.ok(existsSync(web + p), `${r.slug} ${p}`);
+    for (const [, to] of r.body.matchAll(/\]\(\/articles\/([a-z0-9-]+)\)/g)) assert.ok(slugs.has(to), `${r.slug} -> ${to}`);
+    assert.ok(r.summary && r.body.length > 50 && !/\*\*\s|<\w/.test(r.body.replace(/\*\*[^*]+\*\*/g, '')), r.slug);
+  }
+});
+
 test('บทความ: แบ่งหน้า และค้นภาษาไทยได้แม้พิมพ์ติดกันหรือพิมพ์ผิด', async () => {
   const get = async (o) => (await call(`/api/articles?${new URLSearchParams(o)}`)).body; const top = async (q) => { const r = await get({ q }); return [r.list[0]?.slug, r.near]; }; const thai = 'thai-wedding-tradition-origins'; const card = 'why-beautiful-wedding-ecard';
-  assert.deepEqual(await top('สินสอด'), [thai, false]); assert.deepEqual(await top('ที่มาขันหมาก'), [thai, false], 'พิมพ์ติดกันไม่เว้นวรรค'); assert.deepEqual(await top('E-CARD'), [card, false]); assert.deepEqual(await top('สินสวด'), [thai, true], 'พิมพ์ผิด'); assert.deepEqual(await top('รดนํ้าสังข์'), [thai, false], 'สระอำแยกตัว');
-  const hit = (await get({ q: 'มงคลแฝด' })).list[0]; assert.match(hit.bit, /มงคลแฝด/); assert.equal(hit.body, undefined); assert.equal((await get({ q: 'รถไถนาเดินตาม' })).total, 0); assert.equal((await get({ q: '%' })).total, 0);
+  assert.deepEqual(await top('สินสอด'), [thai, false]); assert.deepEqual(await top('ที่มาขันหมาก'), [thai, false], 'พิมพ์ติดกันไม่เว้นวรรค'); assert.deepEqual(await top('E-CARD'), [card, false]); assert.deepEqual(await top('ชุดเจ้าสาว'), ['how-to-choose-wedding-dress', false]); assert.deepEqual(await top('อาหารงานแต่ง'), ['wedding-catering-budget', false]); assert.deepEqual(await top('สินสวด'), [thai, true], 'พิมพ์ผิด'); assert.deepEqual(await top('รดนํ้าสังข์'), [thai, false], 'สระอำแยกตัว');
+  const hit = (await get({ q: 'มงคลแฝด' })).list[0]; assert.match(hit.bit, /มงคลแฝด/); assert.equal(hit.body, undefined); assert.equal((await get({ q: 'รถไถนาเดินตาม' })).total, 0); assert.deepEqual((await get({ q: '%' })).list.map((x) => x.slug).sort(), ['wedding-budget-planning', 'wedding-catering-budget'], 'เจอเฉพาะเรื่องที่เขียนเครื่องหมายนี้ให้คนอ่าน ไม่ใช่ทุกเรื่อง'); assert.equal((await get({ q: '_' })).total, 0);
   const { index, find } = await import('../src/utils/find.js'); assert.equal(find([index({ title: 'a', summary: '', body: 'x (.*) y' })], '(.*)').list.length, 1, 'อักขระพิเศษไม่ทำให้ล้ม');
   for (let i = 1; i <= 21; i += 1) await pool.query("INSERT INTO articles (slug, title, summary, body, status, published_at) VALUES (?, ?, 'หน้า', 'แบ่งหน้า', ?, '2020-01-01')", [`p-${i}`, `ตัวอย่าง ${i}`, i === 21 ? 'draft' : 'live']);
   const all = []; const first = await get({ page: 1 }); for (let n = 1; n <= first.pages; n += 1) all.push(...(await get({ page: n })).list.map((a) => a.slug)); assert.equal(all.length, first.total); assert.equal(new Set(all).size, first.total, 'ไม่ซ้ำไม่ขาด'); assert.ok(!all.includes('p-21'), 'ร่างไม่หลุด');
