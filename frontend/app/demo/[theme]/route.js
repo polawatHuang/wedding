@@ -26,5 +26,5 @@ export async function GET(req, { params }) {
   const turn = Math.max(0, THEMES.findIndex((t) => t.id === theme)) * 3 % 7, spin = (a) => [...a.slice(turn), ...a.slice(0, turn)];
   if (turn) { draft.photos = spin([8, 2, 3, 4, 5, 6, 9]).map((n) => `assets/photo-${n}.webp`); draft.text.th.photos = spin(CAPS.th); draft.text.en.photos = spin(CAPS.en); }
   const o = origin(req);
-  return html(await cardPage({ card: { mode: 'demo', api: '', id: 'demo', draft, auto: q.has('open') && theme !== 'night' }, guest: true, demo: true, title: 'ตัวอย่างการ์ดแต่งงานออนไลน์', description: 'การ์ดตัวอย่าง', image: `${o}/studio/og/${theme}.jpg?v=4`, url: `${o}/demo/${theme}` }));
+  return html(await cardPage({ card: { mode: 'demo', api: '', id: 'demo', draft, auto: q.has('open') && theme !== 'night' }, guest: true, demo: true, title: 'ตัวอย่างการ์ดแต่งงานออนไลน์', description: 'การ์ดตัวอย่าง', image: `${o}/studio/og/${theme}.jpg?v=5`, url: `${o}/demo/${theme}` }));
 }

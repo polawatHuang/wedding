@@ -13,6 +13,6 @@ export async function GET(req, { params }) {
   const names = `${t.name1 || 'บ่าว'} & ${t.name2 || 'สาว'}`;
   return html(await cardPage({
     card: { mode: 'guest', api: api(), id, slug, draft }, guest: true, title: `${names} ขอเชิญร่วมงานแต่งงาน`,
-    description: [t.date, 'แตะเพื่อเปิดการ์ดเชิญ'].filter(Boolean).join(' · '), image: `${o}/studio/og/${draft.skin || 'rose'}.jpg?v=4`, url: `${o}/w/${slug}`,
+    description: [t.date, 'แตะเพื่อเปิดการ์ดเชิญ'].filter(Boolean).join(' · '), image: `${o}/studio/og/${draft.skin || 'rose'}.jpg?v=5`, url: `${o}/w/${slug}`,
   }), 200, 5);
 }

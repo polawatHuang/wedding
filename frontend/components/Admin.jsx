@@ -120,7 +120,7 @@ function Hot({ ask, o, changed }) {
   return (<section className="hotpick"><h2>ป้าย HOT และปุ่มยอดนิยม</h2><p className="tip">ธีมที่ติด HOT ขึ้นก่อนเมื่อลูกค้ากด “ยอดนิยม” ถัดไปเรียงตามจำนวนการ์ดที่ส่งแขกใน 90 วัน</p>
     <div className="two" role="radiogroup" aria-label="วิธีติดป้าย HOT"><label><input type="radio" name="hot" checked={auto} onChange={() => setAuto(true)} />ระบบเลือกให้</label><label><input type="radio" name="hot" checked={!auto} onChange={() => setAuto(false)} />เลือกเอง</label></div>
     {auto ? <p>{top.length ? `ตอนนี้ติดที่ ${top.join(', ')} นับจากการ์ดที่ส่งแขกใน 90 วัน` : 'ยังไม่มีธีมไหนถูกส่งแขกครบ 3 ใบใน 90 วัน จึงยังไม่ติดป้าย อยากติดตอนนี้ให้กด “เลือกเอง”'}</p>
-      : <><p>แตะตามลำดับที่อยากให้ขึ้นก่อน เลือกแล้ว {pick.length} จาก 6</p><ul>{LIVE.map((t) => <li key={t.id}><button type="button" aria-pressed={pick.includes(t.id)} onClick={() => flip(t.id)}><img src={`/shots/${t.id}-hero.webp?v=4`} alt="" width="585" height="1266" loading="lazy" /><b>{t.name}</b><small>ส่งแขกแล้ว {used[t.id] || 0} ใบ</small></button></li>)}</ul></>}
+      : <><p>แตะตามลำดับที่อยากให้ขึ้นก่อน เลือกแล้ว {pick.length} จาก 6</p><ul>{LIVE.map((t) => <li key={t.id}><button type="button" aria-pressed={pick.includes(t.id)} onClick={() => flip(t.id)}><img src={`/shots/${t.id}-hero.webp?v=5`} alt="" width="585" height="1266" loading="lazy" /><b>{t.name}</b><small>ส่งแขกแล้ว {used[t.id] || 0} ใบ</small></button></li>)}</ul></>}
     <button type="button" className="main" disabled={busy || next === old} onClick={save}>บันทึกป้าย HOT</button>
     <p className="tip">ป้าย NEW ติดเองกับธีมใหม่สุด {isNew.size} ธีม และหายไปเมื่อครบ 30 วัน: {LIVE.filter((t) => isNew.has(t.id)).map((t) => t.name).join(', ') || 'ตอนนี้ไม่มี'}</p></section>);
 }

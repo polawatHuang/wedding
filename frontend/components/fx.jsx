@@ -6,7 +6,7 @@ import { doll } from '../lib/doll-client.js';
 export const Dolls = createContext(null);
 
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
-export const art = (skin, name) => `/studio/assets/${skin === 'rose' ? '' : `${skin}/`}${name}.webp${name === 'palms' ? '?v=4' : ''}`; // เลขรุ่นของภาพปก เปลี่ยนรูปแล้วต้องขยับ ไม่งั้นเบราว์เซอร์ใช้รูปเก่าที่จำไว้
+export const art = (skin, name) => `/studio/assets/${skin === 'rose' ? '' : `${skin}/`}${name}.webp${name === 'palms' ? '?v=5' : ''}`; // เลขรุ่นของภาพปก เปลี่ยนรูปแล้วต้องขยับ ไม่งั้นเบราว์เซอร์ใช้รูปเก่าที่จำไว้
 function stage(cv, frame) {
   const c = cv.getContext('2d'); let w; let h; let on = true; let last = performance.now(); const d = Math.min(devicePixelRatio || 1, 1.5);
   const size = () => { w = cv.clientWidth; h = cv.clientHeight; cv.width = w * d; cv.height = h * d; c.setTransform(d, 0, 0, d, 0, 0); }; size(); addEventListener('resize', size);
