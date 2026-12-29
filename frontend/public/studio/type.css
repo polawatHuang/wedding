@@ -45,3 +45,13 @@
 :is(.words,.flap-text) .formal{font-size:var(--t1);font-weight:500}
 /* ตัวเลขแบบสูงเท่ากันทุกธีม: ฟอนต์อังกฤษเดิมวาดเลข 1 เหมือนตัว I ทำให้อ่านวันกับเวลาผิด */
 #card *,#gate *{font-variant-numeric:lining-nums!important}#card .clock *,#card #count *{font-variant-numeric:lining-nums tabular-nums!important}
+/* จอเตี้ย (มือถือที่มีแถบเบราว์เซอร์) ฉากซองสูงกว่าจอ ธีมที่ข้อความอยู่บนสุดให้ตัดด้านล่างแทน คำทักแขกจึงไม่โดนตัด */
+:is([data-theme=seal],[data-theme=pearl],[data-theme=mocha],[data-theme=folk],[data-theme=olive],[data-theme=glass],[data-theme=mauve],[data-theme=relief],[data-theme=emerald],[data-theme=meadow],[data-theme=navy],[data-theme=locket],[data-theme=gilt],[data-theme=letter],[data-theme=dusk],[data-theme=garden],[data-theme=toile],[data-theme=vellum],[data-theme=jade],[data-theme=etch]) #envelope{--cut:.14}
+@media(min-aspect-ratio:1/2){[data-theme=villa] .flap-text{top:23%}[data-theme=space] .flap-text{top:21.500%}}
+/* ฟอนต์กลมของสามธีมนี้กว้างกว่าธีมอื่น คอลัมน์กำหนดการและการแต่งกายจึงต้องกว้างขึ้นและหลบพวงดอกไม้มุมบน */
+:is([data-theme=fair],[data-theme=space],[data-theme=zoo]) #plan{margin-inline:calc(var(--w)*-.05)}:is([data-theme=fair],[data-theme=space],[data-theme=zoo]) #plan li{padding-right:16px}:is([data-theme=fair],[data-theme=space],[data-theme=zoo]) #plan li:nth-child(even){padding:0 0 46px 16px}
+:is([data-theme=fair],[data-theme=space],[data-theme=zoo]) .who{grid-template-columns:1fr;gap:14px}
+@media(max-height:600px){[data-theme=rose] .flap-text{top:13%}}
+@media(max-height:600px){[data-theme=night] .flap-text{top:12.500%}[data-theme=villa] .flap-text{top:31%}[data-theme=vine] .flap-text{top:29.500%}[data-theme=palace] .flap-text{top:23.500%}[data-theme=space] .flap-text{top:30%}}
+:is([data-theme=space],[data-theme=zoo]) .frame .ft{top:calc(var(--w)*-.12)}
+@media(max-height:600px){[data-theme=villa] .flap-text .tap{margin-top:2px}}

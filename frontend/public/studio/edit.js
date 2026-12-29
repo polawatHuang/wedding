@@ -16,7 +16,7 @@
   /* ---------- ชุดสีและแบบอักษร ---------- */
   // แต่ละชุดสีมีสีชุดแขกที่เข้ากันมาให้ จนกว่าลูกค้าจะเลือกสีชุดเอง
   const SKINS = {
-    rose: { name: 'กุหลาบพีช', dots: ['#8a4a50', '#f0a981', '#f4cfc0'], dress: null },
+    rose: { name: 'กุหลาบพีช', dots: ['#8a4a50', '#f0a981', '#f4cfc0'], dress: [['#d98f7e', 'พีชกุหลาบ', 'Peach rose'], ['#e8c9b0', 'ครีมพีช', 'Peach cream'], ['#8a4a50', 'แดงกุหลาบแห้ง', 'Dried rose']] },
     lavender: { name: 'ลาเวนเดอร์', dots: ['#54457d', '#b58de0', '#dccdf0'], dress: [['#b9a3cf', 'ม่วงลาเวนเดอร์', 'Lavender'], ['#a9b0bd', 'เทาเงิน', 'Silver grey'], ['#4d3a86', 'ม่วงเข้ม', 'Deep violet']] },
     blue: { name: 'ฟ้าหมอก', dots: ['#3f6f86', '#86aee6', '#c7daee'], dress: [['#9db9d6', 'ฟ้าหมอก', 'Dusty blue'], ['#c4b8a6', 'ทราย', 'Sand'], ['#27466f', 'กรมท่า', 'Navy']] },
     sage: { name: 'ขาวเสจ', dots: ['#6d7355', '#c8c2ac', '#f3efe0'], dress: [['#a9b494', 'เขียวเสจ', 'Sage'], ['#cdbfa3', 'แชมเปญ', 'Champagne'], ['#5d6b43', 'เขียวมะกอก', 'Olive']] },
@@ -161,8 +161,8 @@
     const box = el('input', { type: 'text', inputMode: 'numeric', 'aria-label': all ? 'ขนาดเป็นเปอร์เซ็นต์' : 'ขนาดตัวหนังสือ', maxLength: 4 });
     const show = () => { const n = all ? s() : Type.now(k)?.px || 0; box.value = Math.round(n) + (all ? '%' : ''); minus.disabled = s() <= 50; plus.disabled = s() >= 220; };
     // ชนขอบการ์ดแล้วเก็บเท่าที่พอดีจริง กดลดครั้งต่อไปจะได้เห็นผลทันที
-    const to = v => { const want = clampSize(v); setLook(k, { s: want }, 'size'); const r = all ? 1 : Type.now(k)?.part ?? 1; if (r < .995) { setLook(k, { s: clampSize(Math.max(Math.min(want, 100), want * r)) }, 'size'); if (!full) toast.ok('ใหญ่สุดเท่าที่พื้นที่ตรงนี้มีแล้ว'); full = true; } else full = false; show(); };
-    const by = n => n > 0 && !all && Type.now(k).part < .995 ? toast.ok('ใหญ่สุดเท่าที่พื้นที่ตรงนี้มีแล้ว') : all ? to(s() + n * 5) : to((Math.round(Type.now(k).px) + n) / unit);
+    const to = v => { const want = clampSize(v); setLook(k, { s: want }, 'size'); const r = all ? 1 : Type.now(k)?.part ?? 1; if (r < .995) { setLook(k, { s: clampSize(Math.max(Math.min(want, 100), want * r)) }, 'size'); if (!full) toast.ok('ใหญ่สุดแล้ว ใหญ่กว่านี้จะชนภาพหรือขอบ'); full = true; } else full = false; show(); };
+    const by = n => n > 0 && !all && Type.now(k).part < .995 ? toast.ok('ใหญ่สุดแล้ว ใหญ่กว่านี้จะชนภาพหรือขอบ') : all ? to(s() + n * 5) : to((Math.round(Type.now(k).px) + n) / unit);
     const hold = (b, n) => { let t = 0; const stop = () => { clearTimeout(t); t = 0; }; b.onpointerdown = () => { const go = w => t = setTimeout(() => { if (b.disabled) return; by(n); go(70); }, w); go(420); }; b.onpointerup = b.onpointerleave = b.onpointercancel = stop; b.onclick = () => by(n); };
     const minus = el('button', { type: 'button', 'aria-label': 'เล็กลง' }, '−'), plus = el('button', { type: 'button', 'aria-label': 'ใหญ่ขึ้น' }, '+'); hold(minus, -1); hold(plus, 1);
     box.onfocus = () => box.select(); box.onkeydown = e => { if (e.key === 'Enter') box.blur(); if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); by(e.key === 'ArrowUp' ? 1 : -1); } };
@@ -288,6 +288,7 @@
       open('ข้อมูลงาน', { kind: 'info', arg: from }, from === 'date' && styler('date'),
         el('div', { className: 'pair' }, name('th', 'name1', 'ชื่อคนแรก'), name('th', 'name2', 'ชื่อคนที่สอง')),
         el('div', { className: 'pair' }, name('en', 'name1', 'ชื่ออังกฤษคนแรก'), name('en', 'name2', 'ชื่ออังกฤษคนที่สอง')),
+        /[ก-๙]/.test(words('en', 'name1') + words('en', 'name2')) && el('p', { className: 'tip' }, 'ชื่ออังกฤษยังเป็นตัวไทย พิมพ์เป็น A-Z เพื่อให้แขกที่กด EN อ่านได้'),
         el('div', { className: 'pair' }, field('วันแต่งงาน', el('input', { type: 'date', id: 'ed-day', value: day, onchange: e => e.target.value && setDate(e.target.value, parts()[1]) })), field('เวลาเริ่ม', el('input', { type: 'time', id: 'ed-time', value: time, onchange: e => e.target.value && setDate(parts()[0], e.target.value) }))),
         el('p', { className: 'tip' }, 'วันที่บนการ์ด นาฬิกานับถอยหลัง และวันสุดท้ายที่ให้ตอบรับ (30 วันก่อนงาน) เปลี่ยนตามให้เอง'),
         mapField(), el('button', { type: 'button', className: 'quiet', onclick: restart }, 'เริ่มทำการ์ดใหม่'));
@@ -607,7 +608,7 @@
     const named = kept && `การ์ดของ ${wish.a} & ${wish.b}`, goOn = () => { chosen(); location.reload(); };
     const swap = () => { const same = wish.skin === themeOf(d().skin || 'rose'), nm = wish.skin === 'rose' ? 'สวนกุหลาบ' : SKINS[wish.skin].name;
       const ok = el('button', { type: 'button', className: 'main', onclick: () => { if (same) return goOn(); if (!usable(wish.skin)) return turn(pick); d().skin = wish.skin; if (!d().ownDress) dressUp(d(), SKINS[wish.skin].dress); if (!Draft.write()) return toast.bad('เครื่องนี้เก็บเพิ่มไม่ได้ ลบรูปที่ไม่ใช้ออกก่อน'); Cloud.later(); try { sessionStorage['wedding-env'] = '1'; } catch { } goOn(); } }, same ? 'ทำการ์ดต่อ' : 'ใช้ธีมนี้ แล้วเปิดซองดู');
-      turn(el('div', { className: 'swap' }, el('img', { src: `/shots/${wish.skin}-hero.webp`, width: 585, height: 1266, alt: '' }), el('h1', {}, ...(same ? [el('span', {}, `ธีม${nm}`), ' ', el('span', {}, 'ใช้อยู่แล้ว')] : [el('span', {}, 'เปลี่ยนเป็นธีม'), el('span', {}, nm)])), el('p', { className: 'sub' }, same ? named : `${named} ข้อความกับรูปอยู่ครบ${Cloud.me?.slug ? ' แขกที่มีลิงก์จะเห็นธีมใหม่ทันที' : ''}`), ok, el('button', { type: 'button', className: 'quiet', onclick: () => turn(pick) }, 'ดูธีมอื่น'))); };
+      turn(el('div', { className: 'swap' }, el('img', { src: `/shots/${wish.skin}-hero.webp?v=2`, width: 585, height: 1266, alt: '' }), el('h1', {}, ...(same ? [el('span', {}, `ธีม${nm}`), ' ', el('span', {}, 'ใช้อยู่แล้ว')] : [el('span', {}, 'เปลี่ยนเป็นธีม'), el('span', {}, nm)])), el('p', { className: 'sub' }, same ? named : `${named} ข้อความกับรูปอยู่ครบ${Cloud.me?.slug ? ' แขกที่มีลิงก์จะเห็นธีมใหม่ทันที' : ''}`), ok, el('button', { type: 'button', className: 'quiet', onclick: () => turn(pick) }, 'ดูธีมอื่น'))); };
     const pick = el('div', { className: 'pick' }, home(), ...(kept ? [el('div', { className: 'onhand' }, el('p', {}, named), bin(), el('button', { type: 'button', className: 'main', onclick: goOn }, 'ทำต่อ'))] : []), el('h1', {}, 'เลือกธีมการ์ดของคุณ'), el('p', { className: 'sub' }, 'เปลี่ยนทีหลังได้ ข้อความกับรูปไม่หาย'), trial(), shelf());
     // แท็บตัวอย่างเรียกกลับมาเมื่อลูกค้ากด "เลือกธีมนี้"
     window.pickTheme = id => { if (SKINS[id] && start.isConnected) choose(id); };
@@ -631,7 +632,7 @@
       const badge = k => el('b', { className: 'badge ' + k }, ...(k === 'hot' ? [icon(I.flame)] : []), k === 'hot' ? 'HOT' : 'NEW');
       const empty = (t, label, fn) => el('div', { className: 'none' }, el('p', {}, t), el('button', { type: 'button', onclick: fn }, label));
       const card = t => { const href = `/preview/${t.id}${wish.a && wish.b ? '?' + new URLSearchParams({ a: wish.a, b: wish.b }) : ''}`, see = (p, ...k) => el('a', { href, target: '_blank', rel: 'opener', ...p }, ...k);
-        return el('article', {}, see({ className: 'shot', tabIndex: -1, 'aria-hidden': 'true' }, el('img', { src: `/shots/${t.id}-hero-s.webp`, width: 585, height: 1266, alt: '', loading: 'lazy' })), t.tags?.length ? el('span', { className: 'badges', 'aria-hidden': 'true' }, ...t.tags.map(k => badge(k))) : null, el('h2', {}, t.name, ...(t.tags || []).map(k => el('span', { className: 'sr' }, k === 'hot' ? ' มาแรง' : ' ธีมใหม่'))), el('p', {}, t.kind),
+        return el('article', {}, see({ className: 'shot', tabIndex: -1, 'aria-hidden': 'true' }, el('img', { src: `/shots/${t.id}-hero-s.webp?v=2`, width: 585, height: 1266, alt: '', loading: 'lazy' })), t.tags?.length ? el('span', { className: 'badges', 'aria-hidden': 'true' }, ...t.tags.map(k => badge(k))) : null, el('h2', {}, t.name, ...(t.tags || []).map(k => el('span', { className: 'sr' }, k === 'hot' ? ' มาแรง' : ' ธีมใหม่'))), el('p', {}, t.kind),
           see({ className: 'see', 'aria-label': `ดูตัวอย่างธีม${t.name} เปิดแท็บใหม่` }, 'ดูตัวอย่าง', icon(I.out)), el('button', { type: 'button', 'data-pick': t.id, 'aria-label': `เลือกธีม${t.name}`, onclick: () => choose(t.id) }, 'เลือกธีมนี้')); };
       function draw(r) {
         kinds.replaceChildren(...[{ id: '', name: 'ทั้งหมด' }, ...(r.tags || []), ...r.cats].map(c => el('button', { type: 'button', 'data-cat': c.id, ...(c.id === 'new' ? { className: 'tag new', 'aria-label': 'ธีมใหม่' } : c.id === 'pop' ? { className: 'tag pop' } : {}), 'aria-pressed': String(r.cat === c.id), onclick: () => go({ cat: c.id, page: 1 }) }, ...(c.id === 'pop' ? [icon(I.flame)] : []), c.name)));

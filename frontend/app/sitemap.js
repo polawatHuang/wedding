@@ -6,7 +6,7 @@ export default async function sitemap() {
   const list = await articles();
   return [
     { url: `${SITE}/`, changeFrequency: 'weekly', priority: 1, images: [`${SITE}/home.jpg`] },
-    ...THEMES.map(({ id }) => ({ url: `${SITE}/themes/${id}`, changeFrequency: 'monthly', priority: 0.8, images: [`${SITE}/studio/og/${id}.jpg`, `${SITE}/shots/${id}-hero.webp`] })),
+    ...THEMES.map(({ id }) => ({ url: `${SITE}/themes/${id}`, changeFrequency: 'monthly', priority: 0.8, images: [`${SITE}/studio/og/${id}.jpg`, `${SITE}/shots/${id}-hero.webp?v=2`] })),
     ...['games', 'services', 'reviews', 'about', 'contact'].map((p) => ({ url: `${SITE}/${p}`, changeFrequency: 'monthly', priority: 0.6 })),
     ...(list.length ? [{ url: `${SITE}/articles`, lastModified: list[0].updated_at, changeFrequency: 'weekly', priority: 0.7 }] : []),
     ...list.map((a) => ({ url: `${SITE}/articles/${a.slug}`, lastModified: a.updated_at, changeFrequency: 'monthly', priority: 0.7, ...(a.cover && { images: [new URL(picture(a.cover), SITE).href] }) })),

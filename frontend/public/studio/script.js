@@ -310,10 +310,10 @@ const Acts = (() => {
   let at = 0, timer = 0, q = 0;
   acts.forEach(a => $$('.ln', a).forEach((e, i) => e.style.setProperty('--j', i))); acts[0].classList.add('first');
   // ชื่อยาวหรือข้อความหลายบรรทัดต้องไม่ล้นกล่อง จึงย่อจากใหญ่สุดลงมาจนพอดี (วัดด้วย offset เพราะไม่ถูกแอนิเมชันรบกวน)
-  function fits(a, px) {
+  function fits(a, px, slack = 0) {
     a.style.fontSize = px + 'px'; const L = $$('.ln', a).filter(e => e.offsetHeight); if (!L.length) return true;
     const y = e => { let t = 0; for (; e && e !== a; e = e.offsetParent) t += e.offsetTop; return t; }, top = Math.min(...L.map(y)), end = Math.max(...L.map(e => y(e) + e.offsetHeight));
-    return end - top <= a.clientHeight && (a.classList.contains('row') ? L.reduce((n, e) => n + e.offsetWidth, px * .4) <= a.clientWidth : L.every(e => e.scrollWidth <= e.clientWidth + 1 && e.offsetWidth <= a.clientWidth));
+    return end - top <= a.clientHeight + slack && (a.classList.contains('row') ? L.reduce((n, e) => n + e.offsetWidth, px * .4) <= a.clientWidth : L.every(e => e.scrollWidth <= e.clientWidth + 1 && e.offsetWidth <= a.clientWidth));
   }
   const size = (a, max, min = 13) => { let px = max; while (px > min && !fits(a, px)) px -= px > 40 ? 2 : 1; return px; };
   // บรรทัดที่ตั้งใจแบ่งไว้ไม่ควรขาดกลาง (1 พฤษภาคม / 2570) ยอมเล็กลงนิดก่อน ยาวเกินจริงค่อยตัดบรรทัด

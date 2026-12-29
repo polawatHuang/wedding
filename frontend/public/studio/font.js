@@ -46,7 +46,7 @@ const Type = (() => {
       const want = (st[k]?.s || 100) / 100 * ((isHead(k, b) ? G.head : G.text) || 100) / 100; if (want === 1 || !b.getClientRects().length) continue;
       const L = leaves(b).map(e => [e, parseFloat(getComputedStyle(e).fontSize)]), act = acts.find(a => a.contains(b)), at = act && parseFloat(getComputedStyle(act).fontSize), own = act?.style.fontSize; let n = want;
       const go = () => { for (const [e, px] of L) put(sized, e, 'font-size', px * n + 'px'); };
-      const ok = () => { if (act && !fits(act, at)) return false; const q = box(b); return q.left >= C.left + gap && q.right <= C.right - gap && L.every(([e]) => !e.clientWidth || e.scrollWidth <= e.clientWidth + 1); };
+      const ok = () => { if (act && !fits(act, at, act.closest('[data-print]') ? 3 : 0)) return false; /* ธีมรูปถ่าย กล่องสูงตามตัวหนังสือ เศษพิกเซลจากการปัดไม่ใช่การล้น */ const q = box(b); return q.left >= C.left + gap && q.right <= C.right - gap && L.every(([e]) => !e.clientWidth || e.scrollWidth <= e.clientWidth + 1); };
       go(); while (n > 1 && !ok()) { n = Math.max(1, n - .03); go(); } if (act) act.style.fontSize = own; real[k] = n / want;
     }
     tell();
