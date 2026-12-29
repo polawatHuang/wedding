@@ -1,3 +1,4 @@
+import Shut from './Shut.jsx';
 import { NAME, OWNER, lineUrl, tel } from '../lib/site.js';
 import { THEMES } from '../lib/themes.js';
 
@@ -22,7 +23,7 @@ export const Icon = ({ to }) => <svg className="ic" viewBox="0 0 24 24" aria-hid
 /** เมนูบทความขึ้นเองเมื่อมีบทความแรก */
 export const pages = (news) => (news ? [PAGES[0], ['/articles', 'บทความ'], ...PAGES.slice(1)] : PAGES);
 export function Menu({ at, news }) {
-  return (<details className="menu"><summary aria-label="เมนู"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg></summary>
+  return (<details className="menu"><summary aria-label="เมนู"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16" /><path d="M4 16h16" /></svg><Shut /></summary>
     <nav aria-label="เมนู">{[...SALE, ...pages(news)].map(([u, n]) => <a key={u} href={u} aria-current={u === at ? 'page' : undefined}><Icon to={u} />{n}</a>)}<a className="mine" href="/my" aria-current={at === '/my' ? 'page' : undefined}><Icon to="/my" />งานของฉัน</a></nav></details>);
 }
 export function Bar({ at, news }) {

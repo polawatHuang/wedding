@@ -141,3 +141,16 @@ body:has(.lp){--toast-top:84px}
 
 /* การ์ดที่ทำค้างไว้ และคำที่ลดความลังเลใต้ปุ่มแรก */
 .lp .resume{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:8px 8px 8px 18px;border-radius:99px;background:#fffdfa;color:#4b1420;text-decoration:none;box-shadow:0 8px 24px -10px #4a1a1c80;max-width:460px}.lp .resume span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.lp .resume b{background:#8c2338;color:#fff;border-radius:99px;padding:9px 20px;font-weight:600}.lp .hero .small.ease{margin-bottom:0}
+/* เปิดเมนู: ขีดสองเส้นไขว้เป็นกากบาท แผ่นคลี่จากมุมปุ่ม แล้วหัวข้อไหลลงมาทีละแถว ตอนปิดเก็บกลับเร็วกว่าเปิด จะได้ไม่ต้องรอ */
+@media(prefers-reduced-motion:no-preference){
+  .menu summary{transition:background .25s}.menu summary svg{transition:scale .2s}.menu summary:active svg{scale:.86}.menu summary path{transform-origin:12px 12px;transition:transform .38s cubic-bezier(.3,1.4,.5,1)}
+  .menu::details-content{transition:content-visibility .22s allow-discrete}.lp .topbar .menu nav{transform-origin:calc(100% - 22px) -8px;animation:mn-out .2s ease-in both}.lp .topbar .menu[open] nav{animation:mn-in .42s cubic-bezier(.2,1.15,.35,1) both}
+  .menu[open] nav a{animation:mn-row .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(60ms + 34ms*var(--k,0))}.menu[open] nav a .ic{animation:mn-ic .5s cubic-bezier(.3,1.6,.5,1) both;animation-delay:calc(110ms + 34ms*var(--k,0))}
+  .menu nav a:nth-child(2){--k:1}.menu nav a:nth-child(3){--k:2}.menu nav a:nth-child(4){--k:3}.menu nav a:nth-child(5){--k:4}.menu nav a:nth-child(6){--k:5}.menu nav a:nth-child(7){--k:6}.menu nav a:nth-child(8){--k:7}
+  .lp .topbar .menu a.mine{position:relative;overflow:hidden}.menu[open] a.mine::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,#fff0 35%,#fffb 50%,#fff0 65%);animation:mn-shine .8s .55s ease-out both;pointer-events:none}
+}
+.menu[open] summary path:first-child{transform:rotate(45deg) translateY(4px)}.menu[open] summary path:last-child{transform:rotate(-45deg) translateY(-4px)}.menu summary path{transform-origin:12px 12px}
+@keyframes mn-in{from{opacity:0;transform:scale(.55) translateY(-10px)}35%{opacity:1}}@keyframes mn-out{from{opacity:1}to{opacity:0;transform:scale(.82) translateY(-8px)}}@keyframes mn-row{from{opacity:0;transform:translate(14px,-6px)}}@keyframes mn-ic{from{transform:scale(.3) rotate(-25deg)}}@keyframes mn-shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+/* ม่านเต็มจอเป็นส่วนหนึ่งของปุ่มเมนู แตะที่ว่างจึงแค่ปิดเมนู ไม่ทะลุไปกดปุ่มข้างหลัง */
+.menu[open] summary::before{content:"";position:fixed;inset:0;height:100dvh;background:#2b06104d;cursor:default}.menu[open] summary svg{position:relative}.menu nav{z-index:1}
+@media(prefers-reduced-motion:no-preference){.menu[open] summary::before{animation:mn-veil .3s ease-out both}}@keyframes mn-veil{from{opacity:0}}
