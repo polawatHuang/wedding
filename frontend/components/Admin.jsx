@@ -1,4 +1,5 @@
 'use client';
+import { isOver, thaiDay } from '../lib/day.js';
 import { fresh, latest } from '../lib/catalog.js';
 import { THEMES } from '../lib/themes.js';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
@@ -37,7 +38,7 @@ function Panel({ ask, api, token, out }) {
   }, []);
   return (
     <Desk tab={tab} go={go} wait={o?.totals.review ?? 0} free={o?.settings.free} out={out}>
-      {tab === 'home' && <>{o ? <Kpi t={o.totals} go={go} /> : <div className="kpi" aria-hidden="true">{[1, 2, 3, 4].map((i) => <div key={i} />)}</div>}{o && <Beta ask={ask} on={o.settings.free} ready={Boolean(o.settings.promptpay)} changed={load} />}<Stats ask={ask} /></>}
+      {tab === 'home' && <>{o ? <Kpi t={o.totals} go={go} /> : <div className="kpi" aria-hidden="true">{[1, 2, 3, 4].map((i) => <div key={i} />)}</div>}{o && <Beta ask={ask} on={o.settings.free} until={o.settings.free_until} ready={Boolean(o.settings.promptpay)} changed={load} />}<Stats ask={ask} /></>}
       {tab === 'pay' && <Pay ask={ask} api={api} token={token} changed={load} />}{tab === 'codes' && <Codes ask={ask} />}{tab === 'cards' && <Cards ask={ask} changed={load} />}{tab === 'hot' && o && <Hot ask={ask} o={o} changed={load} />}{tab === 'news' && <News ask={ask} api={api} token={token} />}{tab === 'praise' && <Praise ask={ask} />}{tab === 'set' && o && <Settings ask={ask} api={api} o={o} changed={load} />}{tab === 'team' && <Team ask={ask} />}{tab === 'log' && <Log ask={ask} />}
     </Desk>);
 }
@@ -145,11 +146,17 @@ function Hot({ ask, o, changed }) {
     <p className="tip">ป้าย NEW ติดเองกับธีมใหม่สุด {isNew.size} ธีม และหายไปเมื่อครบ 30 วัน: {LIVE.filter((t) => isNew.has(t.id)).map((t) => t.name).join(', ') || 'ตอนนี้ไม่มี'}</p></section>);
 }
 /** สวิตช์ Open Beta อยู่หน้าภาพรวม ทุกหน้ามีป้ายบอกสถานะที่หัวจอ เพราะกระทบรายได้ทั้งร้าน */
-function Beta({ ask, on, ready, changed }) {
+function Beta({ ask, on, until, ready, changed }) {
   const [sure, setSure] = useState(false); const [busy, setBusy] = useState(false);
-  const go = async () => { setSure(false); setBusy(true); try { await ask('/settings', { method: 'PUT', body: { free: !on } }); await changed(); toast.ok(on ? 'ปิด Open Beta แล้ว เริ่มเก็บเงิน' : 'เปิด Open Beta แล้ว ลูกค้าใช้ฟรีได้เลย'); } catch (e) { oops(e); } setBusy(false); };
-  return (<section className={on ? 'betabox on' : 'betabox'}><div><h2 id="beta-t">Open Beta {on ? 'เปิดอยู่' : 'ปิดอยู่'}</h2><p>{on ? 'ลูกค้าสร้างลิงก์ส่งแขกได้ฟรี ไม่ต้องจ่ายเงิน' : 'ลูกค้าต้องจ่ายเงินก่อนสร้างลิงก์ส่งแขก'}</p></div>
+  const go = async () => { setSure(false); setBusy(true); try { await ask('/settings', { method: 'PUT', body: on ? { free: false } : { free: true, free_until: day } }); await changed(); toast.ok(on ? 'ปิด Open Beta แล้ว เริ่มเก็บเงิน' : 'เปิด Open Beta แล้ว ลูกค้าใช้ฟรีได้เลย'); } catch (e) { oops(e); } setBusy(false); };
+  // ปิดเพราะเลยวันที่ตั้งไว้ ต้องบอกให้รู้ว่าระบบปิดเอง และไม่เอาวันเก่ามาใส่ให้ตอนเปิดใหม่
+  const over = isOver(until); const [day, setDay] = useState(over ? '' : until || ''); const today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+  const keep = async (d) => { setBusy(true); try { await ask('/settings', { method: 'PUT', body: { free_until: d } }); setDay(d); await changed(); toast.ok(d ? `ใช้ฟรีถึงสิ้นวันที่ ${thaiDay(d)}` : 'ไม่กำหนดวันแล้ว ฟรีจนกว่าจะปิดเอง'); } catch (e) { oops(e); } setBusy(false); };
+  return (<section className={on ? 'betabox on' : 'betabox'}><div><h2 id="beta-t">Open Beta {on ? 'เปิดอยู่' : 'ปิดอยู่'}</h2><p>{on ? `ลูกค้าสร้างลิงก์ส่งแขกได้ฟรี ${until ? `ถึงสิ้นวันที่ ${thaiDay(until)}` : 'จนกว่าคุณจะปิดเอง'}` : `${over ? `ช่วงทดลองหมดเมื่อ ${thaiDay(until)} ` : ''}ลูกค้าต้องจ่ายเงินก่อนสร้างลิงก์ส่งแขก`}</p></div>
     <button type="button" role="switch" aria-checked={on} aria-labelledby="beta-t" disabled={busy} onClick={() => setSure(!sure)}><i /></button>
+    {(on || sure) && <form className="until" onSubmit={(e) => { e.preventDefault(); if (on) keep(day); }}><label htmlFor="beta-d">ใช้ฟรีถึงสิ้นวันที่</label><input id="beta-d" type="date" value={day} min={today} onChange={(e) => setDay(e.target.value)} />
+      {on && day !== until && day && <button className="main" disabled={busy}>บันทึกวัน</button>}{day && <button type="button" className="soft" disabled={busy} onClick={() => (on && until ? keep('') : setDay(''))}>ไม่กำหนดวัน</button>}
+      <p className="tip">{day ? 'พ้นวันนี้แล้วระบบเริ่มเก็บเงินเอง การ์ดที่สร้างลิงก์ไปแล้วใช้ต่อได้ฟรี' : 'ยังไม่กำหนดวัน ฟรีจนกว่าจะปิดเอง'}</p>{on && until && !ready && <p className="note">ใส่พร้อมเพย์ในเมนู “ตั้งค่า” ก่อนวันสิ้นสุด ไม่งั้นลูกค้าใหม่จะจ่ายเงินและส่งการ์ดไม่ได้</p>}</form>}
     {sure && <div className="ask"><p>{on ? 'ปิดแล้วเริ่มเก็บเงินทันที การ์ดที่สร้างลิงก์ไปแล้วใช้ต่อได้ฟรี' : 'เปิดแล้วทุกคนสร้างลิงก์ส่งแขกได้ฟรีทันที'} หน้าขายเปลี่ยนตามใน 5 นาที</p>{on && !ready && <p className="note">ยังไม่ได้ใส่พร้อมเพย์ในเมนู “ตั้งค่า” ถ้าปิดตอนนี้ลูกค้าจะจ่ายเงินและส่งการ์ดไม่ได้</p>}<button type="button" className="main" onClick={go}>{on ? 'ปิด Open Beta' : 'เปิด Open Beta'}</button><button type="button" className="soft" onClick={() => setSure(false)}>ยกเลิก</button></div>}
     </section>);
 }
@@ -189,7 +196,7 @@ function Team({ ask }) {
         : <div className="links">{a.me ? <><button type="button" className="soft" onClick={() => start({ k: 'mine', id: a.id })}>เปลี่ยนรหัสผ่าน</button>{a.twofa !== undefined && <button type="button" className={a.twofa ? 'soft' : 'main'} onClick={() => start({ k: 'two', id: a.id })}>{a.twofa ? 'ปิดรหัส 2 ชั้น' : 'เปิดรหัส 2 ชั้น'}</button>}</> : <><button type="button" className="soft" onClick={() => start({ k: 'reset', id: a.id })}>ตั้งรหัสใหม่</button><button type="button" className="soft" onClick={() => start({ k: 'del', id: a.id })}>ลบ</button></>}</div>}</article>)}</section>);
 }
 const DID = { login: 'เข้าสู่ระบบ', 'free.on': 'เปิด Open Beta', 'free.off': 'ปิด Open Beta เริ่มเก็บเงิน', 'settings.save': 'แก้ตั้งค่า', 'payment.approve': 'อนุมัติสลิป', 'payment.reject': 'ไม่อนุมัติสลิป', 'payment.refund': 'บันทึกคืนเงิน', 'code.add': 'สร้างโค้ด', 'code.on': 'เปิดโค้ด', 'code.off': 'ปิดโค้ด', 'code.payout': 'บันทึกจ่ายค่าคอม', 'card.grant': 'ให้ใช้การ์ดฟรี', 'card.delete': 'ลบการ์ด', 'news.add': 'เขียนบทความ', 'news.save': 'แก้บทความ', 'news.on': 'เผยแพร่บทความ', 'news.off': 'เอาบทความลง', 'news.delete': 'ลบบทความ', 'review.add': 'เพิ่มรีวิว', 'review.live': 'แสดงรีวิว', 'review.wait': 'พักรีวิวไว้ตรวจ', 'review.hidden': 'ซ่อนรีวิว', 'review.delete': 'ลบรีวิว', 'admin.add': 'เพิ่มผู้ดูแล', 'admin.reset': 'ตั้งรหัสใหม่ให้', 'admin.delete': 'ลบผู้ดูแล', 'password.change': 'เปลี่ยนรหัสผ่านตัวเอง', 'twofa.on': 'เปิดรหัส 2 ชั้น', 'twofa.off': 'ปิดรหัส 2 ชั้น', 'login.block': 'มีคนเดารหัสผิดหลายครั้ง พักการเข้าของชื่อ' };
-const FIELD = { price: 'ราคา', promptpay: 'พร้อมเพย์', account_name: 'ชื่อบัญชี', contact: 'ช่องทางติดต่อ', seller: 'ชื่อผู้ขาย', receiver_type: 'ประเภทบัญชี', receiver_number: 'เลขบัญชีในสลิป', slip2go_url: 'Slip2Go URL', slip2go_secret: 'Slip2Go Secret', line_channel: 'LINE Channel ID', line_secret: 'LINE Channel secret', line_oa: 'LINE OA', minimax_key: 'MiniMax API key', chat_model: 'โมเดลผู้ช่วย AI', chat_daily: 'โควตาผู้ช่วย AI', facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', x: 'X' };
+const FIELD = { free_until: 'วันสิ้นสุดช่วงทดลอง', price: 'ราคา', promptpay: 'พร้อมเพย์', account_name: 'ชื่อบัญชี', contact: 'ช่องทางติดต่อ', seller: 'ชื่อผู้ขาย', receiver_type: 'ประเภทบัญชี', receiver_number: 'เลขบัญชีในสลิป', slip2go_url: 'Slip2Go URL', slip2go_secret: 'Slip2Go Secret', line_channel: 'LINE Channel ID', line_secret: 'LINE Channel secret', line_oa: 'LINE OA', minimax_key: 'MiniMax API key', chat_model: 'โมเดลผู้ช่วย AI', chat_daily: 'โควตาผู้ช่วย AI', facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok', youtube: 'YouTube', x: 'X' };
 const what = (r) => { if (r.action === 'settings.save') return r.target.split(',').map((k) => FIELD[k] || k).join(', '); if (r.names) return r.names; return r.action.startsWith('payment.') ? `รายการ ${r.target}` : r.action.startsWith('card.') ? `รหัส ${r.target}` : r.target; };
 function Log({ ask }) {
   const [list, setList] = useState(null); const [more, setMore] = useState(false);

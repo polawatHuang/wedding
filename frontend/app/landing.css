@@ -27,17 +27,6 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}body{height:auto;background:
 .lp .themes{background:#fff6f1;padding-inline:0;padding-bottom:0}.lp .themes .head{padding-inline:var(--pad);max-width:900px}
 /* มือถือปัดดูทีละแถว หน้าจะได้ไม่ยาวหกจอ และเห็นขอบใบถัดไปว่าปัดได้ */
 
-.lp .edit{background:var(--red);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(32px,7vw,110px);align-items:center;justify-content:center}.lp .edit .say{max-width:620px;justify-self:end}
-.lp .edit fieldset{margin:24px 0;display:flex;flex-wrap:wrap;gap:10px}.lp .edit legend{font-weight:600;margin-bottom:8px}.lp .edit fieldset button{display:flex;align-items:center;gap:10px;min-height:48px;border-radius:999px;border:2px solid #ffffff66;background:none;color:#fff;padding:0 18px}.lp .edit fieldset i{width:22px;height:22px;border-radius:50%;border:2px solid #fff}.lp .edit [aria-pressed=true]{background:#fff;color:var(--wine);border-color:#fff}
-.lp .edit .go{background:#fff;color:var(--wine);margin-top:26px}.lp .edit .go:hover{background:#ffe6da}
-.ecard{position:relative;aspect-ratio:9/14.5;border-radius:26px;overflow:hidden;box-shadow:0 40px 80px -20px #2b0610b0;color:#7c1426;background:#f3bfb0}.s-lavender{color:#3b1d66}.s-blue{color:#143a66}.s-sage{color:#3a4022}
-.scene,.scene img{position:absolute;inset:0;width:100%;height:100%}.scene img{object-fit:cover;object-position:50% 80%}.scene .fr{object-fit:fill;}.scene.new{animation:lp-wipe .9s cubic-bezier(.4,0,.3,1) both}@keyframes lp-wipe{from{clip-path:circle(0 at var(--x) var(--y))}to{clip-path:circle(1500px at var(--x) var(--y))}}
-.ecard .txt{position:absolute;inset:6% 17% auto;display:grid;justify-items:center;text-align:center;z-index:2;transition:color .5s}.ecard .txt b{font:400 34px/1 'Pinyon Script',cursive}.ecard .txt p{font-size:16px;margin-top:8px}
-.ecard input{width:100%;text-align:center;border:2px dashed currentColor;border-radius:12px;background:#ffffff52;color:inherit;font:700 32px/1.6 Charmonman,cursive;height:70px;padding:0 6px}.ecard input::placeholder{color:inherit;opacity:1}
-.f-classic input,button.f-classic{font-family:Trirong,serif!important}.f-modern input,button.f-modern{font-family:'Noto Serif Thai',serif!important;font-weight:300!important}button.f-script{font-family:Charmonman,cursive;font-weight:700}
-.ecard .pair{position:absolute;z-index:1;left:50%;bottom:9%;height:42%;transform:translateX(-50%)}
-.lp .edit .duo{display:flex;flex-wrap:wrap;gap:0 40px}.lp .edit .duo fieldset{margin-top:6px;gap:4px}.lp .edit .dots button{padding:0;width:48px;justify-content:center;border-color:transparent}.lp .edit .dots i{width:30px;height:30px}
-@media(max-width:899px){.lp .edit{grid-template-columns:1fr;gap:0}.lp .edit .say{display:contents}.lp .edit .say>:nth-child(n+3){order:3}.lp .edit .say>.wear{order:2}.ecard{order:1;width:min(100%,340px);margin:26px auto 0}.lp .edit fieldset{margin:20px 0 0}.lp .edit .say>p:nth-child(n+3){margin-top:22px}.lp .edit .go{width:100%}}
 
 .lp .party{background:#220a14;color:#ffeadf}.arena{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:end;max-width:1240px;margin:auto}.lp .party .head,.party>:is(.pick,.how,.allin){max-width:1240px;margin-inline:auto}.lp .party .head p{max-width:40em}
 .bigscr{min-height:0}.lp .bigscr{height:auto;padding:clamp(18px,3vw,40px);border-radius:18px;border:10px solid #0d0408;background:radial-gradient(90% 80% at 50% 100%,#8c2338,#4a1023 60%,#300a18);display:grid;justify-items:center;text-align:center;gap:10px;font-size:inherit}

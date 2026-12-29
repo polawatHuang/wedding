@@ -1,3 +1,4 @@
+import { till } from '../../lib/day.js';
 import '../landing.css';
 import '../pages.css';
 import Script from 'next/script';
@@ -15,7 +16,7 @@ export const metadata = meta(SITE, '/services', 'บริการของเ�
 const Shot = ({ id, alt }) => <img className="ph" src={`/shots/${id}.webp`} width="640" height="900" alt={alt} loading="lazy" />;
 
 export default async function Page() {
-  const { price, free, line, social, news } = await shop(); const baht = price.toLocaleString('en-US');
+  const { price, free, until, line, social, news } = await shop(); const baht = price.toLocaleString('en-US');
   const List = ({ items }) => <ul>{items.map((x) => <li key={x}>{x}</li>)}</ul>;
   return (<div className="lp">
     <Ld data={{ '@context': 'https://schema.org', '@type': 'Service', serviceType: 'การ์ดแต่งงานออนไลน์', url: `${SITE}/services`, provider: { '@type': 'Organization', '@id': `${SITE}/#org`, name: NAME }, areaServed: 'TH', hasOfferCatalog: { '@type': 'OfferCatalog', name: 'บริการของเรา', itemListElement: SERVICES.map(([n]) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: n } })) } }} />
@@ -27,6 +28,6 @@ export default async function Page() {
         <section className="act eve"><img className="bg" src={`${A}palace/palms.webp`} alt="" loading="lazy" /><div className="tx"><p className="when">ระหว่างรอวันงาน</p><h2>ตอบรับและดูแลแขก</h2><p>แขกตอบในการ์ด คุณเปิดดูยอดได้ทุกเมื่อ ไม่ต้องไล่ถามทีละคน</p><List items={SERVICES[1][1]} /><a className="go" href="/create#themes">ลองทำการ์ด</a></div>
           <div className="art tally"><Shot id="palace-rsvp" alt="แขกตอบรับคำเชิญ ธีมวังทองยามเย็น" /><ul aria-label="ตัวอย่างคำตอบของแขก"><li><b>แก๊งมัธยม</b> มา 4 คน</li><li><b>คุณป้าสมศรี</b> มา 2 คน</li><li><b>พี่บอล</b> มา 1 คน</li><li className="sum">รวมมา <b>7</b> คน</li></ul><small>ตัวอย่าง</small></div></section>
         <section className="act dark"><img className="bg" src={`${A}night/palms.webp`} alt="" loading="lazy" /><Names /><div className="tx"><p className="when">ในวันงาน</p><h2>เกมบนจอใหญ่ 3 เกม</h2><p>แขกสแกนแล้วเล่นด้วยมือถือตัวเอง คุณกดคุมจากมือถือ</p><List items={SERVICES[2][1]} /><a className="go" href="/games">เปิดห้องเกม</a></div><small className="eg">ชื่อแขกเป็นชื่อสมมติ</small></section></div>
-      <section className="sum1"><h2>{free ? 'ช่วงทดลอง ใช้ได้ฟรีทั้งสามบริการ' : `ครบทั้งสามบริการ ${baht} บาทต่องาน`}</h2><p>{free ? `ไม่ต้องจ่ายเงิน จากปกติ ${baht} บาทต่องาน` : 'จ่ายครั้งเดียว ทำการ์ดให้เสร็จก่อนแล้วค่อยจ่ายตอนส่งแขก'}</p><div className="acts"><a className="go big" href="/create#themes">เลือกธีมการ์ด</a><a className="go big ghost" href="/contact">ถามเราก่อน</a></div></section></main>
+      <section className="sum1"><h2>{free ? `ช่วงทดลอง ใช้ได้ฟรีทั้งสามบริการ${till(until)}` : `ครบทั้งสามบริการ ${baht} บาทต่องาน`}</h2><p>{free ? `ไม่ต้องจ่ายเงิน จากปกติ ${baht} บาทต่องาน` : 'จ่ายครั้งเดียว ทำการ์ดให้เสร็จก่อนแล้วค่อยจ่ายตอนส่งแขก'}</p><div className="acts"><a className="go big" href="/create#themes">ทำการ์ดฟรี</a><a className="go big ghost" href="/contact">ถามเราก่อน</a></div></section></main>
     <Foot line={line} social={social} news={news} /><Script src="/studio/track.js?v=2" data-api={api()} strategy="afterInteractive" /><Script src="/studio/chat.js" strategy="lazyOnload" /></div>);
 }

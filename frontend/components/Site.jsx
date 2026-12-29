@@ -3,7 +3,7 @@ import { THEMES } from '../lib/themes.js';
 
 /* แถบบน เมนูมือถือ และท้ายเว็บ ใช้ร่วมกันทุกหน้าที่ขายของ */
 export const PAGES = [['/services', 'บริการ'], ['/about', 'เกี่ยวกับเรา'], ['/contact', 'ติดต่อเรา']];
-// ปุ่ม "เลือกธีมการ์ด" อยู่ข้างเมนูเสมอ เมนูจึงไม่ต้องมี "ธีม" ซ้ำ ใช้ที่ว่างให้เสียงจากลูกค้าแทน
+// ปุ่ม "ทำการ์ดฟรี" อยู่ข้างเมนูเสมอ เมนูจึงไม่ต้องมี "ธีม" ซ้ำ ใช้ที่ว่างให้เสียงจากลูกค้าแทน
 const SALE = [['/reviews', 'รีวิวจากลูกค้า'], ['/games', 'เกม'], ['/#price', 'ราคา']];
 
 // ไอคอนลายเส้นน้ำหนักเดียวกันทุกอัน กวาดตาหาเมนูบนจอเล็กได้เร็วกว่าอ่านทีละบรรทัด
@@ -26,7 +26,7 @@ export function Menu({ at, news }) {
     <nav aria-label="เมนู">{[...SALE, ...pages(news)].map(([u, n]) => <a key={u} href={u} aria-current={u === at ? 'page' : undefined}><Icon to={u} />{n}</a>)}<a className="mine" href="/my" aria-current={at === '/my' ? 'page' : undefined}><Icon to="/my" />งานของฉัน</a></nav></details>);
 }
 export function Bar({ at, news }) {
-  return (<header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ">{[...SALE, ...pages(news)].map(([u, n]) => <a key={u} href={u} aria-current={u === at ? 'page' : undefined}>{n}</a>)}</nav><a className="login plain" href="/my" aria-current={at === '/my' ? 'page' : undefined}><Icon to="/my" />งานของฉัน</a><a className="go" href="/create#themes">เลือกธีมการ์ด</a><Menu at={at} news={news} /></header>);
+  return (<header className="topbar"><a className="brand" href="/"><img src="/brand/header-wine.svg" width="165" height="52" alt={NAME} /></a><nav aria-label="หัวข้อ">{[...SALE, ...pages(news)].map(([u, n]) => <a key={u} href={u} aria-current={u === at ? 'page' : undefined}>{n}</a>)}</nav><a className="login plain" href="/my" aria-current={at === '/my' ? 'page' : undefined}><Icon to="/my" />งานของฉัน</a><a className="go" href="/create#themes">ทำการ์ดฟรี</a><Menu at={at} news={news} /></header>);
 }
 /** ปีเปลี่ยนเองตามเวลาไทย */
 export const Copyright = () => <p className="copyright" suppressHydrationWarning>© {new Date(Date.now() + 7 * 36e5).getUTCFullYear()} {NAME} สงวนลิขสิทธิ์</p>;

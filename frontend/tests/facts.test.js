@@ -1,3 +1,4 @@
+import { isOver, till } from '../lib/day.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { facts, plain } from '../lib/facts.js';
@@ -15,3 +16,7 @@ test('มี 1,000 ธีม ข้อความยังไม่ยาวเ
 });
 test('ข้อความจากหน้าเว็บอ่านรู้เรื่อง', () => assert.equal(plain([el('p', 'ก', el('b', 'ข')), el('p', 'ค')]), 'กข\nค\n'));
 test('ข้อความในกลุ่มที่ไม่มีแท็กครอบต้องไม่ทำให้อ่านพัง', () => assert.equal(plain(el('p', 'ก', el(Symbol('fragment'), 'ข', el('a', 'ค')))), 'กขค\n'));
+test('วันจบช่วงทดลองนับถึงสิ้นวันตามเวลาไทย และบอกลูกค้าเป็น พ.ศ.', () => {
+  assert.equal(isOver('2027-01-30', Date.parse('2027-01-30T16:59:59Z')), false); assert.equal(isOver('2027-01-30', Date.parse('2027-01-30T17:00:00Z')), true); assert.equal(isOver(''), false);
+  assert.equal(till('2027-01-30').replaceAll('\u00a0', ' '), ' ถึง 30 มกราคม 2570'); assert.equal(till(''), ''); assert.ok(facts({ ...shop, until: '2027-01-30' }, []).includes('30 มกราคม 2570'));
+});

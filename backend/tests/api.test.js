@@ -26,7 +26,7 @@ before(async () => {
   const m = await import('../src/migrate.js'); await m.migrate(); await m.migrate(); // รันซ้ำต้องไม่พัง
   ({ env } = await import('../src/env.js')); ({ pool } = await import('../src/db.js'));
   // migrate 007 เปิด Open Beta ให้ แล้วลบออก เพื่อให้แต่ละข้อสลับฟรี/เก็บเงินเองได้
-  const [beta] = await pool.query("SELECT value FROM settings WHERE name = 'free'"); assert.equal(beta[0].value, 'true'); await pool.query("DELETE FROM settings WHERE name = 'free'");
+  const [beta] = await pool.query("SELECT value FROM settings WHERE name = 'free'"); assert.equal(beta[0].value, 'true'); const [end] = await pool.query("SELECT value FROM settings WHERE name = 'free_until'"); assert.equal(end[0].value, '2027-01-30'); await pool.query("DELETE FROM settings WHERE name IN ('free', 'free_until')"); // ลบวันสิ้นสุดด้วย ชุดทดสอบจะได้ไม่พังเองเมื่อเลยวันนั้น
   server = (await import('../src/app.js')).app.listen(0); await new Promise((r) => { server.once('listening', r); }); base = `http://127.0.0.1:${server.address().port}`;
 }, { timeout: 180000 });
 after(async () => { server?.close(); await pool?.end(); await db?.stop(); });
@@ -242,6 +242,22 @@ test('LINE Login: รหัสใช้ครั้งเดียว ใช้�
 const boss = async (username, password) => (await import('../src/services/auth.js')).adminLogin({ username, password }).then((r) => r.token); // ไม่ผ่าน HTTP เพราะเส้นทางเข้าสู่ระบบจำกัดจำนวนครั้ง
 const as = (t, p, method = 'GET', body) => call(`/api/admin${p}`, { method, headers: auth(t), body });
 const MY = 'a-long-test-password';
+
+test('ช่วงทดลองหมดเองเมื่อสิ้นวันที่กำหนดตามเวลาไทย', async () => {
+  const { all, forAdmin, isOver, save } = await import('../src/services/settings.js');
+  assert.equal(isOver('2027-01-30', Date.parse('2027-01-30T16:59:59Z')), false); assert.equal(isOver('2027-01-30', Date.parse('2027-01-30T17:00:00Z')), true); assert.equal(isOver(''), false);
+  const day = (n) => new Date(Date.now() + 7 * 36e5 + n * 864e5).toISOString().slice(0, 10); const set = async (b) => { await save(b); return forAdmin(); }; const passed = { code: 'day_passed', status: 400 }; /* เรียกตรง เพราะเส้นทาง HTTP จำกัดจำนวนครั้งที่บันทึก */ const conf = async () => (await call('/api/config')).body;
+  const on = await set({ free: true, free_until: day(3) }); assert.deepEqual([on.free, on.free_until], [true, day(3)]); assert.equal((await conf()).free_until, day(3));
+  await assert.rejects(set({ free_until: day(-1) }), passed); await assert.rejects(set({ free_until: '2027-02-31' }), { code: 'invalid' });
+  assert.equal((await set({ free_until: day(0) })).free, true, 'วันสุดท้ายยังฟรี');
+  // วันผ่านไปเองระหว่างที่สวิตช์ยังเปิด: ใบใหม่ต้องจ่าย และเปิดใหม่ต้องเลือกวันใหม่
+  (await all()).free_until = day(-1);
+  const c = await conf(); assert.deepEqual([c.free, c.review_first, c.free_until], [false, false, '']); assert.equal((await publish(await make(), 'trial-over')).status, 402);
+  await pool.query("UPDATE settings SET value = ? WHERE name = 'free_until'", [day(-1)]);
+  await assert.rejects(set({ free: true }), passed);
+  const again = await set({ free: true, free_until: '' }); assert.deepEqual([again.free, again.free_until], [true, '']);
+  await set({ free: false }); await pool.query("DELETE FROM settings WHERE name IN ('free', 'free_until')"); Object.assign(await all(), { free: '', free_until: '' }); // ค่าที่ระบบจำไว้ต้องกลับเป็นเดิม ข้อถัดไปจะได้ไม่เจอค่าของข้อนี้
+});
 
 test('เปิด/ปิดใช้ฟรีจากหน้าผู้ดูแล มีผลทันทีและชนะค่าใน .env', async () => {
   const t = await adminOn(); assert.equal(env.freePublish, true); assert.equal((await call('/api/config')).body.free, true);
