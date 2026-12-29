@@ -35,5 +35,5 @@ export default async function Page({ params }) {
       <section className="invite"><img src="/studio/assets/gift-front-s.webp" width="520" height="375" alt="" loading="lazy" /><h2>ใส่ชื่อสองคน แล้วเปิดซองดู</h2><p>เลือกธีมที่เข้ากับงานของคุณ ลองทำได้ฟรี ไม่ต้องสมัครสมาชิก</p><a className="go big" href="/create#themes">เลือกธีมการ์ด</a></section>
       {more.length > 0 && <section className="shelf next"><h2>อ่านต่อ</h2><ul>{more.map((x) => <li key={x.slug}><a href={`/articles/${x.slug}`}>{x.cover ? <img src={picture(x.cover)} alt="" loading="lazy" /> : <span className="blank" aria-hidden="true">JQ</span>}<div><h3>{x.title}</h3><time dateTime={x.published_at}>{thaiDay(x.published_at)}</time></div></a></li>)}</ul></section>}
     </main>
-    <Foot line={s.line} social={s.social} news={s.news} /><Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" /><Script src="/studio/chat.js" strategy="lazyOnload" /></div>);
+    <Foot line={s.line} social={s.social} news={s.news} /><Script src="/studio/track.js?v=2" data-api={api()} strategy="afterInteractive" /><Script src="/studio/chat.js" strategy="lazyOnload" /></div>);
 }

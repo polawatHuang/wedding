@@ -386,6 +386,15 @@ test('สถิติ: นับยอดรวมตามที่มาแล
   const c = await make(); await put(c, { v: 1, credit: false, text }); assert.equal((await call(`/api/cards/${c.id}`, { key: c.key })).body.draft.credit, false);
 });
 
+test('สถิติรายหน้า: นับคน ครั้ง เวลา หน้าถัดไป และคนที่ออก ไม่รับหน้าที่ไม่รู้จัก', async () => {
+  const t = await boss('boss', MY); const v = (body) => call('/api/view', { method: 'POST', body }); const of = async (k) => (await as(t, '/stats?days=1')).body.pages.find((x) => x.page === k);
+  assert.equal((await v({ page: 'home', prev: '', first: true })).status, 204); await v({ page: 'home', prev: '', first: false }); await v({ page: 'pick', prev: 'home', first: true });
+  await v({ page: 'home', secs: 10, more: false }); await v({ page: 'home', secs: 20, more: true }); await v({ page: 'home', secs: 30, more: false });
+  assert.deepEqual(await of('home'), { page: 'home', views: 2, people: 1, secs: 30, next: [{ page: 'pick', n: 1 }], left: 1 }); assert.equal((await of('pick')).left, 1);
+  for (const bad of [{ page: 'evil', prev: '', first: true }, { page: 'home', prev: 'evil', first: true }, { page: 'home', secs: 1e9, more: false }, { page: 'home', prev: '', first: true, ip: '1' }, {}]) assert.equal((await v(bad)).status, 400);
+  const hit = (step) => call('/api/hit', { method: 'POST', body: { step, source: 'direct' } }); for (const k of ['scroll', 'demo', 'pick', 'named', 'change', 'share']) assert.equal((await hit(k)).status, 204); const s = (await as(t, '/stats?days=1')).body; assert.deepEqual([s.days, s.daily.length, s.total.named, s.total.share], [1, 1, 1, 1]); assert.match(s.since, /^\d{4}-\d\d-\d\d$/);
+});
+
 test('เดารหัสผู้ดูแล: ผิดครบ 5 ครั้งถูกพัก แม้รหัสถูกก็ต้องรอ และชื่อที่ไม่มีจริงตอบเหมือนกัน', async () => {
   const { createAdmin } = await import('../src/services/auth.js'); await createAdmin('guarded', MY); const { adminLogin } = await import('../src/services/auth.js'); const go = (username, password, code) => adminLogin({ username, password, code }).then((r) => r, (e) => ({ status: e.status, code: e.code }));
   for (const u of ['guarded', 'ghost']) { for (let i = 0; i < 5; i += 1) assert.equal((await go(u, 'wrong')).status, 401); assert.deepEqual(await go(u, MY), { status: 429, code: 'locked' }); }

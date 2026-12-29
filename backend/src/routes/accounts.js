@@ -12,6 +12,8 @@ accounts.get('/articles/:slug', a.newsOne);
 accounts.get('/reviews', a.reviewLive);
 accounts.get('/codes/:code', limit(60, 10), a.codeCheck);
 accounts.post('/hit', limit(120, 10), json, a.hit);
+// คนเดียวเปิดหลายหน้าและส่งทั้งตอนเข้าและออก เพดานจึงสูงกว่า /hit
+accounts.post('/view', limit(400, 10), json, a.view);
 // มือถือหลายคนใช้ IP เดียวกัน เพดานต่อ IP จึงไม่ต่ำเกินไป ค่าใช้จ่ายรวมคุมด้วยโควตาต่อวันในหน้า /admin
 accounts.post('/chat', limit(40, 10), json, a.chatReply);
 accounts.get('/auth/line/start', limit(60, 10), a.lineStart);

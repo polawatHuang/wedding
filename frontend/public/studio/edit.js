@@ -79,7 +79,7 @@
   // พิมพ์ต่อเนื่องที่เดิมนับเป็นขั้นเดียว กดย้อนครั้งเดียวกลับทั้งประโยค
   function change(key, fn, live) {
     if (key !== lastKey || Date.now() - lastAt > 2500) { past.push(copy(d())); if (past.length > 40) past.shift(); }
-    lastKey = key; lastAt = Date.now(); future = []; fn(d()); save(); bar(); return live ? live() : applyDraft();
+    Track.hit('change'); lastKey = key; lastAt = Date.now(); future = []; fn(d()); save(); bar(); return live ? live() : applyDraft();
   }
   function step(from, to) { if (!from.length || root.classList.contains('busy')) return; /* กำลังเปลี่ยนธีมอยู่ ย้อนตอนนี้จะโดนธีมใหม่เขียนทับ */ to.push(copy(d())); Draft.data = from.pop(); lastKey = ''; save(); applyDraft(); bar(); if (view) sheets[view.kind](view.arg); }
   const words = (l, k) => k.split('.').reduce((o, i) => o?.[i], TEXT[l]);
@@ -127,10 +127,11 @@
   const title = el('h2', { id: 'ed-title' }), body = el('div', { className: 'body' }), sheet = el('section', { id: 'sheet', hidden: true, 'aria-labelledby': 'ed-title' }, el('header', {}, title, btn('ปิด', I.x, () => shut(), 'close')), body);
   const field = (label, input, extra) => el('label', { className: 'field' }, el('span', {}, label), input, extra);
   function open(name, v, ...kids) {
+    if (v.kind === 'share') { Track.hit('share'); Track.view('share'); } else if (view?.kind === 'share') Track.view('edit');
     const same = view && view.kind === v.kind && view.arg === v.arg, top = body.scrollTop; view = v; title.textContent = name; body.replaceChildren(...kids.filter(Boolean)); body.scrollTop = same ? top : 0;
     sheet.hidden = false; frame(); root.classList.add('sheet-open'); root.classList.toggle('cropping', v.kind === 'crop'); bar();
   }
-  function shut() { view = null; frame(); sheet.hidden = true; root.classList.remove('sheet-open', 'cropping'); mark(null); bar(); }
+  function shut() { if (view?.kind === 'share') Track.view('edit'); view = null; frame(); sheet.hidden = true; root.classList.remove('sheet-open', 'cropping'); mark(null); bar(); }
   function mark(e) { marked?.classList.remove('picked'); marked = e; e?.classList.add('picked'); }
   // เลื่อนให้สิ่งที่กำลังแก้พ้นแผ่นเครื่องมือ จะได้เห็นผลทันทีที่พิมพ์
   function reveal(e) { requestAnimationFrame(() => { const r = e.getBoundingClientRect(), room = innerWidth >= 1000 ? innerHeight : (sheet.hidden ? innerHeight : sheet.getBoundingClientRect().top); if (r.top < 70 || r.bottom > room - 16) scrollBy({ top: r.top - Math.max(76, (room - r.height) / 2), behavior: calm ? 'instant' : 'smooth' }); }); }
@@ -560,7 +561,7 @@
   $('#lang').addEventListener('click', () => view && sheets[view.kind]?.(view.arg));
 
   /* ---------- เริ่ม / ดูแบบแขก / กลับมาแก้ ---------- */
-  function edit() { root.classList.remove('preview'); root.classList.add('editing'); dye.stop(); bar(); Track.hit('start'); }
+  function edit() { root.classList.remove('preview'); root.classList.add('editing'); dye.stop(); bar(); /* ใส่ชื่อมาจากหน้าแรกแล้วจะข้ามสองขั้นแรก นับให้ครบ ตัวเลขจึงไม่เพิ่มสวนทาง */ ['pick', 'named', 'start'].forEach(Track.hit); Track.view('edit'); }
   function preview() { shut(); root.classList.remove('editing'); root.classList.add('preview'); replay(); $('#open', env).focus({ preventScroll: true }); }
   async function resume() { if ($('#view').open) $('#view').close(); if ($('#dlg').open) $('#dlg').close(); await skip(); edit(); }
   let hello = false; addEventListener('card-open', () => { if (!hello && !root.classList.contains('preview')) { hello = true; setTimeout(() => { edit(); toast('แตะตรงไหน แก้ตรงนั้นได้เลย'); }, calm ? 0 : 3200); } });
@@ -591,6 +592,7 @@
   // อยู่หน้านี้แล้วกด “ดูธีมทั้งหมด” (เช่น จากผู้ช่วย) เบราว์เซอร์เปลี่ยนแค่ # ไม่โหลดหน้าใหม่ให้
   addEventListener('hashchange', () => { if (location.hash === '#themes') location.reload(); });
   let sealed = false; try { sealed = !!sessionStorage['wedding-env']; sessionStorage.removeItem('wedding-env'); } catch { }
+  if (d() && sealed && !browse) { Track.hit('named'); Track.view('seal'); }
   if (d() && sealed && !browse) booted = new Promise(ok => addEventListener('card-open', () => setTimeout(ok, calm ? 50 : 3300), { once: true }));
   else if (d() && !browse) { document.body.classList.add('loading'); hello = true; booted = skip().then(() => { edit(); document.body.classList.remove('loading'); }); }
   else {
@@ -623,6 +625,8 @@
       const go = (to, top) => { Object.assign(at, to); const u = new URLSearchParams(location.search); for (const k of ['q', 'cat', 'page']) at[k] && !(k === 'page' && at.page < 2) ? u.set(k, at[k]) : u.delete(k); history.replaceState(history.state, '', location.pathname + (u.size ? '?' + u : '') + location.hash); load(top); };
       async function load(top) {
         const n = ++turnNo, key = new URLSearchParams(at).toString(); root.classList.add('wait');
+        // เน็ตช้าต้องเห็นว่าธีมกำลังมา หน้าว่างทำให้คนกดออก
+        if (!grid.firstChild) grid.replaceChildren(...Array.from({ length: 6 }, () => el('div', { className: 'bone', 'aria-hidden': 'true' })));
         try {
           let r = kept.get(key); if (!r) { const f = await fetch('/themes.json?' + key, { signal: AbortSignal.timeout?.(15000) }); if (!f.ok) throw 0; r = await f.json(); kept.set(key, r); }
           if (n !== turnNo) return; at.page = r.page; draw(r); if (top) { said.focus({ preventScroll: true }); root.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' }); }
@@ -654,7 +658,7 @@
       seat(); acct.classList.toggle('in', !!Cloud.user);
       acct.replaceChildren(...(Cloud.user ? [el('p', {}, `สวัสดี ${Cloud.user.name || 'คุณ'}`), myList('ยังไม่มีการ์ด เลือกธีมเพื่อเริ่มใบแรก', kept && Cloud.me?.id), el('button', { type: 'button', className: 'quiet', onclick: () => Cloud.signOut() }, 'ออกจากระบบ')] : now ? [el('p', {}, 'เคยทำการ์ดไว้แล้ว'), lineIn('เข้าด้วย LINE')] : [])); };
     const start = el('div', { id: 'start' });
-    const turn = to => { page = to; start.replaceChildren(to); start.classList.toggle('choosing', to === pick); start.scrollTop = 0; seat(); };
+    const turn = to => { page = to; Track.view(to === form ? 'names' : 'pick'); start.replaceChildren(to); start.classList.toggle('choosing', to === pick); start.scrollTop = 0; seat(); };
     // ระหว่างที่ลูกค้าพิมพ์ชื่อ โหลดซองของธีมที่เลือกไว้ก่อน กดแล้วจึงเปิดได้ทันที
     const warm = id => { const n = calm ? 0 : THEMES[themeOf(id)].film, dir = id === 'rose' ? 'assets/' : `assets/${id}/`; for (const u of [...(window.PRE?.[id] || []), ...(n ? [0, 1, 2].map(i => `${dir}open-${i}.webp?v=2`) : [])]) new Image().src = u; };
     const step2 = () => { warm(wish.skin || 'rose'); chose.replaceChildren(`ธีม${wish.skin === 'rose' ? 'สวนกุหลาบ' : SKINS[wish.skin].name} `, el('button', { type: 'button', onclick: () => { wish.a = a.value.trim(); wish.b = b.value.trim(); turn(pick); } }, 'เปลี่ยนธีม')); turn(form); if (matchMedia('(pointer:fine)').matches) (a.value ? b : a).focus(); };
@@ -665,6 +669,6 @@
       catch { Draft.data = Draft.named(wish.a, wish.b); if (wish.skin !== 'rose') Draft.data.skin = wish.skin; applyDraft(); wake?.(); env.inert = false; start.remove(); chosen(); } // เบราว์เซอร์ปิดที่เก็บข้อมูล ทำต่อได้ในหน้านี้
     }
     form.onsubmit = e => { e.preventDefault(); wish.a = a.value.trim(); wish.b = b.value.trim(); if (!wish.a || !wish.b) return (wish.a ? b : a).focus(); begin(); };
-    document.body.append(start); env.inert = true; wish.skin ? (kept ? swap() : step2()) : turn(pick); door(); Cloud.listen(() => { if (!start.isConnected) return; door(); trials.forEach(t => { t.hidden = !Cloud.config.free; }); });
+    Track.hit('pick'); document.body.append(start); env.inert = true; wish.skin ? (kept ? swap() : step2()) : turn(pick); door(); Cloud.listen(() => { if (!start.isConnected) return; door(); trials.forEach(t => { t.hidden = !Cloud.config.free; }); });
   }
 }

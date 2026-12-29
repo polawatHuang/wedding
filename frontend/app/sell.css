@@ -26,7 +26,9 @@
   /* จางขอบล่างด้วย mask ไม่ใช่สีทับ จึงไม่มีเส้นค้างที่รอยต่อ */
   .lens{-webkit-mask:linear-gradient(#000 calc(100% - 40px),#0000 calc(100% - 2px));mask:linear-gradient(#000 calc(100% - 40px),#0000 calc(100% - 2px))}
   .lens .couple-names{top:var(--my);font-size:min(11cqw,calc(56cqw/var(--n)));line-height:1.4}.f-jade .couple-names,.f-podere .couple-names,.f-etch .couple-names{width:92%;grid-auto-flow:column;justify-content:center;align-items:baseline;gap:12px;font-size:min(10.5cqw,calc(38cqw/var(--n)))}
-  .tapopen{place-items:start end;align-items:start;padding:0}.tapopen span{display:none}
+  .tapopen{place-items:start end;align-items:start;padding:0}.tapopen span{margin:12px 14px 0 0;padding:7px 14px;font-size:15px;transition:opacity .4s}
+  /* ชวนแตะตอนซองยังปิด พอชื่อขึ้นแล้วหลบ จะได้ไม่บังชื่อ */
+  .reel.lit .tapopen span{opacity:0}
   /* วงกลมอยู่ใต้ภาพ ไม่ทับหน้าคู่รัก */
   .worldpick{position:absolute;inset:auto 0 6px;z-index:4;display:flex;justify-content:center;gap:10px}.worldpick button{width:48px;height:48px;border-width:2.5px}
   .lp .hero .say{grid-area:auto;padding:12px var(--pad) 0}.lp .hero h1{font-size:clamp(27px,7.7vw,44px)}.lp .hero .say>p:not(.beta){margin-top:8px;font-size:17px}.lp .hero form{margin:14px 0 10px;gap:12px}.lp .hero .duo{width:100%}.lp .hero .duo input{height:54px}.lp .hero .go.big{min-height:56px}.lp .hero .beta{margin:0 0 8px;font-size:15px;padding:4px 14px}

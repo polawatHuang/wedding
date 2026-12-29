@@ -23,5 +23,5 @@ export default async function Page() {
       {n > 0 ? <section className="praise"><ul aria-label="รีวิวจากลูกค้า"><Cards list={list} /></ul></section>
         : <section className="first"><Fan /><h2>รีวิวแรกกำลังรอคู่ของคุณ</h2><p>{free ? <><span>ตอนนี้ทดลองฟรีทุกอย่าง</span> <span>ทำเสร็จแล้วเล่าให้คู่อื่นฟังได้เลย</span></> : 'ทำการ์ดเสร็จแล้วเล่าให้คู่อื่นฟังได้จากหน้างานของฉัน'}</p><p>ระหว่างนี้แตะการ์ดด้านบน เปิดดูของจริงได้เลย</p><div className="acts"><a className="go big" href="/create#themes">เลือกธีมการ์ด</a><a className="go big ghost" href="/my#review">เขียนรีวิว</a></div></section>}
       {n > 0 && <section className="dusk"><h2>มาทำการ์ดของคุณกัน</h2><p>เลือกธีม ใส่ชื่อสองคน แล้วเปิดซองดูได้เลย</p><div className="acts"><a className="go big" href="/create#themes">เลือกธีมการ์ด</a><a className="go big ghost" href="/my#review">เขียนรีวิว</a></div></section>}</main>
-    <Foot line={line} social={social} news={news} /><Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" /><Script src="/studio/chat.js" strategy="lazyOnload" /></div>);
+    <Foot line={line} social={social} news={news} /><Script src="/studio/track.js?v=2" data-api={api()} strategy="afterInteractive" /><Script src="/studio/chat.js" strategy="lazyOnload" /></div>);
 }

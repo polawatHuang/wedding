@@ -61,7 +61,7 @@ html{scroll-behavior:smooth;scroll-padding-top:76px}body{height:auto;background:
 @media(prefers-reduced-motion:reduce){.names{transition:none}}
 
 
-.full{border:0;padding:0;margin:auto;background:#220a14;width:min(100vw,430px);height:min(100dvh,932px);max-width:none;max-height:none;overflow:hidden}.full[open]{display:grid;grid-template-rows:1fr auto}.full::backdrop{background:#1c0810d9}.full .view{position:relative;min-height:0}.full .bar{display:flex;gap:10px;padding:10px 14px max(10px,env(safe-area-inset-bottom))}.full .bar .go{flex:1;min-height:52px;font-size:18px}.full .shut{border:1.5px solid #ffffff80;border-radius:999px;background:none;color:#fff;padding:0 22px}
+.full{border:0;padding:0;margin:auto;background:#220a14;width:min(100vw,430px);height:min(100dvh,932px);max-width:none;max-height:none;overflow:hidden}.full[open]{display:grid;grid-template-rows:1fr auto}.full::backdrop{background:#1c0810d9}.full .view{position:relative;min-height:0}.full .bar{display:flex;gap:10px;padding:10px 14px max(10px,env(safe-area-inset-bottom))}.full .bar .go{flex:1;min-height:52px;font-size:18px;padding:0 10px;white-space:nowrap}.full .shut{border:1.5px solid #ffffff80;border-radius:999px;background:none;color:#fff;padding:0 18px;white-space:nowrap;font-size:16px}
 /* จอคอมเตี้ย: ลดความกว้างตามความสูง ภาพบนสุดของการ์ดจะได้ไม่ถูกตัด */
 @media(min-width:900px){.full{border-radius:30px;height:min(calc(100dvh - 24px),932px);width:min(430px,calc((min(100dvh - 24px,932px) - 72px)*.5))}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.lp *,.lp :before{animation:none!important;transition:none!important}}
@@ -149,3 +149,6 @@ body:has(.lp){--toast-top:84px}
 @media(hover:hover){.worlds article:hover img{transform:translateY(-10px);box-shadow:0 0 0 1px #5c14201a,0 40px 54px -26px #3b0d16cc}.worlds article:hover button{background:var(--red);color:#fff}}
 @media(min-width:900px) and (max-width:1199px){.worlds{grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center}.worlds article{max-width:250px}}
 @media(prefers-reduced-motion:reduce){.lp .worlds img{transition:none}}
+
+/* การ์ดที่ทำค้างไว้ และคำที่ลดความลังเลใต้ปุ่มแรก */
+.lp .resume{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:8px 8px 8px 18px;border-radius:99px;background:#fffdfa;color:#4b1420;text-decoration:none;box-shadow:0 8px 24px -10px #4a1a1c80;max-width:460px}.lp .resume span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.lp .resume b{background:#8c2338;color:#fff;border-radius:99px;padding:9px 20px;font-weight:600}.lp .hero .small.ease{margin-bottom:0}

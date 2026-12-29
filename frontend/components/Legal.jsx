@@ -10,5 +10,5 @@ export default async function Legal({ at, title, lead, children }) {
   const { line, social, news } = await shop();
   return (<div className="lp"><Bar at={at} news={news} />
     <main><article className="doc"><h1>{title}</h1><p className="lead">{lead}</p>{children}</article></main>
-    <Foot line={line} social={social} news={news} /><Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" /><Script src="/studio/chat.js" strategy="lazyOnload" /></div>);
+    <Foot line={line} social={social} news={news} /><Script src="/studio/track.js?v=2" data-api={api()} strategy="afterInteractive" /><Script src="/studio/chat.js" strategy="lazyOnload" /></div>);
 }

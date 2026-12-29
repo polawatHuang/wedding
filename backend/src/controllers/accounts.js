@@ -16,6 +16,7 @@ import * as settings from '../services/settings.js';
 export const config = async (req, res) => res.json(await settings.forWeb());
 export const codeCheck = async (req, res) => res.json(await codes.check(req.params.code));
 export const hit = async (req, res) => { await stats.hit(req.body); res.status(204).end(); };
+export const view = async (req, res) => { await stats.view(req.body); res.status(204).end(); };
 export const chatReply = async (req, res) => res.json(await chat.reply(req.body));
 export const chatTest = async (req, res) => res.json(await chat.check());
 /* ---------- LINE ---------- */

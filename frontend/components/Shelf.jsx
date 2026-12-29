@@ -18,5 +18,5 @@ export default async function Shelf({ page }) {
     <main><section className="shelf"><h1>บทความงานแต่ง{page > 1 && ` หน้า ${page}`}</h1><p className="lead">เรื่องการ์ด การเชิญแขก และวันงาน อ่านจบแล้วใช้ได้เลย</p>
       {list.length === 0 && <p className="none">กำลังเตรียมบทความแรก ระหว่างนี้ลอง<a href="/create#themes">เลือกธีมการ์ด</a>ดูก่อนได้</p>}
       {find && list.length > 0 ? <Seek base={api()}>{cards}</Seek> : cards}</section></main>
-    <Foot line={line} social={social} news={news} /><Script src="/studio/track.js" data-api={api()} strategy="afterInteractive" /><Script src="/studio/chat.js" strategy="lazyOnload" /></div>);
+    <Foot line={line} social={social} news={news} /><Script src="/studio/track.js?v=2" data-api={api()} strategy="afterInteractive" /><Script src="/studio/chat.js" strategy="lazyOnload" /></div>);
 }
