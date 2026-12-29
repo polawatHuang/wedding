@@ -8,6 +8,11 @@ export const CATS = [['garden', 'สวนดอกไม้'], ['thai', 'พิ
 export const TAGS = [['hot', 'HOT'], ['new', 'NEW']];
 const FRESH = 30; export const FRESH_MAX = 6;
 export const latest = (list) => list.map((t, i) => [t, i]).sort(([a, i], [b, j]) => (b.added ?? '').localeCompare(a.added ?? '') || j - i).map(([t]) => t);
+/* ลำดับที่ลูกค้าเห็นก่อน: ใบที่สวยสะดุดตาและเห็นคู่บ่าวสาวขึ้นหน้าแรก สลับสีไม่ให้ใบข้างกันโทนเดียว ตามด้วยฉาก 3D แล้วการ์ดซองจดหมาย
+   ธีมใหม่ที่ยังไม่ได้จัดลำดับต่อท้ายหน้าแรกให้เอง จะได้ไม่หายไปท้ายสุด */
+export const PRETTY = 'velvet mauve gatsby dusk pearl emerald autumn navy ivy locket euca seal night palace coast lotus fair vine folk sky mocha villa rose forest jade podere garden terra vellum etch arch relief glass letter space zoo olive gilt meadow toile'.split(' ');
+const place = (t) => { const i = PRETTY.indexOf(t.id); return i < 0 ? PER - 0.5 : i; };
+export const pretty = (list) => [...list].sort((a, b) => place(a) - place(b));
 /** list ต้องเรียงด้วย latest มาแล้ว เรียงซ้ำจะสลับลำดับของวันเดียวกัน */
 export const fresh = (list, now = Date.now()) => list.filter((t) => t.added && now - Date.parse(`${t.added}T00:00:00+07:00`) < FRESH * 864e5).slice(0, FRESH_MAX).map((t) => t.id);
 
@@ -42,13 +47,13 @@ export function search(list, q) {
   return { list: like, near: like.length > 0 };
 }
 
-/** all ต้องเรียงใหม่สุดก่อนมาแล้ว ตอนค้น คำที่ตรงกว่าขึ้นก่อน คะแนนเท่ากันจึงดูวันที่ */
+/** all ต้องเรียงใหม่สุดก่อนมาแล้ว (ใช้ติดป้าย NEW) ที่ลูกค้าเห็นเรียงตามความสวย ตอนค้น คำที่ตรงกว่าขึ้นก่อน คะแนนเท่ากันจึงดูความสวย */
 export function browse(all, { q = '', cat = '', page = 1, hot = [], popular = hot, now } = {}) {
   const text = String(q).trim().slice(0, 60); const on = { hot: new Set(hot), new: new Set(fresh(all, now)) }; const top = popular.map((id) => all.find((t) => t.id === id)).filter(Boolean);
   // ปุ่มกรอง: ยอดนิยมเรียงตามลำดับจากหลังบ้าน ไม่ใช่วันที่ ไม่มีข้อมูลจริงก็ไม่ขึ้นปุ่ม
   const some = { pop: top, new: all.filter((t) => on.new.has(t.id)) }; const tags = [['pop', 'ยอดนิยม'], ['new', 'NEW']].filter(([k]) => some[k].length);
   const kind = [...CATS, ...tags].some(([k]) => k === cat) ? cat : '';
-  const r = search(some[kind] ? some[kind] : kind ? all.filter((t) => t.cats?.includes(kind)) : all, text);
+  const r = search(some[kind] ?? pretty(kind ? all.filter((t) => t.cats?.includes(kind)) : all), text);
   const pages = Math.max(1, Math.ceil(r.list.length / PER)); const at = Math.min(pages, Math.max(1, Math.trunc(Number(page)) || 1));
   return {
     list: r.list.slice((at - 1) * PER, at * PER).map(({ id, name, cats = [] }) => ({ id, name, kind: CATS.find(([k]) => k === cats[0])?.[1] ?? '', tags: TAGS.filter(([k]) => on[k].has(id)).map(([k]) => k) })),

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
-import { FRESH_MAX, CATALOG, CATS, PER, browse, fresh, latest, related } from '../lib/catalog.js';
+import { FRESH_MAX, CATALOG, CATS, PER, PRETTY, browse, fresh, latest, pretty, related } from '../lib/catalog.js';
 import { split, steps } from '../lib/pages.js';
 import { THEMES } from '../lib/themes.js';
 
@@ -42,12 +42,17 @@ test('บทความ: เลขหน้าย่อถูก และเ�
   const t = 'สินสอด (คือ) E-Card'; const x = split(t, ['e-card', '(คือ)']); assert.equal(x.map((p) => p.s).join(''), t); assert.deepEqual(x.filter((p) => p.on).map((p) => p.s), ['(คือ)', 'E-Card']); assert.deepEqual(split(t, []), [{ s: t }]);
 });
 
-test('ใหม่สุดขึ้นก่อน วันเดียวกันดูลำดับที่เพิ่ม และทุกธีมมีวันที่', () => {
-  for (const t of THEMES) assert.match(t.added, /^20\d\d-\d\d-\d\d$/, t.id); const list = browse(CATALOG).list; assert.equal(list[0].id, THEMES.at(-1).id);
+test('ธีมสวยที่สุดขึ้นก่อนทั้งหน้าแรกและในหมวด ธีมที่ยังไม่จัดลำดับตามหลังหน้าแรก', () => {
+  assert.deepEqual([...PRETTY].sort(), THEMES.map((t) => t.id).sort(), 'ลำดับต้องมีครบทุกธีม ไม่ซ้ำ'); assert.deepEqual(ids({}), PRETTY.slice(0, PER)); assert.deepEqual(ids({ page: 2 }), PRETTY.slice(PER, PER * 2));
+  for (const [k] of CATS) { const got = ids({ cat: k }); assert.deepEqual(got, PRETTY.filter((id) => got.includes(id)), k); }
+  assert.equal(pretty([{ id: 'brandnew' }, ...CATALOG])[PER].id, 'brandnew');
+});
+test('ปุ่ม NEW ใหม่สุดขึ้นก่อน วันเดียวกันดูลำดับที่เพิ่ม และทุกธีมมีวันที่', () => {
+  for (const t of THEMES) assert.match(t.added, /^20\d\d-\d\d-\d\d$/, t.id); assert.equal(browse(CATALOG, { cat: 'new', now: Date.parse(`${CATALOG[0].added}T12:00:00+07:00`) }).list[0].id, THEMES.at(-1).id);
   const d = latest(THEMES).map((t) => t.added); assert.deepEqual(d, [...d].sort().reverse()); assert.deepEqual(latest([{ id: 'a', added: '2026-01-02' }, { id: 'b' }, { id: 'c', added: '2026-01-02' }]).map((t) => t.id), ['c', 'a', 'b']);
 });
 test('ป้าย NEW หมดเองใน 30 วันและไม่ติดทั้งหน้า ป้าย HOT กรองได้ ธีมที่ไม่มีจริงไม่พัง', () => {
-  assert.ok(FRESH_MAX < PER, 'ป้าย NEW ห้ามติดทั้งหน้า'); const day = Date.parse(`${CATALOG[0].added}T12:00:00+07:00`); assert.deepEqual(fresh(CATALOG, day), CATALOG.slice(0, FRESH_MAX).map((t) => t.id), 'ป้าย NEW ต้องอยู่ที่ธีมบนสุดของหน้า'); assert.deepEqual(browse(CATALOG, { now: day }).list.map((t) => t.tags.includes('new')), CATALOG.slice(0, PER).map((_, i) => i < FRESH_MAX)); assert.equal(fresh(CATALOG, day + 31 * 864e5).length, 0);
+  assert.ok(FRESH_MAX < PER, 'ป้าย NEW ห้ามติดทั้งหน้า'); const day = Date.parse(`${CATALOG[0].added}T12:00:00+07:00`); assert.deepEqual(fresh(CATALOG, day), CATALOG.slice(0, FRESH_MAX).map((t) => t.id)); const every = [1, 2, 3, 4].flatMap((page) => browse(CATALOG, { now: day, page }).list); assert.deepEqual(every.filter((t) => t.tags.includes('new')).map((t) => t.id).sort(), fresh(CATALOG, day).sort()); assert.equal(fresh(CATALOG, day + 31 * 864e5).length, 0);
   const up = CATALOG[0].id, o = { hot: [up, 'ghost'], now: day }; const r = browse(CATALOG, { ...o, cat: 'pop' }); assert.deepEqual(r.list.map((t) => t.id), [up]); assert.deepEqual(browse(CATALOG, { ...o, popular: ['zoo', 'rose', 'ghost', 'velvet'], cat: 'pop' }).list.map((t) => t.id), ['zoo', 'rose', 'velvet'], 'เรียงตามความนิยม ไม่ใช่วันที่'); assert.deepEqual(r.list[0].tags, ['hot', 'new']); assert.equal(browse(CATALOG, { ...o, cat: 'new' }).total, FRESH_MAX);
   const none = browse(CATALOG, { cat: 'pop', now: day + 31 * 864e5 }); assert.equal(none.total, THEMES.length, 'ไม่มีป้ายแล้วลิงก์เก่าต้องเห็นทั้งหมด'); assert.deepEqual(none.tags, []);
 });
