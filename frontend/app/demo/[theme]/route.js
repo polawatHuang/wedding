@@ -24,7 +24,7 @@ export async function GET(req, { params }) {
   if (tones) { draft.dress = tones.map((c) => c[0]); tones.forEach((c, i) => { draft.text.th[`color${i + 1}`] = c[1]; draft.text.en[`color${i + 1}`] = c[2]; }); }
   // ทุกธีมใช้รูปตัวอย่างชุดเดียวกัน แต่เริ่มคนละรูป ดูหลายธีมต่อกันแล้วไม่ซ้ำ คำบรรยายตามรูปไปด้วย
   const turn = Math.max(0, THEMES.findIndex((t) => t.id === theme)) * 3 % 7, spin = (a) => [...a.slice(turn), ...a.slice(0, turn)];
-  if (turn) { draft.photos = spin([1, 2, 3, 4, 5, 6, 7]).map((n) => `assets/photo-${n}.webp`); draft.text.th.photos = spin(CAPS.th); draft.text.en.photos = spin(CAPS.en); }
+  if (turn) { draft.photos = spin([8, 2, 3, 4, 5, 6, 9]).map((n) => `assets/photo-${n}.webp`); draft.text.th.photos = spin(CAPS.th); draft.text.en.photos = spin(CAPS.en); }
   const o = origin(req);
-  return html(await cardPage({ card: { mode: 'demo', api: '', id: 'demo', draft, auto: q.has('open') && theme !== 'night' }, guest: true, demo: true, title: 'ตัวอย่างการ์ดแต่งงานออนไลน์', description: 'การ์ดตัวอย่าง', image: `${o}/studio/og/${theme}.jpg`, url: `${o}/demo/${theme}` }));
+  return html(await cardPage({ card: { mode: 'demo', api: '', id: 'demo', draft, auto: q.has('open') && theme !== 'night' }, guest: true, demo: true, title: 'ตัวอย่างการ์ดแต่งงานออนไลน์', description: 'การ์ดตัวอย่าง', image: `${o}/studio/og/${theme}.jpg?v=3`, url: `${o}/demo/${theme}` }));
 }

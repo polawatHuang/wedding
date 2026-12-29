@@ -55,7 +55,7 @@ export default function Landing({ price, free, ask: first, contact, line, signin
       <Tale n1={n1} n2={n2} cta={cta} go={() => go()} />
 
       <section className="themes" id="themes"><div className="head"><h2>ธีมการ์ดแต่งงาน 3D ไม่มีฉากไหนซ้ำกัน</h2><p>แต่ละธีมมีวิธีเปิด นาฬิกานับถอยหลัง และลูกเล่นตอบรับเป็นของตัวเอง <span>เปลี่ยนธีมทีหลังได้ ข้อความกับรูปไม่หาย</span></p><a className="all" href="/create#themes">ดูธีมทั้งหมด</a></div>
-        <div className="worldrow">{[0, 6, 12].map((k) => <div className="worlds" key={k}>{WALL.slice(k, k + 6).map((t) => (<article key={t.id} className={`t-${t.id}`}><img src={`/shots/${t.id}-hero.webp?v=2`} width="585" height="1266" alt={`การ์ดแต่งงาน ธีม${t.name}`} loading="lazy" />
+        <div className="worldrow">{[0, 6, 12].map((k) => <div className="worlds" key={k}>{WALL.slice(k, k + 6).map((t) => (<article key={t.id} className={`t-${t.id}`}><img src={`/shots/${t.id}-hero.webp?v=3`} width="585" height="1266" alt={`การ์ดแต่งงาน ธีม${t.name}`} loading="lazy" />
           <h3><a href={`/themes/${t.id}`}>ธีม{t.name}</a></h3><p>{tones[t.id]}</p><button type="button" onClick={() => see(t.id)} aria-label={`เปิดการ์ด ธีม${t.name}`}>เปิดการ์ดดู</button></article>))}</div>)}</div>
       </section>
 

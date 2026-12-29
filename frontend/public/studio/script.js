@@ -5,7 +5,7 @@ const CONFIG = {
   date: '2027-12-25T14:00:00+07:00',
   mapQuery: 'สวนเบญจกิติ กรุงเทพฯ',   // ชื่อสถานที่หรือพิกัดสำหรับ Google Maps
   music: '',                       // ใส่ไฟล์เพลง เช่น 'song.mp3' ถ้าว่างจะเล่น Canon in D แบบกล่องดนตรี
-  photos: ['photo-1', 'photo-2', 'photo-3', 'photo-4', 'photo-5', 'photo-6', 'photo-7'].map(n => `assets/${n}.webp`),  // รูปแนวตั้ง 840x1200 วางทับชื่อเดิม หรือเพิ่มลดรายการตรงนี้
+  photos: ['photo-8', 'photo-2', 'photo-3', 'photo-4', 'photo-5', 'photo-6', 'photo-9'].map(n => `assets/${n}.webp`),  // รูปแนวตั้ง 840x1200 วางทับชื่อเดิม หรือเพิ่มลดรายการตรงนี้
   watchPhoto: 'assets/photo-5.webp', // รูปในฝานาฬิกาพก (ตัดเป็นวงกลม) ปรับตำแหน่งที่ .locket img ใน style.css
   giftQr: 'assets/qr-sample.png',  // วางรูป QR รับเงินจริงใน assets แล้วแก้ชื่อไฟล์ตรงนี้ ป้าย "ตัวอย่าง" จะหายเอง
   rsvpUrl: '',                     // ใส่ลิงก์ Google Form ถ้าว่างจะใช้ฟอร์มในการ์ดแล้วส่งทาง LINE
@@ -200,7 +200,9 @@ say();
 // ชุดสี: รูปที่มีโทนกุหลาบถูกอบแยกไว้ใน assets/<ชุดสี>/ รูปอื่นใช้ร่วมกัน
 const SKINNED = /assets\/([\w-]+)\.webp(?:\?v=\d+)?$/, th = () => THEMES[themeOf(skin)];
 let skin = CONFIG.skin || 'rose'; document.documentElement.dataset.skin = skin;
-const asset = s => { const n = s.match(SKINNED)?.[1]; return skin !== 'rose' && n && (n.startsWith('open-') || th().own.includes(n)) ? s.replace('assets/', `assets/${skin}/`) + (th().v ? `?v=${th().v}` : '') : s; }; // v: เปลี่ยนรูปในชื่อเดิมแล้วเพิ่มเลข แขกที่เคยเปิดจะได้รูปใหม่
+/* รูปคู่รักและภาพปกของธีมกระดาษมีเลขรุ่นของตัวเอง ฉากซองกับ CSS ต้องใช้เลขเดียวกัน ไม่งั้นโหลดรูปเดียวสองรอบ */
+const FACE = /^(lead|coda|walk|duo|her|him|g3|g4|palms)$/, ver = n => { const v = th().print && FACE.test(n) ? 3 : th().v; return v ? `?v=${v}` : ''; };
+const asset = s => { const n = s.match(SKINNED)?.[1]; return skin !== 'rose' && n && (n.startsWith('open-') || th().own.includes(n)) ? s.replace('assets/', `assets/${skin}/`) + ver(n) : s; }; // v: เปลี่ยนรูปในชื่อเดิมแล้วเพิ่มเลข แขกที่เคยเปิดจะได้รูปใหม่
 Object.assign(couple, th().couple); document.documentElement.dataset.theme = themeOf(skin); document.documentElement.toggleAttribute('data-print', !!th().print); document.documentElement.toggleAttribute('data-pose', !th().print && !!CONFIG.pair); document.documentElement.toggleAttribute('data-drawn', !th().print && CONFIG.pair === 'art');
 const reel_ = () => film.slice(0, th().film); // แต่ละธีมมีจำนวนแผ่นฟิล์มไม่เท่ากัน ธีมคืนดาวไม่มีเลย
 const film = Array.from({ length: 12 }, () => new Image()), PER = 8;
@@ -217,7 +219,7 @@ const own = e => [e, e.dataset.src], mine_ = e => !(th().print && e.closest('.fr
 /* ธีมกระดาษ: รูปแรกของคู่ขึ้นเต็มหน้าแรก รูปสุดท้ายปิดท้าย ยังไม่ใส่รูปของตัวเองก็ใช้รูปตัวอย่างที่เข้ากับธีม */
 const sample = s => /^assets\/photo-/.test(s), leads = () => { if (!th().print) return []; const L = CONFIG.photos, a = L[0], z = L[L.length - 1], pickP = (s, n) => sample(s) ? `assets/${n}.webp` : s; return [[$('#lead'), pickP(a, 'lead')], ...(skin === 'seal' ? [] : [[$('#coda'), skin === 'gatsby' ? 'assets/coda.webp' : pickP(z, 'coda')]]), ...(th().pics || []).map(([id, i, n]) => [$('#' + id), pickP(L[Math.min(i, L.length - 1)], n)])]; };
 /* คู่บ่าวสาวหน้าแรกมีสามแบบ: ตุ๊กตา 3D (ค่าเริ่มต้น เจ้าของร้านเลือกเอง) ภาพวาด 2D ประจำธีม (pair: 'art') และรูปของคู่ในกรอบ (pair: 'photo') */
-const POSE = { rose: 5, lotus: 2, night: 3, sky: 7, villa: 2, palace: 1, vine: 6, coast: 7, forest: 5, fair: 2, space: 3, zoo: 1 }, posed = () => !th().print && !!CONFIG.pair, poseIm = $('#pose img'), duoIm = $('#duo'), drawn = () => posed() && CONFIG.pair === 'art';
+const POSE = { rose: 5, lotus: 2, night: 3, sky: 9, villa: 2, palace: 8, vine: 6, coast: 9, forest: 5, fair: 2, space: 3, zoo: 8 }, posed = () => !th().print && !!CONFIG.pair, poseIm = $('#pose img'), duoIm = $('#duo'), drawn = () => posed() && CONFIG.pair === 'art';
 const pose = () => { if (drawn()) return [duoIm, `assets/${skin === 'rose' ? '' : skin + '/'}paint.webp`]; const s = CONFIG.photos[0]; return [poseIm, !s || sample(s) ? `assets/photo-${POSE[themeOf(skin)]}.webp` : s]; };
 /* ชุดแรก: ทุกอย่างบนซองและหน้าแรก รวมรูปพื้นหลังใน CSS (PRE มาจาก lib/hints.json) แขกจึงไม่เห็นของตกแต่งโผล่ทีละชิ้น */
 const heroic = e => !!e.closest('.hero,.frame,#envelope'), pre = (Array.isArray(window.PRE) ? window.PRE : window.PRE?.[skin] || []).filter(u => !(posed() && /couple/.test(u))).map(u => [new Image(), u]);

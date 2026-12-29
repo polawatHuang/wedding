@@ -6,7 +6,7 @@
 #gate .cut0,#gate .sewn{position:absolute}
 
 /* ================= 1. สวนซุ้มโค้ง เขียวเข้ม งาช้าง ด้ายเส้นเดียวร้อยทั้งการ์ด ================= */
-[data-skin=ivy]{--edge:#dfe3d6;--paper:#fffdf4;--paper2:#e6eadb;--flap:#fffdf4;--hero:#fffdf4;--glow:#0f2a1c;--ink:#1f4a37;--soft:#48655a;--wine:#1f4a37;--rose:#1f4a37;--backdrop:none;--palms:url(assets/ivy/palms.webp);--night:linear-gradient(#0b2217d9,#0b221799 50%,#0b2217e6),url(assets/ivy/roses.webp) center/cover;
+[data-skin=ivy]{--edge:#dfe3d6;--paper:#fffdf4;--paper2:#e6eadb;--flap:#fffdf4;--hero:#fffdf4;--glow:#0f2a1c;--ink:#1f4a37;--soft:#48655a;--wine:#1f4a37;--rose:#1f4a37;--backdrop:none;--palms:url(assets/ivy/palms.webp?v=3);--night:linear-gradient(#0b2217d9,#0b221799 50%,#0b2217e6),url(assets/ivy/roses.webp) center/cover;
   --page:#0f2a1c;--slip:#1f4a37;--made:#cfd8c5}
 [data-theme=ivy] body{background:linear-gradient(120deg,#cfd6c4,#e8ebdf 45%,#c3ccb8)}
 [data-theme=ivy] #envelope{background:#123424;--cut:.5}
@@ -89,7 +89,7 @@
 [data-theme=ivy] #gate>img{transform-origin:50% 50.51%;will-change:transform}[data-theme=ivy] #gate{overflow:hidden}[data-theme=ivy] .sewn{transform-origin:62% 40%}
 
 /* ================= 2. มุกกุหลาบ ครีมบนลูกไม้ชมพูหม่น ================= */
-[data-skin=pearl]{--edge:#e7d2cb;--paper:#fbf3e6;--paper2:#f3e0d6;--flap:#fff7ee;--hero:#6f4346;--glow:#fbf3e6;--ink:#6b4245;--soft:#805c5c;--wine:#6f4f50;--rose:#6f4f50;--backdrop:none;--palms:url(assets/pearl/palms.webp);--night:linear-gradient(#5c2f33b8,#5c2f3373 45%,#4a262ac9),url(assets/pearl/lace.webp) center/cover;
+[data-skin=pearl]{--edge:#e7d2cb;--paper:#fbf3e6;--paper2:#f3e0d6;--flap:#fff7ee;--hero:#6f4346;--glow:#fbf3e6;--ink:#6b4245;--soft:#805c5c;--wine:#6f4f50;--rose:#6f4f50;--backdrop:none;--palms:url(assets/pearl/palms.webp?v=3);--night:linear-gradient(#5c2f33b8,#5c2f3373 45%,#4a262ac9),url(assets/pearl/lace.webp) center/cover;
   --page:#b98a89;--slip:#6b4245;--made:#fff3ea;--head:var(--script)}
 [data-theme=pearl] body{background:linear-gradient(120deg,#d9b7b1,#efdcd4 45%,#cfa6a2)}
 [data-theme=pearl] #envelope{background:#a97577;--cut:.5}
@@ -157,7 +157,7 @@
 [data-theme=pearl] .made{padding-top:0}
 
 /* ================= 3. ใบไม้ร่วง กระดาษครีม สีน้ำ อิฐแดง ================= */
-[data-skin=autumn]{--edge:#e3d3c1;--paper:#f3eadf;--paper2:#ead9c6;--flap:#5a2a18;--hero:#4a2a1c;--glow:#f3eadf;--ink:#4a2a1c;--soft:#6d4b3a;--wine:#a4492a;--rose:#a4492a;--backdrop:none;--palms:url(assets/autumn/palms.webp);--night:radial-gradient(90% 60% at 50% 60%,#7c3a22,#47200f 62%,#2a120a);
+[data-skin=autumn]{--edge:#e3d3c1;--paper:#f3eadf;--paper2:#ead9c6;--flap:#5a2a18;--hero:#4a2a1c;--glow:#f3eadf;--ink:#4a2a1c;--soft:#6d4b3a;--wine:#a4492a;--rose:#a4492a;--backdrop:none;--palms:url(assets/autumn/palms.webp?v=3);--night:radial-gradient(90% 60% at 50% 60%,#7c3a22,#47200f 62%,#2a120a);
   --page:#f3eadf;--slip:#4a2a1c;--made:#fff3e6;--fine:'Italiana','Trirong',serif}
 [data-theme=autumn] body{background:linear-gradient(120deg,#d9c1a6,#ecdfcf 45%,#cfae8f)}
 [data-theme=autumn] #envelope{background:#e9dccb;--cut:.5}

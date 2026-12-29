@@ -3,7 +3,7 @@
 :is([data-theme=locket],[data-theme=glass],[data-theme=gilt],[data-theme=euca],[data-theme=letter]) .hero i{font-style:normal}
 
 /* ================= 1. ล็อกเก็ตลูกไม้แดง: ผนังปูนนูนสีครีมในกรอบกำมะหยี่แดง ล็อกเก็ตห้อยสร้อยลูกปัด ================= */
-[data-skin=locket]{--edge:#d9c1b4;--paper:#f6efe3;--paper2:#eadccb;--flap:#f3d9c8;--hero:#5c0a1a;--glow:#f6efe3;--ink:#5c0a1a;--soft:#7a3440;--wine:#5c0a1a;--rose:#5c0a1a;--backdrop:none;--palms:url(assets/locket/palms.webp);--night:linear-gradient(#1c0207cc,#2a020966 45%,#1c0207dd),url(assets/locket/silk.webp) center/cover;
+[data-skin=locket]{--edge:#d9c1b4;--paper:#f6efe3;--paper2:#eadccb;--flap:#f3d9c8;--hero:#5c0a1a;--glow:#f6efe3;--ink:#5c0a1a;--soft:#7a3440;--wine:#5c0a1a;--rose:#5c0a1a;--backdrop:none;--palms:url(assets/locket/palms.webp?v=3);--night:linear-gradient(#1c0207cc,#2a020966 45%,#1c0207dd),url(assets/locket/silk.webp) center/cover;
   --page:#3a0410;--slip:#5c0a1a;--made:#f3d9c8;--bg:#f6efe3;--eye:#8a1b2e;--line:#dcbcae;--gold:#8a1b2e;--dark:#2a0209}
 [data-theme=locket] body{background:linear-gradient(120deg,#c9b2a4,#eadfd3 45%,#b99a8e)}
 [data-theme=locket] #envelope{background:#3a0410;--cut:.5}[data-theme=locket] .flap-text{inset:8% 14% auto;text-shadow:0 2px 10px #1c0207}[data-theme=locket] .ring{top:50%;width:36%;box-shadow:0 0 0 2px #f3c9b8aa,0 0 32px 8px #f3c9b855}
@@ -48,7 +48,7 @@
 [data-theme=locket] #gate .wx{left:50%;top:50%;width:36%;margin:-18% 0 0 -18%;z-index:6;filter:drop-shadow(0 9px 10px #1c0207aa)}
 
 /* ================= 2. เรือนกระจก: แสงลอดม่านโปร่ง ตัวหนังสือเขียวบนกระดาษทราย ================= */
-[data-skin=glass]{--edge:#d8d2bd;--paper:#f3ede0;--paper2:#e8e1cf;--flap:#3f4a30;--hero:#3f4a30;--glow:#f6f1e4;--ink:#3f4a30;--soft:#5d6650;--wine:#56683f;--rose:#4a5a36;--backdrop:none;--palms:url(assets/glass/palms.webp);--night:linear-gradient(#2a3520d9,#3f4f2ea6 45%,#2a3520e6),url(assets/glass/lead.webp) center/cover;
+[data-skin=glass]{--edge:#d8d2bd;--paper:#f3ede0;--paper2:#e8e1cf;--flap:#3f4a30;--hero:#3f4a30;--glow:#f6f1e4;--ink:#3f4a30;--soft:#5d6650;--wine:#56683f;--rose:#4a5a36;--backdrop:none;--palms:url(assets/glass/palms.webp?v=3);--night:linear-gradient(#2a3520d9,#3f4f2ea6 45%,#2a3520e6),url(assets/glass/lead.webp?v=3) center/cover;
   --page:#f3ede0;--slip:#3f4a30;--made:#eef0dc;--bg:#f3ede0;--eye:#66734f;--line:#cbc7ae;--gold:#8f9d7a;--dark:#2f3a22;--fill:#5f7146;--onfill:#fbf9ee}
 [data-theme=glass] body{background:linear-gradient(120deg,#c9c8ae,#e9e4d3 45%,#b8bba0)}
 [data-theme=glass] #envelope{background:#e8e1cf;--cut:.5}[data-theme=glass] .flap-text{inset:14% 14% auto;text-shadow:0 0 10px #fffdf4,0 0 22px #fffdf4}[data-theme=glass] .ring{top:58%;width:34%;box-shadow:0 0 0 2px #66734faa,0 0 34px 10px #fff6}
@@ -88,7 +88,7 @@
 #gate .vn{left:-8%;width:122%;top:-10px;z-index:6;filter:drop-shadow(0 9px 9px #2f3a2255)}#gate .ti{width:46%;top:58%;margin-top:-23%;z-index:5;filter:drop-shadow(0 8px 9px #2f3a2255)}#gate .ti.a{left:14%}#gate .ti.b{right:14%;rotate:140deg}
 
 /* ================= 3. ใบไม้เส้นทอง: กระดาษไข่ หินเสจร้าวเป็นทอง ตัวหนังสือโรมันเข้ม ================= */
-[data-skin=gilt]{--edge:#d9d3c2;--paper:#f1ebe0;--paper2:#e6dfd0;--flap:#2f3527;--hero:#33382b;--glow:#f1ebe0;--ink:#33382b;--soft:#565c4c;--wine:#4c5340;--rose:#4c5340;--backdrop:none;--palms:url(assets/gilt/palms.webp);--night:linear-gradient(#23281ee6,#39402fd9 60%,#23281ef2),url(assets/gilt/slab-l.webp) center/cover;
+[data-skin=gilt]{--edge:#d9d3c2;--paper:#f1ebe0;--paper2:#e6dfd0;--flap:#2f3527;--hero:#33382b;--glow:#f1ebe0;--ink:#33382b;--soft:#565c4c;--wine:#4c5340;--rose:#4c5340;--backdrop:none;--palms:url(assets/gilt/palms.webp?v=3);--night:linear-gradient(#23281ee6,#39402fd9 60%,#23281ef2),url(assets/gilt/slab-l.webp) center/cover;
   --page:#f1ebe0;--slip:#33382b;--made:#f1ebda;--bg:#f1ebe0;--eye:#8a6420;--line:#d6c69c;--gold:#b98a36;--dark:#2b3024;--fill:#4c5340;--onfill:#f8f4e8}
 [data-theme=gilt] body{background:linear-gradient(120deg,#c5c4b2,#e6e1d4 45%,#b2b39f)}
 [data-theme=gilt] #envelope{background:#a8ae98;--cut:.5}[data-theme=gilt] .flap-text{inset:10% 12% auto;text-shadow:0 0 12px #c0c3b0}[data-theme=gilt] .ring{top:60%;width:24%;box-shadow:0 0 0 2px #b98a36,0 0 34px 10px #ffe08a88}
@@ -118,7 +118,7 @@
 #gate .ov{left:50%;top:44%;width:40%;margin-left:-20%;aspect-ratio:.64;margin-top:-31%;z-index:4;border-radius:300px;background:#f1ebe0f2;border:1.6px solid #b98a36;box-shadow:inset 0 0 0 7px #f1ebe0,inset 0 0 0 8px #b98a3677,0 14px 26px #23281e55;display:grid;align-content:center;text-align:center}#gate .ov b{font:500 calc(var(--w)*.165)/1.35 var(--serif);color:#33382b}#gate .ov i{width:44%;height:1.5px;margin:auto;background:#b98a36}#gate .ov img{position:absolute;right:-22%;bottom:-6%;width:54%;rotate:12deg}
 
 /* ================= 4. ยูคาลิปตัสสีน้ำ: กระดาษงาช้าง ใบไม้สีน้ำ อักษรย่อตัวใหญ่คั่นด้วยเส้น ================= */
-[data-skin=euca]{--edge:#d5d8c5;--paper:#faf6ea;--paper2:#eef0e0;--flap:#34422e;--hero:#34422e;--glow:#faf6ea;--ink:#34422e;--soft:#566150;--wine:#4a5c40;--rose:#4a5c40;--backdrop:none;--palms:url(assets/euca/palms.webp);--night:linear-gradient(#2c3a27,#5b6e4f 55%,#2c3a27);
+[data-skin=euca]{--edge:#d5d8c5;--paper:#faf6ea;--paper2:#eef0e0;--flap:#34422e;--hero:#34422e;--glow:#faf6ea;--ink:#34422e;--soft:#566150;--wine:#4a5c40;--rose:#4a5c40;--backdrop:none;--palms:url(assets/euca/palms.webp?v=3);--night:linear-gradient(#2c3a27,#5b6e4f 55%,#2c3a27);
   --page:#faf6ea;--slip:#34422e;--made:#e9efdc;--bg:#faf6ea;--eye:#5b6e4f;--line:#c6cdb4;--gold:#8a9a78;--dark:#2c3a27;--fill:#34422e;--onfill:#faf6ea;--round:9px}
 [data-theme=euca] body{background:linear-gradient(120deg,#8c9b7c,#a9b59a 45%,#7f8f70)}
 [data-theme=euca] #envelope{background:#faf6ea;--cut:.5}[data-theme=euca] .flap-text{inset:21% 14% auto;text-shadow:0 0 12px #faf6ea,0 0 22px #faf6ea}[data-theme=euca] .ring{top:49.500%;width:86%;box-shadow:0 0 0 1.5px #8a9a7888}
@@ -145,7 +145,7 @@
 [data-theme=euca] #gate .wc{z-index:0;position:absolute;inset:0;width:100%;height:100%}#gate .rj{inset:39% 0 auto;z-index:2;display:flex;justify-content:center;align-items:center;gap:7%}#gate .rj b{font:500 calc(var(--w)*.36)/1.2 var(--serif);color:#34422e}#gate .rj i{width:1.6px;height:calc(var(--w)*.40);background:#34422e}#gate .eu{z-index:3;filter:drop-shadow(0 7px 8px #34422e33)}
 
 /* ================= 5. จดหมายรักสีฟ้า: ซองฟ้าหม่น ครั่งแชมเปญ ป้ายบาโรกขาว ลายเส้นขาวบนกระดาษฟ้า ================= */
-[data-skin=letter]{--edge:#c3cfdc;--paper:#f3f6f9;--paper2:#dfe7ee;--flap:#ffffff;--hero:#ffffff;--glow:#3f5a78;--ink:#ffffff;--soft:#e9f0f7;--wine:#3f5f86;--rose:#3f5f86;--backdrop:none;--palms:url(assets/letter/palms.webp);--night:linear-gradient(#27405ccc,#3f5a7899 45%,#27405cdd),url(assets/letter/bokeh.webp) center/cover;
+[data-skin=letter]{--edge:#c3cfdc;--paper:#f3f6f9;--paper2:#dfe7ee;--flap:#ffffff;--hero:#ffffff;--glow:#3f5a78;--ink:#ffffff;--soft:#e9f0f7;--wine:#3f5f86;--rose:#3f5f86;--backdrop:none;--palms:url(assets/letter/palms.webp?v=3);--night:linear-gradient(#27405ccc,#3f5a7899 45%,#27405cdd),url(assets/letter/bokeh.webp) center/cover;
   --page:#5d7c99;--slip:#34506f;--made:#eaf1f8;--bg:#5d7c99;--eye:#f3f7fb;--line:#8fa9c6;--gold:#e6eef6;--dark:#2c4562;--fill:#f7f5f0;--onfill:#34506f;--round:10px}
 [data-theme=letter] body{background:#4d6b8e url(assets/letter/bokeh.webp) center/cover}
 [data-theme=letter] #envelope{background:#4d6b8e;--cut:.5}[data-theme=letter] .flap-text{inset:8% 13% auto;text-shadow:0 2px 10px #27405c}[data-theme=letter] .ring{top:58.500%;width:28%;box-shadow:0 0 0 2px #f7ece2bb,0 0 30px 8px #f7ece266}
