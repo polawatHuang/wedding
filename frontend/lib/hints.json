@@ -13,7 +13,7 @@
   "zoo": ["assets/zoo/envelope.webp","assets/zoo/palms.webp","assets/zoo/frame-top.webp","assets/zoo/frame-bottom.webp","assets/zoo/couple.webp"],
   "seal": ["assets/seal/envelope.webp","assets/seal/inner.webp","assets/seal/pocket.webp","assets/seal/flap.webp","assets/seal/posy.webp","assets/seal/wax.webp","assets/seal/lead.webp?v=5"],
   "gatsby": ["assets/gatsby/envelope.webp","assets/gatsby/lead.webp?v=5","assets/gatsby/feather.webp"],
-  "velvet": ["assets/velvet/envelope.webp?v=3","assets/velvet/satin.webp","assets/velvet/leaves.webp?v=3","assets/velvet/rose.webp?v=3","assets/velvet/low.webp?v=3","assets/velvet/top.webp?v=3","assets/velvet/lead.webp?v=5","assets/velvet/posy.webp?v=3"],
+  "velvet": ["assets/velvet/envelope.webp?v=4","assets/velvet/strap.webp","assets/velvet/ribbon.webp","assets/velvet/lead.webp?v=5","assets/print/torn-a.webp"],
   "autumn": ["assets/autumn/envelope.webp?v=2","assets/autumn/paper.webp","assets/autumn/lead.webp?v=5","assets/print/torn-a.webp","assets/autumn/corner.webp?v=2"],
   "pearl": ["assets/pearl/envelope.webp?v=2","assets/pearl/lace.webp","assets/pearl/lead.webp?v=5","assets/pearl/corner.webp?v=2","assets/pearl/shell-in.webp","assets/pearl/ball.webp"],
   "mocha": ["assets/mocha/envelope.webp","assets/print/grain.webp","assets/mocha/corner.webp","assets/mocha/strap.webp","assets/mocha/ribbon.webp","assets/mocha/wax.webp","assets/print/torn-a.webp","assets/mocha/lead.webp?v=5"],

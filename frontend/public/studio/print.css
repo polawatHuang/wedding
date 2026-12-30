@@ -195,16 +195,14 @@ html:has(section.gift[hidden]) [data-to=gift],html:has(section.plan[hidden]) [da
 .gatsby-1{width:100%;aspect-ratio:1/1.12;margin-top:12px}.gatsby-2{width:100%;aspect-ratio:1/.92;margin-bottom:26px;touch-action:none}
 [data-theme=gatsby] #view{background:#05201af2}
 
-/* ================= 3. ไวน์กำมะหยี่ กุหลาบแดง ================= */
-/* รอยต่อเป็นเส้นโค้งคู่ ไม่ใช่กระดาษฉีก: คู่บ่าวสาวเห็นรอยฉีกแล้วนึกถึงการเลิกรา */
-[data-theme=velvet]{--tear:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 36' preserveAspectRatio='none'%3E%3Cpath d='M0 36V25C86 25 120 9 195 9S304 25 390 25V36z'/%3E%3Cpath d='M0 19.500C86 19.500 120 3 195 3S304 19.500 390 19.500' fill='none' stroke='%23000' stroke-width='1.4'/%3E%3C/svg%3E")!important}
+/* ================= 3. ไวน์กำมะหยี่ กระดาษฉีก ================= */
 [data-skin=velvet]{--edge:#e6d8c8;--paper:#fbf5ec;--paper2:#f1e3d6;--flap:#5e1226;--hero:#fff3ea;--glow:#25060f;--ink:#3f0f1c;--soft:#6e4a4e;--wine:#7a1730;--rose:#7a1730;--backdrop:none;--palms:url(assets/velvet/palms.webp?v=5);--night:linear-gradient(#25060fcc,#25060f66 40%,#25060fd9),url(assets/velvet/satin.webp) center/cover;
   --page:#2c0712;--slip:#3f0f1c;--made:#f1dcd2}
 [data-theme=velvet] body{background:linear-gradient(130deg,#efe4d6,#dcc9b6 55%,#eadccb)}
-[data-theme=velvet] #envelope{background:#1c040b;--cut:.5}
-[data-theme=velvet] .flap-text{inset:26.5% 12% auto;color:#ffeccb;text-shadow:0 2px 14px #14020a,0 0 3px #14020a}[data-theme=velvet] .flap-text .script{color:#ffdc9c}
-[data-theme=velvet] .ring{top:60.5%;width:56%;box-shadow:0 0 0 1.5px #ffdc9c,0 0 34px 8px #ffb95a66}
-/* แต่ละแถบมีขอบโค้งสีเดียวกับตัวเอง ทับปลายแถบก่อนหน้า สลับลำดับอย่างไรก็ต่อกันสนิท */
+[data-theme=velvet] #envelope{background:#f6efe5;--cut:.5}
+[data-theme=velvet] .flap-text{inset:25% 17% auto;text-shadow:none}[data-theme=velvet] .flap-text .formal{font-size:16px}
+[data-theme=velvet] .ring{top:63%;width:30%;box-shadow:0 0 0 2px #a02a45,0 0 26px 6px #a02a4588}
+/* แต่ละแถบมีขอบฉีกสีเดียวกับตัวเอง ทับปลายแถบก่อนหน้า สลับลำดับอย่างไรก็ต่อกันสนิท */
 [data-theme=velvet] .content>section{padding-top:78px;padding-bottom:96px}
 [data-theme=velvet] .content>section::before,[data-theme=velvet] .tear{content:"";position:absolute;z-index:1;left:0;right:0;top:-34px;height:36px;background:var(--bg);-webkit-mask:var(--tear) 0 0/100% 100%;mask:var(--tear) 0 0/100% 100%;pointer-events:none}
 [data-theme=velvet] .content>section:nth-child(even)::before{scale:-1 1}
@@ -219,21 +217,14 @@ html:has(section.gift[hidden]) [data-to=gift],html:has(section.plan[hidden]) [da
 [data-theme=velvet] .lead{grid-row:1/4;grid-column:1;height:100svh;min-height:600px}
 [data-theme=velvet] .lead img{object-position:50% 12%}
 [data-theme=velvet] .lead::after{content:"";position:absolute;inset:0;background:linear-gradient(#2c071200 38%,#2c071299 62%,#2c0712eb 80%,#2c0712)}
-[data-theme=velvet] h1.act{grid-row:2;grid-column:1;color:#ffe6b4;text-shadow:0 2px 16px #25060f;--late:.6s}
+[data-theme=velvet] h1.act{grid-row:2;grid-column:1;color:#fff6ee;text-shadow:0 2px 16px #25060f;--late:.6s}
 [data-theme=velvet] .cal{grid-row:3;grid-column:1;padding:12px var(--pad) 74px;color:#fbe3d8;--late:.85s}
 [data-theme=velvet] .cal p{display:flex;justify-content:center;flex-wrap:wrap;column-gap:.6em;font:500 22px/1.5 var(--serif)}[data-theme=velvet] .cal .dd{order:-1}
 [data-theme=velvet] .cal :is(.wk,.hr){font:500 18px/1.55 var(--serif);color:#f4c9c4}
 [data-theme=velvet] .act.req{grid-row:4;grid-column:1;margin-top:-34px;padding:92px var(--pad) 0;font:600 18px/1.65 var(--serif);color:#a01c39;background:linear-gradient(#fbf5ec,#fbf5ec) 0 34px/100% 100% no-repeat}
 [data-theme=velvet] .act.req::before{content:"";position:absolute;left:0;right:0;top:0;height:36px;background:#fbf5ec;-webkit-mask:var(--tear) 0 0/100% 100%;mask:var(--tear) 0 0/100% 100%}
 [data-theme=velvet] .when .quote{grid-row:5;grid-column:1;z-index:3;margin:0;padding:14px var(--pad) 118px;font:500 calc(var(--w)*.088)/1.35 var(--serif);text-transform:none;letter-spacing:0;color:#3f0f1c;background:#fbf5ec}
-[data-theme=velvet] .btn{background:linear-gradient(135deg,#a01c39,#6a1028 60%,#8f1d3a);color:#fff;border-radius:999px;box-shadow:0 0 0 1.5px #e9c27e,0 0 0 5px #fbf5ec,0 0 0 6px #d9b07488,0 14px 26px #5e122655}
-/* กุหลาบสองมุมในช่วงที่มีแต่ตัวหนังสือ ตัวหนังสืออยู่กลางจึงไม่โดนบัง */
-[data-theme=velvet] .content>:is(.count,.rsvp){background:var(--bg)}
-[data-theme=velvet] .when .quote{background:#fbf5ec url(assets/velvet/corner2.webp) calc(var(--w)*-.05) calc(100% + var(--w)*.04)/calc(var(--w)*.40) no-repeat}
-[data-theme=velvet] .act.req{background:url(assets/velvet/posy.webp?v=3) calc(100% + var(--w)*.17) 46px/calc(var(--w)*.36) no-repeat,linear-gradient(#fbf5ec,#fbf5ec) 0 34px/100% 100% no-repeat}
-[data-theme=velvet] .content>.count{background:url(assets/velvet/posy.webp?v=3) calc(100% + var(--w)*.17) 20px/calc(var(--w)*.38) no-repeat,url(assets/velvet/corner2.webp) calc(var(--w)*-.06) 100%/calc(var(--w)*.38) no-repeat,var(--bg)}
-[data-theme=velvet] .content>section>h2::after{content:"";display:block;width:132px;height:16px;margin:14px auto 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 132 16' fill='none' stroke='%23c99a4e' stroke-width='1.2'%3E%3Cpath d='M2 8h44M86 8h44'/%3E%3Cpath d='M66 13c-6-4-8-6.500-8-8.700a3.700 3.700 0 0 1 8-1.400 3.700 3.700 0 0 1 8 1.400C74 6.500 72 9 66 13z' fill='%23b3213f' stroke='%23c99a4e'/%3E%3Ccircle cx='50' cy='8' r='1.600' fill='%23c99a4e'/%3E%3Ccircle cx='82' cy='8' r='1.600' fill='%23c99a4e'/%3E%3C/svg%3E") center/contain no-repeat}
-[data-theme=velvet] .content>.plan>h2::after{margin-left:0;background-position:0 50%}
+[data-theme=velvet] .btn{background:#7a1730;color:#fff}
 /* รูปเต็มความกว้าง หัวเรื่องซ้อนบนรูปแบบหน้าปก */
 [data-theme=velvet] .gallery{padding-top:0!important}
 [data-theme=velvet] .reel{--p:var(--w);order:-3;height:calc(var(--w)*1.36);margin:0 calc(var(--pad)*-1);overflow:hidden}
@@ -245,18 +236,13 @@ html:has(section.gift[hidden]) [data-to=gift],html:has(section.plan[hidden]) [da
 [data-theme=velvet] .clock{border:1px solid #dcc3b4;border-radius:14px;padding:16px 4px}[data-theme=velvet] .clock div+div{border-left:1px solid #dcc3b4}[data-theme=velvet] .clock b{color:#a01c39}
 /* การ์ดสถานที่กรอบเข้ม รูปสถานที่และแผนที่ต่อกันเป็นใบเดียว */
 [data-theme=velvet] .place .pin{display:none}[data-theme=velvet] .place>:is(.barn,h3,p,.map,.gmap){transform:none;align-self:stretch;margin:0!important;background-color:#2c0712;color:#fff3ea;width:100%!important}
-/* ฟอยล์ทองบนชื่อ และกรอบทองเดินเส้นรอบการ์ดสถานที่ เหมือนการ์ดกำมะหยี่ปั๊มทอง (แต่ละชิ้นวาดเส้นข้างของตัวเองต่อกัน) */
-[data-theme=velvet] h1.act .ln{background:linear-gradient(105deg,#e9bf74,#fff3cf 28%,#dca955 50%,#fff0c6 70%,#d9a550) 0 0/100% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;text-shadow:none;filter:drop-shadow(0 2px 5px #25060fcc)}
-[data-theme=velvet] .place>:is(h3,p,.map,.gmap){background-image:linear-gradient(90deg,#0000 6px,#d9ae62 6px 7px,#0000 7px calc(100% - 7px),#d9ae62 calc(100% - 7px) calc(100% - 6px),#0000 calc(100% - 6px))!important}
-[data-theme=velvet] .place>.gmap{background-image:linear-gradient(90deg,#0000 6px,#d9ae62 6px 7px,#0000 7px calc(100% - 7px),#d9ae62 calc(100% - 7px) calc(100% - 6px),#0000 calc(100% - 6px)),linear-gradient(#d9ae62,#d9ae62)!important;background-size:100% calc(100% - 6px),calc(100% - 12px) 1px!important;background-position:0 0,6px calc(100% - 6px)!important;background-repeat:no-repeat!important}
-[data-theme=velvet] .place .barn{background-image:linear-gradient(#d9ae62,#d9ae62),linear-gradient(90deg,#d9ae62 1px,#0000 1px calc(100% - 1px),#d9ae62 calc(100% - 1px))!important;background-size:calc(100% - 12px) 1px,calc(100% - 12px) 100%!important;background-position:6px 6px!important;background-repeat:no-repeat!important}
 [data-theme=velvet] .place .barn{margin-top:26px!important;padding:14px 14px 0;object-fit:cover}
 [data-theme=velvet] .place h3{padding:18px 22px 2px;text-align:left;color:#fff3ea}[data-theme=velvet] .place h3 br{display:none}
 [data-theme=velvet] .place p{padding:0 22px 6px;text-align:left;color:#ecd3ca}
 [data-theme=velvet] .place .map{display:flex;border:0;padding:8px 22px 14px;--soft:#ecd3ca}
 [data-theme=velvet] .content .gmap{padding:0 14px 14px}
-/* ช่อกุหลาบคร่อมรอยต่อ */
-[data-theme=velvet] .content>:is(.plan,.dress,.gift)::after{content:"";position:absolute;z-index:2;left:-6%;right:-6%;top:calc(var(--w)*-.29);aspect-ratio:1100/487;background:url(assets/velvet/band.webp?v=3) center/contain no-repeat;filter:drop-shadow(0 8px 10px #25060f66);pointer-events:none}
+/* ช่อกุหลาบคร่อมรอยฉีก */
+[data-theme=velvet] .content>:is(.plan,.dress,.gift)::after{content:"";position:absolute;z-index:2;left:-6%;right:-6%;top:calc(var(--w)*-.29);aspect-ratio:1100/487;background:url(assets/velvet/band.webp?v=4) center/contain no-repeat;filter:drop-shadow(0 8px 10px #25060f66);pointer-events:none}
 [data-theme=velvet] .content>:is(.plan,.dress,.gift){padding-top:calc(var(--w)*.30)}[data-theme=velvet] .content>:is(.count,.place,.menu,.gallery,.plan){padding-bottom:calc(var(--w)*.36)}
 [data-theme=velvet] .plan .ico{display:none}[data-theme=velvet] .plan h2{text-align:left}
 [data-theme=velvet] #plan{margin-top:34px}[data-theme=velvet] #plan::before,[data-theme=velvet] #plan::after{left:86px;background:#8d4454}[data-theme=velvet] #plan::after{background:#f0a3ad}
@@ -264,13 +250,10 @@ html:has(section.gift[hidden]) [data-to=gift],html:has(section.plan[hidden]) [da
 [data-theme=velvet] #plan li::before,[data-theme=velvet] #plan li:nth-child(even)::before{left:82px;right:auto;width:9px;height:9px;background:#f0a3ad;border:0}
 [data-theme=velvet] #plan svg{display:none}[data-theme=velvet] #plan time{position:absolute;left:0;top:0;font:500 24px/1.35 var(--serif);color:#fff3ea}
 [data-theme=velvet] #plan b{font:600 21px/1.4 var(--serif);color:#fff3ea}
-[data-theme=velvet] .wear{margin:18px 0 30px}[data-theme=velvet] .wear .silks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-bottom:22px}
-[data-theme=velvet] .wear span{position:relative;display:block;cursor:pointer}[data-theme=velvet] .wear span:nth-child(2){translate:0 -10px}
-[data-theme=velvet] .wear i{display:block;width:100%;aspect-ratio:1/1.75;border-radius:999px 999px 8px 8px;background-image:url(assets/gatsby/satin.webp);background-size:260%;background-blend-mode:multiply;box-shadow:0 0 0 3px #fbf5ec,0 0 0 4.5px #d2a25a,0 16px 26px #3f0f1c40;filter:saturate(1.1) contrast(1.08)}
-[data-theme=velvet] .wear i{transition:scale .5s cubic-bezier(.3,1.4,.5,1),box-shadow .4s;transform-origin:50% 100%}
-[data-theme=velvet] .dress:has(#swatch button:nth-child(1)[aria-pressed=true]) .silks span:nth-child(1) i,[data-theme=velvet] .dress:has(#swatch button:nth-child(2)[aria-pressed=true]) .silks span:nth-child(2) i,[data-theme=velvet] .dress:has(#swatch button:nth-child(3)[aria-pressed=true]) .silks span:nth-child(3) i{scale:1.05;box-shadow:0 0 0 3px #fbf5ec,0 0 0 6px #d2a25a,0 20px 32px #3f0f1c66}
-[data-theme=velvet] [data-t=tryColor]{font-size:0!important}[data-theme=velvet] [data-t=tryColor]::before{content:"แตะที่สีเพื่อดูเนื้อผ้า";font-size:17px}[data-theme=velvet]:lang(en) [data-t=tryColor]::before{content:"Tap a colour to see the fabric"}
-[data-theme=velvet] .wear img{position:absolute;left:50%;bottom:-20px;width:74%;translate:-50% 0;filter:drop-shadow(0 6px 8px #25060f66)}
+[data-theme=velvet] .wear{margin:14px 0 24px}[data-theme=velvet] .wear div{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+[data-theme=velvet] .wear span{display:block;padding:10px 6px 8px;background:linear-gradient(#efe4d8,#ddcbbb);cursor:pointer}
+[data-theme=velvet] .wear i{position:relative;aspect-ratio:100/150;background-image:url(assets/gatsby/satin.webp);background-size:170%}
+[data-theme=velvet] .wear .on{box-shadow:0 0 0 2px #a01c39}
 [data-theme=velvet] .menu h3{color:#7a1730}
 [data-theme=velvet] .rsvp{padding-bottom:0!important}[data-theme=velvet] .rsvp .sign{position:relative;z-index:4;order:3;margin:-118px 0 0;padding-bottom:44px;color:#fff6ee;text-shadow:0 2px 14px #25060f}
 [data-theme=velvet] .coda{order:2;width:var(--w);height:calc(var(--w)*1.02);margin:64px calc(var(--pad)*-1) 0}[data-theme=velvet] .coda img{object-position:50% 50%}
@@ -292,13 +275,6 @@ html:has(section.gift[hidden]) [data-to=gift],html:has(section.plan[hidden]) [da
 /* ---------- ฉากเปิด ---------- */
 #gate{position:absolute;inset:0;visibility:hidden}.swing #gate{visibility:visible}.swing :is(.still,#film){visibility:hidden}
 #envelope.swing{background:none!important}#gate>*{position:absolute}#gate canvas,#gate .full{left:0;top:0;width:100%;height:100%}
-/* หน้าซองกุหลาบ: ขยับเบา ๆ ตลอดเวลา แขกจึงเห็นฉากจริงตั้งแต่ก่อนแตะ */
-[data-theme=velvet] .ready #gate,[data-theme=velvet] #envelope.ready #gate{visibility:visible;overflow:hidden}
-[data-theme=velvet] #gate .sat{object-fit:cover;filter:brightness(1.25)}
-[data-theme=velvet] #gate>:is(.top,.low){left:-3%;width:106%;height:auto;max-width:none}[data-theme=velvet] #gate .top{top:0;transform-origin:50% 0;animation:sway3 7s ease-in-out infinite alternate}[data-theme=velvet] #gate .low{bottom:0;transform-origin:50% 100%;animation:sway3 8s ease-in-out infinite alternate-reverse}
-[data-theme=velvet] #gate .bud{left:50%;top:60.5%;width:min(74%,42dvh);aspect-ratio:1;translate:-50% -50%}[data-theme=velvet] #gate .bud>*{position:absolute;inset:0;width:100%;height:100%}[data-theme=velvet] #gate .bud img:last-child{inset:13%;width:74%;height:74%;filter:drop-shadow(0 10px 14px #0a0105aa);animation:bloom3 4.2s ease-in-out infinite}[data-theme=velvet] #gate .bud img:nth-child(2){animation:turn3 9s ease-in-out infinite alternate}
-[data-theme=velvet] #gate .halo{inset:-16%!important;width:132%!important;height:132%!important;background:radial-gradient(#ffb75a66,#c2263a44 42%,#0000 70%);animation:bloom3 4.2s ease-in-out infinite}
-@keyframes sway3{to{transform:scale(1.025) rotate(.5deg)}}@keyframes bloom3{50%{transform:scale(1.045) rotate(1.6deg)}}@keyframes turn3{from{transform:rotate(-2deg)}to{transform:rotate(3deg)}}
 [data-theme=seal] #gate{perspective:1600px}
 #gate .flap{left:0;top:0;width:100%;height:47.18%;transform-origin:50% 0;backface-visibility:visible}
 #gate .in{left:0;top:0;width:100%;height:49.24%}
