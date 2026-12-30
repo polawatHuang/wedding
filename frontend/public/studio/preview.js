@@ -3,14 +3,17 @@
   const $ = id => document.getElementById(id), { id, a, b } = document.body.dataset;
   // แท็บเดิมอาจถูกปิด หรือแอปอย่าง LINE เปิดทับในหน้าเดียวกัน จึงต้องทำงานต่อในแท็บนี้ได้
   const tab = () => { try { return window.opener && !opener.closed && typeof opener.pickTheme === 'function' ? opener : null; } catch { return null; } };
-  const shut = say => { window.close(); setTimeout(() => { toast.ok(say); }, 400); };
+  // มือถือหลายรุ่นไม่ยอมให้เว็บปิดแท็บ สั่งปิดแล้วยังอยู่ต้องพาไปต่อในแท็บนี้เอง ห้ามปล่อยให้ปุ่มดูเหมือนเสีย
+  const shut = next => { window.close(); setTimeout(next, 350); };
+  // กลับไปหน้าเดิมของรายการธีม (หน้า 2 หรือคำค้นอยู่ใน URL ที่มา) ไม่ใช้ history.back เพราะอาจไปย้อนการ์ดในกรอบแทน
+  const list = () => { let q = ''; try { const r = new URL(document.referrer); if (r.origin === location.origin && r.pathname === '/create') q = r.search; } catch { /* เปิดจากลิงก์ตรง */ } location.href = `/create${q}#themes`; };
   // จอคอมเตี้ยกว่ามือถือ ถ้าปล่อยเต็มจอหัวการ์ดจะถูกตัด จึงวาดเท่ามือถือแล้วย่อทั้งใบ
   const view = $('view'), f = view.firstElementChild, fit = () => { const wide = view.clientWidth >= 700, H = view.clientHeight, h = Math.max(H, 844), k = H / h; view.classList.toggle('phone', wide); f.style.cssText = wide ? `width:430px;height:${h}px;transform:scale(${k}) translateX(-50%)` : ''; };
   fit(); addEventListener('resize', fit);
-  $('back').onclick = () => { if (tab()) shut('กลับไปที่แท็บเดิมเพื่อดูธีมอื่น'); else if (history.length > 1 && document.referrer.startsWith(location.origin)) history.back(); else location.href = '/create#themes'; };
-  $('use').onclick = () => {
-    const t = tab(); if (t) { t.pickTheme(id); return shut('เลือกธีมแล้ว กลับไปทำต่อที่แท็บเดิม'); }
+  $('back').onclick = () => tab() ? shut(list) : list();
+  const take = () => {
     try { const old = JSON.parse(localStorage['wedding-start'] || 'null') || {}; localStorage['wedding-start'] = JSON.stringify({ ...old, ...(a && b && { a, b }), skin: id }); } catch { /* ไปต่อได้ แค่ต้องเลือกธีมอีกครั้ง */ }
     location.href = '/create#themes';
   };
+  $('use').onclick = () => { const t = tab(); if (!t) return take(); t.pickTheme(id); shut(take); };
 }
