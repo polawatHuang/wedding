@@ -69,7 +69,7 @@
       if (s > .7 && !shot) { shot = true; for (let i = 0; i < 4; i++) fly.add(w / 2, h * (.24 + i * .16), 7, 300, -70, 20); } c.clearRect(0, 0, w, h); fly.draw(c, q, h, 50); s < 3.1 ? requestAnimationFrame(f) : done(); if (s > 2.5) card.classList.remove('hush'); }; requestAnimationFrame(f); });
   });
 
-  /* ฉากเปิดของ etch relief gilt ห้ามให้กระดาษขาดหรือแยกเป็นสองซีก คู่บ่าวสาวเห็นแล้วนึกถึงการเลิกรา ทุกแบบจบที่สองสิ่งมาเจอกัน (velvet เจ้าของร้านเลือกให้ฉีกกระดาษแบบเดิม) */
+  /* ฉากเปิดของ etch relief ห้ามให้กระดาษขาดหรือแยกเป็นสองซีก คู่บ่าวสาวเห็นแล้วนึกถึงการเลิกรา ทุกแบบจบที่สองสิ่งมาเจอกัน (velvet กับ gilt เจ้าของร้านเลือกให้ฉีกกระดาษแบบเดิม) */
   /** ผืนวาดเต็มจอที่เริ่มด้วยปกเต็มแผ่น คืน paint(เจาะ) = วาดปกแล้วเจาะช่องให้เห็นการ์ดจริงข้างหลัง */
   const whole = (cv, im, max = 1.6) => { const d = Math.min(devicePixelRatio || 1, max), w = cv.clientWidth, h = cv.clientHeight, c = cv.getContext('2d'); cv.width = w * d; cv.height = h * d; c.scale(d, d); const pre = Object.assign(document.createElement('canvas'), { width: cv.width, height: cv.height }); pre.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); /* ย่อปกไว้ครั้งเดียว ไม่ต้องย่อใหม่ทุกเฟรม */ return { c, w, h, d, paint(cut) { c.clearRect(0, 0, w, h); c.drawImage(pre, 0, 0, cv.width / d, cv.height / d); if (cut) { c.save(); c.globalCompositeOperation = 'destination-out'; c.fillStyle = '#000'; cut(c); c.restore(); } } }; };
   const roll = (sec, draw) => new Promise(done => { const t0 = performance.now(); let last = t0; const f = t => { const s = Math.max(0, t - t0) / 1000, q = Math.max(0, Math.min(.04, (t - last) / 1000)); last = t; draw(s, q); s < sec ? requestAnimationFrame(f) : done(); }; requestAnimationFrame(f); });
