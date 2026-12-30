@@ -77,11 +77,16 @@
   function save() { clearTimeout(saveT); saveT = setTimeout(() => { if (!Draft.write()) toast.bad('เครื่องนี้เก็บเพิ่มไม่ได้แล้ว ลองลดจำนวนรูป'); Cloud.later(); }, 250); }
   addEventListener('pagehide', () => d() && Draft.write());
   // พิมพ์ต่อเนื่องที่เดิมนับเป็นขั้นเดียว กดย้อนครั้งเดียวกลับทั้งประโยค
+  // วาดการ์ดใหม่ทั้งใบทำให้หน้าสั้นลงชั่วครู่ เบราว์เซอร์จึงเลื่อนหน้าเอง จำที่ของชิ้นที่กำลังแก้ไว้แล้วพากลับ
+  function redraw() {
+    const e = marked, y = scrollY, top = e?.getBoundingClientRect().top, done = applyDraft();
+    const by = e?.isConnected ? e.getBoundingClientRect().top - top : y - scrollY; if (Math.abs(by) > 1) scrollBy({ top: by, behavior: 'instant' }); return done;
+  }
   function change(key, fn, live) {
     if (key !== lastKey || Date.now() - lastAt > 2500) { past.push(copy(d())); if (past.length > 40) past.shift(); }
-    Track.hit('change'); lastKey = key; lastAt = Date.now(); future = []; fn(d()); save(); bar(); return live ? live() : applyDraft();
+    Track.hit('change'); lastKey = key; lastAt = Date.now(); future = []; fn(d()); save(); bar(); return live ? live() : redraw();
   }
-  function step(from, to) { if (!from.length || root.classList.contains('busy')) return; /* กำลังเปลี่ยนธีมอยู่ ย้อนตอนนี้จะโดนธีมใหม่เขียนทับ */ to.push(copy(d())); Draft.data = from.pop(); lastKey = ''; save(); applyDraft(); bar(); if (view) sheets[view.kind](view.arg); }
+  function step(from, to) { if (!from.length || root.classList.contains('busy')) return; /* กำลังเปลี่ยนธีมอยู่ ย้อนตอนนี้จะโดนธีมใหม่เขียนทับ */ to.push(copy(d())); Draft.data = from.pop(); lastKey = ''; save(); redraw(); bar(); if (view) sheets[view.kind](view.arg); }
   const words = (l, k) => k.split('.').reduce((o, i) => o?.[i], TEXT[l]);
   function put(dr, l, key, val) {
     const [top, ...rest] = key.split('.'); if (!rest.length) return void (dr.text[l][top] = val);
@@ -133,8 +138,13 @@
   }
   function shut() { if (view?.kind === 'share') Track.view('edit'); view = null; frame(); sheet.hidden = true; root.classList.remove('sheet-open', 'cropping'); mark(null); bar(); }
   function mark(e) { marked?.classList.remove('picked'); marked = e; e?.classList.add('picked'); }
-  // เลื่อนให้สิ่งที่กำลังแก้พ้นแผ่นเครื่องมือ จะได้เห็นผลทันทีที่พิมพ์
-  function reveal(e) { requestAnimationFrame(() => { const r = e.getBoundingClientRect(), room = innerWidth >= 1000 ? innerHeight : (sheet.hidden ? innerHeight : sheet.getBoundingClientRect().top); if (r.top < 70 || r.bottom > room - 16) scrollBy({ top: r.top - Math.max(76, (room - r.height) / 2), behavior: calm ? 'instant' : 'smooth' }); }); }
+  /* แตะตรงไหนต้องแก้อยู่ตรงนั้น: เห็นครบแล้วไม่ขยับเลย ถูกแผ่นเครื่องมือบังจึงเลื่อนเท่าที่พอให้พ้น ห้ามพาไปจัดกลางจอ
+     ของที่สูงกว่าที่ว่าง (รูปเต็มจอ) ให้เต็มช่องที่เห็นก็พอ */
+  function reveal(e) { requestAnimationFrame(() => {
+    const r = e.getBoundingClientRect(), a = 76, b = (innerWidth >= 1000 || sheet.hidden ? innerHeight : sheet.offsetTop) - 16; /* offsetTop: แผ่นยังเลื่อนขึ้นไม่สุด ตำแหน่งที่วาดอยู่ตอนนี้จึงใช้ไม่ได้ */ if (!r.width && !r.height) return;
+    const up = r.top - a, down = r.bottom - b, by = r.height <= b - a ? (up < 0 ? up : Math.max(0, down)) : up > 0 ? up : Math.min(0, down);
+    if (Math.abs(by) > 1) scrollBy({ top: by, behavior: calm ? 'instant' : 'smooth' });
+  }); }
 
   const area = (l, key, id) => { const v = words(l, key) ?? '', t = el('textarea', { id, value: v, rows: Math.max(1, v.split('\n').length), lang: l, maxLength: 220 }); t.oninput = () => { t.rows = Math.max(1, t.value.split('\n').length); change(`${l}.${key}`, dr => put(dr, l, key, t.value), liveText(l, key)); }; return t; };
   const two = key => [lang, lang === 'th' ? 'en' : 'th'].map((l, i) => field(l === 'th' ? 'ภาษาไทย' : 'ภาษาอังกฤษ', area(l, key, 'ed-t' + i)));
@@ -144,6 +154,9 @@
      ช่องที่ขึ้นต้นด้วย @ คือทั้งการ์ด (@head หัวข้อกับชื่อ, @text ข้อความที่เหลือ) นอกนั้นคือเฉพาะจุดที่แตะ */
   let planPart = 'planName', dotsOpen = false, listFrom = null;
   // หลังบ้านรุ่นเก่ายังเก็บค่าพวกนี้ไม่ได้ ถ้าเปิดให้ใช้ การ์ดจะบันทึกไม่ผ่าน
+  const canPic = () => !('price' in Cloud.config) || Cloud.config.hall >= 2;
+  // แต่ละธีมใช้กรอบคนละสัดส่วน ให้จัดรูปในกรอบเดียวกับที่จะเห็นจริง ธีมที่ยังเป็นภาพวาดไม่มีกรอบให้วัด ใช้แนวนอน
+  const shape = im => { const cs = getComputedStyle(im), W = im.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = im.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), k = W > 40 && H > 40 ? Math.min(2, Math.max(.6, H / W)) : .8, w = k > 1.3 ? 900 : 1000; return [w, Math.round(w * k)]; };
   const canHall = () => !('price' in Cloud.config) || Cloud.config.hall >= 1;
   // ทางเข้าสำรองของรูปสถานที่ บางธีมเป็นภาพวาด แตะที่รูปไม่ได้
   const hallButton = () => canHall() && !(CONFIG.hidden || []).includes('place') && el('button', { type: 'button', className: 'quiet', onclick: () => { mark(null); go('place'); sheets.hall(); } }, 'รูปสถานที่จัดงาน');
@@ -175,7 +188,7 @@
     const row = el('div', { className: 'styler', role: 'toolbar', 'aria-label': 'แต่งตัวหนังสือ' }, fb, el('div', { className: 'size' + (all ? ' pc' : '') }, minus, box, plus)); const wrap = el('div', { className: 'stylebox' }, row); wrap.fresh = show; show(); if (all) return wrap;
     const again = () => { const n = styler(k); wrap.replaceWith(n); };
     const one = Type.FACES[L.f]?.w.length === 1; if (k !== 'date') row.append(el('button', { type: 'button', className: 'bold', 'aria-label': 'ตัวหนา', 'aria-pressed': String(now.bold && !one), disabled: one, onclick: () => { setLook(k, { b: !now.bold }, 'bold'); again(); } }, 'B'));
-    const tint = el('button', { type: 'button', className: 'tint', 'aria-label': 'สีตัวหนังสือ', 'aria-expanded': String(dotsOpen), onclick: () => { dotsOpen = !dotsOpen; again(); const b = target(); if (b) reveal(b); } }, 'A'); tint.style.setProperty('--c', now.color); row.append(tint);
+    const tint = el('button', { type: 'button', className: 'tint', 'aria-label': 'สีตัวหนังสือ', 'aria-expanded': String(dotsOpen), onclick: () => { dotsOpen = !dotsOpen; again(); const b = spot(); if (b) reveal(b); } }, 'A'); tint.style.setProperty('--c', now.color); row.append(tint);
     if (dotsOpen) {
       const sk = SKINS[CONFIG.skin || 'rose'], cols = [...new Set([...[...sk.dots, ...(sk.dress || []).map(x => x[0])].slice(0, 5), '#2d2427', '#ffffff', '#b98a36', '#7a1730'].map(c => c.toLowerCase()))];
       const pickC = c => { setLook(k, { c }, 'tint'); tint.style.setProperty('--c', c || Type.now(k).color); $$('button', dots).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.c === (c || '')))); };
@@ -208,10 +221,12 @@
   const grip = el('button', { type: 'button', 'aria-label': 'ลากเพื่อย่อหรือขยายข้อความ' }), tag = el('output', {}), pick = el('div', { id: 'edpick', hidden: true }, el('i', {}), el('i', {}), el('i', {}), grip, tag);
   let held = null, wait = 0;
   const slotNow = () => view?.kind === 'text' || view?.kind === 'face' || view?.kind === 'info' && view.arg === 'date' || view?.kind === 'plan' && view.arg != null || view?.kind === 'photos' && view.arg != null ? (view.kind === 'face' ? view.arg : view.kind === 'plan' ? planPart : view.kind === 'photos' ? 'cap' : view.kind === 'info' ? 'date' : marked && Type.slotOf(marked)) : null;
-  const target = () => { const k = slotNow(); if (!k || k[0] === '@' || !canStyle()) return null; const L = Type.blocks(k).filter(b => b.getClientRects().length); return L.find(b => marked && (b === marked || b.contains(marked) || marked.contains(b))) || L[0]; };
+  const target = () => { if (marked && !marked.isConnected && view?.kind === 'plan') mark($$('#plan li')[view.arg]); /* แก้กำหนดการแล้วแถวถูกสร้างใหม่ เลือกแถวเดิมต่อ */ const k = slotNow(); if (!k || k[0] === '@' || !canStyle()) return null; const L = Type.blocks(k).filter(b => b.getClientRects().length); return L.find(b => marked && (b === marked || b.contains(marked) || marked.contains(b))) || L[0]; };
+  // ช่องเดียวกันอาจอยู่หลายที่บนการ์ด (วันที่มีทั้งหน้าแรกและปฏิทิน) ถ้าชิ้นที่เลือกได้ไม่ใช่ตรงที่แตะ ให้ยึดตรงที่แตะ
+  const spot = () => { const b = target(); return marked && !(b && (b === marked || b.contains(marked) || marked.contains(b))) ? marked : b; };
   function place() {
-    const b = target(); pick.hidden = !b; root.classList.toggle('framed', !!b); if (!b) return; // วันที่บางธีมแยกเป็นหลายชิ้นติดกัน กรอบเดียวคลุมให้ครบ
-    const me = Type.box(b), R = [me, ...(slotNow() === 'date' ? Type.blocks('date').filter(e => e !== b && e.getClientRects().length).map(Type.box).filter(r => r.top < me.bottom + 60 && r.bottom > me.top - 60) : [])], q = { left: Math.min(...R.map(r => r.left)), top: Math.min(...R.map(r => r.top)), right: Math.max(...R.map(r => r.right)), bottom: Math.max(...R.map(r => r.bottom)) }; q.height = q.bottom - q.top;
+    const b = spot(), text = b && b === target(); pick.hidden = !b; pick.classList.toggle('whole', !text); /* รูป แผนที่ ปฏิทิน ได้กรอบเลือกแบบเดียวกับตัวหนังสือ แต่ย่อขยายไม่ได้ */ root.classList.toggle('framed', !!b); if (!b) return; // วันที่บางธีมแยกเป็นหลายชิ้นติดกัน กรอบเดียวคลุมให้ครบ
+    const me = Type.box(b), R = [me, ...(text && slotNow() === 'date' ? Type.blocks('date').filter(e => e !== b && e.getClientRects().length).map(Type.box).filter(r => r.top < me.bottom + 60 && r.bottom > me.top - 60) : [])], q = { left: Math.min(...R.map(r => r.left)), top: Math.min(...R.map(r => r.top)), right: Math.max(...R.map(r => r.right)), bottom: Math.max(...R.map(r => r.bottom)) }; q.height = q.bottom - q.top;
     const c = $('#card').getBoundingClientRect(), x = Math.max(c.left + 4, q.left - 9), y = q.top - 5, w = Math.min(c.right - 4, q.right + 9) - x; Object.assign(pick.style, { left: x + scrollX + 'px', top: y + scrollY + 'px', width: w + 'px', height: q.height + 10 + 'px' });
   }
   const frame = () => { cancelAnimationFrame(wait); wait = requestAnimationFrame(() => { place(); setTimeout(place, 450); }); };
@@ -320,11 +335,17 @@
         n > 3 ? btn('ลบรูปนี้', I.bin, () => set('photo-del', (p, c) => { for (const a of [p, c.th, c.en]) a.splice(i, 1); }, Math.max(0, i - 1))) : null);
       open('รูปของเรา', { kind: 'photos', arg: i }, grid, tools, i == null && hallButton(), ...(i == null ? [] : [styler('cap')]), ...(i == null ? [] : two('photos.' + i).map(f => (f.firstChild.textContent = 'คำใต้รูป ' + f.firstChild.textContent, f))));
     },
+    // รูปที่แตะบนการ์ด: แก้เฉพาะรูปนั้น หน้าจอไม่ย้ายไปแกลเลอรี
+    pic(id) {
+      const im = $('#' + id), i = id === 'lead' ? 0 : id === 'coda' ? CONFIG.photos.length - 1 : Math.min((th().pics || []).find(p => p[0] === id)?.[1] ?? 0, CONFIG.photos.length - 1), alone = canPic();
+      const put = u => { change('pic-' + id, dr => { if (alone) { const p = { ...dr.pics }; if (u) p[id] = u; else delete p[id]; dr.pics = p; } else { dr.photos = [...CONFIG.photos]; dr.photos[i] = u; } }); sheets.pic(id); };
+      open(id === 'lead' ? 'รูปหน้าแรก' : id === 'coda' ? 'รูปปิดท้ายการ์ด' : 'รูปนี้', { kind: 'pic', arg: id }, el('div', { className: 'row' }, el('img', { className: 'thumb', src: im.src, alt: '' }), el('button', { type: 'button', className: 'main', onclick: () => crop(...(alone ? shape(im) : [700, 1000]), put) }, 'เปลี่ยนรูปนี้')),
+        CONFIG.pics?.[id] ? el('button', { type: 'button', className: 'quiet', onclick: () => put('') }, 'กลับไปใช้รูปเดิม') : null,
+        el('p', { className: 'tip' }, alone ? 'เปลี่ยนเฉพาะรูปตรงนี้ รูปในแกลเลอรีไม่เปลี่ยนตาม' : `รูปนี้ใช้ร่วมกับรูปที่ ${i + 1} ในแกลเลอรี เปลี่ยนแล้วเปลี่ยนทั้งสองที่`));
+    },
     hall() {
       const im = $('.place .barn'), own = CONFIG.venuePhoto, put = u => { change('venuePhoto', dr => { dr.venuePhoto = u || undefined; }); sheets.hall(); };
-      // แต่ละธีมใช้กรอบคนละสัดส่วน ให้จัดรูปในกรอบเดียวกับที่จะเห็นจริง ธีมที่ยังเป็นภาพวาดไม่มีกรอบให้วัด ใช้แนวนอน
-      const cs = getComputedStyle(im), W = im.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = im.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), k = W > 40 && H > 40 ? Math.min(1.3, Math.max(.66, H / W)) : .8;
-      open('รูปสถานที่จัดงาน', { kind: 'hall' }, el('div', { className: 'row' }, el('img', { className: 'thumb', src: own || asset('assets/barn.webp'), alt: '' }), el('button', { type: 'button', className: 'main', onclick: () => crop(1000, Math.round(1000 * k), put) }, own ? 'เปลี่ยนรูปนี้' : 'ใส่รูปสถานที่ของเรา')),
+      open('รูปสถานที่จัดงาน', { kind: 'hall' }, el('div', { className: 'row' }, el('img', { className: 'thumb', src: own || asset('assets/barn.webp'), alt: '' }), el('button', { type: 'button', className: 'main', onclick: () => crop(...shape(im), put) }, own ? 'เปลี่ยนรูปนี้' : 'ใส่รูปสถานที่ของเรา')),
         own ? el('button', { type: 'button', className: 'quiet', onclick: () => put('') }, 'กลับไปใช้รูปของธีม') : el('p', { className: 'tip' }, 'ตอนนี้เป็นรูปตัวอย่าง ใส่รูปโรงแรม สวน หรือบ้านที่จัดงานจริง แขกจะจำสถานที่ได้'),
         el('button', { type: 'button', className: 'quiet', onclick: () => sheets.map() }, 'เปลี่ยนแผนที่'));
     },
@@ -548,7 +569,7 @@
   const leave = async e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (d()) Draft.write(); if (Cloud.me?.dirty && Cloud.state !== 'conflict') { toast.wait('กำลังบันทึก'); await Promise.race([Cloud.save().catch(() => {}), new Promise(f => setTimeout(f, 3000))]); } location.href = '/'; };
   const topbar = el('div', { id: 'edtop' }, el('a', { href: '/', className: 'home', 'aria-label': 'กลับหน้าแรก', title: 'กลับหน้าแรก', onclick: leave }, icon(I.home), el('span', {}, 'หน้าแรก')), keepB, undo, redo, el('button', { type: 'button', className: 'main', 'aria-label': 'ดูแบบแขก', onclick: preview }, icon(I.eye), 'ดู', el('span', {}, 'แบบแขก')));
   const TOOLS = [['info', 'ข้อมูลงาน', I.info], ['skin', 'ธีม', I.color], ['doll', 'คู่รัก', I.doll], ['font', 'ตัวอักษร', I.font], ['photos', 'รูป', I.photo], ['parts', 'จัดส่วน', I.list], ...(Cloud.on ? [['share', 'ส่งการ์ด', I.send]] : [])];
-  const tools = el('nav', { id: 'edbar', 'aria-label': 'เครื่องมือแก้การ์ด' }, ...TOOLS.map(([k, n, i]) => el('button', { type: 'button', 'data-tool': k, onclick: () => { if (view?.kind === k) return shut(); mark(null); sheets[k](); if (k === 'photos') go('gallery'); } }, icon(i), el('span', {}, n))));
+  const tools = el('nav', { id: 'edbar', 'aria-label': 'เครื่องมือแก้การ์ด' }, ...TOOLS.map(([k, n, i]) => el('button', { type: 'button', 'data-tool': k, onclick: () => { if (view?.kind === k) return shut(); mark(null); sheets[k](); /* ไม่พาหน้าไปแกลเลอรีเอง เห็นรูปครบในแผ่นเครื่องมืออยู่แล้ว */ } }, icon(i), el('span', {}, n))));
   const back = el('button', { type: 'button', id: 'edback', className: 'main', onclick: resume }, 'กลับไปแก้ต่อ');
   const ui = el('div', { id: 'studio' }, topbar, tools, sheet, back, pick);
   function bar() { undo.disabled = !past.length; redo.disabled = !future.length; $$('button', tools).forEach(b => b.setAttribute('aria-pressed', String(view?.kind === b.dataset.tool))); }
@@ -569,14 +590,15 @@
     else if (m = hit('#watch')) fn = () => { m.classList.add('open'); sheets.watch(); };
     else if (m = canHall() && hit('.barn')) fn = () => sheets.hall();
     else if (m = hit('#map, .gmap')) fn = () => sheets.map();
-    else if (m = hit('.lead')) fn = () => sheets.photos(0);
-    else if (m = hit('.coda')) fn = () => sheets.photos(CONFIG.photos.length - 1);
+    else if (m = leads().map(x => x[0]).find(im => im === t || im.parentElement === t || (t.matches('i,canvas,svg') && im.closest('figure')?.contains(t)))) { const { id } = m; fn = () => sheets.pic(id); }
     else if (m = hit('#couple, #pose, #duo')) { mark(null); sheets.doll(); return; }
     else if (m = hit('.date, .cal, .d8:not(.gho)')) fn = () => sheets.info('date');
     else if (m = hit('.clock b')) fn = () => sheets.info();
     else if (m = hit('[data-t]') || $('[data-t]', hit('#rsvp') || document.createElement('i'))) { const k = m.dataset.t; fn = () => sheets.text(k); }
+    // ผ้าม่านหรือดอกไม้ทับรูปพื้นหลังอยู่ แตะตรงนั้นลูกค้าหมายถึงรูป ไม่ใช่ของตกแต่ง
+    if (!fn && (m = leads().map(x => x[0]).filter(im => { const r = im.getBoundingClientRect(); return im.closest('section') === t.closest('section') && r.width && e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; }).sort((p, q) => p.offsetWidth * p.offsetHeight - q.offsetWidth * q.offsetHeight)[0])) { const { id } = m; fn = () => sheets.pic(id); }
     e.preventDefault(); e.stopPropagation(); if (!fn) return shut();
-    mark(m); fn(); reveal(target() || m); if (view.kind === 'text' && matchMedia('(pointer:fine)').matches) $('#ed-t0').focus();
+    mark(m); fn(); reveal(spot() || m); if (view.kind === 'text' && matchMedia('(pointer:fine)').matches) $('#ed-t0').focus();
   }, true);
   window.onPhoto = i => { if (!editing()) return false; mark(null); sheets.photos(i); reveal($('#reel')); return true; };
   addEventListener('keydown', e => {

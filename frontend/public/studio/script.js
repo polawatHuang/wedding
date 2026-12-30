@@ -219,7 +219,7 @@ async function load(im, src, tries = 3) {
 // ชุดแรกคือสิ่งที่เห็นตอนเปิดซอง ชุดหลังคือภาพที่ต้องเลื่อนลงไปถึงจะเจอ
 const own = e => [e, e.dataset.src], mine_ = e => !(th().print && e.closest('.frame,.wist,.spray,.scene')) && (!e.closest('[data-only]') || e.closest('[data-only]').dataset.only.split(' ').includes(themeOf(skin))), lidOn = () => themeOf(skin) === 'rose';
 /* ธีมกระดาษ: รูปแรกของคู่ขึ้นเต็มหน้าแรก รูปสุดท้ายปิดท้าย ยังไม่ใส่รูปของตัวเองก็ใช้รูปตัวอย่างที่เข้ากับธีม */
-const sample = s => /^assets\/photo-/.test(s), leads = () => { if (!th().print) return []; const L = CONFIG.photos, a = L[0], z = L[L.length - 1], pickP = (s, n) => sample(s) ? `assets/${n}.webp` : s; return [[$('#lead'), pickP(a, 'lead')], ...(skin === 'seal' ? [] : [[$('#coda'), skin === 'gatsby' ? 'assets/coda.webp' : pickP(z, 'coda')]]), ...(th().pics || []).map(([id, i, n]) => [$('#' + id), pickP(L[Math.min(i, L.length - 1)], n)])]; };
+const sample = s => /^assets\/photo-/.test(s), leads = () => { if (!th().print) return []; const L = CONFIG.photos, a = L[0], z = L[L.length - 1], pickP = (s, n) => sample(s) ? `assets/${n}.webp` : s; const all = [[$('#lead'), pickP(a, 'lead')], ...(skin === 'seal' ? [] : [[$('#coda'), skin === 'gatsby' ? 'assets/coda.webp' : pickP(z, 'coda')]]), ...(th().pics || []).map(([id, i, n]) => [$('#' + id), pickP(L[Math.min(i, L.length - 1)], n)])]; return all.map(([im, u]) => [im, CONFIG.pics?.[im.id] || u]); };
 /* คู่บ่าวสาวหน้าแรกมีสามแบบ: ตุ๊กตา 3D (ค่าเริ่มต้น เจ้าของร้านเลือกเอง) ภาพวาด 2D ประจำธีม (pair: 'art') และรูปของคู่ในกรอบ (pair: 'photo') */
 const POSE = { rose: 5, lotus: 2, night: 3, sky: 9, villa: 2, palace: 8, vine: 6, coast: 9, forest: 5, fair: 2, space: 3, zoo: 8 }, posed = () => !th().print && !!CONFIG.pair, poseIm = $('#pose img'), duoIm = $('#duo'), drawn = () => posed() && CONFIG.pair === 'art';
 const pose = () => { if (drawn()) return [duoIm, `assets/${skin === 'rose' ? '' : skin + '/'}paint.webp`]; const s = CONFIG.photos[0]; return [poseIm, !s || sample(s) ? `assets/photo-${POSE[themeOf(skin)]}.webp` : s]; };
@@ -629,7 +629,7 @@ function applyDraft() {
   Acts.fit(); due = +new Date(CONFIG.date); tick(); gmap.draw();
   planList('rv in');
   $('#qr').src = CONFIG.giftQr; $('#qr-sample').hidden = !CONFIG.giftQr.startsWith('assets/qr-sample'); $('.locket img').src = CONFIG.watchPhoto; { const im = hall(), u = asset(im.dataset.src); if (im.getAttribute('src') !== u) im.src = u; }
-  if (JSON.stringify(CONFIG.photos) !== old) { gallery.rebuild(gallery.cur); for (const [im, u] of leads()) im.src = asset(u); }
+  if (JSON.stringify(CONFIG.photos) !== old) { gallery.rebuild(gallery.cur); } for (const [im, u] of leads()) if (im.getAttribute('src') !== asset(u)) im.src = asset(u);
   cal();
   if (CONFIG.dress) dye.recolor(CONFIG.dress); layout(); say(); return (CONFIG.skin || 'rose') === skin ? dressDolls() : setSkin(CONFIG.skin || 'rose');
 }

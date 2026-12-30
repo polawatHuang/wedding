@@ -21,7 +21,7 @@ const Cloud = (() => {
   }
   // รูปที่ยังฝังอยู่ในร่างถูกอัปโหลดก่อน แล้วแทนด้วยที่อยู่ไฟล์
   async function images() {
-    const d = Draft.data, L = [...new Set([...(d.photos || []), d.watchPhoto, d.venuePhoto, d.giftQr].filter(s => s?.startsWith('data:')))], to = {};
+    const d = Draft.data, L = [...new Set([...(d.photos || []), ...Object.values(d.pics || {}), d.watchPhoto, d.venuePhoto, d.giftQr].filter(s => s?.startsWith('data:')))], to = {};
     for (const s of L) { const b = await (await fetch(s)).blob(); to[s] = Draft.base + (await call(`/cards/${me.id}/images`, { method: 'POST', body: b, type: b.type })).file.slice(5); }
     if (L.length) { Draft.data = Draft.images(Draft.data, s => to[s] || s); Draft.write(); }
   }

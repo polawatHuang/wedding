@@ -25,6 +25,8 @@ export const draftSchema = z.strictObject({
   date: z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:00\+07:00$/).refine((s) => !Number.isNaN(Date.parse(s))).optional(),
   mapQuery: text(200).optional(),
   photos: z.array(image).min(1).max(12).optional(),
+  // รูปที่ลูกค้าเปลี่ยนเฉพาะจุดบนการ์ด ชื่อช่องตรงกับ id ของรูปในหน้าการ์ด
+  pics: z.record(z.string().regex(/^(lead|coda|walk|duo[12]|ph[12])$/), image).optional(),
   watchPhoto: image.optional(),
   venuePhoto: image.optional(),
   giftQr: image.optional(),

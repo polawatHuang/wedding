@@ -33,7 +33,7 @@ export async function cardPage({ card, title, description, image, url, guest, de
   /* บอกเบราว์เซอร์ตั้งแต่ต้นว่าซองและหน้าแรกของธีมนี้ใช้รูปไหน รูปจึงมาพร้อมโค้ด ไม่ต้องรอโค้ดทำงานก่อน
      ใส่รูปของตัวเองแล้วไม่ต้องโหลดรูปตัวอย่าง */
   if (guest) {
-    const pre = (HINTS[skin] || []).filter((u) => !(card.draft?.photos?.some((s) => !/^assets\/photo-/.test(s)) && /\/(lead|coda|ph\d)\.webp/.test(u)) && !((card.draft?.pair || card.draft?.dolls) && /couple/.test(u)));
+    const pre = (HINTS[skin] || []).filter((u) => !(card.draft?.photos?.some((s) => !/^assets\/photo-/.test(s)) && /\/(lead|coda|ph\d)\.webp/.test(u)) && !Object.keys(card.draft?.pics || {}).some((k) => u.includes(`/${k}.webp`)) && !((card.draft?.pair || card.draft?.dolls) && /couple/.test(u)));
     h = h.replace('</title>', () => `</title>\n${pre.map((u, i) => `<link rel="preload" as="image" href="/studio/${u}"${i ? '' : ' fetchpriority="high"'}>`).join('')}<script>window.PRE=${safeJson(pre)}</script>`);
   } else h = h.replace('</title>', () => `</title>\n<script>window.PRE=${safeJson(HINTS)}</script>`);
   // ฟอนต์ที่ลูกค้าเลือกเอง: หน้าแขกขอเฉพาะแบบที่การ์ดใบนี้ใช้ตั้งแต่หัวเอกสาร ตัวหนังสือจะได้ไม่กระพริบเปลี่ยน ส่วนหน้าทำการ์ดได้รายชื่อครบ
