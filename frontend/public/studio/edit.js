@@ -5,7 +5,7 @@
   const root = document.documentElement;
   const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const k in props) if (/^(aria-|data-)/.test(k)) e.setAttribute(k, props[k]); e.append(...kids.filter(k => k != null)); return e; };
   const icon = d => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', d); s.append(p); return s; };
-  const I = {
+  const I = { pin: 'M12 21c-4.500-5-7-8.300-7-11.500a7 7 0 0114 0c0 3.200-2.500 6.500-7 11.500zM12 12a2.500 2.500 0 100-5 2.500 2.500 0 000 5z',
     flame: 'M12 2.500c.8 3.600 5.800 5.700 5.800 11.200A5.800 5.800 0 0112 19.700a5.800 5.800 0 01-5.800-6c0-2.300 1-3.900 2.200-5.200.2 1.500.8 2.400 1.700 2.900-.3-3.400.4-6.500 1.900-8.900z', find: 'M10.500 17a6.500 6.500 0 100-13 6.500 6.500 0 000 13zM15.500 15.500L20 20', out: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
     home: 'M4 11l8-7 8 7M6 9.500V20h12V9.500M10 20v-6h4v6', check: 'M5 12.500l4.500 4.500L19 7.500', disk: 'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6', warn: 'M12 4l9 16H3zM12 10v4M12 17h.01',
     info: 'M4 5h16v15H4zM4 10h16M8 3v4M16 3v4', color: 'M12 3s6.500 7 6.500 11.500a6.500 6.500 0 01-13 0C5.500 10 12 3 12 3zM9 15a3 3 0 003 3', font: 'M5 19l6-14h2l6 14M7.500 14h9', photo: 'M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5M15.500 9.500h.01', list: 'M4 6h16M4 12h16M4 18h16', doll: 'M8.500 11a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM2.500 20c0-4 2.500-6 6-6s6 2 6 6M16.500 11.500a3 3 0 10-1-5.800M17 14.200c2.800.3 4.500 2.300 4.500 5.800',
@@ -527,10 +527,37 @@
     const pin = u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/); if (pin) return `${pin[1]},${pin[2]}`;
     try { const x = new URL(u), q = x.searchParams.get('q') || x.searchParams.get('query'), p = x.pathname.match(/\/maps\/(?:place|search)\/([^/@]+)/), at = x.pathname.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/); return (q || (p && decodeURIComponent(p[1].replace(/\+/g, ' '))) || (at && `${at[1]},${at[2]}`) || '').slice(0, 160); } catch { return ''; }
   };
-  const mapField = () => field('ชื่อสถานที่ หรือพิกัด', el('input', { id: 'ed-map', value: mapQ(), maxLength: 2000, placeholder: 'เช่น โรงแรม ห้องจัดเลี้ยง จังหวัด', onpaste: e => {
-    const s = e.clipboardData?.getData('text') || ''; if (!/https?:\/\//.test(s)) return; e.preventDefault(); const v = placeOf(s); if (!v) return toast.bad('ลิงก์นี้ไม่มีชื่อสถานที่ พิมพ์ชื่อสถานที่แทนได้เลย');
-    e.target.value = v; e.target.dispatchEvent(new Event('input', { bubbles: true })); toast.ok('ใส่แผนที่ให้แล้ว ลองเปิดดูว่าตรงไหม');
-  }, oninput: e => change('map', dr => dr.mapQuery = placeOf(e.target.value), () => { CONFIG.mapQuery = d().mapQuery; mapLink.href = mapHref(); gmap.draw(); }) }), (mapLink.href = $('#map').href, mapLink));
+  /* ช่องสถานที่: พิมพ์แล้วขึ้นรายชื่อจาก Google ให้เลือก ชื่อที่เลือกมาพร้อมที่อยู่ หมุดจึงไม่ไปผิดสาขา
+     ร้านยังไม่ใส่ key ก็ใช้ได้ แค่ไม่มีรายการ และวางลิงก์จากปุ่มแชร์ของแอปแผนที่ได้เสมอ */
+  const mapField = () => {
+    const input = el('input', { id: 'ed-map', value: mapQ(), maxLength: 2000, placeholder: 'เช่น โรงแรม ห้องจัดเลี้ยง จังหวัด', autocomplete: 'off', role: 'combobox', 'aria-expanded': 'false', 'aria-controls': 'ed-places', 'aria-autocomplete': 'list' });
+    const list = el('ul', { id: 'ed-places', className: 'places', role: 'listbox', 'aria-label': 'สถานที่จาก Google Maps', hidden: true }), hint = el('p', { className: 'tip' }), say = t => { hint.textContent = t; };
+    let wait = 0, no = 0, at = -1;
+    const use = v => change('map', dr => dr.mapQuery = v.slice(0, 160), () => { CONFIG.mapQuery = d().mapQuery; mapLink.href = mapHref(); gmap.draw(); });
+    const fold = () => { clearTimeout(wait); no++; at = -1; list.hidden = true; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+    const take = p => { const v = `${p.name} ${p.area}`.trim(); fold(); input.value = v; use(v); say('ปักหมุดที่นี่แล้ว แผนที่บนการ์ดเปลี่ยนตามให้เอง'); };
+    const show = L => {
+      if (!L.length) { fold(); return say('ไม่พบในรายการ ลองพิมพ์ชื่อเต็มกับจังหวัด หรือวางลิงก์จากปุ่มแชร์ใน Google Maps'); }
+      list.replaceChildren(...L.map((p, k) => el('li', { id: 'ed-place' + k, role: 'option', 'aria-selected': 'false', onpointerdown: e => e.preventDefault(), onclick: () => take(p) }, icon(I.pin), el('span', {}, el('b', {}, p.name), p.area && el('small', {}, p.area)))), el('li', { className: 'by', role: 'presentation' }, 'Google Maps'));
+      list.hidden = false; input.setAttribute('aria-expanded', 'true'); say('แตะสถานที่ที่ถูกต้อง');
+    };
+    const look = v => { if (!Cloud.config.places) return; clearTimeout(wait); if (v.trim().length < 2) return fold(); const me = ++no; wait = setTimeout(async () => { try { const { list: L } = await Cloud.places(v.trim().slice(0, 100)); if (me === no && input.isConnected) show(L); } catch { if (me === no) fold(); } }, 350); };
+    // วางลิงก์: ลิงก์เต็มอ่านได้เลย ลิงก์ย่อให้หลังบ้านตามไปดูว่าชี้ที่ไหน ระหว่างนั้นยังไม่แตะค่าเดิม
+    const link = async s => {
+      fold(); let v = placeOf(s); const u = s.match(/https?:\/\/\S+/)[0];
+      if (!v && Cloud.config.map_link) { say('กำลังอ่านลิงก์'); try { v = placeOf((await Cloud.mapLink(u)).url); } catch (e) { toast.bad(e.message); } }
+      if (!v) { input.value = CONFIG.mapQuery; return say('อ่านลิงก์นี้ไม่ได้ พิมพ์ชื่อเต็มของสถานที่แทนได้เลย'); } input.value = v; use(v); say('ปักหมุดจากลิงก์แล้ว ลองเปิดดูว่าตรงไหม');
+    };
+    input.oninput = () => { const v = input.value; if (/https?:\/\/\S{6}/.test(v)) { clearTimeout(wait); wait = setTimeout(() => link(v), 250); return; } use(v); if (Cloud.config.places) say(''); look(v); };
+    input.onblur = () => setTimeout(() => { if (document.activeElement !== input) fold(); }, 200);
+    input.onkeydown = e => {
+      const L = list.hidden ? [] : $$('[role=option]', list); if (!L.length) return;
+      if (e.key === 'Escape') { e.stopPropagation(); return fold(); } if (e.key === 'Enter' && at >= 0) { e.preventDefault(); return L[at].click(); }
+      const by = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!by) return; e.preventDefault(); at = (at + by + L.length) % L.length; L.forEach((x, k) => x.setAttribute('aria-selected', String(k === at))); input.setAttribute('aria-activedescendant', L[at].id); L[at].scrollIntoView({ block: 'nearest' });
+    };
+    if (!Cloud.config.places) say('ถ้าแผนที่ไม่ขึ้นหมุด ใส่ชื่อเต็มกับจังหวัด หรือวางลิงก์จากปุ่มแชร์ใน Google Maps');
+    mapLink.href = $('#map').href; return el('div', { className: 'where' }, field('ชื่อสถานที่จัดงาน', input), list, hint, mapLink);
+  };
   const mapLink = el('a', { target: '_blank', rel: 'noopener', className: 'tip' }, 'ลองเปิดดูใน Google Maps');
   // สีใหม่แผ่เป็นวงจากปุ่มที่แตะไปทั้งการ์ด โหลดรูปให้ครบก่อน จะได้ไม่สะดุดกลางทาง
   // หลังบ้านรุ่นเก่ายังไม่รู้จักธีมใหม่ ถ้าปล่อยให้เลือก การ์ดจะบันทึกไม่ได้
@@ -565,8 +592,11 @@
   const keepB = el('button', { type: 'button', className: 'save', onclick: () => sheets.save() });
   function saveLook() { const s = Cloud.state, bad = s === 'failed' || s === 'conflict', ok = Cloud.me && !bad && s !== 'saving'; keepB.replaceChildren(icon(bad ? I.warn : ok ? I.check : I.disk), bad ? 'ยังไม่บันทึก' : s === 'saving' && Cloud.me ? 'กำลังบันทึก' : ok ? 'บันทึกแล้ว' : 'บันทึก'); keepB.classList.toggle('bad', bad); }
   saveLook(); Cloud.listen(saveLook);
-  // ออกจากหน้านี้โดยไม่ทิ้งงานที่ยังส่งไม่เสร็จ เน็ตช้าก็ไม่ให้รอเกินสามวินาที ร่างอยู่ในเครื่องแล้ว
-  const leave = async e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); if (d()) Draft.write(); if (Cloud.me?.dirty && Cloud.state !== 'conflict') { toast.wait('กำลังบันทึก'); await Promise.race([Cloud.save().catch(() => {}), new Promise(f => setTimeout(f, 3000))]); } location.href = '/'; };
+  // ออกจากหน้านี้โดยไม่ทิ้งงานที่ยังส่งไม่เสร็จ ร่างอยู่ในเครื่องแล้วจึงรอไม่เกินหนึ่งวินาทีครึ่ง และต้องบอกทันทีว่ากำลังไป เน็ตช้าจะได้ไม่ดูเหมือนปุ่มเสีย
+  let going; const leave = async e => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const to = e.currentTarget.href; if (going) return location.assign(to);
+    going = toast.wait(to.endsWith('/my') ? 'กำลังไปที่งานของฉัน' : 'กำลังกลับหน้าแรก'); if (d()) Draft.write(); if (Cloud.me?.dirty && Cloud.state !== 'conflict') await Promise.race([Cloud.save().catch(() => {}), new Promise(f => setTimeout(f, 1500))]); location.assign(to); };
+  // กดย้อนกลับแล้วเบราว์เซอร์คืนหน้าเดิมจากความจำ: ข้อความรอต้องหาย และหน้าเลือกธีมต้องรู้ว่ามีการ์ดแล้ว ไม่งั้นเลือกซ้ำจะเริ่มใบใหม่ทับ
+  addEventListener('pageshow', e => { if (!e.persisted) return; going?.close(); going = null; if ($('#start')) location.reload(); });
   const topbar = el('div', { id: 'edtop' }, el('a', { href: '/', className: 'home', 'aria-label': 'กลับหน้าแรก', title: 'กลับหน้าแรก', onclick: leave }, icon(I.home), el('span', {}, 'หน้าแรก')), keepB, undo, redo, el('button', { type: 'button', className: 'main', 'aria-label': 'ดูแบบแขก', onclick: preview }, icon(I.eye), 'ดู', el('span', {}, 'แบบแขก')));
   const TOOLS = [['info', 'ข้อมูลงาน', I.info], ['skin', 'ธีม', I.color], ['doll', 'คู่รัก', I.doll], ['font', 'ตัวอักษร', I.font], ['photos', 'รูป', I.photo], ['parts', 'จัดส่วน', I.list], ...(Cloud.on ? [['share', 'ส่งการ์ด', I.send]] : [])];
   const tools = el('nav', { id: 'edbar', 'aria-label': 'เครื่องมือแก้การ์ด' }, ...TOOLS.map(([k, n, i]) => el('button', { type: 'button', 'data-tool': k, onclick: () => { if (view?.kind === k) return shut(); mark(null); sheets[k](); /* ไม่พาหน้าไปแกลเลอรีเอง เห็นรูปครบในแผ่นเครื่องมืออยู่แล้ว */ } }, icon(i), el('span', {}, n))));

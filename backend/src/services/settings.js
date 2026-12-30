@@ -7,7 +7,7 @@ import { has as hasArticles } from './articles.js';
 import * as repo from '../repositories/accounts.js';
 
 /* ค่าที่ผู้ดูแลแก้ได้จากหน้า /admin ค่าลับเข้ารหัสและไม่ถูกส่งกลับไปหน้าเว็บ */
-const SECRET = new Set(['slip2go_secret', 'line_secret', 'minimax_key']);
+const SECRET = new Set(['slip2go_secret', 'line_secret', 'minimax_key', 'maps_key']);
 // ช่องที่ทำให้เงินหรือบัญชีลูกค้าไหลไปที่อื่นได้ ต้องยืนยันรหัสผ่านทุกครั้งที่เปลี่ยน
 const GUARDED = new Set(['promptpay', 'receiver_type', 'receiver_number', 'slip2go_url', 'slip2go_secret', 'line_channel', 'line_secret', 'line_oa']);
 /* ป้าย HOT: 'auto' = นับจากการ์ดที่ส่งแขกจริง ถ้าร้านเลือกเองเก็บเป็นชื่อธีมคั่นจุลภาค ว่าง = ไม่ติดป้าย */
@@ -21,14 +21,14 @@ const schema = z.strictObject({
   hot: hotList, free: z.boolean(), free_until: opt(z.iso.date()), price: z.coerce.number().int().min(1).max(100000), promptpay: opt(z.string().regex(/^(0\d{9}|\d{13}|\d{15})$/)), account_name: z.string().trim().max(100),
   receiver_type: opt(z.string().regex(/^0\d{4}$/)), receiver_number: opt(z.string().regex(/^[0-9x]{4,20}$/)), contact: z.string().trim().max(200), seller: z.string().trim().max(300),
   slip2go_url: opt(z.url({ protocol: /^https$/ })), slip2go_secret: z.string().trim().max(500), line_channel: opt(z.string().regex(/^\d{5,20}$/)), line_secret: z.string().trim().max(100),
-  line_oa: opt(z.string().trim().toLowerCase().regex(/^@[a-z0-9._-]{2,40}$/)), minimax_key: z.string().trim().max(500), chat_model: z.string().trim().regex(/^[\w./-]{1,80}$/), chat_daily: z.coerce.number().int().min(0).max(100000), ...social,
+  line_oa: opt(z.string().trim().toLowerCase().regex(/^@[a-z0-9._-]{2,40}$/)), minimax_key: z.string().trim().max(500), chat_model: z.string().trim().regex(/^[\w./-]{1,80}$/), chat_daily: z.coerce.number().int().min(0).max(100000), maps_key: z.string().trim().max(200), maps_daily: z.coerce.number().int().min(0).max(100000), ...social,
 }).partial();
-const BASE = { hot: 'auto', free: '', free_until: '', price: 999, promptpay: '', account_name: '', receiver_type: '', receiver_number: '', contact: '', seller: '', slip2go_url: '', slip2go_secret: '', line_channel: '', line_secret: '', line_oa: '@jqwedding', minimax_key: '', chat_model: 'MiniMax-M3.1-Flash', chat_daily: 1000, ...Object.fromEntries(Object.keys(SOCIAL).map((k) => [k, ''])) };
+const BASE = { hot: 'auto', free: '', free_until: '', price: 999, promptpay: '', account_name: '', receiver_type: '', receiver_number: '', contact: '', seller: '', slip2go_url: '', slip2go_secret: '', line_channel: '', line_secret: '', line_oa: '@jqwedding', minimax_key: '', chat_model: 'MiniMax-M3.1-Flash', chat_daily: 1000, maps_key: '', maps_daily: 300, ...Object.fromEntries(Object.keys(SOCIAL).map((k) => [k, ''])) };
 let cache; let at = 0;
 export async function all() {
   if (cache && Date.now() - at < 10e3) return cache;
   const s = { ...BASE }; for (const r of await repo.settings()) s[r.name] = SECRET.has(r.name) ? unseal(Buffer.from(r.value, 'base64'), `setting:${r.name}`).toString() : r.value;
-  s.price = Number(s.price); s.chat_daily = Number(s.chat_daily); cache = s; at = Date.now(); return s;
+  s.price = Number(s.price); s.chat_daily = Number(s.chat_daily); s.maps_daily = Number(s.maps_daily); cache = s; at = Date.now(); return s;
 }
 // ยังไม่เคยตั้งในหน้า /admin ให้ใช้ค่า FREE_PUBLISH ใน .env เครื่องที่ติดตั้งไปแล้วจึงทำงานเหมือนเดิม
 const switchOn = (s) => (s.free === '' ? env.freePublish : s.free === 'true');
@@ -57,4 +57,4 @@ const hotOf = async (s) => (s.hot === 'auto' ? (await skinsUsed()).filter((r) =>
 /** ลำดับยอดนิยม: ธีมที่ติด HOT ก่อน แล้วตามจำนวนการ์ดที่ส่งแขก ส่งแค่ลำดับ ไม่เปิดเผยยอด */
 const popularOf = async (hot) => [...new Set([...hot, ...(await skinsUsed()).map((r) => r.skin)])].slice(0, 12);
 export const forAdmin = async () => { const s = await all(); return Object.fromEntries(Object.entries(s).map(([k, v]) => [k, SECRET.has(k) ? Boolean(v) : k === 'free' ? freeOf(s) : v])); };
-export const forWeb = async () => { const s = await all(); const hot = await hotOf(s); return { articles: await hasArticles(), checkin: true, reviews: true, review_first: freeOf(s), price: s.price, free: freeOf(s), free_until: freeOf(s) ? s.free_until : '', pay: Boolean(s.promptpay), line: Boolean(s.line_channel && s.line_secret), contact: s.contact, seller: s.seller, line_oa: s.line_oa, chat: Boolean(s.minimax_key && s.chat_daily), chat_v: 2, hot, popular: await popularOf(hot), can_delete: true, can_leave: true, pair: 2, type: 1, hall: 2, skins: SKINS, social: Object.fromEntries(Object.keys(SOCIAL).filter((k) => s[k]).map((k) => [k, s[k]])) }; };
+export const forWeb = async () => { const s = await all(); const hot = await hotOf(s); return { articles: await hasArticles(), checkin: true, reviews: true, review_first: freeOf(s), price: s.price, free: freeOf(s), free_until: freeOf(s) ? s.free_until : '', pay: Boolean(s.promptpay), line: Boolean(s.line_channel && s.line_secret), contact: s.contact, seller: s.seller, line_oa: s.line_oa, chat: Boolean(s.minimax_key && s.chat_daily), chat_v: 2, hot, popular: await popularOf(hot), can_delete: true, can_leave: true, pair: 2, type: 1, hall: 2, places: Boolean(s.maps_key && s.maps_daily), map_link: true, skins: SKINS, social: Object.fromEntries(Object.keys(SOCIAL).filter((k) => s[k]).map((k) => [k, s[k]])) }; };

@@ -69,6 +69,8 @@ const Cloud = (() => {
       catch (e) { if (!here || e.code !== 'no_access') throw e; say = `เอาการ์ดของ ${names} ออกจากเครื่องนี้แล้ว`; } // ลบไปแล้วจากเครื่องอื่น เหลือแต่ฉบับในเครื่องนี้
       if (here) { me = null; Draft.clear(); } return say;
     },
+    places: q => call('/places', { method: 'POST', body: { q } }),
+    mapLink: url => call('/places/link', { method: 'POST', body: { url } }),
     game: (method = 'GET', body) => call(`/cards/${me.id}/game`, { method, body }),
     payment: () => call(`/cards/${me.id}/pay`),
     code: c => call(`/cards/${me.id}/code`, { method: 'PUT', body: { code: c } }),

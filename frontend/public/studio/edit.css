@@ -39,6 +39,10 @@
 #sheet .tip{font-size:14px;color:#6d5f64;line-height:1.5}
 #sheet a.tip{color:var(--wine);text-decoration:underline;text-underline-offset:3px;padding:6px 0;justify-self:start}
 .field{display:grid;gap:4px;align-content:start}
+.where{display:grid;gap:4px}.where .tip:empty{display:none}
+.places{list-style:none;margin:2px 0 4px;padding:0;border:1px solid #2d242726;border-radius:14px;background:#fff;box-shadow:0 10px 26px #2d242724;overflow:hidden}
+.places [role=option]{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:center;min-height:54px;padding:8px 13px;cursor:pointer;border-bottom:1px solid #2d242712}.places [role=option]:is([aria-selected=true],:hover,:active){background:#fbeff1}
+.places svg{width:22px;height:22px;color:var(--wine)}.places b{display:block;font-weight:600;font-size:16px;line-height:1.45}.places small{display:block;font-size:14px;line-height:1.45;color:#6d5f64}.places .by{padding:6px 13px;text-align:end;font-size:13px;color:#5e5e5e}
 .field>span{font-size:14px;color:#6d5f64}
 .field input,.field textarea{width:100%;min-height:46px;padding:10px 13px;border:1px solid #2d24273d;border-radius:12px;background:#fff;resize:none;line-height:1.5;display:block}
 .field input:focus,.field textarea:focus{outline:2px solid var(--wine);outline-offset:-1px}

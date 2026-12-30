@@ -172,11 +172,14 @@ test('ห้องเกม: เจ้าของเท่านั้นที
 
 /* ---------- เงิน สมาชิก ผู้ดูแล: ใช้ Slip2Go และ LINE จำลอง ไม่เรียกของจริง ---------- */
 const real = globalThis.fetch; let slipAnswer; let slipAsked; let lineSub = 'Uone'; let aiAnswer; let aiAsked;
+let mapAsked; let mapAnswer; let hops = []; let HOP = {};
 let site = null; // หน้าเว็บที่ผู้ช่วยมาอ่านข้อมูล
 globalThis.fetch = async (u, o) => {
   const { host, pathname } = new URL(u);
   if (host === 'slip.test') { slipAsked = { auth: o.headers.Authorization, payload: JSON.parse(o.body.get('payload')) }; if (slipAnswer === 'down') throw new Error('down'); return Response.json(slipAnswer); }
   if (host === 'web.test') { if (!site) throw new Error('down'); return site(); }
+  if (host === 'places.googleapis.com') { mapAsked = { key: o.headers['X-Goog-Api-Key'], ...JSON.parse(o.body) }; return mapAnswer(); }
+  if (/goo\.gl$|google\.com$|^169\./.test(host)) { hops.push(String(u)); const to = HOP[String(u)]; return new Response(null, to ? { status: 302, headers: { location: to } } : { status: 200 }); }
   if (host === 'api.minimax.io') { const b = JSON.parse(o.body); aiAsked = { url: String(u), auth: o.headers.Authorization, ...b }; if (aiAnswer === 'down') throw new Error('down'); return aiAnswer(b); }
   if (host === 'api.line.me') { const f = Object.fromEntries(o.body); if (pathname.endsWith('/token')) return f.code === 'good' && f.code_verifier && f.client_secret === 'line-secret' ? Response.json({ id_token: 't' }) : Response.json({}, { status: 400 }); return Response.json({ iss: 'https://access.line.me', aud: f.client_id, nonce: f.nonce, sub: lineSub, name: 'มะลิ', exp: Date.now() / 1000 + 600 }); }
   return real(u, o);
@@ -537,4 +540,24 @@ test('ป้าย HOT: นับจากการ์ดที่ส่งแ�
   for (let i = 0; i < 40; i += 1) await add('palace', i, true); await add('vine', 1, true); for (let i = 0; i < 50; i += 1) await add('coast', i, false);
   const { skinsUsed, forWeb } = await import(`../src/services/settings.js?fresh=${Date.now()}`); await put('auto'); const web = await forWeb(); const list = web.hot; assert.equal(web.popular[0], 'palace'); assert.ok(web.popular.includes('vine')); assert.ok(!web.popular.includes('coast')); assert.equal(list[0], 'palace'); assert.ok(!list.includes('vine'), 'ใบเดียวไม่เรียกว่ามาแรง'); assert.ok(!list.includes('coast'), 'ฉบับร่างไม่นับ'); assert.ok(list.length <= 3); assert.equal((await skinsUsed()).find((r) => r.skin === 'palace').n, 40);
   await pool.query('DELETE FROM cards WHERE id IN (?)', [ids]); await settings.save({ hot: 'auto' }, async () => {});
+});
+
+test('สถานที่จาก Google: ได้ชื่อพร้อมที่อยู่ key ไม่หลุด หยุดเมื่อครบโควตา และล่มแล้วลูกค้าพิมพ์ต่อได้', async () => {
+  const ask = (q) => call('/api/places', { method: 'POST', body: { q } }); assert.equal((await call('/api/config')).body.places, false); assert.deepEqual((await ask('โรงแรม')).body, { list: [] });
+  const t = await boss('boss', MY); await (await import('../src/services/settings.js')).save({ maps_key: 'gm-secret', maps_daily: 3 }); const o = await call('/api/admin/overview', { headers: auth(t) }); assert.equal(o.body.settings.maps_key, true); assert.ok(!JSON.stringify(o.body).includes('gm-secret')); assert.equal((await call('/api/config')).body.places, true);
+  mapAnswer = () => Response.json({ suggestions: [{ placePrediction: { structuredFormat: { mainText: { text: 'มหาวิทยาลัยหัวเฉียวเฉลิมพระเกียรติ' }, secondaryText: { text: 'บางพลี สมุทรปราการ ประเทศไทย' } } } }, { queryPrediction: {} }] });
+  assert.deepEqual((await ask('มหาวิทยาลัยหัวเฉียว')).body, { list: [{ name: 'มหาวิทยาลัยหัวเฉียวเฉลิมพระเกียรติ', area: 'บางพลี สมุทรปราการ' }] }); assert.equal(mapAsked.key, 'gm-secret'); assert.equal(mapAsked.input, 'มหาวิทยาลัยหัวเฉียว');
+  mapAsked = null; await ask('ก'); assert.equal(mapAsked, null, 'ตัวเดียวไม่เสียโควตา');
+  mapAnswer = () => { throw new Error('down'); }; assert.deepEqual((await ask('วัด')).body, { list: [] });
+  await ask('วัด'); mapAsked = null; assert.deepEqual((await ask('วัด')).body, { list: [] }); assert.equal(mapAsked, null, 'ครบโควตาแล้วต้องไม่ถึง Google');
+  const why = async (status, reason) => { mapAnswer = () => Response.json({ error: { details: [{ reason }] } }, { status }); return (await call('/api/admin/places-test', { method: 'POST', headers: auth(t) })).body.error.message; };
+  assert.match(await why(400, 'API_KEY_INVALID'), /key ไม่ถูกต้อง/); assert.match(await why(403, 'SERVICE_DISABLED'), /Places API/); assert.match(await why(403, 'BILLING_DISABLED'), /บัญชีเรียกเก็บเงิน/);
+});
+
+test('ลิงก์แชร์แผนที่: ตามเฉพาะโดเมนของ Google ไม่เป็นทางผ่านไปที่อื่น', async () => {
+  const open = (url) => call('/api/places/link', { method: 'POST', body: { url } }); const end = 'https://www.google.com/maps/place/Huachiew/data=!4m2';
+  HOP = { 'https://maps.app.goo.gl/ok': end, 'https://maps.app.goo.gl/eu': `https://consent.google.com/ml?continue=${encodeURIComponent(end)}`, 'https://maps.app.goo.gl/in': 'http://169.254.169.254/latest', 'https://maps.app.goo.gl/out': 'https://evil.test/' };
+  assert.equal((await open('https://maps.app.goo.gl/ok')).body.url, end); assert.equal((await open('https://maps.app.goo.gl/eu')).body.url, end); hops = [];
+  for (const u of ['https://maps.app.goo.gl/in', 'https://maps.app.goo.gl/out', 'https://evil.test/', 'http://169.254.169.254/', 'https://goo.gl/other', 'https://maps.app.goo.gl@evil.test/', 'x']) assert.equal((await open(u)).status, 422, u);
+  assert.ok(hops.every((h) => h.startsWith('https://maps.app.goo.gl/')), hops.join());
 });

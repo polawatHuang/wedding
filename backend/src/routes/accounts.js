@@ -16,6 +16,9 @@ accounts.post('/hit', limit(120, 10), json, a.hit);
 accounts.post('/view', limit(400, 10), json, a.view);
 // มือถือหลายคนใช้ IP เดียวกัน เพดานต่อ IP จึงไม่ต่ำเกินไป ค่าใช้จ่ายรวมคุมด้วยโควตาต่อวันในหน้า /admin
 accounts.post('/chat', limit(40, 10), json, a.chatReply);
+// พิมพ์หนึ่งชื่อเรียกหลายครั้ง เพดานจึงสูงกว่าแชต ค่าใช้จ่ายรวมคุมด้วยโควตาต่อวัน
+accounts.post('/places', limit(150, 10), json, a.placeSearch);
+accounts.post('/places/link', limit(20, 10), json, a.placeLink);
 accounts.get('/auth/line/start', limit(60, 10), a.lineStart);
 accounts.get('/auth/line/callback', limit(60, 10), a.lineCallback);
 accounts.post('/auth/line/exchange', limit(60, 10), json, a.exchange);
@@ -27,6 +30,7 @@ accounts.use('/admin', a.requireAdmin);
 accounts.get('/admin/overview', a.overview);
 accounts.put('/admin/settings', limit(30, 15), json, a.saveSettings);
 accounts.post('/admin/chat-test', limit(10, 5), a.chatTest);
+accounts.post('/admin/places-test', limit(10, 5), a.placeTest);
 accounts.get('/admin/payments', a.payments);
 accounts.post('/admin/payments/:pid/refund', a.refund);
 accounts.get('/admin/payments/:pid/slip', a.slip);
