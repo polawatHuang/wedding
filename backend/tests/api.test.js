@@ -61,7 +61,7 @@ test('บันทึกได้ทุกธีม แต่ไม่รับ�
 
 test('ไม่รับข้อมูลที่ฝังโค้ดหรือรูปจากที่อื่น', async () => {
   const c = await make();
-  const bad = [{ photos: ['https://evil.test/a.jpg'] }, { photos: ['data:image/png;base64,AAAA'] }, { watchPhoto: 'javascript:alert(1)' }, { plan: [['14:00', 'M0 0"/><script>']] }, { dress: ['red;}', '#ffffff', '#ffffff'] }, { skin: 'x' }, { order: ['menu'] }, { extra: 1 }, { text: { th: { __proto__x: 'a' }, en: {} } }];
+  const bad = [{ photos: ['https://evil.test/a.jpg'] }, { photos: ['data:image/png;base64,AAAA'] }, { watchPhoto: 'javascript:alert(1)' }, { venuePhoto: 'https://evil.test/a.jpg' }, { plan: [['14:00', 'M0 0"/><script>']] }, { dress: ['red;}', '#ffffff', '#ffffff'] }, { skin: 'x' }, { order: ['menu'] }, { extra: 1 }, { text: { th: { __proto__x: 'a' }, en: {} } }];
   for (const b of bad) assert.equal((await put(c, { v: 1, text, ...b })).status, 400, JSON.stringify(b));
 });
 
@@ -391,6 +391,12 @@ test('ตัวหนังสือที่แต่งเองเก็บ�
   const r = await put(c, { v: 1, text, ...look }); assert.equal(r.status, 200); const d = (await call(`/api/cards/${c.id}`, { key: c.key })).body.draft; for (const k in look) assert.deepEqual(d[k], look[k]);
   for (const bad of [{ fonts: { head: "x';}body{" } }, { style: { names: { c: 'red;x' } } }, { style: { names: { s: 9999 } } }, { style: { 'a"]': { s: 90 } } }, { style: { names: { z: 1 } } }, { size: { head: 1 } }]) assert.equal((await put(c, { v: 1, text, ...bad }, r.body.rev)).status, 400);
   assert.equal((await call('/api/config')).body.type, 1);
+});
+
+test('ใส่รูปสถานที่จัดงานของตัวเองได้ และหน้าเว็บรู้ว่าหลังบ้านรับแล้ว', async () => {
+  const c = await make(); const up = await call(`/api/cards/${c.id}/images`, { method: 'POST', key: c.key, type: 'image/png', body: PNG }); assert.equal(up.status, 201);
+  assert.equal((await put(c, { v: 1, text, venuePhoto: up.body.file })).status, 200); assert.equal((await call(`/api/cards/${c.id}`, { key: c.key })).body.draft.venuePhoto, up.body.file);
+  assert.equal((await call('/api/config')).body.hall, 1);
 });
 
 test('สถิติ: นับยอดรวมตามที่มาและยอดขายตามวันไทย ไม่รับค่าที่ไม่รู้จัก', async () => {

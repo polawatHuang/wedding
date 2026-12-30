@@ -144,6 +144,9 @@
      ช่องที่ขึ้นต้นด้วย @ คือทั้งการ์ด (@head หัวข้อกับชื่อ, @text ข้อความที่เหลือ) นอกนั้นคือเฉพาะจุดที่แตะ */
   let planPart = 'planName', dotsOpen = false, listFrom = null;
   // หลังบ้านรุ่นเก่ายังเก็บค่าพวกนี้ไม่ได้ ถ้าเปิดให้ใช้ การ์ดจะบันทึกไม่ผ่าน
+  const canHall = () => !('price' in Cloud.config) || Cloud.config.hall >= 1;
+  // ทางเข้าสำรองของรูปสถานที่ บางธีมเป็นภาพวาด แตะที่รูปไม่ได้
+  const hallButton = () => canHall() && !(CONFIG.hidden || []).includes('place') && el('button', { type: 'button', className: 'quiet', onclick: () => { mark(null); go('place'); sheets.hall(); } }, 'รูปสถานที่จัดงาน');
   const canStyle = () => !('price' in Cloud.config) || Cloud.config.type >= 1;
   const look = k => k[0] === '@' ? { f: d().fonts?.[k.slice(1)], s: d().size?.[k.slice(1)] } : d().style?.[k] || {};
   const relook = () => { for (const k of ['fonts', 'size', 'style']) { if (d()[k]) CONFIG[k] = copy(d()[k]); else delete CONFIG[k]; } Acts.fit(); };
@@ -294,7 +297,7 @@
         el('p', { className: 'tip' }, 'วันที่บนการ์ด นาฬิกานับถอยหลัง และวันสุดท้ายที่ให้ตอบรับ (30 วันก่อนงาน) เปลี่ยนตามให้เอง'),
         mapField(), el('button', { type: 'button', className: 'quiet', onclick: restart }, 'เริ่มทำการ์ดใหม่'));
     },
-    map() { open('แผนที่นำทาง', { kind: 'map' }, mapField(), ...two('map'), ...two('mapNote').map((f, i) => (f.lastChild.id = 'ed-n' + i, f.firstChild.textContent += ' (บรรทัดเล็ก)', f))); },
+    map() { open('แผนที่นำทาง', { kind: 'map' }, mapField(), hallButton(), ...two('map'), ...two('mapNote').map((f, i) => (f.lastChild.id = 'ed-n' + i, f.firstChild.textContent += ' (บรรทัดเล็ก)', f))); },
     skin() {
       const now = CONFIG.skin || 'rose', fam = themeOf(now), shown = id => id === 'rose' && fam === 'rose' ? now : id;
       const themes = el('div', { className: 'themes', role: 'group', 'aria-label': 'ธีม' }, ...Object.keys(THEMES).map(id => [id, id === 'rose' ? 'สวนกุหลาบ' : SKINS[id].name]).map(([id, n]) => el('button', { type: 'button', 'aria-pressed': String(fam === id), onclick: e => setSkinDraft(shown(id), e.currentTarget) }, el('img', { src: `assets/${shown(id) === 'rose' ? '' : shown(id) + '/'}palms.webp`, alt: '' }), el('span', {}, n))));
@@ -315,7 +318,15 @@
         i > 0 ? btn('ย้ายไปก่อนหน้า', I.left, () => set('photo-move', (p, c) => { for (const a of [p, c.th, c.en]) a.splice(0, a.length, ...move(a, i, -1)); }, i - 1)) : null,
         i < n - 1 ? btn('ย้ายไปถัดไป', I.right, () => set('photo-move', (p, c) => { for (const a of [p, c.th, c.en]) a.splice(0, a.length, ...move(a, i, 1)); }, i + 1)) : null,
         n > 3 ? btn('ลบรูปนี้', I.bin, () => set('photo-del', (p, c) => { for (const a of [p, c.th, c.en]) a.splice(i, 1); }, Math.max(0, i - 1))) : null);
-      open('รูปของเรา', { kind: 'photos', arg: i }, grid, tools, ...(i == null ? [] : [styler('cap')]), ...(i == null ? [] : two('photos.' + i).map(f => (f.firstChild.textContent = 'คำใต้รูป ' + f.firstChild.textContent, f))));
+      open('รูปของเรา', { kind: 'photos', arg: i }, grid, tools, i == null && hallButton(), ...(i == null ? [] : [styler('cap')]), ...(i == null ? [] : two('photos.' + i).map(f => (f.firstChild.textContent = 'คำใต้รูป ' + f.firstChild.textContent, f))));
+    },
+    hall() {
+      const im = $('.place .barn'), own = CONFIG.venuePhoto, put = u => { change('venuePhoto', dr => { dr.venuePhoto = u || undefined; }); sheets.hall(); };
+      // แต่ละธีมใช้กรอบคนละสัดส่วน ให้จัดรูปในกรอบเดียวกับที่จะเห็นจริง ธีมที่ยังเป็นภาพวาดไม่มีกรอบให้วัด ใช้แนวนอน
+      const cs = getComputedStyle(im), W = im.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), H = im.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), k = W > 40 && H > 40 ? Math.min(1.3, Math.max(.66, H / W)) : .8;
+      open('รูปสถานที่จัดงาน', { kind: 'hall' }, el('div', { className: 'row' }, el('img', { className: 'thumb', src: own || asset('assets/barn.webp'), alt: '' }), el('button', { type: 'button', className: 'main', onclick: () => crop(1000, Math.round(1000 * k), put) }, own ? 'เปลี่ยนรูปนี้' : 'ใส่รูปสถานที่ของเรา')),
+        own ? el('button', { type: 'button', className: 'quiet', onclick: () => put('') }, 'กลับไปใช้รูปของธีม') : el('p', { className: 'tip' }, 'ตอนนี้เป็นรูปตัวอย่าง ใส่รูปโรงแรม สวน หรือบ้านที่จัดงานจริง แขกจะจำสถานที่ได้'),
+        el('button', { type: 'button', className: 'quiet', onclick: () => sheets.map() }, 'เปลี่ยนแผนที่'));
     },
     watch() { open('รูปในนาฬิกา', { kind: 'watch' }, el('div', { className: 'row' }, el('img', { className: 'thumb round', src: CONFIG.watchPhoto, alt: '' }), el('button', { type: 'button', className: 'main', onclick: () => crop(480, 480, u => change('watchPhoto', dr => dr.watchPhoto = u), true) }, 'เปลี่ยนรูปนี้'))); },
     qr() {
@@ -362,6 +373,7 @@
     const L = [
       [CONFIG.date === B.config.date, 'วันและเวลางาน', () => sheets.info()],
       [!off.includes('place') && TEXT.th.venue === B.text.th.venue, 'ชื่อสถานที่', () => { sec('place'); sheets.text('venue'); }],
+      [!off.includes('place') && canHall() && !CONFIG.venuePhoto && $('.place .barn').offsetWidth > 0, 'รูปสถานที่', () => { sec('place'); sheets.hall(); }],
       [!off.includes('place') && CONFIG.mapQuery === B.config.mapQuery, 'แผนที่นำทาง', () => { sec('place'); sheets.map(); }],
       [/[฀-๿]/.test(TEXT.en.name1 + TEXT.en.name2), 'ชื่อภาษาอังกฤษ', () => sheets.info()],
       [!off.includes('gallery') && CONFIG.photos.some(sample), 'รูปของคุณสองคน', () => { sec('gallery'); sheets.photos(); }, 'gallery'],
@@ -487,7 +499,17 @@
   const own = () => Cloud.me.key ? [copyRow('ลิงก์แก้ไข เก็บไว้เองคนเดียว', Cloud.editLink, 'ed-own'), el('p', { className: 'tip' }, 'ใครมีลิงก์นี้แก้การ์ดและเห็นคำตอบแขกได้ ใช้เปิดแก้จากเครื่องอื่น'), rekey('ลิงก์หลุดไปถึงคนอื่น ออกลิงก์ใหม่')] : [rekey('สร้างลิงก์แก้ไขให้อีกคน')];
   const rekey = t => { const b = el('button', { type: 'button', className: 'quiet', onclick: async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'แตะอีกครั้ง ลิงก์แก้ไขเดิมจะใช้ไม่ได้'; return; } try { await Cloud.newKey(); toast.ok('ได้ลิงก์แก้ไขใหม่แล้ว'); sheets[view.kind](); } catch (e) { toast.bad(e.message); } } }, t); return b; };
   const go = k => $('section.' + k).scrollIntoView({ behavior: calm ? 'instant' : 'smooth', block: 'start' });
-  const mapField = () => field('ชื่อสถานที่ หรือพิกัด', el('input', { id: 'ed-map', value: CONFIG.mapQuery, maxLength: 160, oninput: e => change('map', dr => dr.mapQuery = e.target.value, () => { CONFIG.mapQuery = d().mapQuery; mapLink.href = mapHref(); gmap.draw(); }) }), (mapLink.href = $('#map').href, mapLink));
+  /* ลูกค้าชอบวางสิ่งที่ก๊อปจากแอปแผนที่ ค้นด้วยลิงก์ตรง ๆ ไม่เจอที่ จึงดึงหมุดหรือชื่อออกมาก่อน
+     ลิงก์ย่อ (maps.app.goo.gl) อ่านจากหน้าเว็บไม่ได้ ถ้ามีชื่อมาด้วยใช้ชื่อ ถ้าไม่มีคืนค่าว่างแล้วบอกให้พิมพ์ชื่อ */
+  const placeOf = s => {
+    const u = s.match(/https?:\/\/\S+/)?.[0]; if (!u) return s.slice(0, 160); const name = s.replace(u, '').replace(/\s+/g, ' ').trim(); if (name) return name.slice(0, 160);
+    const pin = u.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/); if (pin) return `${pin[1]},${pin[2]}`;
+    try { const x = new URL(u), q = x.searchParams.get('q') || x.searchParams.get('query'), p = x.pathname.match(/\/maps\/(?:place|search)\/([^/@]+)/), at = x.pathname.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/); return (q || (p && decodeURIComponent(p[1].replace(/\+/g, ' '))) || (at && `${at[1]},${at[2]}`) || '').slice(0, 160); } catch { return ''; }
+  };
+  const mapField = () => field('ชื่อสถานที่ หรือพิกัด', el('input', { id: 'ed-map', value: mapQ(), maxLength: 2000, placeholder: 'เช่น โรงแรม ห้องจัดเลี้ยง จังหวัด', onpaste: e => {
+    const s = e.clipboardData?.getData('text') || ''; if (!/https?:\/\//.test(s)) return; e.preventDefault(); const v = placeOf(s); if (!v) return toast.bad('ลิงก์นี้ไม่มีชื่อสถานที่ พิมพ์ชื่อสถานที่แทนได้เลย');
+    e.target.value = v; e.target.dispatchEvent(new Event('input', { bubbles: true })); toast.ok('ใส่แผนที่ให้แล้ว ลองเปิดดูว่าตรงไหม');
+  }, oninput: e => change('map', dr => dr.mapQuery = placeOf(e.target.value), () => { CONFIG.mapQuery = d().mapQuery; mapLink.href = mapHref(); gmap.draw(); }) }), (mapLink.href = $('#map').href, mapLink));
   const mapLink = el('a', { target: '_blank', rel: 'noopener', className: 'tip' }, 'ลองเปิดดูใน Google Maps');
   // สีใหม่แผ่เป็นวงจากปุ่มที่แตะไปทั้งการ์ด โหลดรูปให้ครบก่อน จะได้ไม่สะดุดกลางทาง
   // หลังบ้านรุ่นเก่ายังไม่รู้จักธีมใหม่ ถ้าปล่อยให้เลือก การ์ดจะบันทึกไม่ได้
@@ -545,7 +567,8 @@
     else if (m = hit('#plan li')) { const i = $$('#plan li').indexOf(m); const p = Type.slotOf(t); fn = () => sheets.plan(i, /^plan/.test(p) ? p : 'planName'); }
     else if (m = hit('.qr')) fn = () => sheets.qr();
     else if (m = hit('#watch')) fn = () => { m.classList.add('open'); sheets.watch(); };
-    else if (m = hit('#map')) fn = () => sheets.map();
+    else if (m = canHall() && hit('.barn')) fn = () => sheets.hall();
+    else if (m = hit('#map, .gmap')) fn = () => sheets.map();
     else if (m = hit('.lead')) fn = () => sheets.photos(0);
     else if (m = hit('.coda')) fn = () => sheets.photos(CONFIG.photos.length - 1);
     else if (m = hit('#couple, #pose, #duo')) { mark(null); sheets.doll(); return; }

@@ -330,4 +330,4 @@ form .btn{margin-top:16px}
 *,::before,::after{font-variant-numeric:lining-nums!important}
 #dlg .pdpa{font-size:15px;line-height:1.6;margin:0}#dlg .pdpa a{color:inherit;text-underline-offset:4px}
 /* แผนที่จริงของ Google: ตอนแก้การ์ดไม่รับการแตะ เพื่อให้แตะเลือกส่วนนี้ได้ */
-.gmap{width:100%}.gmap iframe{display:block;width:100%;height:calc(var(--w)*.72);border:0;background:#e9e4da}.editing:not(.preview) .gmap{pointer-events:none}
+.gmap{width:100%}.gmap iframe{display:block;width:100%;height:calc(var(--w)*.72);border:0;background:#e9e4da}.editing:not(.preview) .gmap iframe{pointer-events:none}.editing:not(.preview) :is(.gmap,.place .barn){cursor:pointer}

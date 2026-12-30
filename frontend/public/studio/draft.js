@@ -1,6 +1,6 @@
 /* ฉบับร่างของลูกค้า: เก็บเฉพาะสิ่งที่แก้ ทับบนค่าตั้งต้นของธีม
    หน้าแขก: ได้ร่างมากับหน้าใน window.CARD   หน้าแก้: เก็บในเครื่องก่อนเสมอ แล้วค่อยส่งขึ้นเซิร์ฟเวอร์ (cloud.js)
-   รูปร่างข้อมูล: { v, skin, font, fonts, size, style, date, mapQuery, photos, watchPhoto, giftQr, plan, dress, dolls, pair, order, hidden, text: { th, en } }
+   รูปร่างข้อมูล: { v, skin, font, fonts, size, style, date, mapQuery, photos, watchPhoto, venuePhoto, giftQr, plan, dress, dolls, pair, order, hidden, text: { th, en } }
    รูปที่อัปโหลดแล้วเก็บเป็น "file:<ชื่อไฟล์>" ย้ายเซิร์ฟเวอร์ทีหลังได้โดยไม่ต้องแก้ร่าง */
 const CARD = window.CARD || {}; // { mode: 'guest' | 'edit', api, id, slug, draft }
 const Draft = {
@@ -19,7 +19,7 @@ const Draft = {
   },
   named: (a, b) => ({ v: 1, text: { th: { name1: a, name2: b, giftAccount: `บัญชี ${b}` }, en: { name1: a, name2: b, giftAccount: `Account name: ${b}` } } }),
   files(id) { this.base = `${CARD.api}/files/${id}/`; },
-  images(d, f) { const o = { ...d }; if (o.photos) o.photos = o.photos.map(f); for (const k of ['watchPhoto', 'giftQr']) if (o[k]) o[k] = f(o[k]); return o; },
+  images(d, f) { const o = { ...d }; if (o.photos) o.photos = o.photos.map(f); for (const k of ['watchPhoto', 'venuePhoto', 'giftQr']) if (o[k]) o[k] = f(o[k]); return o; },
   full(d) { return this.images(d, s => s.startsWith('file:') ? this.base + s.slice(5) : s); },
   short(d) { return this.images(d, s => this.base && s.startsWith(this.base) ? 'file:' + s.slice(this.base.length) : s); },
   // คืน false เมื่อเก็บไม่ได้ (เช่น พื้นที่เต็ม) หน้าแก้การ์ดจะได้บอกลูกค้าตรง ๆ

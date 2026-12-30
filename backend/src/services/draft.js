@@ -26,6 +26,7 @@ export const draftSchema = z.strictObject({
   mapQuery: text(200).optional(),
   photos: z.array(image).min(1).max(12).optional(),
   watchPhoto: image.optional(),
+  venuePhoto: image.optional(),
   giftQr: image.optional(),
   plan: z.array(z.tuple([z.string().regex(/^\d\d:\d\d$/), z.string().max(600).regex(/^[MmLlHhVvCcSsQqTtAaZz0-9 ,.\-]+$/)])).min(1).max(10).optional(),
   dress: z.array(hex).length(3).optional(),

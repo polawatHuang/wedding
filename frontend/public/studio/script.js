@@ -170,6 +170,8 @@ function photoCards(attr) {
 }
 photoCards('data-src');
 $('.locket img').dataset.src = CONFIG.watchPhoto;
+// รูปสถานที่: ยังไม่ใส่ใช้รูปของธีม ใส่แล้วใช้รูปลูกค้าทุกธีม (data-hall ให้ธีมที่เป็นภาพวาดสลับมาแสดงรูปจริง)
+const hall = () => { const u = CONFIG.venuePhoto, im = $('.place .barn'); im.dataset.src = u || 'assets/barn.webp'; im.alt = u ? T('venue').replace(/\s+/g, ' ') : T('altBarn'); document.documentElement.toggleAttribute('data-hall', !!u); return im; };
 $('#qr').dataset.src = CONFIG.giftQr; $('#qr-sample').hidden = !CONFIG.giftQr.startsWith('assets/qr-sample');
 
 /* ---------- สลับภาษา: ไทยเป็นค่าเริ่มต้น จำภาษาที่แขกเลือกไว้ ---------- */
@@ -180,7 +182,7 @@ function say() {
   document.documentElement.lang = lang;
   $$('[data-t]').forEach(fillText);
   $$('[data-aria]').forEach(e => e.setAttribute('aria-label', T(e.dataset.aria)));
-  $$('[data-alt]').forEach(e => e.alt = T(e.dataset.alt));
+  $$('[data-alt]').forEach(e => e.alt = T(e.dataset.alt)); hall();
   guest.textContent = T('dear') + ' ' + (to ? to.slice(0, 40) : T('guest'));
   // ปุ่มบอกภาษาที่จะสลับไป จึงเขียนด้วยภาษานั้นเสมอ
   const next = lang === 'th' ? 'en' : 'th', b = $('#lang'); b.lang = next; b.firstChild.textContent = next === 'en' ? 'EN' : 'ไทย'; b.setAttribute('aria-label', next === 'en' ? 'Switch to English' : 'เปลี่ยนเป็นภาษาไทย');
@@ -626,7 +628,7 @@ function applyDraft() {
   document.documentElement.dataset.font = CONFIG.font || 'hand';
   Acts.fit(); due = +new Date(CONFIG.date); tick(); gmap.draw();
   planList('rv in');
-  $('#qr').src = CONFIG.giftQr; $('#qr-sample').hidden = !CONFIG.giftQr.startsWith('assets/qr-sample'); $('.locket img').src = CONFIG.watchPhoto;
+  $('#qr').src = CONFIG.giftQr; $('#qr-sample').hidden = !CONFIG.giftQr.startsWith('assets/qr-sample'); $('.locket img').src = CONFIG.watchPhoto; { const im = hall(), u = asset(im.dataset.src); if (im.getAttribute('src') !== u) im.src = u; }
   if (JSON.stringify(CONFIG.photos) !== old) { gallery.rebuild(gallery.cur); for (const [im, u] of leads()) im.src = asset(u); }
   cal();
   if (CONFIG.dress) dye.recolor(CONFIG.dress); layout(); say(); return (CONFIG.skin || 'rose') === skin ? dressDolls() : setSkin(CONFIG.skin || 'rose');
