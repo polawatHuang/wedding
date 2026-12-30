@@ -5,17 +5,17 @@
   Object.assign(THEMES, {
     seal: { ...flat, own: [...base, 'posy', 'wax'], parts: ['wax', 'paint'] },
     gatsby: { ...flat, own: [...base, 'coda', 'feather'], parts: ['tower', 'piano'] },
-    velvet: { ...flat, own: [...base, 'coda'], parts: ['tearoff', 'toss'] }
+    velvet: { ...flat, v: 3, own: [...base, 'coda'], parts: ['tearoff', 'toss'] }
   });
   const say_ = { th: {
-    wax: 'แตะเพื่อประทับตรา', paint: 'ใช้นิ้วระบายสีน้ำ', tower: 'แตะเพื่อรินแชมเปญ', piano: 'แตะคีย์เปียโน', tearoff: 'แตะเพื่อฉีกปฏิทิน', toss: 'แตะเพื่อโยนช่อดอกไม้',
-    tap: { seal: 'แตะตราครั่งเพื่อเปิด', gatsby: 'แตะประตูเพื่อเข้างาน', velvet: 'แตะโบว์เพื่อเปิด' },
-    left: { seal: n => n > 0 ? `อีก ${n} วัน แตะเพื่อประทับตราอีกครั้ง` : 'วันนี้แล้ว แตะเพื่อประทับตรา', gatsby: n => n > 0 ? `อีก ${n} วัน แชมเปญจะเต็มทุกแก้ว แตะเพื่อริน` : 'คืนนี้แชมเปญเต็มทุกแก้ว', velvet: n => n > 0 ? `อีก ${n} วัน แตะเพื่อฉีกปฏิทิน` : 'วันนี้แล้ว แตะเพื่อฉีกปฏิทิน' },
+    wax: 'แตะเพื่อประทับตรา', paint: 'ใช้นิ้วระบายสีน้ำ', tower: 'แตะเพื่อรินแชมเปญ', piano: 'แตะคีย์เปียโน', tearoff: 'แตะเพื่อพลิกปฏิทิน', toss: 'แตะเพื่อโยนช่อดอกไม้',
+    tap: { seal: 'แตะตราครั่งเพื่อเปิด', gatsby: 'แตะประตูเพื่อเข้างาน', velvet: 'แตะกุหลาบเพื่อเปิด' },
+    left: { seal: n => n > 0 ? `อีก ${n} วัน แตะเพื่อประทับตราอีกครั้ง` : 'วันนี้แล้ว แตะเพื่อประทับตรา', gatsby: n => n > 0 ? `อีก ${n} วัน แชมเปญจะเต็มทุกแก้ว แตะเพื่อริน` : 'คืนนี้แชมเปญเต็มทุกแก้ว', velvet: n => n > 0 ? `อีก ${n} วัน แตะเพื่อพลิกปฏิทิน` : 'วันนี้แล้ว แตะเพื่อพลิกปฏิทิน' },
     days_: 'วัน', today: 'วันนี้', love: 'รักกัน', go: { place: 'สถานที่', rsvp: 'ตอบรับ', plan: 'กำหนดการ', gift: 'ของขวัญ', top: 'หน้าแรก', gallery: 'รูปของเรา' }, menu_: 'ไปยังส่วนต่าง ๆ'
   }, en: {
-    wax: 'Tap to press the seal', paint: 'Paint with your finger', tower: 'Tap to pour the champagne', piano: 'Play the piano', tearoff: 'Tap to tear a page', toss: 'Tap to toss the bouquet',
-    tap: { seal: 'Tap the wax seal to open', gatsby: 'Tap the doors to enter', velvet: 'Tap the bow to open' },
-    left: { seal: n => n > 0 ? `${n} days to go. Tap to press the seal again` : 'Today. Tap to press the seal', gatsby: n => n > 0 ? `${n} days until every glass is full. Tap to pour` : 'Every glass is full tonight', velvet: n => n > 0 ? `${n} days to go. Tap to tear a page` : 'Today. Tap to tear a page' },
+    wax: 'Tap to press the seal', paint: 'Paint with your finger', tower: 'Tap to pour the champagne', piano: 'Play the piano', tearoff: 'Tap to turn the page', toss: 'Tap to toss the bouquet',
+    tap: { seal: 'Tap the wax seal to open', gatsby: 'Tap the doors to enter', velvet: 'Tap the rose to open' },
+    left: { seal: n => n > 0 ? `${n} days to go. Tap to press the seal again` : 'Today. Tap to press the seal', gatsby: n => n > 0 ? `${n} days until every glass is full. Tap to pour` : 'Every glass is full tonight', velvet: n => n > 0 ? `${n} days to go. Tap to turn the page` : 'Today. Tap to turn the page' },
     days_: 'days', today: 'Today', love: 'In love', go: { place: 'Venue', rsvp: 'RSVP', plan: 'Timeline', gift: 'Gift', top: 'Home', gallery: 'Our story' }, menu_: 'Jump to a section'
   } };
   for (const l of ['th', 'en']) { const { left, tap, ...rest } = say_[l]; Object.assign(WORDS[l], rest); Object.assign(WORDS[l].left, left); Object.assign(WORDS[l].tap, tap); }
@@ -78,30 +78,92 @@
   /** จุดบนหัวใจครึ่งซีก k 0 = ปลายล่าง 1 = รอยบุ๋มบน */
   const side = (k, e) => { const v = Math.PI * (1 - k); return [e * 16 * Math.sin(v) ** 3 / 17, -(13 * Math.cos(v) - 5 * Math.cos(2 * v) - 2 * Math.cos(3 * v) - Math.cos(4 * v)) / 17 - .20 * clamp((k - .72) / .28) ** 2]; }; // รอยบุ๋มตื้นกว่าหัวใจปกติ ดอกบนสุดจะได้ไม่ลงมาบังหน้า
 
-  // แสงทองสองเส้นจากสองฝั่งมาบรรจบเป็นหัวใจ กุหลาบบานไล่ตามเส้น แล้วหัวใจเปิดกว้างพาเข้าไปหารูปคู่
-  gate('velvet', () => { const s = im_('velvet/sheet'), a = im_('velvet/strap'), b = im_('velvet/ribbon'), p = im_('velvet/posy'); s.hidden = p.hidden = true; a.style.cssText = 'left:0;top:58.1%;width:100%;z-index:1'; b.style.cssText = 'left:18.9%;top:49.2%;width:62.2%;z-index:3;filter:drop-shadow(0 8px 8px #25060f66)'; const cv = k => Object.assign(document.createElement('canvas'), { className: 'full', style: `z-index:${k}` }); return [cv(0), a, b, cv(2), s, p]; }, async g => {
-    const [cv, strap, bow, top, sheet, posy] = g.children, { c, w, h, d, paint } = whole(cv, sheet), k2 = top.getContext('2d'), fly = drift(petal), sp = sparks(), S = Math.min(w * .37, h * .21), X = w / 2, Y = h * .40, Y0 = h * .605; top.width = w * d; top.height = h * d; k2.scale(d, d); paint(); behind(); Music.ping([62, 69]);
-    // รูปคู่ย่อและเลื่อนลงมาให้เห็นทั้งสองหน้าในหัวใจก่อน แล้วค่อยกลับที่เดิมตอนหัวใจเปิดกว้าง
-    const lead = $('.hero .lead') || $('.lead', card), head = document.createElement('canvas'), hk = head.getContext('2d'), Z = Math.round(w * .30 * d); head.width = head.height = Z; hk.drawImage(posy, 0, 0, Z, Z);
-    const BL = [[0, 1, .30], [.09, 1, .23], [.19, 1, .27], [.30, 1, .24], [.41, 1, .29], [.52, 1, .24], [.63, 1, .28], [.75, 1, .24], [.87, 1, .26], [.09, -1, .25], [.19, -1, .23], [.30, -1, .28], [.41, -1, .24], [.52, -1, .27], [.63, -1, .24], [.75, -1, .28], [.87, -1, .23], [1, 1, .20]].map(([k, e, z], i) => ({ k, e, z, a: i * 2.4 }));
-    // โบว์ไม่หลุดหาย แต่รวบเข้ามาแล้วกลายเป็นกลีบกุหลาบ
-    run(bow, [{ transform: 'none', opacity: 1 }, { transform: 'scale(1.1,.92)', opacity: 1, offset: .3 }, { transform: 'scale(1.16) translateY(-6%)', opacity: 1, offset: .55 }, { transform: 'scale(.1) translateY(-40%)', opacity: 0 }], { duration: 900 }); run(strap, [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scaleY(.1)' }], { duration: 700, delay: 350 });
-    let burst = 0, met = 0, wide = 0; const T0 = .35, T1 = 1.75, T2 = 2.55, END = 3.75;
-    if (lead) run(lead, [{ transformOrigin: '0 0', scale: .8, translate: `${w * .18}px ${h * .155}px` }, { transformOrigin: '0 0', scale: 1, translate: '0 0' }], { duration: 640, delay: T2 * 1000, easing: 'cubic-bezier(.4,0,.3,1)' });
+  /* ----- กำมะหยี่สีไวน์: อุโมงค์กุหลาบ -----
+     แสงทองสองสายมารวมกันในดอกกุหลาบ ดอกบานซ้อนดอกจนเต็มจอ แล้วพุ่งผ่านอุโมงค์กุหลาบไปหารูปคู่ในกรอบหัวใจ
+     ดอกทุกดอกเป็นภาพถ่ายจริง วาดเป็นแผ่นในฉากสามมิติด้วย WebGL จึงคมทุกระยะและลื่นบนมือถือ */
+  const QUADS = 280;
+  const garden = cv => {
+    const g = cv.getContext('webgl', { premultipliedAlpha: true, antialias: true, powerPreference: 'high-performance' }); if (!g) return null;
+    const pr = g.createProgram(); for (const [k, src] of [[g.VERTEX_SHADER, 'attribute vec2 P;attribute vec3 U;attribute vec4 C;varying vec3 u;varying vec4 c;void main(){u=U;c=C;gl_Position=vec4(P,0.,1.);}'],
+      // u.z = รัศมีช่องกลางดอก ดอกชั้นสุดท้ายเปิดเป็นช่องให้เห็นอุโมงค์ ขอบช่องมีแสงทอง
+      [g.FRAGMENT_SHADER, 'precision mediump float;varying vec3 u;varying vec4 c;uniform sampler2D T;uniform float B;void main(){if(B>.5){gl_FragColor=vec4(c.rgb*c.a,c.a);return;}vec4 t=texture2D(T,u.xy);t.rgb*=c.rgb;if(u.z>0.){float d=distance(u.xy,vec2(.475,.425)),e=smoothstep(u.z*.72,u.z,d);t.rgb+=vec3(1.,.72,.34)*t.a*(1.-smoothstep(u.z,u.z*1.3,d))*.10;t*=e;}gl_FragColor=t*c.a;}']]) { const o = g.createShader(k); g.shaderSource(o, src); g.compileShader(o); g.attachShader(pr, o); }
+    g.linkProgram(pr); if (!g.getProgramParameter(pr, g.LINK_STATUS)) return null; g.useProgram(pr); g.enable(g.BLEND);
+    const D = new Float32Array(QUADS * 54), buf = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, buf); g.bufferData(g.ARRAY_BUFFER, D.byteLength, g.DYNAMIC_DRAW); for (const [n, k, o] of [['P', 2, 0], ['U', 3, 8], ['C', 4, 20]]) { const l = g.getAttribLocation(pr, n); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, k, g.FLOAT, false, 36, o); }
+    const flat = g.getUniformLocation(pr, 'B'); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    const tex = im => { const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); for (const [k, v] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, im); return t; };
+    let w = 1, h = 1, n = 0; const v = (x, y, a, b, z, C) => { D[n++] = x / w * 2 - 1; D[n++] = 1 - y / h * 2; D[n++] = a; D[n++] = b; D[n++] = z; D[n++] = C[0]; D[n++] = C[1]; D[n++] = C[2]; D[n++] = C[3]; };
+    const flush = mode => { if (!n) return; g.bufferSubData(g.ARRAY_BUFFER, 0, D.subarray(0, n)); g.drawArrays(mode, 0, n / 9); n = 0; };
+    return { tex, lost: () => g.isContextLost(), size(W, H, d) { w = W; h = H; cv.width = W * d; cv.height = H * d; g.viewport(0, 0, cv.width, cv.height); }, clear() { g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); },
+      use(t) { flush(g.TRIANGLES); g.uniform1f(flat, 0); g.bindTexture(g.TEXTURE_2D, t); },
+      quad(x, y, z, a, [u0, v0, u1, v1], C, hole = 0) { if (n > D.length - 54) flush(g.TRIANGLES); const s = Math.sin(a) * z / 2, c = Math.cos(a) * z / 2, p = [[x - c + s, y - s - c, u0, v0], [x + c + s, y + s - c, u1, v0], [x + c - s, y + s + c, u1, v1], [x - c - s, y - s + c, u0, v1]]; for (const i of [0, 1, 2, 0, 2, 3]) v(...p[i], hole, C); },
+      /** พื้นอุโมงค์ทึบทั้งจอ แล้วเจาะช่องซุ้มให้เห็นรูปคู่จริงข้างหลัง */
+      wall(X, Y, pts, a) { flush(g.TRIANGLES); g.uniform1f(flat, 1); const r = Math.hypot(w, h), m = [.40 * a, .06 * a, .10 * a, a], e = [.055 * a, .004 * a, .014 * a, a]; m[0] /= a; m[1] /= a; m[2] /= a; e[0] /= a; e[1] /= a; e[2] /= a; v(X, Y, 0, 0, 0, m); for (let i = 0; i <= 24; i++) v(X + Math.cos(i / 24 * TAU) * r * .8, Y + Math.sin(i / 24 * TAU) * r * .8, 0, 0, 0, e); flush(g.TRIANGLE_FAN); g.blendFunc(g.ZERO, g.ONE_MINUS_SRC_ALPHA); v(X, Y, 0, 0, 0, [0, 0, 0, a]); for (const p of pts) v(...p, 0, 0, 0, [0, 0, 0, a]); flush(g.TRIANGLE_FAN); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); },
+      end() { flush(g.TRIANGLES); } };
+  };
+  const CELL = Array.from({ length: 6 }, (_, i) => [i % 3 / 3 + .001, (i / 3 | 0) / 2 + .001, (i % 3 + 1) / 3 - .001, ((i / 3 | 0) + 1) / 2 - .001]), FULL = [0, 0, 1, 1];
+  const pic3 = n => Object.assign(new Image(), { src: `assets/velvet/${n}.webp?v=3` }), RED = ['#d8323f', '#f0a3ad', '#a01c39']; // เลขรุ่นเดียวกับ v ของธีม
+  // ซุ้มกุหลาบ: ลูกค้าใส่รูปตัวเอง หน้าอยู่ตรงไหนก็ได้ ช่องจึงต้องสูงเท่ารูปและดอกไม้อยู่นอกขอบล้วน (กรอบหัวใจเคยบังหน้าในหลายรูป)
+  // v ไล่จากกลางล่าง อ้อมมุม ขึ้นข้าง ถึงยอดซุ้ม · e ซ้ายหรือขวา · o ดันออกนอกขอบกี่พิกเซล · U ขนาดอ้างอิงของดอก
+  const arbor = (AW, AH, U) => {
+    const r = AW * .12, E = Math.min(AW, AH * .9), S = [AW - r, r * Math.PI / 2, 2 * AH - r - E, Math.PI / 2 * Math.hypot(AW, E) / Math.SQRT2], all = S[0] + S[1] + S[2] + S[3];
+    const at = (v, e, o = 0) => { let d = v * all, x, y; if (d < S[0]) { x = d; y = AH; } else if ((d -= S[0]) < S[1]) { const a = d / r; x = AW - r + r * Math.sin(a); y = AH - r + r * Math.cos(a); } else if ((d -= S[1]) < S[2]) { x = AW; y = AH - r - d; } else { const a = clamp((d - S[2]) / S[3]) * Math.PI / 2; x = AW * Math.cos(a); y = -AH + E - E * Math.sin(a); } return [e * x * (1 + o / AW), y * (1 + o / AH)]; };
+    const n = Math.round(all / (U * .145)), C = [0, 3, 1, 0, 2, 4, 0, 3, 2, 0, 1, 3, 0, 4, 2];
+    return { at, FR: [1, -1].flatMap(e => Array.from({ length: n }, (_, i) => { const k = (i + (e > 0 ? .15 : .65)) / n; return { k, e, s: (.165 + .05 * ((i * 7 + (e > 0 ? 2 : 0)) % 5) / 4 + .07 * clamp((k - .74) / .2)) * U, c: C[(i * (e > 0 ? 1 : 4) + (e > 0 ? 0 : 2)) % 15], q: (e > 0 ? 0 : 2) + i * 1.9 }; })).concat([{ k: 1, e: 1, s: .29 * U, c: 0, q: 0 }]) };
+  };
+  let still = 0; // หมุนเลขทุกครั้งที่ตั้งฉากใหม่ วงวาดหน้าซองของรอบก่อนจะหยุดเอง
+  gate('velvet', () => {
+    const cv = k => Object.assign(document.createElement('canvas'), { className: k }), V = '?v=3', im = (n, k) => { const e = im_('velvet/' + n, k); e.src = `assets/velvet/${n}.webp${n === 'satin' ? '' : V}`; return e; }, bud = div('bud'), id = ++still; bud.append(div('halo'), im('leaves'), im('rose'));
+    const L = [im('satin', 'full sat'), bud, im('low', 'low'), im('top', 'top'), cv('gl'), cv('fx')], fx = L[5]; L.push(Object.assign(im('roses'), { hidden: true })); L[4].style.visibility = 'hidden';
+    // หน้าซองมีชีวิต: กลีบร่วงช้า ๆ กับละอองทอง วาดครึ่งอัตราพอ ประหยัดแบต
+    if (!calm && !$('#gate').dataset.still) { const fl = drift(petal), M = Array.from({ length: 26 }, () => [R(), R(), .5 + R(), R() * 6]); let last = 0, wait_ = 0, odd = 0, c, w, h; const f = t => { if (id !== still || !fx.isConnected || env.classList.contains('swing')) return; requestAnimationFrame(f); if ((odd ^= 1) || document.hidden || !env.classList.contains('ready')) return; const q = Math.min(.06, (t - last) / 1000); last = t;
+      if (!c || w !== fx.clientWidth || h !== fx.clientHeight) { const d = Math.min(devicePixelRatio || 1, 2); w = fx.clientWidth; h = fx.clientHeight; fx.width = w * d; fx.height = h * d; c = fx.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); }
+      c.clearRect(0, 0, w, h); if ((wait_ -= q) < 0) { wait_ = .7 + R() * .7; fl.rain(w, w * .062); } fl.draw(c, q, h, 26); c.save(); c.globalCompositeOperation = 'lighter'; for (const m of M) { m[1] -= q * .012 * m[2]; if (m[1] < .2) m[1] = .95; const a = Math.max(0, Math.sin(t / 900 * m[2] + m[3])) ** 3, z = 1 + m[2] * 1.4, x = (m[0] + .02 * Math.sin(t / 1700 + m[3])) * w, y = m[1] * h; if (a < .03) continue; c.globalAlpha = a * .9; c.fillStyle = '#ffdf9a'; c.beginPath(); c.moveTo(x, y - z * 2.4); c.lineTo(x + z * .5, y); c.lineTo(x, y + z * 2.4); c.lineTo(x - z * .5, y); c.fill(); c.fillRect(x - z * 1.6, y - .5, z * 3.2, 1); } c.restore(); }; requestAnimationFrame(f); }
+    return L;
+  }, async g => {
+    const [sat, bud, low, top, cv, fx, atlas] = g.children, w = g.clientWidth, h = g.clientHeight, d = Math.min(devicePixelRatio || 1, 2), G_ = garden(cv), k2 = fx.getContext('2d'), fly = drift(petal), sp = sparks(), lead = $('.lead', card), rose = bud.lastChild; fx.width = w * d; fx.height = h * d; k2.setTransform(d, 0, 0, d, 0, 0); Music.ping([62, 69]);
+    const b0 = bud.getBoundingClientRect(), g0 = g.getBoundingClientRect(), BX = b0.left - g0.left + b0.width * .5, BY = b0.top - g0.top + b0.height * .5, RS = rose.offsetWidth, X = w / 2, vh = Math.min(h, innerHeight), top_ = Math.max(0, -g0.top), Y = top_ + vh * .445, L0 = (lead?.getBoundingClientRect().top || 0) - g0.top, ez = 'cubic-bezier(.5,0,.75,.4)';
+    // เครื่องที่ไม่มี WebGL: กุหลาบโตเข้าหาจอแล้วละลายเป็นรูปคู่
+    if (!G_) { behind(); fly.add(BX, BY, 40, 380, -120, w * .06); run(g, [{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: 1900 }); run(bud, [{ transform: 'none' }, { transform: 'scale(5) rotate(30deg)' }], { duration: 1900, easing: ez }); return roll(1.9, (s, q) => { k2.clearRect(0, 0, w, h); fly.draw(k2, q, h, 90); }); }
+    G_.size(w, h, d); const tA = G_.tex(atlas), tR = G_.tex(rose);
+    const A = .95, OPEN = 2.05, IN = 1.75, ARR = 3.95, HOLD = .30, END = 5.3, N = 190, DZ = 9.5, U = Math.min(w, h * .5), AW = Math.min(w * .405, vh * .72), AH = vh * .305, { at: AT, FR } = arbor(AW, AH, U), Hv = 60;
+    // กุหลาบเรียงเกลียวรอบอุโมงค์ ใบไม้อยู่วงนอกอุดช่องว่าง
+    const W_ = Array.from({ length: N }, (_, i) => { const leaf = i % 4 === 3; return { z: .45 + (i + R() * .5) / N * (DZ - .8), a: i * 2.39996 + R() * .2, r: w * (leaf ? .80 : .66 + R() * .16) * [1, 1, 1.4][i % 3], s: w * (leaf ? .62 : .44 + R() * .16), k: leaf ? 5 : [0, 1, 2, 3, 0, 2, 4, 3, 1, 0, 3, 2, 0, 1, 0, 2, 3][i % 17], q: R() * TAU }; }).sort((a, b) => b.z - a.z);
+    // ผนังกุหลาบเต็มจอรอบกรอบหัวใจ ปลายทางจึงไม่โล่ง
+    const BK = []; for (let j = 0; j < 9; j++) for (let i = 0; i < 6; i++) { const x = (i + (j % 2 ? .5 : 0) - 2.75 + (R() - .5) * .3) * w * .27, y = -Y + (j - .1 + (R() - .5) * .3) * h * .135; if (Math.abs(x) > AW + w * .13 || Math.abs(y) > AH + w * .13) BK.push({ x, y, s: w * (.36 + R() * .12), k: [0, 3, 2, 1, 5, 0, 2, 3, 5, 1, 3][BK.length % 11], q: R() * TAU, l: .34 + R() * .24 }); }
+    const tail = [[], []]; let slow = 0, seen = performance.now(), hit = 0, inn = 0, arr = 0, flown = 0, beh = 0;
+    const comet = (i, x, y, q, z = 1) => { const L = tail[i]; L.push([x, y]); if (L.length > 16) L.shift(); k2.save(); k2.globalCompositeOperation = 'lighter'; k2.lineCap = 'round'; for (let j = 1; j < L.length; j++) { const v = j / L.length; k2.strokeStyle = `rgba(255,${190 + 50 * v | 0},${90 + 110 * v | 0},${v * .8})`; k2.lineWidth = w * .012 * v * z; k2.beginPath(); k2.moveTo(...L[j - 1]); k2.lineTo(...L[j]); k2.stroke(); } glow(k2, x, y, w * .10 * z, '255,226,150', 1); glow(k2, x, y, w * .035 * z, '255,252,236', 1); k2.restore(); if (R() < q * 70) sp.add(x, y, 1, 50); };
+    run(top, [{ transform: 'none' }, { transform: 'translateY(-70%) scale(1.7)' }], { duration: 1150, delay: 850, easing: ez }); run(low, [{ transform: 'none' }, { transform: 'translateY(70%) scale(1.7)' }], { duration: 1150, delay: 850, easing: ez }); run(sat, [{ transform: 'none' }, { transform: 'scale(1.9)' }], { duration: 1300, delay: 800, easing: ez });
+    run(bud, [{ transform: 'none' }, { transform: 'scale(.93)', offset: .75, easing: 'ease-out' }, { transform: 'scale(1.06)' }], { duration: A * 1000 });
     await roll(END, (s, q) => {
-      const run_ = clamp((s - T0) / (T1 - T0)), k = ease(run_), beat = s > T1 && s < T2 ? .05 * Math.sin((s - T1) / (T2 - T1) * Math.PI * 2) ** 2 : 0, u = clamp((s - T2) / (END - T2 - .15)), z = (1 + beat) * (1 + u ** 2.4 * Math.max(9, h / S * 3)), open = ease(clamp((s - T1) / .45)), pt = (v, e) => { const [a, b] = side(v, e); return [X + a * S * z, Y + b * S * z]; };
-      const heart = (n, m = 1) => { n.beginPath(); for (const e of [1, -1]) for (let i = 0; i <= 40; i++) { const v = e > 0 ? i / 40 : 1 - i / 40, [a, b] = side(v, e); n.lineTo(X + a * S * z * m, Y + b * S * z * m); } n.closePath(); };
-      if (open > 0) paint(n => { n.globalAlpha = open; heart(n); n.fill(); }); k2.clearRect(0, 0, w, h); if (open > 0 && open < 1) { k2.save(); heart(k2); k2.clip(); glow(k2, X, Y, S * 1.5, '255,232,170', 1 - open * .9); k2.restore(); }
-      if (s > .62 && !burst) { burst = 1; fly.add(X, h * .56, 26, 260, -130, w * .05); sp.add(X, h * .56, 26, 170); Music.ping([74, 78]); }
-      // เส้นแสง: วิ่งเข้ามาตามริบบิ้นก่อน แล้วขึ้นตามขอบหัวใจข้างของตัวเอง
-      const lines = e => { const L = [], tip = side(0, 1)[1] * S + Y, a = clamp(k / .28), b = clamp((k - .28) / .72), from = Math.floor(15 * clamp((s - T1) / .4)); for (let i = from; i <= 14 * a; i++) { const v = i / 14; L.push([X + e * (w * .56) * (1 - v), Y0 + (tip - Y0) * v ** 2]); } for (let i = 0; i <= 44 * b; i++) L.push(pt(i / 44, e)); return L; };
-      const fade = 1 - clamp((s - T2) / .5); if (run_ > 0 && fade > 0) for (const e of [1, -1]) { const L = lines(e), N = L.length - 1; if (N < 1) continue; k2.save(); k2.globalAlpha = fade; k2.lineCap = k2.lineJoin = 'round'; for (const [col, lw] of [['#e0a83a55', 9], ['#d9a440', 3.6], ['#fff3c4', 1.4]]) { k2.strokeStyle = col; k2.lineWidth = lw; k2.beginPath(); for (const p of L) k2.lineTo(...p); k2.stroke(); } if (k < 1) { glow(k2, ...L[N], w * .10, '255,226,140', 1); if (R() < q * 60) sp.add(...L[N], 1, 60); } k2.restore(); }
-      if (k > .995 && !met) { met = 1; const [a, b] = pt(1, 1); sp.add(a, b, 60, 260); Music.ping([69, 74, 78, 81]); }
-      if (s > T1 && s < T1 + .5) glow(k2, ...pt(1, 1), S * 1.5 * (s - T1 + .3), '255,240,190', 1 - (s - T1) * 2);
-      for (const b of BL) { const v = clamp((k - .28 - b.k * .72) / .10 + .35) * (k > .28 ? 1 : 0), o = back(clamp((s - T0 - (T1 - T0) * (.36 + b.k * .5)) / .55)); if (!v || o <= 0) continue; const [a, y] = pt(b.k, b.e), m = w * b.z * o * z ** .72; if (a < -m || a > w + m || y < -m || y > h + m) continue; k2.save(); k2.translate(a, y); k2.rotate(b.a + s * .12 * b.e); k2.globalAlpha = 1 - clamp((u - .72) / .28); k2.drawImage(m > w * .5 ? posy : head, -m / 2, -m / 2, m, m); k2.restore(); }
-      if (s > T2 + .1 && !wide) { wide = 1; fly.add(X, Y, 60, 420, -120, w * .06); sp.add(X, Y, 50, 380); Music.ping([74, 78, 81, 86]); }
+      k2.clearRect(0, 0, w, h); if (G_.lost()) return;
+      // เครื่องช้าลดความละเอียดลงเองหนึ่งขั้น ภาพจะได้ลื่นต่อ
+      const now = performance.now(); if (s > .3 && now - seen > 42 && ++slow === 7 && d > 1.2) G_.size(w, h, 1.2); seen = now;
+      // แสงสองสายจากสองมุมวนเข้าหากันแล้วจบที่ใจดอก
+      if (s < A) { const k = ease(clamp(s / A)); for (const i of [0, 1]) { const e = i ? 1 : -1, a = (i ? 0 : Math.PI) + 2.6 * k * Math.PI * .8, r = (1 - k) ** 1.15; comet(i, BX + Math.cos(a) * r * w * .66, BY + Math.sin(a) * r * h * .24 + (1 - k) * e * h * .05, q); } }
+      if (s > A - .04 && !hit) { hit = 1; tail[0].length = tail[1].length = 0; fly.add(BX, BY, 34, 380, -120, w * .06); sp.add(BX, BY, 70, 330); Music.ping([69, 74, 78]); cv.style.visibility = ''; }
+      if (s > A) { G_.clear(); const go = clamp((s - IN) / (ARR - IN)), cam = (DZ - 1) * (go < .5 ? 2 * go * go : 1 - 2 * (1 - go) ** 2), D_ = DZ - cam, wide = clamp((s - ARR - HOLD) / (END - ARR - HOLD - .08)), sc = 1 / D_, spin = .55 * (s - ARR) * (1 - wide), hs = sc * (1 + 9 * wide ** 2.3);
+        if (s > OPEN - .55 && !beh) { beh = 1; behind(); sat.hidden = bud.hidden = low.hidden = top.hidden = true; }
+        if (beh) { // รูปคู่ของจริงอยู่ปลายอุโมงค์ โตขึ้นตามระยะจนพอดีจอ
+          // ในซุ้มเห็นรูปเต็มความกว้างตั้งแต่ขอบบน เท่ากับที่เห็นในการ์ด แล้วค่อยโตเต็มจอตอนซุ้มเปิดกว้าง
+          if (lead) { const p0 = 2.05 * AW / w, e = clamp(p0 * 9 * wide ** 2.3 / (1 - p0)), /* รูปโตเท่าช่องซุ้มพอดี ขอบรูปจึงไม่โผล่ */ ps = sc * (p0 + (1 - p0) * e), y0 = -AH * 1.02 * sc, qx = X * (1 - e) + (w / 2) * e - w / 2 * ps, qy = (Y + y0 - L0) * (1 - e); /* จอเตี้ย ฉากสูงกว่าจอ รูปกับฉากจึงเริ่มคนละจุด */ lead.style.transformOrigin = '0 0'; lead.style.transform = e < 1 ? `translate(${qx}px,${qy}px) scale(${ps})` : ''; }
+          const pt = (v, e, o = 0) => { const [a, b] = AT(v, e, o); return [X + a * hs, Y + b * hs]; }, P = []; for (let i = 0; i <= Hv; i++) P.push(pt(i / Hv, 1)); for (let i = Hv; i >= 0; i--) P.push(pt(i / Hv, -1)); P.push(P[0]);
+          G_.wall(X, Y, P, 1); G_.use(tA); const fade = 1 - clamp((wide - .62) / .3), grow = sc * (1 + 9 * wide ** 2.3), far = .35 + .65 * clamp(go * 1.5 - .4);
+          if (wide < .9) for (const b of BK) { const x = X + b.x * grow, y = Y + b.y * grow, m = b.s * grow; if (x < -m || x > w + m || y < -m || y > h + m) continue; const L = b.l * far; G_.quad(x, y, m, b.q, CELL[b.k], [L, L, L, 1]); }
+          for (const b of W_) { const dz = b.z - cam; if (dz < .16 || dz > DZ) continue; const z = 1 / dz, a = b.a + spin * .5, x = X + Math.cos(a) * b.r * z, y = Y + Math.sin(a) * b.r * z * 1.36, m = b.s * z; if (x < -m || x > w + m || y < -m || y > h + m) continue; const near_ = clamp((dz - .16) / .3), L = .16 + .84 * clamp(1.15 - dz / 5.2) ** 1.3, gd = .20 * clamp((dz - 1) / 5) * (1 - clamp(dz / 9)); G_.quad(x, y, m, b.q + spin, CELL[b.k], [L + gd * 1.6, L + gd * .8, L + gd * .3, near_]); }
+          const lit = .55 + .45 * clamp(go * 1.6 - .5); if (fade > 0) for (const pass of [1, 0]) for (const b of FR) { const [x, y] = pt(b.k, b.e, U * (pass ? .085 : .05)), m = b.s * sc * (1 + 9 * wide ** 2.3) ** .78 * (pass ? 1.25 : 1) * 1; if (x < -m || x > w + m || y < -m || y > h + m) continue; G_.quad(x, y, m, b.q + (pass ? 1 : 0), CELL[pass ? 5 : b.c], [lit, lit, lit, fade]); }
+          // แสงสองสายนำทางไปข้างหน้า พันกันแล้วมาเจอกันที่ยอดหัวใจ
+          if (go > .06 && go < 1) { const v = clamp((go - .62) / .36), u = ease(v), t = pt(1, 1); for (const i of [0, 1]) { const a = s * 4.2 + i * Math.PI, r = w * .24 * (1 - go * .35), x = X + Math.cos(a) * r, y = Y + Math.sin(a) * r * 1.1; comet(i, x + (t[0] - x) * u, y + (t[1] - y) * u, q, .8); } }
+          glow(k2, X, Y, w * (.10 + .75 * sc), '255,214,150', .55 * (1 - clamp(go * 1.25))); if (go >= 1 && !arr) { arr = 1; const t = pt(1, 1); sp.add(...t, 90, 420); for (const e of [-1, 1]) fly.add(X + e * hs * AW * .95, Y + AH * .8, 13, 260, 20, w * .06) /* ปลิวจากล่าง ไม่ทับหน้า */; Music.ping([74, 78, 81, 86]); }
+          if (arr) glow(k2, ...pt(1, 1), w * .9 * clamp(wide * 3), '255,236,190', Math.max(0, .8 - wide * 2.2));
+        }
+        // ดอกบานซ้อนดอก ดอกใหม่โตออกมาจากใจดอกเดิมไม่รู้จบ
+        if (s < OPEN + 1.1) { G_.use(tR); for (let i = 0; i < 4; i++) { const t = s - A - i * .26; if (t < 0) continue; const m = RS * (i ? .10 : 1.0) * Math.exp(t * (i ? 3.9 : 2.15) * (1 + t * .32)); if (m > h * 2.7) continue; const a = i * 1.15 + t * (.35 + i * .12), hole = clamp((m / h - .8) / 1.7) ** 1.2 * .66, cx = BX + (X - BX) * ease(clamp((s - A) / 1.1)), cy = BY + (Y - BY) * ease(clamp((s - A) / 1.1)), ox = -.025 * m, oy = -.075 * m, L = i === 0 ? 1 - .45 * clamp(t / .9) : .55 + .45 * clamp(t / .35); G_.quad(cx - (ox * Math.cos(a) - oy * Math.sin(a)), cy - (ox * Math.sin(a) + oy * Math.cos(a)), m, a, FULL, [L, L, L, 1], hole); }
+          if (!bud.hidden) rose.style.visibility = 'hidden'; const gl_ = clamp((s - A) / .5) * (1 - clamp((s - OPEN) / .7)); if (gl_ > 0) { const cy = BY + (Y - BY) * ease(clamp((s - A) / 1.1)); glow(k2, X, cy, w * (.25 + .5 * gl_), '255,206,120', .26 * gl_); glow(k2, X, cy, w * .15 * gl_, '255,250,226', .9 * gl_); } if (s > OPEN - .2 && !inn) { inn = 1; fly.add(X, Y + AH * .3, 36, 620, 120, w * .075); sp.add(X, Y, 60, 460); Music.ping([66, 74, 81]); } }
+        G_.end(); if (wide > .45 && !flown) { flown = 1; card.classList.remove('hush'); }
+      }
       fly.draw(k2, q, h, 90); sp.draw(k2, q);
     });
+    if (lead) { lead.style.transform = lead.style.transformOrigin = ''; }
   });
 
   Object.assign(Theme.kit, { back, out, face, drift, paper, run, gate, im_, div, behind, whole, roll, sparks, side, W3, days, base, flat, wears: {} }); // ให้ worlds4.js ใช้ต่อ
@@ -120,7 +182,8 @@
   const cut = (d, more) => { const s = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 150'><path d='${d}'/></svg>`; return [`url("data:image/svg+xml,${encodeURIComponent(s)}")`, more]; };
   const GOWN = ['M38 8c1 9 1 14-3 21 6 6 24 6 30 0-4-7-4-12-3-21l4 0c1 12 4 18 4 26 0 10-6 15-7 21 6 22 17 52 20 86-22 9-44 9-66 0 3-34 14-64 20-86-1-6-7-11-7-21 0-8 3-14 4-26z', 'M42 12c8 7 16 5 20-2l5 16c2 10-3 20-4 28 4 26 8 58 10 90-15 5-31 5-46 0 3-34 8-64 12-90-2-8-6-18-4-28z', 'M22 26c8-8 18-9 28-5 10-4 20-3 28 5l3 16c-6 1-10 0-13-2-1 6-4 11-5 16 5 22 14 44 17 74-20 12-40 12-60 0 3-30 12-52 17-74-1-5-4-10-5-16-3 2-7 3-13 2z'],
     SUIT = ['M34 12c6-5 26-5 32 0l16 8c4 20 6 40 6 58l-10 2-6-34 2 40v58H54l-4-46-4 46H26V86l2-40-6 34-10-2c0-18 2-38 6-58z'];
-  function wear(box) { let t = document.documentElement.dataset.theme; if (!THEMES[t].print) t = 'autumn'; if (Theme.kit.wears[t]) box.replaceChildren(...Theme.kit.wears[t]({ GOWN, SUIT, cut })); else if (t === 'velvet') { const g = div(''); for (const [i, d] of [...GOWN, SUIT[0], SUIT[0], SUIT[0]].entries()) { const s = document.createElement('span'), e = document.createElement('i'), [m] = cut(d); e.style.cssText = `background-color:var(--c${i % 3 + 1});-webkit-mask:${m} center/contain no-repeat;mask:${m} center/contain no-repeat;background-position:${20 + i * 14}% ${30 + i * 9}%`; s.append(e); if (i > 2) { const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('viewBox', '0 0 100 150'); v.innerHTML = '<path d="M42 11l8 34 8-34z" fill="#fffdf8"/><path d="M50 15l-3 4 2 18 1 6 1-6 2-18z" fill="#3a1a22"/><path d="M42 11L33 26l17 24 17-24-9-15-8 34z" fill="#0003"/><g fill="#0006"><circle cx="50" cy="58" r="1.3"/><circle cx="50" cy="67" r="1.3"/></g><path d="M29 47l-2 36M71 47l2 36M50 52v46" stroke="#0004" fill="none"/>'; e.append(v); v.style.cssText = 'width:100%;height:100%'; } s.onclick = () => $$('#swatch button')[i % 3].click(); g.append(s); } box.replaceChildren(g); } else box.replaceChildren(document.createElement('i')); }
+  function wear(box) { let t = document.documentElement.dataset.theme; if (!THEMES[t].print) t = 'autumn'; if (Theme.kit.wears[t]) box.replaceChildren(...Theme.kit.wears[t]({ GOWN, SUIT, cut })); else if (t === 'velvet') { // ผ้าซาตินจริงสามผืนในซุ้มโค้ง ย้อมด้วยสีที่คู่บ่าวสาวเลือก ดูแพงกว่ารูปชุดวาด
+    const g = div('silks'); for (const i of [0, 1, 2]) { const s = document.createElement('span'), e = document.createElement('i'); e.style.cssText = `background-color:var(--c${i + 1});background-position:${[8, 46, 84][i]}% ${[0, 30, 10][i]}%`; s.append(e, pic3('posy')); s.lastChild.alt = ''; s.onclick = () => $$('#swatch button')[i].click(); g.append(s); } box.replaceChildren(g); } else box.replaceChildren(document.createElement('i')); }
 
   /* ================= ตราครั่งสีฟ้า: ประทับตรานับวัน ================= */
   make.wax = once('wax', () => {
@@ -206,16 +269,17 @@
   /* ================= ไวน์กำมะหยี่: ปฏิทินฉีก ================= */
   make.tearoff = once('tearoff', () => {
     const box = box_('tearoff'), cv = $('canvas', box), OFF = [], fl = drift(petal); let page = 0;
-    const bw = () => box.clientWidth, bh = () => box.clientHeight; // ผืนผ้าใบใหญ่กว่ากรอบ กระดาษที่ฉีกจึงปลิวพ้นไปได้ไม่โดนตัดขอบ
-    const jag = Array.from({ length: 41 }, () => R()), D = () => new Date(CONFIG.date), F = o => new Intl.DateTimeFormat(lang === 'th' ? 'th-TH-u-nu-latn' : 'en-GB', { timeZone: 'Asia/Bangkok', ...o });
+    const bw = () => box.clientWidth, bh = () => box.clientHeight; // ผืนผ้าใบใหญ่กว่ากรอบ หน้าที่พลิกกับกลีบกุหลาบจึงไม่โดนตัดขอบ
+    const D = () => new Date(CONFIG.date), F = o => new Intl.DateTimeFormat(lang === 'th' ? 'th-TH-u-nu-latn' : 'en-GB', { timeZone: 'Asia/Bangkok', ...o });
     const pages = () => { const n = days(); return [[n > 0 ? String(n) : W3('today'), n > 0 ? W3('days_') : ''], [F({ day: 'numeric' }).format(D()), F({ month: 'long' }).format(D())], ['♥', `${T('name1')} & ${T('name2')}`]]; };
     const leaf = (c, w, h, i) => { const [a, b] = pages()[i % 3]; c.fillStyle = '#fffdf8'; c.fillRect(0, 0, w, h); c.fillStyle = '#7a1730'; c.fillRect(0, 0, w, h * .17); face(c, h * .068, i % 3 ? F({ weekday: 'long' }).format(D()) : T('countdown'), w / 2, h * .088, '#fff3ea', { w: 600, max: w * .9 }); face(c, h * (a.length > 3 ? .26 : .46), a, w / 2, h * .50, i % 3 === 2 ? '#a01c39' : '#3f0f1c', { max: w * .84 }); face(c, h * .10, b, w / 2, h * .82, '#a01c39', { w: 600, max: w * .86 }); c.strokeStyle = '#dcc3b4'; c.lineWidth = 1; c.strokeRect(w * .04, h * .21, w * .92, h * .75); };
-    const snap = i => { const v = document.createElement('canvas'), w = bw() * .80, h = bh() * .74, d = 2, c = v.getContext('2d'); v.width = w * d; v.height = h * d; c.scale(d, d); c.beginPath(); c.moveTo(0, h); c.lineTo(0, 9 * jag[0]); jag.forEach((r, k) => c.lineTo(k / 40 * w, r * 10)); c.lineTo(w, h); c.closePath(); c.fillStyle = '#fff'; c.fill(); c.save(); c.clip(); c.translate(0, 0); leaf(c, w, h, i); c.restore(); return v; };
+    const snap = i => { const v = document.createElement('canvas'), w = bw() * .80, h = bh() * .74, d = 2, c = v.getContext('2d'); v.width = w * d; v.height = h * d; c.scale(d, d); leaf(c, w, h, i); return v; };
     const st = stage(cv, (c, cw, ch, q) => {
       const w = bw(), h = bh(); if (!w) return; c.save(); c.translate((cw - w) / 2, 0);
       const pw = w * .80, ph = h * .74, x = w * .10, y = h * .15; for (let i = 4; i--;) paper(c, x + i * 1.5, y + i * 3, pw, ph, i ? '#efe2d4' : '#fffdf8', i === 3 ? 22 : 2); c.save(); c.translate(x, y); leaf(c, pw, ph, page); c.restore();
+      // หน้าพลิกขึ้นข้ามห่วงเหมือนปฏิทินจริง ไม่ฉีกขาด
+      for (let i = OFF.length; i--;) { const o = OFF[i]; o.t += q; const v = clamp(o.t / .85), n = Math.cos(ease(v) * Math.PI); if (v >= 1) { OFF.splice(i, 1); continue; } c.save(); c.globalAlpha = n < 0 ? clamp(1 + n / .34) : 1; c.translate(x + pw / 2, y); c.transform(1 + .05 * (1 - Math.abs(n)), 0, 0, n, 0, 0); c.shadowColor = '#25060f55'; c.shadowBlur = 18; c.shadowOffsetY = 10; if (n > 0) { c.drawImage(o.v, -pw / 2, 0, pw, ph); c.shadowColor = '#0000'; c.fillStyle = `rgba(63,15,28,${.28 * (1 - n)})`; } else c.fillStyle = '#efe2d4'; c.fillRect(-pw / 2, 0, pw, ph); c.restore(); }
       const g = c.createLinearGradient(0, y - h * .075, 0, y + h * .02); g.addColorStop(0, '#8f2340'); g.addColorStop(1, '#4a0c1d'); c.fillStyle = g; c.beginPath(); c.roundRect(x - 6, y - h * .07, pw + 12, h * .085, 6); c.fill(); for (const u of [.22, .78]) { c.strokeStyle = '#d9b074'; c.lineWidth = 5; c.beginPath(); c.arc(x + pw * u, y - h * .065, h * .035, Math.PI * .9, Math.PI * 2.1); c.stroke(); c.strokeStyle = '#f7e3b4'; c.lineWidth = 1.4; c.stroke(); }
-      for (let i = OFF.length; i--;) { const o = OFF[i]; o.t += q; const s = o.t, k = clamp(s / .35), f = Math.max(0, s - .25); if (s > 2) { OFF.splice(i, 1); continue; } c.save(); c.globalAlpha = clamp((2 - s) * 2); c.translate(x + pw * .06, y + ph * .02); c.rotate(-.13 * ease(k) * o.g + f * f * .5 * o.g); c.translate(-pw * .06 + f * w * .32 * o.g, -ph * .02 + f * f * h * .75 - f * h * .1); c.scale(1, 1 - .12 * Math.sin(f * 6) ** 2); c.shadowColor = '#25060f66'; c.shadowBlur = 16; c.shadowOffsetY = 8; c.drawImage(o.v, 0, 0, pw, ph); c.restore(); }
       fl.draw(c, q, ch); c.restore(); return OFF.length > 0 || fl.P.length > 0;
     });
     const tear = () => { if (OFF.length > 3) return; if (!calm) OFF.push({ v: snap(page), t: 0, g: page % 2 ? 1 : -1 }); page = (page + 1) % 3; Music.ping([page === 2 ? 81 : 74, 78]); if (page === 2 && !calm) setTimeout(() => { fl.add(bw() / 2, bh() * .5, 30, 320, -110, bw() * .08); st.go(); }, 350); st.go(); }; box.onclick = tear; onLang.push(() => st.go()); document.fonts?.ready.then(() => st.go());
@@ -224,7 +288,7 @@
 
   /* ---------- โยนช่อดอกไม้ ---------- */
   make.toss = once('toss', () => {
-    const box = box_('toss'), cv = $('canvas', box), im = img('velvet/bouquet'), fl = drift(petal), hs = hearts(); let t0 = -9, dir = 1, from = null, big = 1;
+    const box = box_('toss'), cv = $('canvas', box), im = pic3('bouquet'), fl = drift(petal), hs = hearts(RED); let t0 = -9, dir = 1, from = null, big = 1;
     const st = stage(cv, (c, cw, ch, q, t) => {
       const w = box.clientWidth, h = box.clientHeight; if (!w) return; c.save(); c.translate((cw - w) / 2, ch - h);
       const s = t / 1000 - t0, air = 1.9, u = clamp(s / air), H = h * .80, W = H * (im.naturalWidth / im.naturalHeight || .75), up = 4 * u * (1 - u) * h * .62 * big, sp = u > 0 && u < 1 ? ease(u) * TAU * dir : 0, x = w / 2 + Math.sin(u * Math.PI) * w * .16 * dir, y = h * .53 - up + (u < 1 ? 0 : Math.exp(-(s - air) * 5) * Math.sin((s - air) * 16) * h * .03), z = 1 - .34 * Math.sin(u * Math.PI), rest = u >= 1 ? Math.sin(t / 1300) * .025 : 0;
@@ -257,9 +321,15 @@
     write(c, label, 0, 2, H * .34, W - 76, '#ffe9b0'); c.restore(); if (s > .5 && !shot) { shot = true; for (const g of [-1, 1]) fl.add(X + g * W * .5, Y, 40, 520, -330, WD * .055); Music.ping([69, 73, 76, 81, 85]); } if (R() < q * 9) fl.rain(w, 22); fl.draw(c, q, h, 70); c.globalAlpha = 1;
   }; };
   // ป้ายกระดาษฉีกมีชื่อแขก ช่อกุหลาบโอบ กลีบแดงโปรย
-  fin.velvet = () => { const fl = drift(petal), band = img('velvet/band'), J = Array.from({ length: 61 }, () => [R(), R()]), hs = hearts(); let shot = false; return (c, w, h, s, t, q, { label, WD }) => {
-    const W = Math.min(WD * .88, w * .92), H = W * .36, X = w / 2, Y = Math.min(h * .66, h - H / 2 - 190), e = ease(clamp(s / 1.1)), hw = W / 2 * e; c.save(); c.translate(X, Y); c.rotate(-.02 + Math.sin(s * .9) * .006); const edge = g => { c.beginPath(); J.forEach(([a], i) => c.lineTo(-hw + i / 60 * hw * 2, -H / 2 + a * 9 - g)); [...J].reverse().forEach(([, b], i) => c.lineTo(hw - i / 60 * hw * 2, H / 2 - b * 9 + g)); c.closePath(); }; c.shadowColor = '#0008'; c.shadowBlur = 22; c.shadowOffsetY = 10; edge(3); c.fillStyle = '#fff'; c.fill(); c.shadowColor = '#0000'; edge(0); c.fillStyle = '#f6eadc'; c.fill(); c.globalAlpha = clamp((s - .8) / .7); write(c, label, 0, -H * .04, H * .34, W * .82, '#7a1730'); c.globalAlpha = 1; c.restore();
-    const b = clamp((s - .7) / .9), bh = W * 1.06 * .371; if (b && band.naturalWidth) { c.save(); c.globalAlpha = b; c.translate(X, Y + H * .52 + (1 - out(b)) * 40); c.shadowColor = '#0007'; c.shadowBlur = 14; c.drawImage(band, -W * .53, -bh * .34, W * 1.06, bh); c.restore(); }
-    if (s > 1.3 && !shot) { shot = true; fl.add(X, Y, 60, 460, -220, WD * .06); hs.add(X, Y - H, 10, WD * .05); Music.ping([66, 73, 78, 85]); } if (R() < q * 9) fl.rain(w, 26); fl.draw(c, q, h, 60); hs.draw(c, q); c.globalAlpha = 1;
+  fin.velvet = () => { const fl = drift(petal), at_ = pic3('roses'), hs = hearts(RED), sp = sparks(), dlg = $('#thanks'), box = q => $(q, dlg)?.getBoundingClientRect(); let shot = false, met = false; return (c, w, h, s, t, q, { WD }) => {
+    // ภาพสุดท้ายที่แขกจำ: รูปคู่ในซุ้มกุหลาบ วางกลางช่องว่างระหว่างคำขอบคุณกับปุ่ม
+    const top = (box('.words')?.bottom || h * .3), end = (box('.foot')?.top || h * .86), own = dlg.classList.contains('mine'), im = $('.lead img', card), ar = im?.naturalWidth ? im.naturalHeight / im.naturalWidth : 1.4, U = Math.min(WD * .8, (end - top) * .8), AH = Math.min((end - top) / 2 - U * .225, WD * .37 * ar), AW = Math.min(WD * .38, AH / Math.max(.72, Math.min(ar, 1.25))), X = w / 2, Y = (top + end) / 2 + U * .03, k = ease(clamp((s - .2) / 1.5)), z = 1 + .010 * Math.sin(s * 2.4);
+    if (!own && AH > 50) { const { at: AT, FR } = arbor(AW, AH, U);
+      const pt = (v, e, o = 0) => { const [a, b] = AT(v, e, o); return [X + a * z, Y + b * z]; }; glow(c, X, Y, AH * 1.9, '255,150,90', .34 * k);
+      if (im?.naturalWidth && k > .5) { c.save(); c.globalAlpha = ease(clamp((k - .5) / .4)); c.beginPath(); for (const e of [1, -1]) for (let i = 0; i <= 60; i++) c.lineTo(...pt(e > 0 ? i / 60 : 1 - i / 60, e)); c.closePath(); c.clip(); const W = Math.max(AW * 2.03, AH * 2.03 / ar) * z, H = W * ar; c.drawImage(im, X - W / 2, Y - AH * z * 1.01 - (H - AH * 2.02 * z) * .16, W, H); c.restore(); }
+      for (const e of [1, -1]) if (k < 1) { const [x, y] = pt(k, e); glow(c, x, y, WD * .12, '255,226,150', 1); if (R() < q * 60) sp.add(x, y, 1, 50); } else if (!met) { met = true; sp.add(...pt(1, 1), 70, 300); }
+      if (at_.naturalWidth) for (const leaf of [1, 0]) for (const b of FR) { const o = back(clamp((k * 1.12 - b.k) / .12)); if (o <= 0) continue; const [x, y] = pt(b.k, b.e, U * (leaf ? .075 : .045)), m = b.s * o * (leaf ? 1.2 : 1), i = leaf ? 5 : b.c; c.save(); c.translate(x, y); c.rotate(b.q + leaf + .03 * Math.sin(s * 1.3 + b.q)); c.drawImage(at_, i % 3 * 512, (i / 3 | 0) * 512, 512, 512, -m / 2, -m / 2, m, m); c.restore(); }
+    }
+    if (s > 1.6 && !shot) { shot = true; fl.add(X, Y, 44, 460, -220, WD * .055); hs.add(X, Y - AH, 10, WD * .05); Music.ping([66, 73, 78, 85]); } if (R() < q * 5) fl.rain(w, 24); fl.draw(c, q, h, 60); sp.draw(c, q); hs.draw(c, q); c.globalAlpha = 1;
   }; };
 }

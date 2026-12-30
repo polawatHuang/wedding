@@ -7,19 +7,19 @@ const LONG = 6200;
 /* เล่าผ่านแขกคนเดียว ลูกค้าเห็นงานของตัวเอง ไม่ใช่รายการฟีเจอร์ */
 const STEPS = [
   ['สองเดือนก่อนงาน', 'ส่งลิงก์เดียวใน LINE', 'ชื่อคุณสองคนขึ้นตั้งแต่ในแชต ป้าสมศรีรู้ทันทีว่าการ์ดของใคร'],
-  ['ป้าแตะเปิด', 'โบว์คลายออก เห็นรูปคู่ของคุณ', 'จ่าหน้าซองถึงป้าโดยเฉพาะ แผนที่ กำหนดการ และสีชุดอยู่ในใบเดียว'],
+  ['ป้าแตะเปิด', 'กุหลาบบานเต็มจอ เห็นรูปคู่ของคุณ', 'จ่าหน้าซองถึงป้าโดยเฉพาะ แผนที่ กำหนดการ และสีชุดอยู่ในใบเดียว'],
   ['อีกนาทีถัดมา', 'คุณรู้แล้วว่าป้ามากี่คน', 'แขกตอบรับในการ์ด ระบบนับให้ ไม่ต้องไล่ทักถามทีละคน'],
   ['วันงาน หน้าประตู', 'ป้าสแกนปุ๊บ ชื่อขึ้นจอปั๊บ', 'เช็กอินด้วยคิวอาร์ มีพลุต้อนรับ ไม่ต้องต่อแถวเขียนสมุด'],
   ['ช่วงแจกรางวัล', 'มือถือป้าสว่างเป็นสีทอง', 'ชื่อที่เช็กอินเข้าเกมสุ่มเอง ทั้งห้องหันมาปรบมือให้ป้า'],
   ['เช้าวันรุ่งขึ้น', 'ทุกชื่อ ทุกคำอวยพร ยังอยู่', 'ดาวน์โหลดรายชื่อไว้ขอบคุณทีหลัง การ์ดเปิดดูซ้ำได้อีก 1 ปี'],
 ];
 
-const Chat = ({ n1, n2 }) => (<div className="s-chat"><p className="who"><i>ป้า</i>ป้าสมศรี</p><p className="me">ป้าคะ เรียนเชิญค่ะ</p><div className="link"><img src="/studio/og/velvet-s.webp" width="720" height="378" alt="" /><b>{n1} &amp; {n2} ขอเชิญร่วมงานแต่งงาน</b><span>แตะเพื่อเปิดการ์ดเชิญ</span></div><p className="her">สวยจังลูก ป้าดูสามรอบแล้ว</p></div>);
+const Chat = ({ n1, n2 }) => (<div className="s-chat"><p className="who"><i>ป้า</i>ป้าสมศรี</p><p className="me">ป้าคะ เรียนเชิญค่ะ</p><div className="link"><img src="/studio/og/velvet-s.webp?v=6" width="720" height="378" alt="" /><b>{n1} &amp; {n2} ขอเชิญร่วมงานแต่งงาน</b><span>แตะเพื่อเปิดการ์ดเชิญ</span></div><p className="her">สวยจังลูก ป้าดูสามรอบแล้ว</p></div>);
 function Open({ n1, n2 }) {
   const v = useRef(null); const [at, setAt] = useState(0); const [off, setOff] = useState(false);
   useEffect(() => { const m = v.current; m.muted = true; if (calm()) { setOff(true); return; } m.playbackRate = 1.25; m.play().catch(() => setOff(true)); }, []);
-  return (<div className="s-open">{off ? <img src="/film/velvet-end.webp" alt="" /> : <video ref={v} src="/film/velvet.mp4" poster="/film/velvet.webp" muted playsInline preload="auto" onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)} />}
-    {!off && <p className={at < 0.7 ? 'to' : 'to gone'}>เรียน<b>คุณป้าสมศรี</b></p>}<p className={off || at > 3.4 ? 'couple-names pale in' : 'couple-names pale'} style={{ '--n': Math.min(16, Math.max(4, n1.length, n2.length)) }}><b>{n1}</b><i>&amp;</i><b>{n2}</b></p></div>);
+  return (<div className="s-open">{off ? <img src="/film/velvet-end.webp?v=2" alt="" /> : <video ref={v} src="/film/velvet.mp4?v=2" poster="/film/velvet.webp?v=2" muted playsInline preload="auto" onTimeUpdate={(e) => setAt(e.currentTarget.currentTime)} />}
+    {!off && <p className={at < 0.7 ? 'to' : 'to gone'}>เรียน<b>คุณป้าสมศรี</b></p>}<p className={off || at > 4.6 ? 'couple-names pale in' : 'couple-names pale'} style={{ '--n': Math.min(16, Math.max(4, n1.length, n2.length)) }}><b>{n1}</b><i>&amp;</i><b>{n2}</b></p></div>);
 }
 const Yes = () => (<div className="s-yes"><div className="slip"><small>ป้าสมศรีตอบว่า</small><b>ไปแน่นอนลูก</b><p>มา 2 คน กับลุงชัย</p><q>ขอให้รักกันนาน ๆ นะลูก</q></div><p className="sum">ตอนนี้มาแล้ว <b>128</b> คน</p></div>);
 function Door() { const [n, setN] = useState(0); useEffect(() => { const t = setTimeout(() => setN(1), 700); return () => clearTimeout(t); }, []); return (<div className="s-door"><Sky skin="rose" boom={n} petals={14} /><p>ยินดีต้อนรับ<b>คุณป้าสมศรี</b><small>มาด้วยกัน 2 คน</small></p><Couple close={0.4} /></div>); }

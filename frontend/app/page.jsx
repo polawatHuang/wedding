@@ -25,7 +25,7 @@ export default async function Page() {
   const [s, praise] = await Promise.all([shop(), reviews()]); const qa = faq(s); const description = about(s);
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'WebSite', name: NAME, alternateName: 'JQ Wedding', url: `${SITE}/`, inLanguage: 'th' },
-    { '@type': 'Product', name: 'การ์ดแต่งงานออนไลน์ 1 งาน', brand: { '@type': 'Brand', name: NAME }, description, image: [`${SITE}/home.jpg`, ...THEMES.slice(0, 6).map((t) => `${SITE}/studio/og/${t.id}.jpg?v=5`)], offers: { '@type': 'Offer', price: s.free ? 0 : s.price, priceCurrency: 'THB', availability: 'https://schema.org/InStock', url: `${SITE}/#price`, seller: { '@id': `${SITE}/#org` } } },
+    { '@type': 'Product', name: 'การ์ดแต่งงานออนไลน์ 1 งาน', brand: { '@type': 'Brand', name: NAME }, description, image: [`${SITE}/home.jpg`, ...THEMES.slice(0, 6).map((t) => `${SITE}/studio/og/${t.id}.jpg?v=6`)], offers: { '@type': 'Offer', price: s.free ? 0 : s.price, priceCurrency: 'THB', availability: 'https://schema.org/InStock', url: `${SITE}/#price`, seller: { '@id': `${SITE}/#org` } } },
     { '@type': 'FAQPage', mainEntity: qa.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     org(s),
   ] };

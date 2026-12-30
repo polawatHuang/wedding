@@ -11,7 +11,7 @@ const LOOKS = [
   { id: 'dusk', at: [0, 0, 100, 71.3], pos: '50% 34%', y: 73, ink: '#f6f8ff' },
   { id: 'pearl', at: [16.2, 8.5, 67.6, 48.8], pos: '50% 30%', y: 70, ink: '#6d2f3e', arch: true },
 ];
-const name = (id) => THEMES.find((t) => t.id === id).name; const frame = (id) => `/film/${id}-frame.webp`;
+const name = (id) => THEMES.find((t) => t.id === id).name; const frame = (id) => `/film/${id}-frame.webp${id === 'velvet' ? '?v=2' : ''}`;
 const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 function Sheet({ look, photo, cls, style }) {
