@@ -375,6 +375,14 @@ form .btn{margin-top:16px}
 .song .tv.sp,.song .tv.sc{height:152px;border-radius:14px;overflow:hidden;box-shadow:0 14px 32px #0004}.song .tv.sc{height:166px;background:#fff}
 .song iframe{display:block;width:100%;height:100%;border:0}
 .editing:not(.preview) .song .tv>*{pointer-events:none}
+/* YouTube: วิดีโออยู่ตรงปกแทนรูปคู่ ขอบทองอยู่นอกวิดีโอ ไม่มีแสงหรือลายทับ และไม่เล็กกว่า 200x200 ตามเงื่อนไข */
+.song.s-yt .s-album{--h:max(204px,calc(var(--w)*.5));width:max(204px,calc(var(--w)*.58));height:var(--h);transform:translateX(calc(var(--x)*-.4*var(--h)))}
+.song.s-yt .s-vinyl{inset:2% 0 2% auto;width:calc(var(--h)*.96);transform:translateX(calc(var(--x)*.8*var(--h)))}.song.s-yt.s-seen .s-album{--x:.24}.song.s-yt.s-on .s-album{--x:.56}
+.song.s-yt .s-cover{background:#0c0a0b;box-shadow:0 0 0 2px #e9cf94,0 0 0 3px #6b4a1c80,0 22px 38px -8px #0009}.song.s-yt .s-cover::before,.song.s-yt .s-cover::after,.song.s-yt .s-cover b{display:none}
+.song .s-cover iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.song.s-yt .s-note{left:112%}.song.s-yt .s-note:nth-of-type(4){left:124%}.song.s-yt .s-note:nth-of-type(5){left:117%}.song.s-yt .s-note:nth-of-type(6){left:129%}
+.song .s-go{display:inline-block;margin-top:18px;padding:13px 22px;border-radius:26px;background:linear-gradient(160deg,#f6dfa8,#cf9c50);color:#3f2706;font:600 16px/1.4 'Anuphan',sans-serif;text-decoration:none}
+.editing:not(.preview) .song .s-cover iframe{pointer-events:none}
 @media (prefers-reduced-motion:reduce){.song .s-wax,.song .s-glow,.song .s-note,.song .s-pp,.song .s-cover::after{animation:none!important}}
 /* ห้าธีมมีแถบเพลงวาดไว้บนหน้าแรก การ์ดที่ใส่เพลงเองมีแผ่นเสียงแล้ว เหลือเครื่องเล่นเดียว */
 html.has-song .player,html.has-song[data-theme=toile] .sc1,html.has-song[data-theme=etch] .s1,html.has-song[data-theme=jade] .jpm{display:none!important}

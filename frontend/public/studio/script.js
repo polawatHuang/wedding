@@ -5,7 +5,7 @@ const CONFIG = {
   date: '2027-12-25T14:00:00+07:00',
   mapQuery: 'สวนเบญจกิติ กรุงเทพฯ',   // ชื่อสถานที่หรือพิกัดสำหรับ Google Maps
   music: '',                       // ใส่ไฟล์เพลง เช่น 'song.mp3' ถ้าว่างจะเล่น Canon in D แบบกล่องดนตรี
-  song: null,                      // เพลงของเรา { k: up|sc|sp, id, title, by, at } up คือไฟล์ที่อัปโหลด
+  song: null,                      // เพลงของเรา { k: up|yt|sc|sp, id, title, by, at } up คือไฟล์ที่อัปโหลด
   photos: ['photo-8', 'photo-2', 'photo-3', 'photo-4', 'photo-5', 'photo-6', 'photo-9'].map(n => `assets/${n}.webp`),  // รูปแนวตั้ง 840x1200 วางทับชื่อเดิม หรือเพิ่มลดรายการตรงนี้
   watchPhoto: 'assets/photo-5.webp', // รูปในฝานาฬิกาพก (ตัดเป็นวงกลม) ปรับตำแหน่งที่ .locket img ใน style.css
   giftQr: 'assets/qr-sample.png',  // วางรูป QR รับเงินจริงใน assets แล้วแก้ชื่อไฟล์ตรงนี้ ป้าย "ตัวอย่าง" จะหายเอง
@@ -567,49 +567,70 @@ const Music = (() => {
 })();
 
 /* ---------- เพลงของเรา: แผ่นเสียงที่กดเล่นได้ ----------
-   ไฟล์ที่อัปโหลดเล่นด้วยปุ่มของเราเอง ส่วน SoundCloud และ Spotify ต้องใช้แถบเล่นของเขาตามเงื่อนไข ไม่มีวิดีโอทั้งสามแบบ
+   ไฟล์ที่อัปโหลดเล่นด้วยปุ่มของเราเอง ส่วน SoundCloud และ Spotify ต้องใช้แถบเล่นของเขาตามเงื่อนไข
+   YouTube ห้ามซ่อนวิดีโอหรือวางอะไรทับ วิดีโอจึงขึ้นแทนรูปบนปก ไม่เล็กกว่า 200x200 และไม่เล่นตอนแขกมองไม่เห็น
    เริ่มเมื่อแขกกดเท่านั้น เพลงขึ้นแล้วดนตรีของธีมหยุดให้ */
 const Song = (() => {
-  const box = $('.song'), tv = $('.tv', box), name = $('.songn', box); let a = null, near = false, now = '', at = 0, ui = {};
+  const box = $('.song'), tv = $('.tv', box), name = $('.songn', box); let a = null, api, near = false, now = '', at = 0, ui = {};
   const FRAME = { sc: s => `https://w.soundcloud.com/player/?url=${encodeURIComponent('https://soundcloud.com/' + s.id)}&visual=false&hide_related=true&show_comments=false&show_teaser=false&show_reposts=false`, sp: s => `https://open.spotify.com/embed/${s.id}` };
   const mk = (tag, o, ...k) => { const e = Object.assign(document.createElement(tag), o); e.append(...k); return e; }, clock = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
   // เส้นคลื่นเป็นลวดลายประจำเพลง (คำนวณจากรหัสไฟล์) ไม่ได้วัดจากเสียงจริง บอกแค่ว่าเล่นถึงไหน
-  const wave = id => { let h = 7, x = ''; for (let k = 0; k < 44; k++) { h = (h * 31 + id.charCodeAt(k % 32) + k) % 997; const y = 5 + (.35 + .65 * Math.sin(Math.PI * (k + .5) / 44)) * (6 + h % 26); x += `M${k * 5 + 2.5} ${(36 - y) / 2}v${y}`; } return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 36' preserveAspectRatio='none'><path d='${x}' stroke='#000' stroke-width='2.600' stroke-linecap='round'/></svg>`)}")`; };
+  const wave = id => { let h = 7, x = ''; for (let k = 0; k < 44; k++) { h = (h * 31 + id.charCodeAt(k % id.length) + k) % 997; const y = 5 + (.35 + .65 * Math.sin(Math.PI * (k + .5) / 44)) * (6 + h % 26); x += `M${k * 5 + 2.5} ${(36 - y) / 2}v${y}`; } return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 36' preserveAspectRatio='none'><path d='${x}' stroke='#000' stroke-width='2.600' stroke-linecap='round'/></svg>`)}")`; };
   const album = $('.s-album', box), art = () => { const P = CONFIG.photos || []; [['.s-cover b', P[0]], ['.s-wax b', P[1] || P[0]]].forEach(([q, p]) => { $(q, album).style.backgroundImage = p ? `url("${p}")` : ''; }); };
   const words = () => { if (ui.go) { ui.go.setAttribute('aria-label', T(a && !a.paused ? 'songStop' : 'songPlay')); ui.bar.setAttribute('aria-label', T('songSeek')); } };
   function tick() { if (!a) return; const d = a.duration, ok = isFinite(d) && d > 0; ui.bar.disabled = !ok; ui.bar.value = ok ? a.currentTime / d * 1000 : 0; ui.bar.parentNode?.style.setProperty('--p', ui.bar.value / 10 + '%'); ui.t.textContent = clock(a.currentTime || at); ui.d.textContent = ok ? clock(d) : '–:––'; }
   // เล่นไม่ได้ก็กลับไปใช้ดนตรีของธีม แขกไม่เจอการ์ดเงียบ
-  function sound(p, soft) { if (!a) return; if (p) a.play().catch(e => { if (e.name !== 'AbortError') { Music.hold(false); if (!soft) toast.bad(T('songBad')); } }); else a.pause(); }
+  function sound(p, soft) { if (!a) return; if (p && a instanceof Tube && !here) return Music.hold(false); if (p) a.play().catch(e => { if (e.name !== 'AbortError') { Music.hold(false); if (!soft) toast.bad(T('songBad')); } }); else a.pause(); }
+  const load = () => api ||= new Promise((ok, no) => { if (window.YT?.Player) return ok(); window.onYouTubeIframeAPIReady = ok; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { api = null; no(); }; document.head.append(s); });
+  // หน้าตาเหมือน Audio ทุกอย่าง ปุ่ม เส้นคลื่น และปุ่มเสียงจึงใช้โค้ดชุดเดียวกันกับไฟล์ที่อัปโหลด
+  class Tube extends EventTarget {
+    constructor(s) {
+      super(); this.paused = true; this.ended = false; const say = k => this.dispatchEvent(new Event(k)), bad = () => { if (a === this) lost(s); };
+      load().then(() => {
+        if (a !== this) return; const spot = mk('div', {}); $('.s-cover', album).append(spot);
+        this.y = new YT.Player(spot, { host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%', videoId: s.id, playerVars: { playsinline: 1, controls: 0, rel: 0, fs: 0, start: s.at || 0 }, events: { onError: bad, onReady: () => { this.ok = true; say('timeupdate'); if (this.want) this.play(); },
+          onStateChange: ({ data: n }) => { if (n === 1) { this.paused = this.ended = false; clearInterval(this.i); this.i = setInterval(() => say('timeupdate'), 250); say('play'); } else if (n === 2 || n === 0) { clearInterval(this.i); this.paused = true; this.ended = n === 0; say('pause'); if (n === 0) say('ended'); } } } });
+      }, bad);
+    }
+    get currentTime() { return this.ok && this.y.getCurrentTime?.() || 0; } set currentTime(n) { if (this.ok) this.y.seekTo(n, true); }
+    get duration() { return this.ok && this.y.getDuration?.() || NaN; }
+    // บางเครื่องไม่ยอมให้เริ่มจากปุ่มนอกวิดีโอ ต้องบอกให้แตะที่วิดีโอ ไม่ปล่อยให้กดแล้วเงียบ
+    async play() { if (!this.ok) { this.want = true; return; } this.want = false; this.y.playVideo(); clearTimeout(this.t); this.t = setTimeout(() => { if (a === this && this.paused && this.y.getPlayerState?.() !== 3) toast(T('songTap')); }, 2500); }
+    pause() { this.want = false; clearTimeout(this.t); if (this.ok) this.y.pauseVideo(); }
+    removeAttribute() { clearInterval(this.i); clearTimeout(this.t); try { this.y?.destroy(); } catch { } $$('.s-cover iframe,.s-cover div', album).forEach(e => e.remove()); }
+  }
+  // เจ้าของปิดไม่ให้เล่น หรือเน็ตบล็อก: กลับเป็นรูปคู่ แล้วให้ไปฟังที่ YouTube
+  function lost(s) { const k = now; clear(); now = k; box.classList.remove('s-yt'); tv.className = 'tv'; tv.replaceChildren(mk('a', { className: 's-go', href: `https://www.youtube.com/watch?v=${s.id}${s.at ? `&t=${s.at}` : ''}`, target: '_blank', rel: 'noopener', textContent: T('songGo') })); if (document.querySelector('.editing:not(.preview)')) toast.bad('คลิปนี้เล่นบนการ์ดไม่ได้ เลือกคลิปอื่นของเพลงเดียวกัน'); }
   function file(s) {
-    a = new Audio(); a.preload = 'none'; a.src = Draft.base + s.id; at = s.at || 0; const me = a; let fresh = true;
+    if (s.k === 'yt') a = new Tube(s); else { a = new Audio(); a.preload = 'none'; a.src = Draft.base + s.id; } at = s.at || 0; const me = a; let fresh = true;
     const go = mk('button', { type: 'button', className: 's-pp', onclick: () => sound(a.paused) }), bar = mk('input', { type: 'range', min: 0, max: 1000, value: 0, disabled: true, oninput: () => { if (isFinite(a.duration)) { a.currentTime = bar.value / 1000 * a.duration; tick(); } } });
     go.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="s-p1" d="M8 5.2v13.6L19 12z"/><path class="s-p2" d="M7 5h3.600v14H7zM13.400 5H17v14h-3.600z"/></svg>';
     const line = mk('div', { className: 's-wave' }, mk('i', {}), bar); line.style.setProperty('--w8', wave(s.id));
     ui = { go, bar, t: mk('span', {}), d: mk('span', {}) }; tv.className = 'tv s-up'; tv.replaceChildren(go, line, ui.t, ui.d); album.onclick = () => sound(a.paused); words(); tick();
     const on = (k, f) => me.addEventListener(k, () => a === me && f());
     on('loadedmetadata', () => { if (fresh && at && at < me.duration) me.currentTime = at; fresh = false; tick(); }); on('timeupdate', tick);
-    on('play', () => { box.classList.add('s-on'); Music.hold(true); Music.show(true); words(); });
+    on('play', () => { box.classList.add('s-on'); Music.hold(true); Music.show(true); words(); one(); });
     on('pause', () => { box.classList.remove('s-on'); words(); if (!me.ended && !document.hidden) Music.show(false); });
-    on('ended', () => { me.currentTime = at; tick(); if (Music.on && !document.hidden) sound(true); }); // วนจากท่อนเดิม เหมือนดนตรีของธีม
+    on('ended', () => { me.currentTime = at; tick(); if (!Music.on || document.hidden) return; sound(true); }); // วนจากท่อนเดิม เหมือนดนตรีของธีม
     if (near) a.preload = 'metadata';
   }
   // เห็นเครื่องเล่นอยู่แล้วไม่ต้องมีปุ่มเสียงอีกปุ่ม เลื่อนพ้นไปค่อยกลับมาให้หยุดเพลงได้
-  let here = false; const one = () => document.body.classList.toggle('song-here', here && !box.hidden && (!!a || box.classList.contains('s-on')));
+  let here = false; const own = () => !!a && !(a instanceof Tube), one = () => document.body.classList.toggle('song-here', here && !box.hidden && (own() || box.classList.contains('s-on')));
   // เปิดดนตรีของธีมกลับมา แถบของ SoundCloud หรือ Spotify ต้องหยุดก่อน สั่งหยุดตรงๆ ไม่ได้ จึงโหลดใหม่
   function quiet() { if (!a && box.classList.contains('s-on')) { clear(); put(); one(); } }
   function clear() { if (a) { const o = a; a = null; o.pause(); o.removeAttribute('src'); Music.hold(false); } ui = {}; now = ''; album.onclick = null; box.classList.remove('s-on'); tv.replaceChildren(); }
   function put() {
     const s = CONFIG.song; if (!s || box.hidden) return; art(); const key = [s.k, s.id, s.at || 0].join(); if (key === now) { words(); return; }
-    if (s.k === 'up') { clear(); now = key; return file(s); }
-    if (!near) return; clear(); now = key; const f = mk('iframe', { title: s.title || T('songTitle'), allow: 'autoplay; encrypted-media', src: FRAME[s.k](s) }); tv.className = 'tv ' + s.k; tv.replaceChildren(f);
+    box.classList.toggle('s-yt', s.k === 'yt'); if (s.k === 'up') { clear(); now = key; return file(s); }
+    if (!near) return; clear(); now = key; if (s.k === 'yt') return file(s); const f = mk('iframe', { title: s.title || T('songTitle'), allow: 'autoplay; encrypted-media', src: FRAME[s.k](s) }); tv.className = 'tv ' + s.k; tv.replaceChildren(f);
   }
-  function draw(home) { const s = CONFIG.song; box.hidden = !s || !home; if (home && box.parentElement !== home) home.append(box); document.documentElement.classList.toggle('has-song', !box.hidden); if (box.hidden) { clear(); return one(); } name.replaceChildren(...[s.title && mk('b', { textContent: s.title }), s.by && mk('small', { textContent: s.by })].filter(Boolean)); name.hidden = s.k !== 'up' || !name.childNodes.length; put(); one(); }
+  function draw(home) { const s = CONFIG.song; box.hidden = !s || !home; if (home && box.parentElement !== home) home.append(box); document.documentElement.classList.toggle('has-song', !box.hidden); if (box.hidden) { clear(); return one(); } name.replaceChildren(...[s.title && mk('b', { textContent: s.title }), s.by && mk('small', { textContent: s.by })].filter(Boolean)); name.hidden = !['up', 'yt'].includes(s.k) || !name.childNodes.length; put(); one(); }
   new IntersectionObserver(([e]) => { if (e.isIntersecting) { near = true; if (a) a.preload = 'metadata'; put(); } }, { rootMargin: '400px 0px' }).observe(box);
   // แตะเล่นในแถบของ SoundCloud หรือ Spotify หน้าเว็บไม่ได้รับการแตะ รู้ได้จากโฟกัสที่ย้ายเข้าไป
   addEventListener('blur', () => setTimeout(() => { if (!a && tv.contains(document.activeElement)) { Music.set(false); box.classList.add('s-on'); one(); } }));
   new IntersectionObserver(([e]) => box.classList.toggle('s-seen', e.isIntersecting), { threshold: .25 }).observe(album);
   new IntersectionObserver(([e]) => { here = e.isIntersecting; one(); }, { threshold: .4 }).observe(box);
-  onLang.push(words); return { draw, sound, quiet, get own() { return !!a; } };
+  onLang.push(words); return { draw, sound, quiet, get own() { return own(); } };
 })();
 
 

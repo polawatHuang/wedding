@@ -19,6 +19,8 @@ accounts.post('/chat', limit(40, 10), json, a.chatReply);
 // พิมพ์หนึ่งชื่อเรียกหลายครั้ง เพดานจึงสูงกว่าแชต ค่าใช้จ่ายรวมคุมด้วยโควตาต่อวัน
 accounts.post('/places', limit(150, 10), json, a.placeSearch);
 accounts.post('/places/link', limit(20, 10), json, a.placeLink);
+// ค้นเพลงมีโควตาฟรีทั้งเว็บวันละไม่ถึงร้อยครั้ง คนเดียวต้องใช้หมดไม่ได้
+accounts.post('/songs', limit(12, 10), json, a.songSearch);
 accounts.post('/songs/name', limit(30, 10), json, a.songName);
 accounts.get('/auth/line/start', limit(60, 10), a.lineStart);
 accounts.get('/auth/line/callback', limit(60, 10), a.lineCallback);
@@ -32,6 +34,7 @@ accounts.get('/admin/overview', a.overview);
 accounts.put('/admin/settings', limit(30, 15), json, a.saveSettings);
 accounts.post('/admin/chat-test', limit(10, 5), a.chatTest);
 accounts.post('/admin/places-test', limit(10, 5), a.placeTest);
+accounts.post('/admin/songs-test', limit(5, 5), a.songTest);
 accounts.get('/admin/payments', a.payments);
 accounts.post('/admin/payments/:pid/refund', a.refund);
 accounts.get('/admin/payments/:pid/slip', a.slip);

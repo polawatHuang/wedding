@@ -281,36 +281,63 @@
   }
 
   const canSong = () => !('price' in Cloud.config) || Cloud.config.song >= 2;
+  const canTube = () => !('price' in Cloud.config) || Cloud.config.song >= 3, songSites = () => canTube() ? 'YouTube, SoundCloud, Spotify' : 'SoundCloud, Spotify';
   const songOf = s => {
     let u; try { u = new URL(s.match(/https?:\/\/\S+/)[0]); } catch { return null; } const h = u.hostname.replace(/^(www|m)\./, ''), p = u.pathname; let m;
+    if (canTube() && (h === 'youtu.be' || /^(music\.)?youtube(-nocookie)?\.com$/.test(h))) {
+      const id = h === 'youtu.be' ? p.slice(1, 12) : u.searchParams.get('v') || (p.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/) || [])[1], t = (u.searchParams.get('t') || u.searchParams.get('start') || '').match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/);
+      const at = t ? (+t[1] || 0) * 3600 + (+t[2] || 0) * 60 + (+t[3] || 0) : 0; return /^[\w-]{11}$/.test(id || '') ? { k: 'yt', id, ...(at > 0 && at <= 36000 && { at }) } : null;
+    }
     if (h === 'open.spotify.com' && (m = p.match(/\/(track|album|playlist)\/([A-Za-z0-9]{22})/))) return { k: 'sp', id: `${m[1]}/${m[2]}` };
     if (h === 'soundcloud.com' && (m = p.match(/^\/([\w-]+\/(?:sets\/)?[\w-]+)\/?$/))) return { k: 'sc', id: m[1] }; return null;
   };
-  const noSong = s => /youtu\.?be/i.test(s) ? 'YouTube ไม่ให้เล่นแต่เสียง อัปโหลดไฟล์เพลง หรือใช้ลิงก์ SoundCloud หรือ Spotify แทน' : /on\.soundcloud|spotify\.link/.test(s) ? 'นี่เป็นลิงก์ย่อ เปิดในเบราว์เซอร์ก่อน แล้วคัดลอกลิงก์เต็มมาวาง' : 'ลิงก์นี้ใช้ไม่ได้ ใช้ลิงก์เพลงจาก SoundCloud หรือ Spotify';
+  const noSong = s => /on\.soundcloud|spotify\.link/.test(s) ? 'นี่เป็นลิงก์ย่อ เปิดในเบราว์เซอร์ก่อน แล้วคัดลอกลิงก์เต็มมาวาง' : `ลิงก์นี้ใช้ไม่ได้ ใช้ลิงก์เพลงจาก ${songSites()}`;
   const mmss = n => n ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : '';
+  // เพลงที่มักใช้ในงานแต่ง ตรวจแล้วว่าเล่นนอก YouTube ได้ แตะแล้วใส่ได้เลย ไม่เสียโควตาค้นและใช้ได้แม้ยังไม่ใส่ key
+  const POPULAR = [['3mYVyVY-lU4', 'คู่ชีวิต', 'COCKTAIL'], ['ESEXG1HFIik', 'พรหมลิขิต', 'ธีรนัยน์ และ อภิวัชร์'], ['CO6czXRsUPI', 'บุพเพสันนิวาส', 'เอกราช สุวรรณภูมิ'], ['1H3P2CLyb6Y', 'แต่งงาน', 'PREM'], ['2Vv-BfVoq4g', 'Perfect', 'Ed Sheeran'], ['rtOvBOTyX00', 'A Thousand Years', 'Christina Perri'], ['450p7goxZqg', 'All of Me', 'John Legend'], ['vGJTaP6anOU', "Can't Help Falling in Love", 'Elvis Presley'], ['NlprozGcs80', 'Canon in D', 'Pachelbel']].map(([id, title, by]) => ({ k: 'yt', id, title, by }));
+  const flat = t => t.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]/gu, ''), known = q => { const w = flat(q); return POPULAR.find(v => [v.title, v.title + v.by, v.by + v.title].some(t => flat(t) === w)); };
+  let found = null; // ผลค้นล่าสุด ไว้สลับเวอร์ชันได้หลังใส่เพลงแล้ว
+  // ชื่อคลิปมักพ่วงคำอย่าง [Official MV] บนการ์ดเอาแค่ชื่อเพลง แก้เองต่อได้
+  const tidy = t => { const cut = x => x.replace(/\s*[[(「【『][^[\](){}「」【】『』]*(official|mv|m\/v|audio|video|lyric|visualizer|version|เนื้อเพลง)[^[\](){}「」【】『』]*[\])」】』]/gi, ''); return cut(cut(t)).replace(/\s*\|.*$/, '').replace(/\s*[-–]?\s*(official\s*(mv|music video|video|audio)?|lyrics?( video)?)\s*$/i, '').trim() || t; };
+  const thumb = id => el('img', { src: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, width: 320, height: 180, alt: '', loading: 'lazy', referrerPolicy: 'no-referrer' });
   const sheets = {
     song() {
-      const s = CONFIG.song, up = s?.k === 'up', from = { up: 'ไฟล์ของคุณ', sc: 'SoundCloud', sp: 'Spotify' }, again = () => sheets.song();
-      const use = v => { change('song', dr => { dr.song = v; }); again(); body.scrollTop = 0; reveal($('.song')); };
+      const s = CONFIG.song, up = s?.k === 'up', own = up || s?.k === 'yt', from = { up: 'ไฟล์ของคุณ', yt: 'YouTube', sc: 'SoundCloud', sp: 'Spotify' }, again = () => sheets.song();
+      const use = v => { change('song', dr => { dr.song = { k: v.k, id: v.id, title: tidy(v.title || ''), by: v.by || '', ...(v.at && { at: v.at }) }; }); again(); body.scrollTop = 0; reveal($('.song')); };
       const file = el('input', { type: 'file', accept: 'audio/mpeg,audio/mp4,audio/x-m4a,.mp3,.m4a', hidden: true, onchange: async () => {
         const f = file.files[0]; file.value = ''; if (!f) return; if (f.size > 12 * 1024 * 1024) return toast.bad('ไฟล์ใหญ่เกิน 12 MB เลือกไฟล์ที่เล็กกว่านี้');
         const t = toast.wait('กำลังอัปโหลดเพลง'); pick.disabled = true;
         try { use({ k: 'up', id: await Cloud.song(f), title: f.name.replace(/\.[^.]+$/, '').replace(/_+/g, ' ').trim().slice(0, 150), by: '' }); t.ok('ใส่เพลงแล้ว กดฟังบนการ์ดได้ใน “ดูแบบแขก”'); } catch (e) { pick.disabled = false; t.bad(e.message); }
       } });
-      const pick = el('button', { type: 'button', className: s ? 'quiet' : 'main', onclick: () => file.click() }, s ? 'เปลี่ยนเป็นไฟล์อื่น' : 'เลือกไฟล์เพลงจากเครื่อง');
-      const link = el('input', { id: 'ed-song', type: 'url', inputMode: 'url', enterKeyHint: 'done', maxLength: 500, autocomplete: 'off', placeholder: 'https://soundcloud.com/…' }), say = el('p', { className: 'tip', role: 'status' });
-      const go = async () => { const v = link.value.trim(); if (!v) return link.focus(); const p = songOf(v); if (!p) return void (say.textContent = noSong(v)); say.textContent = 'กำลังอ่านลิงก์'; try { use(await Cloud.songName(p)); toast.ok('ใส่เพลงแล้ว'); } catch (e) { say.textContent = e.message; } };
-      link.addEventListener('paste', () => setTimeout(go));
+      const pick = el('button', { type: 'button', className: 'quiet', onclick: () => file.click() }, 'ใช้ไฟล์เพลงจากเครื่องแทน');
+      const link = el('input', { id: 'ed-song', type: 'search', enterKeyHint: 'search', maxLength: 500, autocomplete: 'off', placeholder: canTube() ? 'ชื่อเพลง ศิลปิน หรือวางลิงก์' : 'https://soundcloud.com/…' }), say = el('p', { className: 'tip', role: 'status' }), hand = el('div', { className: 'byhand' });
+      // ค้นเองไม่ได้ (ยังไม่ใส่ key หรือครบโควตาของวัน) ยังไปหยิบลิงก์จาก YouTube มาวางได้ ลูกค้าไม่ติดอยู่ตรงนี้
+      const byHand = q => hand.replaceChildren(el('a', { className: 'main', href: `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`, target: '_blank', rel: 'noopener' }, icon(I.out), `เปิดหา “${q}” ใน YouTube`), el('p', { className: 'tip' }, 'เจอเพลงแล้วกด แชร์ → คัดลอกลิงก์ แล้วกลับมาวางในช่องด้านบน'));
+      const go = async () => {
+        const v = link.value.trim(); if (!v) return link.focus(); hand.replaceChildren(); link.blur();
+        if (/https?:\/\//.test(v) || !canTube()) { const p = songOf(v); if (!p) return void (say.textContent = noSong(v)); say.textContent = 'กำลังอ่านลิงก์'; try { found = null; use({ ...await Cloud.songName({ k: p.k, id: p.id }), ...(p.at && { at: p.at }) }); toast.ok('ใส่เพลงแล้ว'); } catch (e) { say.textContent = e.message; } return; }
+        const hit = known(v); if (hit && !Cloud.config.songs) { use(hit); return void toast.ok('เจอแล้ว ใส่เพลงให้แล้ว'); }
+        if (!Cloud.config.songs) { say.textContent = ''; return byHand(v); }
+        const t = toast.wait(`กำลังหา “${v}” ใน YouTube`); seek.disabled = true;
+        try { const L = await Cloud.songs(v.slice(0, 100)); if (!L.list.length) { t.close(); seek.disabled = false; say.textContent = L.full ? 'วันนี้มีคนค้นเพลงเยอะ หยิบลิงก์จาก YouTube มาวางแทนได้เลย' : `ไม่พบ “${v}” ลองใส่ชื่อศิลปินด้วย`; return byHand(v); } found = L.list; use(L.list[0]); t.ok('เจอแล้ว ใส่เพลงให้แล้ว'); }
+        catch (e) { seek.disabled = false; t.bad(e.message); byHand(v); }
+      };
+      const seek = el('button', { className: 'main' }, canTube() ? 'หาเพลง' : 'ใส่ลิงก์');
+      const finder = el('form', { className: 'songfind', noValidate: true, onsubmit: e => { e.preventDefault(); go(); } }, field(s ? 'เปลี่ยนเพลง' : canTube() ? 'พิมพ์ชื่อเพลง ระบบหาให้' : `วางลิงก์ ${songSites()}`, link), seek);
+      const row = (say, L) => el('div', { className: 'songalt' }, el('p', { className: 'tip' }, say), el('ul', {}, ...L.map(v => el('li', {}, el('button', { type: 'button', 'aria-pressed': String(v.id === s?.id), onclick: () => { use(v); toast.ok('ใส่เพลงแล้ว'); } }, thumb(v.id), el('span', { className: 'what' }, el('b', {}, v.title), el('small', {}, v.by)))))));
+      const more = s?.k === 'yt' && found?.some(v => v.id === s.id), others = more && row('ยังไม่ใช่เวอร์ชันที่อยากได้ แตะเลือกอันอื่น', found), tips = canTube() && !more && row('เพลงที่มักใช้ในงานแต่ง แตะแล้วใส่ให้เลย', POPULAR);
+      link.addEventListener('paste', () => setTimeout(() => { if (songOf(link.value)) go(); }));
       const part = (k, label, max, need) => field(label, el('input', { id: 'ed-song' + k, value: s[k] || '', maxLength: max, placeholder: need, oninput: e => change('song-' + k, dr => { dr.song = { ...dr.song, [k]: e.target.value }; }) }));
       const setAt = n => { change('song-at', dr => { const v = { ...dr.song }; if (n > 0 && n <= 36000) v.at = n; else delete v.at; dr.song = v; }); at.value = mmss(CONFIG.song.at); };
       const hear = up && el('audio', { controls: true, preload: 'metadata', src: Draft.base + s.id, onplay: () => Music.set(false) });
-      const at = up && el('input', { id: 'ed-songat', placeholder: '0:00', value: mmss(s.at), maxLength: 7, onchange: () => { const v = at.value.trim(), m = v.match(/^(?:(\d{1,3})[:.])?(\d{1,5})$/); if (v && !m) toast.bad('ใส่เป็น นาที:วินาที เช่น 1:05'); setAt(m ? (+m[1] || 0) * 60 + +m[2] : 0); } });
+      const at = own && el('input', { id: 'ed-songat', placeholder: '0:00', value: mmss(s.at), maxLength: 7, onchange: () => { const v = at.value.trim(), m = v.match(/^(?:(\d{1,3})[:.])?(\d{1,5})$/); if (v && !m) toast.bad('ใส่เป็น นาที:วินาที เช่น 1:05'); setAt(m ? (+m[1] || 0) * 60 + +m[2] : 0); } });
       open('เพลงของเรา', { kind: 'song' },
-        s && el('div', { className: 'songon' }, el('i', {}, icon(I.music)), el('span', { className: 'what' }, el('b', {}, s.title || 'เพลงที่เลือกไว้'), el('small', {}, [s.by, from[s.k]].filter(Boolean).join(' · '))), el('button', { type: 'button', className: 'quiet', onclick: () => { change('song', dr => { delete dr.song; }); again(); toast.ok('เอาเพลงออกแล้ว'); } }, 'เอาออก')),
-        ...(up ? [part('title', 'ชื่อเพลง', 150, 'เช่น คู่ชีวิต'), part('by', 'ศิลปิน (ไม่ใส่ก็ได้)', 100, ''), hear, el('div', { className: 'songfind' }, field('เริ่มเล่นที่ (นาที:วินาที)', at), el('button', { type: 'button', className: 'quiet', onclick: () => { setAt(Math.floor(hear.currentTime)); toast.ok(CONFIG.song.at ? `เริ่มที่ ${mmss(CONFIG.song.at)}` : 'เริ่มตั้งแต่ต้นเพลง'); } }, 'ใช้ท่อนที่ฟังอยู่'))] : []),
+        s && el('div', { className: 'songon' }, s.k === 'yt' ? thumb(s.id) : el('i', {}, icon(I.music)), el('span', { className: 'what' }, el('b', {}, s.title || 'เพลงที่เลือกไว้'), el('small', {}, [s.by, from[s.k]].filter(Boolean).join(' · '))), el('button', { type: 'button', className: 'quiet', onclick: () => { change('song', dr => { delete dr.song; }); again(); toast.ok('เอาเพลงออกแล้ว'); } }, 'เอาออก')),
+        others,
+        ...(own ? [part('title', 'ชื่อเพลง', 150, 'เช่น คู่ชีวิต'), part('by', 'ศิลปิน (ไม่ใส่ก็ได้)', 100, ''), hear || null, el('div', { className: 'songfind' }, field('เริ่มเล่นที่ (นาที:วินาที)', at), up ? el('button', { type: 'button', className: 'quiet', onclick: () => { setAt(Math.floor(hear.currentTime)); toast.ok(CONFIG.song.at ? `เริ่มที่ ${mmss(CONFIG.song.at)}` : 'เริ่มตั้งแต่ต้นเพลง'); } }, 'ใช้ท่อนที่ฟังอยู่') : '')] : []),
+        ...(s ? two('songTitle') : []), finder, say, tips, hand, el('p', { className: 'tip' }, `วางลิงก์จาก ${songSites()} ก็ได้`),
         pick, file, el('p', { className: 'tip' }, 'MP3 หรือ M4A ไม่เกิน 12 MB ใช้เพลงที่คุณมีสิทธิ์นำมาใช้'),
-        el('form', { className: 'songfind', noValidate: true, onsubmit: e => { e.preventDefault(); go(); } }, field('หรือวางลิงก์ SoundCloud, Spotify', link), el('button', { className: s ? 'quiet' : 'main' }, 'ใส่ลิงก์')), say, ...(s ? two('songTitle') : []),
-        el('p', { className: 'tip' }, s?.k === 'sp' ? 'แขกที่ไม่ได้เข้าสู่ระบบ Spotify อาจได้ฟังแค่ตัวอย่างเพลง' : up ? 'เพลงเริ่มตอนแขกเปิดซองแทนดนตรีของธีม และกดหยุดหรือเล่นที่แผ่นเพลงได้' : 'แขกกดเล่นที่แถบเพลง ดนตรีของธีมจะหยุดให้เอง'));
+        el('p', { className: 'tip' }, s?.k === 'sp' ? 'แขกที่ไม่ได้เข้าสู่ระบบ Spotify อาจได้ฟังแค่ตัวอย่างเพลง' : s?.k === 'yt' ? 'วิดีโอขึ้นแทนรูปบนปกแผ่นเสียง แขกกดเล่นแล้วดนตรีของธีมจะหยุดให้เอง' : up ? 'เพลงเริ่มตอนแขกเปิดซองแทนดนตรีของธีม และกดหยุดหรือเล่นที่แผ่นเพลงได้' : 'แขกกดเล่นที่แถบเพลง ดนตรีของธีมจะหยุดให้เอง'));
     },
     doll() {
       const theme = themeOf(CONFIG.skin || 'rose'), r = Doll.full(theme, CONFIG.dolls)[who], w = who, thumbs = []; if (stage?.theme !== theme) stage = dollStage(theme);

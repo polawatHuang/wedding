@@ -46,8 +46,10 @@ export const paySlip = async (req, res) => res.status(201).json(await pay.submit
 /* ---------- ผู้ดูแล ---------- */
 export const adminLogin = async (req, res) => { const { id, token } = await auth.adminLogin(req.body); await audit(id, 'login', req.ip); res.json({ token }); };
 export const requireAdmin = async (req, res, next) => { req.admin = await auth.whoAdmin(req.get('authorization')); if (!req.admin) throw new AppError(401, 'sign_in', 'เข้าสู่ระบบอีกครั้ง'); next(); };
+export const songSearch = async (req, res) => res.json(await songs.search(req.body));
+export const songTest = async (req, res) => res.json(await songs.check());
 export const songName = async (req, res) => res.json(await songs.named(req.body));
-export const overview = async (req, res) => res.json({ totals: await pay.totals(), settings: await settings.forAdmin(), used: await settings.skinsUsed(), chatToday: await chat.used(), placesToday: await places.used(), callback: `${env.apiUrl}/api/auth/line/callback` });
+export const overview = async (req, res) => res.json({ totals: await pay.totals(), settings: await settings.forAdmin(), used: await settings.skinsUsed(), chatToday: await chat.used(), placesToday: await places.used(), songsToday: await songs.used(), callback: `${env.apiUrl}/api/auth/line/callback` });
 export const saveSettings = async (req, res) => {
   const changed = await settings.save(req.body, async () => { if (req.body.confirm === undefined) throw new AppError(403, 'need_confirm', 'กรอกรหัสผ่านของคุณเพื่อยืนยันการเปลี่ยนบัญชีรับเงินหรือ LINE'); await admins.confirm(req.admin, req.body.confirm); }); const rest = changed.filter((k) => k !== 'free');
   if (changed.includes('free')) await audit(req.admin, req.body.free ? 'free.on' : 'free.off');

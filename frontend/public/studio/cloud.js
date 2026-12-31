@@ -71,6 +71,7 @@ const Cloud = (() => {
     },
     // ยังไม่เคยบันทึกก็สร้างการ์ดให้ก่อน ไฟล์จะได้มีที่อยู่
     async song(f) { if (!me) await save(); return (await call(`/cards/${me.id}/song`, { method: 'POST', body: f, type: /^(audio\/|video\/mp4)/.test(f.type) ? f.type : 'application/octet-stream' })).id; },
+    songs: q => call('/songs', { method: 'POST', body: { q } }),
     songName: s => call('/songs/name', { method: 'POST', body: s }),
     places: q => call('/places', { method: 'POST', body: { q } }),
     mapLink: url => call('/places/link', { method: 'POST', body: { url } }),

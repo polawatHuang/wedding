@@ -43,6 +43,12 @@
 .field{display:grid;gap:4px;align-content:start}
 .songfind{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}#studio .songfind button{min-height:48px;padding-inline:18px}#sheet .tip:empty{display:none}#sheet audio{width:100%;height:44px}
 .what{min-width:0}.what b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;font-size:16px;line-height:1.45;overflow-wrap:anywhere}.what small{display:block;font-size:14px;line-height:1.4;color:#6d5f64}
+.byhand:empty{display:none}.byhand{display:grid;gap:8px}#studio .byhand .main{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:9px;padding:11px 16px;text-align:center}.byhand svg{flex:none}
+/* เวอร์ชันอื่นเลื่อนข้าง แผ่นจึงไม่ยาว */
+.songalt{min-width:0}.songalt ul{list-style:none;display:flex;gap:10px;margin:8px -16px 0;padding:3px 16px 8px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}.songalt li{flex:0 0 168px;scroll-snap-align:start;scroll-margin-left:16px}
+#studio .songalt button{display:block;width:100%;height:100%;padding:0 0 8px;border:1px solid #2d24271f;border-radius:12px;background:#fff;text-align:left;overflow:hidden}#studio .songalt button[aria-pressed=true]{outline:3px solid var(--wine);outline-offset:-1px}
+.songalt img{display:block;width:100%;height:94px;object-fit:cover;background:#1a1214;margin-bottom:7px}.songalt .what{display:block;padding:0 10px}.songalt .what b{font-size:14px}.songalt .what small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.songon img{width:104px;height:58px;object-fit:cover;border-radius:9px;background:#1a1214}
 .songon{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:10px;border-radius:14px;background:#fbeff1}.songon i{display:grid;place-items:center;height:56px;border-radius:50%;background:var(--wine);color:#fff}
 .where{display:grid;gap:4px}.where .tip:empty{display:none}
 .places{list-style:none;margin:2px 0 4px;padding:0;border:1px solid #2d242726;border-radius:14px;background:#fff;box-shadow:0 10px 26px #2d242724;overflow:hidden}
@@ -299,3 +305,4 @@ body.loading::after{content:"กำลังเปิดการ์ดของ
 /* ปุ่มหลักสีเดียวกับทั้งเว็บ ไม่เปลี่ยนตามธีม ลูกค้าจึงรู้เสมอว่าปุ่มไหนคือไปต่อ */
 html[lang] :is(#studio,#start){--wine:#8c2338}#start .themes6 article button,#start .themes6 .none button,#start .kinds [aria-pressed=true],#start .pages [aria-current]{background:#8c2338;border-color:#8c2338}#start .themes6 .see{border-color:#8c2338;color:#8c2338}
 @media(max-width:599px){#start .pages::after{content:"";order:1;flex-basis:100%}#start .pages .step{order:2}}
+.songon:has(img){grid-template-columns:104px 1fr auto}
