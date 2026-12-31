@@ -15,6 +15,11 @@ const face = z.string().regex(/^[a-z][a-z0-9-]{1,30}$/); const percent = z.numbe
 const look = z.strictObject({ f: face.optional(), s: percent.optional(), c: hex.optional(), b: z.boolean().optional() });
 const doll = (hair) => z.strictObject({ hair: z.enum(hair).optional(), tint: hex.optional(), skin: hex.optional(), cloth: hex.optional() }).optional();
 
+// เพลงของเรา: เก็บแค่ว่ามาจากที่ไหนและรหัสเพลง หน้าการ์ดประกอบที่อยู่เครื่องเล่นเอง ลิงก์แปลกปลอมจึงไปไม่ถึงหน้าแขก
+const SONG = { yt: /^[\w-]{11}$/, sc: /^[\w-]{1,80}\/(sets\/)?[\w-]{1,200}$/, sp: /^(track|album|playlist)\/[A-Za-z0-9]{22}$/ };
+const song = { k: z.enum(['yt', 'sc', 'sp']), id: z.string().max(300) }; const fits = (s) => SONG[s.k].test(s.id);
+export const songId = z.strictObject(song).refine(fits);
+
 export const draftSchema = z.strictObject({
   v: z.literal(1),
   skin: z.enum(SKINS).optional(),
@@ -30,6 +35,7 @@ export const draftSchema = z.strictObject({
   watchPhoto: image.optional(),
   venuePhoto: image.optional(),
   giftQr: image.optional(),
+  song: z.strictObject({ ...song, title: text(150), by: text(100), at: z.number().int().min(0).max(36000).optional() }).refine(fits).optional(),
   plan: z.array(z.tuple([z.string().regex(/^\d\d:\d\d$/), z.string().max(600).regex(/^[MmLlHhVvCcSsQqTtAaZz0-9 ,.\-]+$/)])).min(1).max(10).optional(),
   dress: z.array(hex).length(3).optional(),
   dolls: z.strictObject({ g: doll(['slick', 'side', 'messy', 'curly']), f: doll(['bun', 'long', 'pony', 'bob']) }).optional(),

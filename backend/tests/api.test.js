@@ -173,6 +173,7 @@ test('ห้องเกม: เจ้าของเท่านั้นที
 /* ---------- เงิน สมาชิก ผู้ดูแล: ใช้ Slip2Go และ LINE จำลอง ไม่เรียกของจริง ---------- */
 const real = globalThis.fetch; let slipAnswer; let slipAsked; let lineSub = 'Uone'; let aiAnswer; let aiAsked;
 let mapAsked; let mapAnswer; let hops = []; let HOP = {};
+let songAsked = []; let songAnswer;
 let site = null; // หน้าเว็บที่ผู้ช่วยมาอ่านข้อมูล
 globalThis.fetch = async (u, o) => {
   const { host, pathname } = new URL(u);
@@ -180,6 +181,7 @@ globalThis.fetch = async (u, o) => {
   if (host === 'web.test') { if (!site) throw new Error('down'); return site(); }
   if (host === 'places.googleapis.com') { mapAsked = { key: o.headers['X-Goog-Api-Key'], ...JSON.parse(o.body) }; return mapAnswer(); }
   if (/goo\.gl$|google\.com$|^169\./.test(host)) { hops.push(String(u)); const to = HOP[String(u)]; return new Response(null, to ? { status: 302, headers: { location: to } } : { status: 200 }); }
+  if (host === 'www.googleapis.com' || pathname === '/oembed') { songAsked.push({ url: String(u), key: o.headers?.['X-Goog-Api-Key'] }); return songAnswer(new URL(u)); }
   if (host === 'api.minimax.io') { const b = JSON.parse(o.body); aiAsked = { url: String(u), auth: o.headers.Authorization, ...b }; if (aiAnswer === 'down') throw new Error('down'); return aiAnswer(b); }
   if (host === 'api.line.me') { const f = Object.fromEntries(o.body); if (pathname.endsWith('/token')) return f.code === 'good' && f.code_verifier && f.client_secret === 'line-secret' ? Response.json({ id_token: 't' }) : Response.json({}, { status: 400 }); return Response.json({ iss: 'https://access.line.me', aud: f.client_id, nonce: f.nonce, sub: lineSub, name: 'มะลิ', exp: Date.now() / 1000 + 600 }); }
   return real(u, o);
@@ -560,4 +562,26 @@ test('ลิงก์แชร์แผนที่: ตามเฉพาะโ
   assert.equal((await open('https://maps.app.goo.gl/ok')).body.url, end); assert.equal((await open('https://maps.app.goo.gl/eu')).body.url, end); hops = [];
   for (const u of ['https://maps.app.goo.gl/in', 'https://maps.app.goo.gl/out', 'https://evil.test/', 'http://169.254.169.254/', 'https://goo.gl/other', 'https://maps.app.goo.gl@evil.test/', 'x']) assert.equal((await open(u)).status, 422, u);
   assert.ok(hops.every((h) => h.startsWith('https://maps.app.goo.gl/')), hops.join());
+});
+
+test('ค้นเพลง: คำเดิมไม่เสียโควตาซ้ำ ครบแล้วบอกให้ไปค้นเอง key ไม่หลุด', async () => {
+  const ask = (q) => call('/api/songs', { method: 'POST', body: { q } }); assert.equal((await call('/api/config')).body.songs, false); assert.deepEqual((await ask('คู่ชีวิต')).body, { list: [], full: true });
+  const t = await boss('boss', MY); await (await import('../src/services/settings.js')).save({ yt_key: 'yt-secret', yt_daily: 2 });
+  const o = await call('/api/admin/overview', { headers: auth(t) }); assert.equal(o.body.settings.yt_key, true); assert.ok(!JSON.stringify(o.body).includes('yt-secret')); assert.equal((await call('/api/config')).body.songs, true);
+  songAnswer = () => Response.json({ items: [{ id: { videoId: 'abcdefghi-_' }, snippet: { title: 'คู่ชีวิต &quot;Cocktail&quot; &amp; เพื่อน', channelTitle: 'Cocktail' } }, { id: { videoId: '"><script>' }, snippet: {} }] });
+  const want = { list: [{ k: 'yt', id: 'abcdefghi-_', title: 'คู่ชีวิต "Cocktail" & เพื่อน', by: 'Cocktail' }] }; songAsked = [];
+  assert.deepEqual((await ask('คู่ชีวิต  Cocktail')).body, want); assert.deepEqual((await ask('คู่ชีวิต cocktail ')).body, want); assert.equal(songAsked.length, 1, 'คำเดิมต้องไม่ถามซ้ำ'); assert.equal(songAsked[0].key, 'yt-secret'); assert.ok(!songAsked[0].url.includes('yt-secret')); assert.match(songAsked[0].url, /videoEmbeddable=true/);
+  songAnswer = () => Response.json({ error: { errors: [{ reason: 'quotaExceeded' }] } }, { status: 403 }); assert.deepEqual((await ask('เพลงสอง')).body, { list: [], full: true });
+  songAsked = []; assert.deepEqual((await ask('เพลงสาม')).body, { list: [], full: true }); assert.equal(songAsked.length, 0, 'ครบโควตาแล้วต้องไม่ถึง Google');
+  const r = await call('/api/admin/songs-test', { method: 'POST', headers: auth(t) }); assert.match(r.body.error.message, /โควตาฟรี/);
+});
+
+test('เพลงจากลิงก์: รับเฉพาะรหัสที่รู้จัก บอกเมื่อคลิปเล่นนอก YouTube ไม่ได้ และเก็บลงการ์ดได้', async () => {
+  const name = (body) => call('/api/songs/name', { method: 'POST', body }); songAsked = []; songAnswer = () => Response.json({ title: 'Perfect', author_name: 'Ed' });
+  assert.deepEqual((await name({ k: 'yt', id: 'abcdefghijk' })).body, { k: 'yt', id: 'abcdefghijk', title: 'Perfect', by: 'Ed' });
+  for (const b of [{ k: 'yt', id: 'https://evil.test' }, { k: 'sc', id: '../x' }, { k: 'sp', id: 'user/abc' }, { k: 'zz', id: 'abcdefghijk' }, {}]) assert.equal((await name(b)).status, 422); assert.equal(songAsked.length, 1);
+  songAnswer = () => new Response('', { status: 401 }); assert.match((await name({ k: 'yt', id: 'abcdefghijk' })).body.error.message, /ไม่ให้เล่นนอก YouTube/);
+  songAnswer = () => { throw new Error('down'); }; assert.equal((await name({ k: 'sc', id: 'artist/song' })).body.title, '');
+  const { draftSchema } = await import('../src/services/draft.js'); const ok = (song) => draftSchema.safeParse({ v: 1, song, text: { th: {}, en: {} } }).success;
+  assert.ok(ok({ k: 'yt', id: 'abcdefghijk', title: 'ก', by: '', at: 45 })); assert.ok(ok({ k: 'sp', id: 'track/' + 'a'.repeat(22), title: '', by: '' })); assert.ok(!ok({ k: 'yt', id: '"onload=x', title: '', by: '' })); assert.ok(!ok({ k: 'yt', id: 'abcdefghijk', title: '', by: '', at: -1 }));
 });

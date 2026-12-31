@@ -5,6 +5,7 @@ const CONFIG = {
   date: '2027-12-25T14:00:00+07:00',
   mapQuery: 'สวนเบญจกิติ กรุงเทพฯ',   // ชื่อสถานที่หรือพิกัดสำหรับ Google Maps
   music: '',                       // ใส่ไฟล์เพลง เช่น 'song.mp3' ถ้าว่างจะเล่น Canon in D แบบกล่องดนตรี
+  song: null,                      // เพลงของเรา { k: yt|sc|sp, id, title, by, at } เล่นจากเครื่องเล่นของต้นทาง
   photos: ['photo-8', 'photo-2', 'photo-3', 'photo-4', 'photo-5', 'photo-6', 'photo-9'].map(n => `assets/${n}.webp`),  // รูปแนวตั้ง 840x1200 วางทับชื่อเดิม หรือเพิ่มลดรายการตรงนี้
   watchPhoto: 'assets/photo-5.webp', // รูปในฝานาฬิกาพก (ตัดเป็นวงกลม) ปรับตำแหน่งที่ .locket img ใน style.css
   giftQr: 'assets/qr-sample.png',  // วางรูป QR รับเงินจริงใน assets แล้วแก้ชื่อไฟล์ตรงนี้ ป้าย "ตัวอย่าง" จะหายเอง
@@ -527,7 +528,7 @@ const thanks = (() => {
 
 /* ---------- เพลง: สังเคราะห์ Canon in D (Pachelbel, สาธารณสมบัติ) ---------- */
 const Music = (() => {
-  let ac, out, el, on = true, next = 0, bar = 0, begun = false;
+  let ac, out, el, on = true, next = 0, bar = 0, begun = false, held = false;
   const hz = m => 440 * 2 ** ((m - 69) / 12);
   const chord = [[50, 57, 62, 66], [45, 52, 57, 61], [47, 54, 59, 62], [42, 49, 54, 57], [43, 50, 55, 59], [38, 45, 50, 54], [43, 50, 55, 59], [45, 52, 57, 61]];
   const tune = [[78, 81], [76, 73], [74, 78], [73, 69], [71, 74], [69, 66], [71, 74], [73, 76]];
@@ -549,15 +550,50 @@ const Music = (() => {
       out.connect(ac.destination); out.connect(d); d.connect(f).connect(d); f.connect(ac.destination); next = ac.currentTime + .3; plan(); setInterval(() => ac.state === 'running' && plan(), 800);
     } catch { set(false); }
   }
-  function apply(p) { if (el) p ? el.play().catch(() => {}) : el.pause(); else if (ac) p ? ac.resume() : ac.suspend(); }
-  function set(v) { on = v; $('#sound').setAttribute('aria-pressed', v); label(); apply(v); }
+  // held = เพลงของคู่บ่าวสาวกำลังเล่นแทน กล่องดนตรีต้องเงียบ และปุ่มเสียงต้องคุมเพลงนั้น
+  const apply = p => held ? Song.sound(p) : box(p), show = v => { on = v; $('#sound').setAttribute('aria-pressed', v); label(); };
+  function hold(v) { held = v; box(!v && on && !document.hidden); }
+  function box(p) { if (el) p ? el.play().catch(() => {}) : el.pause(); else if (ac) p ? ac.resume() : ac.suspend(); }
+  function set(v) { show(v); apply(v); }
   const label = () => $('#sound').setAttribute('aria-label', T(on ? 'mute' : 'play'));
   onLang.push(label); label();
   document.addEventListener('visibilitychange', () => apply(on && !document.hidden));
   $('#sound').onclick = () => set(!on);
   // เสียงกรุ๊งกริ๊งตอนแตะของในการ์ด ดังเฉพาะเมื่อแขกเปิดเสียงอยู่
   function ping(L) { if (!on) return; try { ac ||= new (window.AudioContext || webkitAudioContext)(); if (!out) { out = ac.createGain(); out.connect(ac.destination); } L.forEach((m, i) => note(m, ac.currentTime + .02 + i * .09, 1.6, .07)); } catch { } }
-  return { start, ping };
+  return { start, ping, hold, show, set, get on() { return on; } };
+})();
+
+/* ---------- เพลงของเรา: เล่นจากเครื่องเล่นของ YouTube, SoundCloud หรือ Spotify เท่านั้น ----------
+   ข้อกำหนดของ YouTube: เครื่องเล่นต้องมองเห็นได้ ไม่เล็กกว่า 200x200 เริ่มเองได้เมื่อเห็นเกินครึ่ง และห้ามเล่นตอนพับจอ จึงไม่ซ่อนไว้เล่นแต่เสียง */
+const Song = (() => {
+  const box = $('.song'), tv = $('.tv', box), name = $('.songn', box); let near = false, half = false, auto = true, now = '', yt = null, ready = false, api;
+  const editing = () => !!document.querySelector('.editing:not(.preview)');
+  const HOME = { yt: s => `https://www.youtube.com/watch?v=${s.id}${s.at ? `&t=${s.at}` : ''}`, sc: s => `https://soundcloud.com/${s.id}`, sp: s => `https://open.spotify.com/${s.id}` };
+  const FRAME = { sc: s => `https://w.soundcloud.com/player/?url=${encodeURIComponent(HOME.sc(s))}&visual=true&hide_related=true&show_comments=false&show_teaser=false`, sp: s => `https://open.spotify.com/embed/${s.id}` };
+  const load = () => api ||= new Promise((ok, no) => { if (window.YT?.Player) return ok(); window.onYouTubeIframeAPIReady = ok; const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { api = null; no(); }; document.head.append(s); });
+  // เล่นในการ์ดไม่ได้ (เจ้าของปิด หรือเน็ตบล็อก) แขกยังกดไปฟังที่ต้นทางได้ ไม่เหลือกรอบดำ
+  function link() { const s = CONFIG.song, a = document.createElement('a'); a.className = 'golisten'; a.href = HOME[s.k](s); a.target = '_blank'; a.rel = 'noopener'; a.textContent = T('songGo'); if (yt) { yt = null; ready = false; Music.hold(false); } tv.replaceChildren(a); }
+  const play = () => { if (auto && ready && half && Music.on && !editing() && !document.hidden) { auto = false; yt.playVideo(); } };
+  function state(e) {
+    if (e.data === 1) { auto = false; Music.hold(true); Music.show(true); }
+    else if (e.data === 2 && !document.hidden) Music.show(false);
+    else if (e.data === 0) { if (half && !document.hidden) { yt.seekTo(CONFIG.song?.at || 0); yt.playVideo(); } else Music.hold(false); }
+  }
+  async function put() {
+    const s = CONFIG.song; if (!s || !near || box.hidden) return; const key = `${s.k}/${s.id}/${s.at || 0}`; if (key === now) return; clear(); now = key;
+    if (s.k !== 'yt') { const f = document.createElement('iframe'); f.title = s.title || T('songTitle'); f.allow = 'autoplay; encrypted-media'; f.src = FRAME[s.k](s); tv.className = 'tv ' + s.k; tv.replaceChildren(f); return; }
+    tv.className = 'tv yt'; try { await load(); } catch { if (now === key) link(); return; } if (now !== key) return;
+    const spot = document.createElement('div'); tv.replaceChildren(spot);
+    yt = new YT.Player(spot, { host: 'https://www.youtube-nocookie.com', width: '100%', height: '100%', videoId: s.id, playerVars: { playsinline: 1, rel: 0, start: s.at || 0 }, events: { onReady: () => { if (now === key) { ready = true; play(); } }, onStateChange: e => now === key && state(e), onError: () => { if (now !== key) return; link(); if (editing()) toast.bad('เพลงนี้เล่นบนการ์ดไม่ได้ เลือกคลิปอื่นของเพลงเดียวกัน'); } } });
+  }
+  function clear() { if (yt) { try { yt.destroy(); } catch { } Music.hold(false); } yt = null; ready = false; auto = true; now = ''; tv.replaceChildren(); }
+  function draw(home) { const s = CONFIG.song; box.hidden = !s || !home; if (home && box.parentElement !== home) { clear(); home.append(box); } if (box.hidden) return clear(); name.textContent = [s.title, s.by].filter(Boolean).join(' · '); put(); }
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) { near = true; put(); } }, { rootMargin: '300px 0px' }).observe(box);
+  new IntersectionObserver(([e]) => { half = e.intersectionRatio > .55; play(); }, { threshold: [0, .56] }).observe(tv);
+  // แตะเล่นในกรอบของ SoundCloud หรือ Spotify หน้าเว็บไม่ได้รับการแตะ รู้ได้จากโฟกัสที่ย้ายเข้าไป
+  addEventListener('blur', () => setTimeout(() => { if (!yt && tv.contains(document.activeElement)) Music.set(false); }));
+  return { draw, sound(p) { if (yt && ready) p ? yt.playVideo() : yt.pauseVideo(); } };
 })();
 
 /* ---------- RSVP: ส่งเข้าระบบเมื่อมีเซิร์ฟเวอร์ ถ้าไม่มีหรือส่งไม่ได้ ใช้ LINE หรือคัดลอกแทน ---------- */
@@ -620,7 +656,10 @@ const gmap = (() => {
 })();
 function layout() {
   const box = $('.content'), L = CONFIG.order || SECTIONS;
-  L.forEach(k => { const e = box.querySelector('section.' + k); box.append(e); e.hidden = (CONFIG.hidden || []).includes(k); });
+  // ย้ายที่เฉพาะเมื่อลำดับเปลี่ยนจริง กรอบวิดีโอและแผนที่ที่ถูกย้ายจะโหลดใหม่และเพลงหยุด
+  const now = [...box.children].filter(e => e.tagName === 'SECTION'), same = L.every((k, i) => now[i]?.classList.contains(k));
+  L.forEach(k => { const e = box.querySelector('section.' + k); if (!same) box.append(e); e.hidden = (CONFIG.hidden || []).includes(k); });
+  Song.draw(L.map(k => box.querySelector('section.' + k)).find(e => !e.hidden));
 }
 function applyDraft() {
   const put = (to, from) => { for (const k in to) if (!(k in from)) delete to[k]; Object.assign(to, structuredClone(from)); };

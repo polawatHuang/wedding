@@ -1,6 +1,6 @@
 /* ฉบับร่างของลูกค้า: เก็บเฉพาะสิ่งที่แก้ ทับบนค่าตั้งต้นของธีม
    หน้าแขก: ได้ร่างมากับหน้าใน window.CARD   หน้าแก้: เก็บในเครื่องก่อนเสมอ แล้วค่อยส่งขึ้นเซิร์ฟเวอร์ (cloud.js)
-   รูปร่างข้อมูล: { v, skin, font, fonts, size, style, date, mapQuery, photos, pics, watchPhoto, venuePhoto, giftQr, plan, dress, dolls, pair, order, hidden, text: { th, en } }
+   รูปร่างข้อมูล: { v, skin, font, fonts, size, style, date, mapQuery, photos, pics, watchPhoto, venuePhoto, giftQr, song, plan, dress, dolls, pair, order, hidden, text: { th, en } }
    รูปที่อัปโหลดแล้วเก็บเป็น "file:<ชื่อไฟล์>" ย้ายเซิร์ฟเวอร์ทีหลังได้โดยไม่ต้องแก้ร่าง */
 const CARD = window.CARD || {}; // { mode: 'guest' | 'edit', api, id, slug, draft }
 const Draft = {
