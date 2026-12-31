@@ -69,7 +69,8 @@ const Cloud = (() => {
       catch (e) { if (!here || e.code !== 'no_access') throw e; say = `เอาการ์ดของ ${names} ออกจากเครื่องนี้แล้ว`; } // ลบไปแล้วจากเครื่องอื่น เหลือแต่ฉบับในเครื่องนี้
       if (here) { me = null; Draft.clear(); } return say;
     },
-    songs: q => call('/songs', { method: 'POST', body: { q } }),
+    // ยังไม่เคยบันทึกก็สร้างการ์ดให้ก่อน ไฟล์จะได้มีที่อยู่
+    async song(f) { if (!me) await save(); return (await call(`/cards/${me.id}/song`, { method: 'POST', body: f, type: /^(audio\/|video\/mp4)/.test(f.type) ? f.type : 'application/octet-stream' })).id; },
     songName: s => call('/songs/name', { method: 'POST', body: s }),
     places: q => call('/places', { method: 'POST', body: { q } }),
     mapLink: url => call('/places/link', { method: 'POST', body: { url } }),

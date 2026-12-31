@@ -8,6 +8,7 @@ export const create = async (req, res) => res.status(201).json(await cards.creat
 export const read = async (req, res) => res.json(await cards.read(req.card));
 export const save = async (req, res) => res.json(await cards.save(req.card, req.body ?? {}));
 export const remove = async (req, res) => res.json(await cards.removeOwn(req.card));
+export const addSong = async (req, res) => res.status(201).json(await cards.addSong(req.card, req.body));
 export const addImage = async (req, res) => res.status(201).json(await cards.addImage(req.card, req.body));
 export const publish = async (req, res) => res.json(await cards.publish(req.card, req.body));
 export const replies = async (req, res) => res.json(await cards.replies(req.card));

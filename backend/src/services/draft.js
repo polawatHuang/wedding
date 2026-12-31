@@ -15,10 +15,10 @@ const face = z.string().regex(/^[a-z][a-z0-9-]{1,30}$/); const percent = z.numbe
 const look = z.strictObject({ f: face.optional(), s: percent.optional(), c: hex.optional(), b: z.boolean().optional() });
 const doll = (hair) => z.strictObject({ hair: z.enum(hair).optional(), tint: hex.optional(), skin: hex.optional(), cloth: hex.optional() }).optional();
 
-// เพลงของเรา: เก็บแค่ว่ามาจากที่ไหนและรหัสเพลง หน้าการ์ดประกอบที่อยู่เครื่องเล่นเอง ลิงก์แปลกปลอมจึงไปไม่ถึงหน้าแขก
-const SONG = { yt: /^[\w-]{11}$/, sc: /^[\w-]{1,80}\/(sets\/)?[\w-]{1,200}$/, sp: /^(track|album|playlist)\/[A-Za-z0-9]{22}$/ };
-const song = { k: z.enum(['yt', 'sc', 'sp']), id: z.string().max(300) }; const fits = (s) => SONG[s.k].test(s.id);
-export const songId = z.strictObject(song).refine(fits);
+// เพลงของเรา: up คือไฟล์ที่อัปโหลดกับการ์ดใบนี้ เก็บแค่ว่ามาจากที่ไหนและรหัสเพลง หน้าการ์ดประกอบที่อยู่เครื่องเล่นเอง ลิงก์แปลกปลอมจึงไปไม่ถึงหน้าแขก
+const SONG = { up: /^[a-f0-9]{32}\.(mp3|m4a)$/, sc: /^[\w-]{1,80}\/(sets\/)?[\w-]{1,200}$/, sp: /^(track|album|playlist)\/[A-Za-z0-9]{22}$/ };
+const song = { k: z.enum(['up', 'sc', 'sp']), id: z.string().max(300) }; const fits = (s) => SONG[s.k].test(s.id);
+export const songId = z.strictObject({ ...song, k: z.enum(['sc', 'sp']) }).refine(fits);
 
 export const draftSchema = z.strictObject({
   v: z.literal(1),

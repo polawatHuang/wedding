@@ -15,7 +15,7 @@ const TEXT = {
     // แกลเลอรี (คำบรรยายเรียงตาม CONFIG.photos ใน script.js)
     gallery: 'เรื่องราวของเรา', galleryNote: 'ทุกช่วงเวลาที่มีกันและกัน', galleryHelp: 'แกลเลอรีรูปภาพ ปัดหรือกดลูกศรเพื่อเปลี่ยนรูป แตะเพื่อดูเต็มจอ', prev: 'รูปก่อนหน้า', next: 'รูปถัดไป',
     photos: ['รอยยิ้มที่ทำให้ใจเต้น', 'เต้นรำไปด้วยกัน', 'สบตากันทุกครั้ง ก็ยังเขิน', 'สัญญาใจของสองเรา', 'จับมือกันไปทุกเส้นทาง', 'วันที่รอคอย', 'ตลอดไป เริ่มจากวันนี้'],
-    songTitle: 'เพลงของเรา', songGo: 'ฟังเพลงนี้ที่ต้นทาง',
+    songTitle: 'เพลงของเรา', songPlay: 'เล่นเพลง', songStop: 'หยุดเพลง', songBad: 'เปิดเพลงไม่ได้ ลองกดอีกครั้ง', songSeek: 'เลื่อนไปที่เวลา',
     // นับถอยหลัง
     countdown: 'นับถอยหลัง', until: 'สู่วันที่เราตอบว่า “รัก”',
     days: 'วัน', hours: 'ชั่วโมง', minutes: 'นาที', seconds: 'วินาที',
@@ -56,7 +56,7 @@ const TEXT = {
     act1: 'ดูชื่อบ่าวสาว', act2: 'ดูคำเชิญ', act3: 'ดูวันงาน', altCouple: 'คู่บ่าวสาวเดินเคียงกัน หันหากัน แล้วจูบ', altBarn: 'โรงนาไม้สีขาวประดับกุหลาบ ผ้าม่าน และไฟดวงเล็ก', altQr: 'คิวอาร์โค้ดสำหรับโอนเงินของขวัญ', altTable: 'โต๊ะอาหารจัดด้วยช้อนส้อมสีทอง เทียน และกุหลาบ'
   },
   en: {
-    songTitle: 'Our song', songGo: 'Listen to this song at its source',
+    songTitle: 'Our song', songPlay: 'Play song', songStop: 'Pause song', songBad: 'The song did not load. Tap to try again', songSeek: 'Seek',
     dear: 'Dear', guest: 'Guest',
     invited: 'you are invited to our wedding',
     preparing: 'Preparing your invitation', tap: 'Tap the seal to open', open: 'Open the invitation',

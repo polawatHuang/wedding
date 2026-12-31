@@ -181,7 +181,7 @@ globalThis.fetch = async (u, o) => {
   if (host === 'web.test') { if (!site) throw new Error('down'); return site(); }
   if (host === 'places.googleapis.com') { mapAsked = { key: o.headers['X-Goog-Api-Key'], ...JSON.parse(o.body) }; return mapAnswer(); }
   if (/goo\.gl$|google\.com$|^169\./.test(host)) { hops.push(String(u)); const to = HOP[String(u)]; return new Response(null, to ? { status: 302, headers: { location: to } } : { status: 200 }); }
-  if (host === 'www.googleapis.com' || pathname === '/oembed') { songAsked.push({ url: String(u), key: o.headers?.['X-Goog-Api-Key'] }); return songAnswer(new URL(u)); }
+  if (pathname === '/oembed') { songAsked.push(String(u)); return songAnswer(new URL(u)); }
   if (host === 'api.minimax.io') { const b = JSON.parse(o.body); aiAsked = { url: String(u), auth: o.headers.Authorization, ...b }; if (aiAnswer === 'down') throw new Error('down'); return aiAnswer(b); }
   if (host === 'api.line.me') { const f = Object.fromEntries(o.body); if (pathname.endsWith('/token')) return f.code === 'good' && f.code_verifier && f.client_secret === 'line-secret' ? Response.json({ id_token: 't' }) : Response.json({}, { status: 400 }); return Response.json({ iss: 'https://access.line.me', aud: f.client_id, nonce: f.nonce, sub: lineSub, name: 'มะลิ', exp: Date.now() / 1000 + 600 }); }
   return real(u, o);
@@ -564,24 +564,22 @@ test('ลิงก์แชร์แผนที่: ตามเฉพาะโ
   assert.ok(hops.every((h) => h.startsWith('https://maps.app.goo.gl/')), hops.join());
 });
 
-test('ค้นเพลง: คำเดิมไม่เสียโควตาซ้ำ ครบแล้วบอกให้ไปค้นเอง key ไม่หลุด', async () => {
-  const ask = (q) => call('/api/songs', { method: 'POST', body: { q } }); assert.equal((await call('/api/config')).body.songs, false); assert.deepEqual((await ask('คู่ชีวิต')).body, { list: [], full: true });
-  const t = await boss('boss', MY); await (await import('../src/services/settings.js')).save({ yt_key: 'yt-secret', yt_daily: 2 });
-  const o = await call('/api/admin/overview', { headers: auth(t) }); assert.equal(o.body.settings.yt_key, true); assert.ok(!JSON.stringify(o.body).includes('yt-secret')); assert.equal((await call('/api/config')).body.songs, true);
-  songAnswer = () => Response.json({ items: [{ id: { videoId: 'abcdefghi-_' }, snippet: { title: 'คู่ชีวิต &quot;Cocktail&quot; &amp; เพื่อน', channelTitle: 'Cocktail' } }, { id: { videoId: '"><script>' }, snippet: {} }] });
-  const want = { list: [{ k: 'yt', id: 'abcdefghi-_', title: 'คู่ชีวิต "Cocktail" & เพื่อน', by: 'Cocktail' }] }; songAsked = [];
-  assert.deepEqual((await ask('คู่ชีวิต  Cocktail')).body, want); assert.deepEqual((await ask('คู่ชีวิต cocktail ')).body, want); assert.equal(songAsked.length, 1, 'คำเดิมต้องไม่ถามซ้ำ'); assert.equal(songAsked[0].key, 'yt-secret'); assert.ok(!songAsked[0].url.includes('yt-secret')); assert.match(songAsked[0].url, /videoEmbeddable=true/);
-  songAnswer = () => Response.json({ error: { errors: [{ reason: 'quotaExceeded' }] } }, { status: 403 }); assert.deepEqual((await ask('เพลงสอง')).body, { list: [], full: true });
-  songAsked = []; assert.deepEqual((await ask('เพลงสาม')).body, { list: [], full: true }); assert.equal(songAsked.length, 0, 'ครบโควตาแล้วต้องไม่ถึง Google');
-  const r = await call('/api/admin/songs-test', { method: 'POST', headers: auth(t) }); assert.match(r.body.error.message, /โควตาฟรี/);
+test('เพลงจากลิงก์: รับเฉพาะ SoundCloud และ Spotify ถามชื่อเพลงให้ และเก็บลงการ์ดได้', async () => {
+  const name = (body) => call('/api/songs/name', { method: 'POST', body }); songAsked = []; songAnswer = () => Response.json({ title: 'Flickermood by Forss', author_name: 'Forss' });
+  assert.deepEqual((await name({ k: 'sc', id: 'forss/flickermood' })).body, { k: 'sc', id: 'forss/flickermood', title: 'Flickermood', by: 'Forss' });
+  for (const b of [{ k: 'yt', id: 'abcdefghijk' }, { k: 'up', id: `${'a'.repeat(32)}.mp3` }, { k: 'sc', id: '../x' }, { k: 'sp', id: 'user/abc' }, {}]) assert.equal((await name(b)).status, 422); assert.equal(songAsked.length, 1);
+  songAnswer = () => new Response('', { status: 404 }); assert.match((await name({ k: 'sc', id: 'a/b' })).body.error.message, /ไม่พบเพลง/);
+  songAnswer = () => { throw new Error('down'); }; assert.equal((await name({ k: 'sc', id: 'artist/song' })).body.title, '');
+  const { draftSchema } = await import('../src/services/draft.js'); const ok = (song) => draftSchema.safeParse({ v: 1, song: { title: 'ก', by: '', ...song }, text: { th: {}, en: {} } }).success;
+  assert.ok(ok({ k: 'up', id: `${'a'.repeat(32)}.mp3`, at: 45 })); assert.ok(ok({ k: 'sp', id: 'track/' + 'a'.repeat(22) })); assert.ok(!ok({ k: 'up', id: '../../etc/passwd.mp3' })); assert.ok(!ok({ k: 'up', id: `${'a'.repeat(32)}.mp3`, at: -1 }));
 });
 
-test('เพลงจากลิงก์: รับเฉพาะรหัสที่รู้จัก บอกเมื่อคลิปเล่นนอก YouTube ไม่ได้ และเก็บลงการ์ดได้', async () => {
-  const name = (body) => call('/api/songs/name', { method: 'POST', body }); songAsked = []; songAnswer = () => Response.json({ title: 'Perfect', author_name: 'Ed' });
-  assert.deepEqual((await name({ k: 'yt', id: 'abcdefghijk' })).body, { k: 'yt', id: 'abcdefghijk', title: 'Perfect', by: 'Ed' });
-  for (const b of [{ k: 'yt', id: 'https://evil.test' }, { k: 'sc', id: '../x' }, { k: 'sp', id: 'user/abc' }, { k: 'zz', id: 'abcdefghijk' }, {}]) assert.equal((await name(b)).status, 422); assert.equal(songAsked.length, 1);
-  songAnswer = () => new Response('', { status: 401 }); assert.match((await name({ k: 'yt', id: 'abcdefghijk' })).body.error.message, /ไม่ให้เล่นนอก YouTube/);
-  songAnswer = () => { throw new Error('down'); }; assert.equal((await name({ k: 'sc', id: 'artist/song' })).body.title, '');
-  const { draftSchema } = await import('../src/services/draft.js'); const ok = (song) => draftSchema.safeParse({ v: 1, song, text: { th: {}, en: {} } }).success;
-  assert.ok(ok({ k: 'yt', id: 'abcdefghijk', title: 'ก', by: '', at: 45 })); assert.ok(ok({ k: 'sp', id: 'track/' + 'a'.repeat(22), title: '', by: '' })); assert.ok(!ok({ k: 'yt', id: '"onload=x', title: '', by: '' })); assert.ok(!ok({ k: 'yt', id: 'abcdefghijk', title: '', by: '', at: -1 }));
+test('อัปโหลดเพลง: ดูจากเนื้อไฟล์ เก็บแค่ไม่กี่ไฟล์ ไม่ลบเพลงที่การ์ดใช้อยู่ และคนอื่นใส่ไม่ได้', async () => {
+  const c = await make(); const file = (n, head = [0x49, 0x44, 0x33]) => Buffer.concat([Buffer.from(head), Buffer.alloc(2000, n)]); const up = (body, key = c.key, type = 'audio/mpeg') => call(`/api/cards/${c.id}/song`, { method: 'POST', key, body, type });
+  assert.equal((await up(file(1), 'x'.repeat(30))).status, 403); assert.equal((await up(file(1, [1, 2, 3]))).status, 400); assert.equal((await up(Buffer.from('<html>'))).status, 400); assert.ok((await up(Buffer.alloc(13e6, 1))).status === 413);
+  const m4a = await up(file(9, [0, 0, 0, 32, 0x66, 0x74, 0x79, 0x70]), c.key, 'audio/mp4'); assert.match(m4a.body.id, /\.m4a$/); assert.match((await up(file(8, [0xff, 0xfb]))).body.id, /\.mp3$/);
+  const a = await up(file(1)); assert.equal(a.status, 201); const song = { k: 'up', id: a.body.id, title: 'เพลงของเรา', by: '' };
+  assert.equal((await call(`/api/cards/${c.id}`, { method: 'PUT', key: c.key, body: { rev: c.rev, draft: { v: 1, song, text: { th: { name1: 'ก', name2: 'ข' }, en: {} } } } })).status, 200);
+  for (const n of [2, 3, 4, 5]) assert.equal((await up(file(n))).status, 201);
+  const get = (id) => fetch(`${base}/files/${c.id}/${id}`, { headers: { range: 'bytes=0-9' } }); const g = await get(a.body.id); assert.equal(g.status, 206); assert.match(g.headers.get('content-type'), /audio\/mpeg/); assert.equal((await get(m4a.body.id)).status, 404);
 });

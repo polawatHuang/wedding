@@ -10,7 +10,7 @@ export async function keep(folder, buf, max) {
   const type = Buffer.isBuffer(buf) && Object.keys(START).find((k) => buf.subarray(0, START[k].length).equals(Buffer.from(START[k])));
   if (!type) throw new AppError(400, 'bad_image', 'ใช้ได้เฉพาะรูป JPG หรือ PNG');
   const dir = path.join(env.uploads, folder); const name = `${crypto.createHash('sha256').update(buf).digest('hex').slice(0, 32)}.${type}`;
-  await fs.mkdir(dir, { recursive: true }); const have = await fs.readdir(dir);
+  await fs.mkdir(dir, { recursive: true }); const have = (await fs.readdir(dir)).filter((f) => /\.(jpg|png)$/.test(f));
   if (!have.includes(name)) { if (have.length >= max) throw new AppError(409, 'too_many_images', 'อัปโหลดรูปครบจำนวนแล้ว ใช้รูปที่มีอยู่แทน'); await fs.writeFile(path.join(dir, name), buf); }
   return name;
 }

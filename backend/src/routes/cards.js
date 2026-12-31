@@ -13,6 +13,7 @@ cards.put('/cards/:id', json, c.save);
 cards.delete('/cards/:id', c.remove);
 // ไฟล์ใหญ่ กินดิสก์จริง จึงมีเพดานแยก
 cards.post('/cards/:id/images', limit(240, 60), express.raw({ type: ['image/jpeg', 'image/png'], limit: '3mb' }), c.addImage);
+cards.post('/cards/:id/song', limit(20, 60), express.raw({ type: ['audio/*', 'video/mp4', 'application/octet-stream'], limit: '12mb' }), c.addSong);
 cards.post('/cards/:id/publish', json, c.publish);
 cards.post('/cards/:id/claim', a.claim);
 cards.post('/cards/:id/key', a.newKey);

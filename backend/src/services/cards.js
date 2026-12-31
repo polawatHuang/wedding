@@ -4,6 +4,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { env } from '../env.js';
 import { AppError } from '../errors.js';
+import { keepSong } from '../integrations/audio.js';
 import { keep } from '../integrations/images.js';
 import * as repo from '../repositories/cards.js';
 import { byCard as reviewOf } from '../repositories/reviews.js';
@@ -45,6 +46,8 @@ export async function addImage(c, buf) {
   const name = await keep(c.id, buf, MAX_IMAGES);
   return { file: `file:${name}` };
 }
+
+export const addSong = async (c, buf) => ({ id: await keepSong(c.id, buf, JSON.parse(c.draft).song?.id) });
 
 export async function publish(c, body) {
   const { slug, room } = parse(z.object({ room: z.boolean().optional(), slug: z.string().trim().toLowerCase().regex(/^[a-z0-9]([a-z0-9-]{1,38})[a-z0-9]$/) }), body, 'ชื่อลิงก์ใช้ได้เฉพาะ a-z 0-9 และขีดกลาง 3–40 ตัว');
