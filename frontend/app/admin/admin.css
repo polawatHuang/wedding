@@ -84,3 +84,5 @@ body:has(.adm,.adm-in){--line:#e7e1de;--ink:#241a1c;--mute:#675a5d;--wine:#8c233
 
 .pagetab th:first-child{min-width:112px}.pagetab td{white-space:nowrap}.pagetab :is(th,td):last-child{text-align:left;padding-left:20px}.mini{display:block;height:5px;margin-top:6px;border-radius:3px;background:#f3ecea;overflow:hidden}.mini b{display:block;height:100%;background:var(--wine);border-radius:0 3px 3px 0}
 .quad{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin:6px 0 14px}.quad dt{color:var(--mute);font-size:15px;line-height:1.4}.quad dd{margin:2px 0 0;font-size:26px;font-weight:600;line-height:1.25;font-variant-numeric:tabular-nums}.quad small{font-size:15px;font-weight:400;color:var(--mute)}@media (min-width:800px){.quad{grid-template-columns:repeat(4,1fr)}}
+/* ช่องติ๊กรับขนาดของช่องกรอกจาก room.css มา จนดันข้อความตกขอบจอ */
+.adm .tick{display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer}.adm .tick input[type=checkbox]{flex:none;width:24px;height:24px;min-height:0;margin:0;padding:0;accent-color:var(--wine)}
