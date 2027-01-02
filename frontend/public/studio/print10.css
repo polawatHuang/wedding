@@ -133,3 +133,7 @@
 [data-theme=cocoa] .content>.count{--ink:#3e2416;--soft:#5b4231;--eye:#4f6a30;--sc:#3e2416;--gold:#9a7449;--line:#b79a76;--bg:#faf2e5;padding-top:calc(var(--w)*.50);padding-bottom:calc(var(--w)*.42);padding-inline:12%}[data-theme=cocoa] .content>section>.wx{left:40%;width:20%;top:calc(var(--w)*.12);z-index:3}
 [data-theme=cocoa] #envelope{background:#2a180e}[data-theme=cocoa] #gate .bgd{background:url(assets/cocoa/choc.webp) center/cover}[data-theme=cocoa] #gate .crd b{color:#3e2416}[data-theme=cocoa] #gate .crd{background:#faf2e5}[data-theme=cocoa] #gate .k1{right:-5%;top:-2%;width:48%;z-index:3}[data-theme=cocoa] #gate .k2{left:-9%;top:66%;width:48%;z-index:6}[data-theme=cocoa] .flap-text{inset:16% 16% auto;text-shadow:0 2px 8px #140a05}[data-theme=cocoa] .flap-text *{color:#fbf0dc}[data-theme=cocoa] .ring{top:62.500%;width:25%;box-shadow:0 0 0 2px #cfe0a8aa,0 0 28px 8px #fff5}
 [data-theme=crystal] #card .content .place h3{padding-top:12px}
+/* เส้นต่อผนังกับพื้นต้องไม่ลากผ่านวันที่ */
+[data-theme=aisle] .hero .cal{background:radial-gradient(closest-side,#faf8f4 55%,#faf8f400)}
+/* ช่อล่างจางหายไปกับผ้า ไม่เห็นรอยตัดตรง */
+[data-theme=lily] .hero img.cn[src*=corner2]{-webkit-mask:linear-gradient(#0000 1%,#000 22%);mask:linear-gradient(#0000 1%,#000 22%)}
