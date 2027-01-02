@@ -9,16 +9,16 @@ const ids = (o) => browse(CATALOG, o).list.map((t) => t.id);
 const many = Array.from({ length: 1000 }, (_, i) => ({ id: `t${i}`, name: `ธีมทดสอบ ${i}`, cats: [CATS[i % CATS.length][0]], tags: i === 777 ? ['ช้างเผือก'] : [] }));
 
 test('ค้นด้วยชื่อ สี สถานที่ และภาษาอังกฤษ', () => {
-  assert.ok(ids({ q: 'กุหลาบ' }).slice(0, 2).includes('rose')); assert.deepEqual(ids({ q: 'ชุดไทย' }), ['lotus']); assert.deepEqual(ids({ q: 'Night' }), ['night']); assert.ok(ids({ q: 'โบสถ์' }).includes('sky'));
+  { const named = THEMES.filter((t) => t.name.includes('กุหลาบ')).map((t) => t.id); assert.ok(named.includes('rose')); assert.deepEqual(ids({ q: 'กุหลาบ' }).slice(0, named.length).sort(), named.sort(), 'ธีมที่มีคำนี้ในชื่อต้องขึ้นก่อนธีมที่แค่มีดอกกุหลาบ'); } assert.deepEqual(ids({ q: 'ชุดไทย' }), ['lotus']); assert.deepEqual(ids({ q: 'Night' }), ['night']); assert.ok(ids({ q: 'โบสถ์' }).includes('sky'));
   assert.equal(browse(CATALOG, { q: 'ธีม' }).total, THEMES.length, 'พิมพ์แค่คำว่าธีม ต้องเห็นทั้งหมด');
 });
 test('ค้นชื่อสี ได้เฉพาะธีมที่สีนั้นเป็นสีหลัก', () => {
-  const ids = (q) => { const { pages } = browse(CATALOG, { q }); return Array.from({ length: pages }, (_, i) => browse(CATALOG, { q, page: i + 1 }).list.map((t) => t.id)).flat(); }; assert.deepEqual(ids('เขียว').sort(), ['arch', 'emerald', 'etch', 'euca', 'forest', 'garden', 'gatsby', 'gilt', 'glass', 'ivy', 'jade', 'olive', 'podere']); assert.deepEqual(ids('สีเขียวเข้ม').sort(), ids('เขียว').sort());
+  const ids = (q) => { const { pages } = browse(CATALOG, { q }); return Array.from({ length: pages }, (_, i) => browse(CATALOG, { q, page: i + 1 }).list.map((t) => t.id)).flat(); }; assert.deepEqual(ids('เขียว').sort(), ['arch', 'bordeaux', 'cocoa', 'emerald', 'etch', 'euca', 'forest', 'garden', 'gatsby', 'gilt', 'glass', 'ivy', 'jade', 'olive', 'podere', 'satin']); assert.deepEqual(ids('สีเขียวเข้ม').sort(), ids('เขียว').sort());
   for (const [q, h] of [['ฟ้า', 'ฟ้า'], ['สีชมพู', 'ชมพู'], ['แดง', 'แดง'], ['ม่วง', 'ม่วง'], ['ครีม', 'ครีม']]) for (const id of ids(q)) assert.ok(THEMES.find((t) => t.id === id).hues.includes(h), `${q} ได้ ${id} ทั้งที่ไม่ใช่สีหลัก`);
   for (const t of THEMES) assert.ok(t.hues?.length && t.hues.length <= 3, `${t.id} ไม่ได้บอกสีหลัก`); assert.ok(ids('สวนสีชมพู').length, 'สีคู่กับคำอื่นยังเจอ');
 });
 test('ตกวรรณยุกต์ เขียนติดกัน หรือสะกดผิดเล็กน้อยก็เจอ', () => {
-  assert.equal(ids({ q: 'วิลลา' })[0], 'villa'); assert.ok(ids({ q: 'สวนสีชมพู' }).includes('rose')); const r = browse(CATALOG, { q: 'กุหราบ' }); assert.equal(r.near, true); assert.ok(r.list.slice(0, 2).some((t) => t.id === 'rose'));
+  assert.equal(ids({ q: 'วิลลา' })[0], 'villa'); assert.ok(ids({ q: 'สวนสีชมพู' }).includes('rose')); const r = browse(CATALOG, { q: 'กุหราบ' }); assert.equal(r.near, true); assert.ok(r.list.slice(0, THEMES.filter((t) => t.name.includes('กุหลาบ')).length).some((t) => t.id === 'rose'));
   assert.equal(browse(CATALOG, { q: 'zzzzqq' }).total, 0);
 });
 test('หมวดกับคำค้นใช้พร้อมกันได้ หมวดที่ไม่มีจริงถือว่าทั้งหมด', () => {

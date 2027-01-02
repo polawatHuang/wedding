@@ -58,7 +58,17 @@
     podere: { name: 'ประตูสวนไซเปรส', dots: ['#3f4630', '#f3ece0', '#b9995a'], dress: [['#3f4630', 'เขียวมะกอกเข้ม', 'Deep olive'], ['#8a7a4e', 'ทองหม่น', 'Antique gold'], ['#d9c7a5', 'เบจทราย', 'Sand beige']] },
     jade: { name: 'หินหยกเส้นทอง', dots: ['#0f3a2f', '#f5efe5', '#c9a45c'], dress: [['#0f3a2f', 'เขียวหยกเข้ม', 'Deep jade'], ['#b98d3c', 'ทอง', 'Gold'], ['#e3d5bd', 'แชมเปญ', 'Champagne']] },
     etch: { name: 'ภาพพิมพ์กิ่งมะกอก', dots: ['#4b5238', '#efe7da', '#b98d4a'], dress: [['#4b5238', 'เขียวมะกอก', 'Olive'], ['#a59a7c', 'เบจเขียว', 'Khaki'], ['#e6dac4', 'ครีมกระดาษ', 'Paper cream']] },
-    vellum: { name: 'ซองไวน์กระดาษไข', dots: ['#5c1523', '#f6e7dc', '#c49a5a'], dress: [['#5c1523', 'ไวน์เบอร์กันดี', 'Burgundy'], ['#d3a08f', 'ชมพูนู้ด', 'Nude blush'], ['#c9a873', 'แชมเปญทอง', 'Champagne gold']] }
+    vellum: { name: 'ซองไวน์กระดาษไข', dots: ['#5c1523', '#f6e7dc', '#c49a5a'], dress: [['#5c1523', 'ไวน์เบอร์กันดี', 'Burgundy'], ['#d3a08f', 'ชมพูนู้ด', 'Nude blush'], ['#c9a873', 'แชมเปญทอง', 'Champagne gold']] },
+    candela: { name: 'แสงเทียนกุหลาบไวน์', dots: ['#efe3e3', '#5b0f22', '#7f9cc4'], dress: [['#651229', 'ไวน์เบอร์กันดี', 'Burgundy'], ['#7f9cc4', 'ฟ้าหม่น', 'Dusty blue'], ['#cfc3c4', 'เทาอ่อน', 'Soft grey']] },
+    keepsake: { name: 'สมุดภาพโบตั๋นไวน์', dots: ['#f6efe6', '#651a2b', '#6a6a48'], dress: [['#651a2b', 'ไวน์เบอร์กันดี', 'Burgundy'], ['#6a6a48', 'เขียวมะกอก', 'Olive'], ['#c9a78c', 'เบจอบอุ่น', 'Warm beige']] },
+    satin: { name: 'โบว์ต่วนเบอร์กันดี', dots: ['#5a0c1f', '#4c5427', '#5b6533'], dress: [['#5a0c1f', 'เบอร์กันดี', 'Burgundy'], ['#5b6533', 'เขียวมะกอก', 'Olive'], ['#e6cfa4', 'แชมเปญ', 'Champagne']] },
+    bordeaux: { name: 'บานซุ้มกำมะหยี่', dots: ['#430817', '#2b3019', '#3a4220'], dress: [['#430817', 'บอร์โดเข้ม', 'Bordeaux'], ['#3a4220', 'เขียวมะกอกเข้ม', 'Deep olive'], ['#cdb08a', 'เบจทอง', 'Golden beige']] },
+    blush: { name: 'ซุ้มพีโอนีชมพู', dots: ['#fbe7e7', '#8f4a5c', '#e5a9b5'], dress: [['#8f4a5c', 'กุหลาบแห้ง', 'Dusty rose'], ['#e5a9b5', 'ชมพูพีโอนี', 'Peony pink'], ['#b9a5cc', 'ม่วงไลแลค', 'Lilac']] },
+    crystal: { name: 'โคมคริสตัลฟ้าใส', dots: ['#e3edf7', '#4d6d94', '#a9c3de'], dress: [['#4d6d94', 'ฟ้าหม่น', 'Steel blue'], ['#a9c3de', 'ฟ้าน้ำแข็ง', 'Ice blue'], ['#c3cad3', 'เงิน', 'Silver']] },
+    lace: { name: 'ลูกไม้ผ้าไหมงาช้าง', dots: ['#f1e8db', '#5e1426', '#737f4e'], dress: [['#5e1426', 'ไวน์', 'Wine'], ['#737f4e', 'เขียวมะกอก', 'Olive'], ['#eadfcb', 'ครีม', 'Cream']] },
+    lily: { name: 'ลิลลี่ไวน์ริบบิ้นบาง', dots: ['#f3e9dc', '#5c1020', '#b06a6a'], dress: [['#5c1020', 'ไวน์เข้ม', 'Deep wine'], ['#b06a6a', 'ชมพูอิฐ', 'Brick rose'], ['#dcc9b0', 'แชมเปญ', 'Champagne']] },
+    aisle: { name: 'ทางเดินม่านฟ้า', dots: ['#7897bd', '#5a1022', '#7897bd'], dress: [['#5a1022', 'เบอร์กันดี', 'Burgundy'], ['#7897bd', 'ฟ้าหม่น', 'Dusty blue'], ['#d9b77c', 'ทอง', 'Gold']] },
+    cocoa: { name: 'ช็อกโกแลตเดซี่', dots: ['#3e2416', '#4f6a30', '#5c7a3c'], dress: [['#3e2416', 'ช็อกโกแลต', 'Chocolate'], ['#5c7a3c', 'เขียวมอส', 'Moss green'], ['#c9a98c', 'ลาเต้', 'Latte']] }
   };
   const FONTS = { hand: 'ลายมืออ่อนหวาน', classic: 'หรูคลาสสิก', modern: 'เรียบโมเดิร์น' };
   // ชุดฟอนต์ที่จับคู่มาแล้ว: [ชื่อ, แบบเดิมของระบบ หรือ ฟอนต์หัวข้อ, ฟอนต์เนื้อหา]

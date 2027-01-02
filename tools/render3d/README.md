@@ -21,3 +21,7 @@
 - สวนซุ้มโค้ง มุกกุหลาบ ใบไม้ร่วง: `p6art.js` ลายเส้นและซุ้ม · `p6photo.py` รูปถ่าย · `p6pack.py` ย่อและย้อมชิ้นสามมิติ · `p6still.js` ภาพหน้าซองกับภาพใบเล็ก · กระดาษของ autumn ต่อกันเนียนด้วย `convert paper.webp ( +clone -flip ) -append`
 - คู่บ่าวสาวแบบภาพวาด 2D (`assets/<ธีม>/paint.webp`): ดู `tools/paint/README.md` เป็นตัวเลือกในปุ่ม คู่รัก ค่าเริ่มต้นคือตุ๊กตา 3D
 - หนังหน้าแรก: `film.js <ธีม> 8.4 14` ถ่ายการ์ดจริงแบบช้า แล้ว `cut.sh` ตัดเป็น `public/film` รันเมื่อเปลี่ยนธีมใน `components/Reel.jsx` หรือแก้จอแรกของธีมที่โชว์อยู่ (`rose` ใช้ในเรื่องของป้าสมศรี ไม่ต้องถ่ายใหม่)
+
+## ชุดผ้าจริง 10 ธีม (`candela keepsake satin bordeaux blush crystal lace lily aisle cocoa`)
+- `p16mat.py` ผ้า ม่าน โบว์ โคม เทียน · `p16tulle.py` ผ้าโปร่ง · `p15cloth.py` `p15lace.py` `p15flora.py` `p15photo.py` ตัวช่วยผ้า ลูกไม้ ดอกไม้ และรูปถ่าย
+- ภาพนิ่งของฉากเปิด: `node gatecover.js http://localhost:3000 <ธีม ...>` ภาพปก: `p9cover.js` แล้ว `small.sh` จากนั้น `og.js` `shots.js` `hints.js`

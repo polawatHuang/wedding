@@ -28,7 +28,7 @@ export async function cardPage({ card, title, description, image, url, guest, de
   if (!guest) h = h.replace('</body>', () => '<script src="chat.js" defer></script></body>');
   // ไฟล์ของธีมรุ่นใหม่แยกเป็นชุด แขกโหลดเฉพาะชุดที่มีธีมของการ์ดใบนั้น ส่วนหน้าทำการ์ดโหลดครบเพราะสลับธีมได้
   const skin = card.draft?.skin || 'rose';
-  if (guest) { const neo = [...h.matchAll(/print[5-9]\.css" data-pack="([^"]+)"/g)].some((m) => m[1].split(' ').includes(skin)); h = h.replace(/<(?:link|script)[^>]*data-pack="([^"]+)"[^>]*>(?:<\/script>)?\n?/g, (tag, ids) => (ids.split(' ').some((id) => (id === 'neo' ? neo : id === skin)) ? tag : '')); }
+  if (guest) { const neo = [...h.matchAll(/print(?:[5-9]|\d\d)\.css" data-pack="([^"]+)"/g)].some((m) => m[1].split(' ').includes(skin)); h = h.replace(/<(?:link|script)[^>]*data-pack="([^"]+)"[^>]*>(?:<\/script>)?\n?/g, (tag, ids) => (ids.split(' ').some((id) => (id === 'neo' ? neo : id === skin)) ? tag : '')); }
   if (guest) h = h.replace(/<link rel="stylesheet" href="edit\.css">\s*/, '').replace(/<script src="(track|cloud|edit)\.js"><\/script>\s*/g, '');
   /* บอกเบราว์เซอร์ตั้งแต่ต้นว่าซองและหน้าแรกของธีมนี้ใช้รูปไหน รูปจึงมาพร้อมโค้ด ไม่ต้องรอโค้ดทำงานก่อน
      ใส่รูปของตัวเองแล้วไม่ต้องโหลดรูปตัวอย่าง */

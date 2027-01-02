@@ -11,7 +11,7 @@ export function plain(n) {
   const { type, props } = n; if (typeof type !== 'string' && typeof type !== 'symbol') return '';
   const t = plain(props.children); return type === 'li' ? `- ${t}\n` : /^(h\d|p|ul)$/.test(String(type)) ? `${t}\n` : t;
 }
-const FULL = 40; // เกินนี้บอกแค่ชื่อกับหมวด ไม่งั้นข้อความยาวจนตอบช้าและแพง
+const FULL = 60; // เกินนี้บอกแค่ชื่อกับหมวด ไม่งั้นข้อความยาวจนตอบช้าและแพง
 export const theme = (t, i) => {
   const kind = CATS.filter(([k]) => t.cats?.includes(k)).map(([, n]) => n).join(', '); const s = STORY[t.id];
   return i < FULL && s ? `- ${t.name} (รหัส ${t.id}) หมวด ${kind} | โทนสี ${s.tone} | เหมาะกับ ${s.fit} | ตอนเปิด: ${s.scene} | นับถอยหลัง: ${s.count} | ตอบรับ: ${s.reply}` : `- ${t.name} (รหัส ${t.id}) หมวด ${kind}`;

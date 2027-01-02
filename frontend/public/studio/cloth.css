@@ -1,0 +1,30 @@
+/* โครงร่วมของธีมผ้า โบว์ ลูกไม้ (print9.css print10.css) ธีมเขียนเฉพาะสี ลำดับ และของที่ต่าง */
+.dc{display:none}[data-neo] .content>section>.dc,[data-neo] .hero>.dc{position:absolute;z-index:1;margin:0!important;padding:0;max-width:none;height:auto;pointer-events:none;border:0;filter:drop-shadow(0 6px 8px #0003)}
+/* แถบผ้าพาดรอยต่อระหว่างสองส่วน */
+[data-neo] .content>section>.dv{left:-5%;width:110%;top:0;transform:translateY(-50%);z-index:5}[data-neo] .content>section>.dv.fl{transform:translateY(-50%) scaleX(-1)}
+[data-neo] .content>section>.tr{right:0;top:0;width:42%}[data-neo] .content>section>.tl{left:0;top:0;width:42%;transform:scaleX(-1)}[data-neo] .content>section>.br{right:0;bottom:0;width:42%;transform:scaleY(-1)}[data-neo] .content>section>.bl{left:0;bottom:0;width:42%;transform:rotate(180deg)}
+.lc{filter:drop-shadow(0 2px 3px #0005)!important}
+/* หัวข้อคั่นด้วยเส้นบางกับข้าวหลามตัด */
+[data-neo]{--dia4:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 150 14'%3E%3Cpath d='M0 6.600L56 7 0 7.400zM150 6.600L94 7l56 .4zM75 0l4 7-4 7-4-7zM63 4.500L66 7l-3 2.500L60 7zM87 4.500L90 7l-3 2.500L84 7z'/%3E%3C/svg%3E")}
+/* ปฏิทินเรียบ หัวใจทับวันงาน */
+[data-cloth] .hero .month{position:relative;z-index:4;padding:0;background:none;box-shadow:none;margin:0 8%}[data-cloth] .month .head{font:400 calc(var(--w)*.088)/1.4 var(--show);color:var(--mi);margin-bottom:8px}[data-cloth] .month .head span{font:inherit}[data-cloth] .month .head::after{content:none}[data-cloth] .month .grid{border:0;padding:0;color:var(--mi);font-size:18px}[data-cloth] .month .grid>*{height:calc(var(--w)*.092)}[data-cloth] .month .grid i{color:var(--ms)}[data-cloth] .month .on svg{fill:var(--mh,#0000);stroke:var(--mk);stroke-width:5;width:120%;left:-10%}[data-cloth] .month .on b{color:var(--mo)}[data-cloth] .month .cue{color:var(--ms)}
+/* ฉากเปิด */
+[data-cloth] #gate>*{position:absolute}[data-cloth] #gate canvas{inset:0;width:100%;height:100%;z-index:20}[data-cloth] #envelope{--cut:.14}
+[data-cloth] .ring{top:var(--ry,50%);width:var(--rw,27%)}
+#gate .hf{top:-1%;height:102%;width:51%;background-size:calc(var(--w)*1.02) 100%}#gate .hf.l{left:0;background-position:0 0}#gate .hf.r{right:0;background-position:100% 0}
+/* คำเชื่อมระหว่างชื่อเป็นตัวเขียน "และ" */
+html[data-cloth] #card .hero .amp{font-size:0;line-height:0}html[data-cloth] .hero .amp::after{content:"และ";font:var(--hw,700) var(--amp,calc(var(--w)*.082))/1.35 var(--script);letter-spacing:0;text-transform:none}html:lang(en)[data-cloth] .hero .amp::after{content:"and";font-weight:400}
+[data-cloth] .content{display:flex;flex-direction:column}[data-cloth] .play{width:100%}[data-cloth] .hero i{font-style:normal}[data-cloth] #envelope:not(.gone) #gate{visibility:visible;isolation:isolate}
+[data-cloth] :is(.dg,.sgn,.lns,.wn,.dg2){display:block;position:relative;z-index:3}
+/* ป้ายซุ้มไหล่โค้ง เส้นทองคู่ เนื้อผ้าต่วน */
+.slb{position:relative;display:block;aspect-ratio:300/420}.slb>svg:first-child{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 14px 18px #000a)}.slb path{vector-effect:non-scaling-stroke}.slb>svg:first-child path:first-child{fill:var(--slab,#4c0a19);stroke:#c99a55;stroke-width:1.6}.slb>svg:first-child path+path{fill:none;stroke:#e0b873;stroke-width:1.2;transform:translate(10px,13px) scale(.933,.945)}
+.flr{position:absolute;left:36%;width:28%;top:9%;fill:#e0b873}
+/* ซองแยกชิ้น: ด้านใน ฝา การ์ด กระเป๋าหน้า */
+#gate .bgd{inset:0}#gate .ev{left:5%;width:90%;aspect-ratio:1000/690;top:42%;filter:drop-shadow(0 18px 22px #0005)}#gate .ev>*{position:absolute}#gate .ev>img{left:0;top:0;width:100%}#gate .ev .ei{z-index:0}#gate .ev .en{z-index:1;visibility:hidden;transform-origin:50% 0;transform:scaleY(-1)}#gate .ev .crd{left:5%;right:5%;top:5%;height:90%;z-index:2;background:var(--page);box-shadow:0 2px 10px #0003;display:grid;place-items:center}#gate .crd::before{content:"";position:absolute;inset:4% 3%;border:1px solid var(--gold);opacity:.7}#gate .crd b{font:400 calc(var(--w)*.085)/1.5 var(--show);color:var(--wine);max-width:86%;text-align:center}#gate .ev .ef{z-index:3}#gate .ev .el{z-index:4;transform-origin:50% 0;filter:drop-shadow(0 5px 6px #0005)}#gate .ev>.ew{z-index:5;left:41%;top:52%;width:18%;filter:drop-shadow(0 5px 6px #0007)}
+[data-cloth] .hero h1.act:not(.row) .amp{display:block;margin:.1em 0 -.02em}html:lang(th)[data-cloth] .hero h1.act:not(.row) .amp{margin:calc(var(--w)*.05) 0 calc(var(--w)*.035)}html:lang(th)[data-cloth] .hero h1.act:not(.row){line-height:1.25}
+/* ช่อดอกทั้งช่อริมจอ ไม่ตัดขาดที่รอยต่อของส่วน */
+[data-neo] .content>section>.sdr{right:-17%;top:22px;width:38%;transform:scaleX(-1)}[data-neo] .content>section>.sdl{left:-17%;top:22px;width:38%}
+/* ม่านคู่ที่บานขวาเป็นเงากลับด้านของบานซ้าย กลับที่ผิวผ้า ไม่กลับที่ตัวบาน จึงรูดเข้าขอบจอถูกข้าง */
+:is([data-theme=satin],[data-theme=aisle]) #gate .hf{background:none}:is([data-theme=satin],[data-theme=aisle]) #gate .hf::before{content:"";position:absolute;inset:0;background:var(--dr) 0 0/calc(var(--w)*1.02) 100%}:is([data-theme=satin],[data-theme=aisle]) #gate .hf.r::before{scale:-1 1}
+/* กรอบรูปวางทับรูปคู่ ต้องแตะทะลุไปโดนรูป ไม่งั้นเปลี่ยนรูปไม่ได้ */
+.hero .ofr{pointer-events:none}
